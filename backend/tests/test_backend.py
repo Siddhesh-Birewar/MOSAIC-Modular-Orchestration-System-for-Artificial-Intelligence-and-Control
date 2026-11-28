@@ -120,7 +120,7 @@ def test_prompt_multi_turn_context_trimming_and_conversation_isolation():
         assert "You are MOSAIC" in context[0]["content"]
         assert "underlying model for this response is gpt-oss:20b" in context[0]["content"]
         assert [message["content"] for message in context[1:]] == ["two", "Reply to: two", "three"]
-        assert "private" not in str(context)
+        assert "private" not in str(context[1:])
 
 
 def test_model_selection_invalid_ids_and_reset():
@@ -143,7 +143,7 @@ def test_streaming_response_and_context_cleanup():
         response = client.post("/chat/stream", json={"message": "stream me"})
         assert response.status_code == 200
         assert "event: start" in response.text
-        assert "event: token" in response.text and '"text": "A "' in response.text
+        assert "event: token" in response.text and '"text": "A reply"' in response.text
         assert "event: done" in response.text
         assert "reasoning" not in response.text
         cid = response.text.split('"conversation_id": "')[1].split('"')[0]
@@ -167,7 +167,7 @@ def test_stream_cancellation_releases_response_and_model_lock():
 
         async def stream_chat(self, model, messages, keep_alive="5m", tools=None):
             try:
-                yield StreamEvent(content="first")
+                yield StreamEvent(content="First safe sentence. ")
                 await asyncio.Event().wait()
             finally:
                 self.closed = True

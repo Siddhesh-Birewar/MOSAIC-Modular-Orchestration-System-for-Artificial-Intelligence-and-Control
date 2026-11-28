@@ -197,3 +197,61 @@ API version 0.6.0. No microphone or physical speaker opened in these agent check
 index cache removed, neural environment remained functional; macOS afconvert avoided an
 unnecessary FFmpeg installation. No new cleanup or model/environment deletion occurred
 here. Installed Small is 487,601,967 bytes; optional retained Base 147,951,465 bytes.
+
+
+## 2026-11-28 — unreleased playback-policy experiments
+
+**Current measurements:** existing M4/24 GB machine, local GPT-OSS 20B, existing cached
+Kokoro/MLX environment, low reasoning, tools off, English synthetic request about CPU
+cache in three short complete sentences. `scripts/benchmark_voice_playback.py` uses an
+in-memory test database and `SilentDevice`, never a microphone/speaker. The clock starts
+at synthetic text submission, not microphone end. Results differ because generated text
+length differs; no randomized repeat, p95, semantic/acoustic quality or controlled speedup.
+
+**Initial accelerated experiment, retained for honesty:** the first probe consumed each
+packet for only 20 ms regardless of audio duration. Synthetic providers reported Stable/
+Fast/Balanced first generated 0.446/0.197/0.181 s; simulated start 0.447/0.197/0.296 s.
+Software starvation counts 2/2/1 and waits 0.060/0.175/0.076 s. This accelerated consumer
+can outrun synthesis even when real audio would cover it. All three packets per mode
+arrived without duplicate/order error. This is not physical continuity evidence.
+
+**Initial real-provider trial:** same accelerated consumer, each mode's worker first
+synthesis included cold pipeline work. Stable also loaded the LLM (9.677 s load,
+16.238 s LLM total); first generated 24.460 s, simulated start 24.462 s, 31.35 s audio,
+synthesis 8.199/0.685/0.615 s. Fast used warm LLM (4.965 s total), first generated 7.268 s,
+start 7.269 s, 28.7 s audio, synthesis 5.291/0.568/0.618 s. Balanced warm LLM 4.506 s total,
+first generated 6.097 s, start 6.663 s, 29.0 s audio, synthesis 4.431/0.565/0.618 s.
+Software starvation 2/2/1, wait 1.255/1.137/0.568 s. Duplicate/order errors zero. These
+cold/warm/length differences make comparison especially unfair; no speedup claim.
+
+**Revised synthetic-provider probe:** normal-rate simulated consumption (duration × 1.0),
+three 0.2-second audio packets, Balanced target two packets/0.4 s. First generated:
+Stable 0.4315 s, Fast 0.1840 s, Balanced 0.1821 s. Simulated start: 0.4317/0.1840/0.2962 s;
+LLM complete 0.3657/0.3651/0.3646 s. Per-packet synthesis respectively
+0.0616/0.0567/0.0561, 0.0613/0.0522/0.0527, 0.0596/0.0523/0.0540 s.
+Software starvation/duplicate/order errors zero; wait zero. No device opened.
+
+**Revised real-provider probes:** Kokoro warm-up excluded before timing; warm LLM load
+about 0.010–0.011 s; normal-rate simulated consumption. Balanced uses two packets/0.4 s
+for this probe (production CLI default is two/1.0 s). Samples:
+
+- Stable: LLM complete 4.1209 s; first safe segment about 4.170 s; first generated
+  5.0059 s; simulated start 5.0062 s. Three packets, 29.375 s audio; synthesis
+  0.8357/0.5850/0.6666 s. No software starvation, duplicate/order error or continuity wait.
+- Fast: first safe segment 1.4835 s, LLM complete 3.9806 s; first generated 2.3614 s,
+  simulated start 2.3615 s. Three packets, 22.2 s audio; synthesis 0.8779/0.8229/0.5259 s.
+  No software starvation, duplicate/order error or continuity wait.
+- Balanced: repeat captured after an earlier result was unavailable to the report;
+  first safe segment 1.8683 s, LLM complete 5.9312 s; first generated 3.5814 s, simulated
+  start 4.9425 s. Four packets, 33.6 s audio; first two buffered packets contain 20.25 s.
+  Synthesis 1.7128/1.3270/0.6221/0.2072 s, overall RTF 0.1152. No software starvation,
+  duplicate/order error or continuity wait. Four packets can result from a longer answer/
+  provider-size splitting despite asking for three sentences.
+
+The revised code explicitly reports physical audible latency and physical device
+underruns as **null** in silent probes. Any generic zero `device_underruns` or simulated
+`time_to_first_audio_seconds` is not evidence of physical success. Fast/Balanced generated
+before LLM completion on these samples; Stable intentionally waited. No listening rerun
+has confirmed that earlier static/echo/repetition is fixed. Keep Stable default and the
+follow-up PR draft until the documented manual matrix passes. Further substantial
+acoustic/sustained optimization remains Phase 12 work.

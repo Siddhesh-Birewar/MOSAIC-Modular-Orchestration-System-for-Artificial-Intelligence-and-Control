@@ -143,3 +143,21 @@ A standalone real-model test initially failed while the live backend held the co
 per-model lock. Existing-worker HTTP smoke passed; after graceful project-backend stop,
 the original isolated test passed and the same configured localhost backend was restarted.
 No lock was weakened. This separates test-environment ownership from a synthesis defect.
+
+
+## Current follow-up findings
+
+- **Verified test failure:** mutation matching intercepted a legitimate creator question.
+  Prioritize an exact recognized identity intent before applying mutation refusal.
+- **Verified fixture stall:** cancellation awaited a partial token that the new complete-
+  sentence release gate correctly withheld. Use a complete safe sentence in the fixture;
+  retain coverage of interruption after a real release. No privacy bypass to satisfy a test.
+- **Code-review corrections:** malformed personal JSON now returns safe 422; a final-only
+  fragment records first release time; speech character overflow fails explicitly instead
+  of silently dropping segments, and sequence values reject booleans.
+- **Unconfirmed acoustic cause:** old sentence-level stream reopening was a plausible
+  contributor, so one stream/lease, IDs and prebuffering replace it. No physical rerun
+  establishes that static, repetition or echo is solved. Keep Stable until acceptance.
+- **Benchmark lesson:** initial 20 ms packet consumption created software starvation even
+  where audio duration could cover synthesis. Repeat with normal-rate consumption and
+  separate worker warm-up, retaining initial figures instead of discarding failed trials.

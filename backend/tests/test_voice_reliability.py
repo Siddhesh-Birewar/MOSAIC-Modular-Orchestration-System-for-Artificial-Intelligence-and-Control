@@ -114,7 +114,7 @@ def test_response_language_repair_is_bounded_tool_free_and_one_persisted_turn(la
     model=LanguageModel()
     with TestClient(create_app(Settings(api_token='r'*40),model)) as client:
         response=client.post('/chat/stream',headers=AUTH,json={'message':'Explain AI','voice_mode':True,
-            'voice_tools':False,'voice_language':language})
+            'voice_tools':False,'voice_playback':'fast','voice_language':language})
         values=events(response)
         speech=[v for k,v in values if k=='speech_segment']
         assert speech and all(script_counts(v['text'])['unsupported']==0 for v in speech)
@@ -130,7 +130,7 @@ def test_failed_language_repair_uses_safe_notice_and_never_executes_returned_too
     model=LanguageModel(repair='یہ اب بھی غلط ہے۔')
     with TestClient(create_app(Settings(api_token='r'*40),model)) as client:
         executor=client.app.state.tool_executor.invoke=AsyncMock()
-        response=client.post('/chat/stream',headers=AUTH,json={'message':'समझाइए','voice_mode':True,'voice_tools':False,'voice_language':'hi'})
+        response=client.post('/chat/stream',headers=AUTH,json={'message':'समझाइए','voice_mode':True,'voice_tools':False,'voice_playback':'fast','voice_language':'hi'})
         spoken=' '.join(v['text'] for k,v in events(response) if k=='speech_segment')
         assert 'कृपया लिखित उत्तर देखें' in spoken and len(model.requests)==2
         executor.assert_not_awaited()
@@ -143,7 +143,7 @@ def test_language_setting_overrides_previous_urdu_history_and_valid_answer_still
         store=client.app.state.conversations
         store.append_turn(store.get(cid),'پچھلا سوال','پچھلا جواب')
         response=client.post('/chat/stream',headers=AUTH,json={'conversation_id':cid,'message':'Explain AI',
-            'voice_mode':True,'voice_tools':False,'voice_language':'en'})
+            'voice_mode':True,'voice_tools':False,'voice_playback':'fast','voice_language':'en'})
         sequence=events(response)
         assert next(i for i,(k,v) in enumerate(sequence) if k=='speech_segment') < next(i for i,(k,v) in enumerate(sequence) if k=='done')
         assert len(model.requests)==1
@@ -154,7 +154,7 @@ def test_repair_never_repeats_already_eligible_sentences():
     model=LanguageModel(first='This sentence is already safe. یہ غلط زبان ہے۔',repair='This is the remaining answer.')
     with TestClient(create_app(Settings(api_token='r'*40),model)) as client:
         response=client.post('/chat/stream',headers=AUTH,json={'message':'hello','voice_mode':True,
-            'voice_tools':False,'voice_language':'en'})
+            'voice_tools':False,'voice_playback':'fast','voice_language':'en'})
         speech=[v['text'] for k,v in events(response) if k=='speech_segment']
         assert speech==['This sentence is already safe.','This is the remaining answer.']
         assert 'already safe' not in model.requests[1][0][-1]['content']
@@ -189,7 +189,7 @@ def test_long_mixed_hindi_sentence_keeps_technical_chunks_without_rewrite():
     model=LanguageModel(first=answer)
     with TestClient(create_app(Settings(api_token='r'*40),model)) as client:
         response=client.post('/chat/stream',headers=AUTH,json={'message':'समझाइए','voice_mode':True,
-            'voice_tools':False,'voice_language':'hi'})
+            'voice_tools':False,'voice_playback':'fast','voice_language':'hi'})
         assert len(model.requests)==1 and 'voice_warning' not in response.text
         assert len([v for k,v in events(response) if k=='speech_segment'])>1
 

@@ -1,6 +1,6 @@
 """Terminal voice orchestration; imports audio hardware only after explicit activation."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 import json
 import re
@@ -19,6 +19,7 @@ from app.voice.audio import Audio, VoiceError, amplitude, decode_wav, encode_wav
 from app.voice.text import Segmenter, language_for
 from app.voice.language import language_issue
 from app.voice.diagnostics import CATEGORIES
+from app.voice.playback import PlaybackLease
 
 State = Literal["idle", "listening", "transcribing", "thinking", "speaking", "cancelling", "error"]
 
@@ -28,11 +29,19 @@ class VoiceEvent:
     kind: str
     state: State
     elapsed_seconds: float
+    segment_id: str | None = None
     amplitude: float | None = None
     playback_seconds: float | None = None
     # Timing is unavailable unless a future provider supplies actual alignment.
     phonemes: None = None
     visemes: None = None
+
+
+@dataclass(frozen=True)
+class PlaybackPacket:
+    segment_id: str
+    sequence: int
+    audio: Audio
 
 
 class AudioDevice:
@@ -116,35 +125,55 @@ class AudioDevice:
                     stream.close()
 
     def play(self, audio: Audio, emit: Callable[..., None]) -> None:
+        self.play_sequence([PlaybackPacket('single:1',1,audio)],emit)
+
+    def play_sequence(self, packets: Iterable[PlaybackPacket], emit: Callable[..., None]) -> None:
+        """One device stream for an ordered turn; never reopen it at sentence boundaries."""
+        lease = PlaybackLease()
+        lease.__enter__()
         stream = None
         started = ended = False
         submitted = 0.0
+        rate = None
         try:
-            stream = self._driver().RawOutputStream(samplerate=audio.rate, channels=1, dtype="int16")
-            stream.start()
-            started = True
-            emit("playback_started", playback_seconds=0)
-            block_bytes = int(audio.rate * 0.02) * 2
-            for offset in range(0, len(audio.pcm), block_bytes):
-                block = audio.pcm[offset:offset + block_bytes]
-                emit("playback_amplitude", amplitude=amplitude(block), playback_seconds=offset / (audio.rate * 2))
-                stream.write(block)
-                submitted = (offset + len(block))/(audio.rate*2)
-            stream.stop()
-            ended = True
-            emit("playback_ended", playback_seconds=audio.duration)
-        except (VoiceError, KeyboardInterrupt):
+            for packet in packets:
+                audio = packet.audio
+                if stream is None:
+                    rate = audio.rate
+                    stream = self._driver().RawOutputStream(samplerate=rate,channels=1,dtype='int16')
+                    stream.start()
+                    started = True
+                    emit('playback_started',playback_seconds=0)
+                if audio.rate != rate:
+                    raise VoiceError('Playback sample rate changed; select one provider and retry')
+                emit('segment_started',segment_id=packet.segment_id,playback_seconds=submitted)
+                block_bytes = int(rate*0.02)*2
+                for offset in range(0,len(audio.pcm),block_bytes):
+                    block = audio.pcm[offset:offset+block_bytes]
+                    emit('playback_amplitude',amplitude=amplitude(block),playback_seconds=submitted)
+                    if stream.write(block):
+                        emit('playback_underrun',playback_seconds=submitted)
+                    submitted += len(block)/(rate*2)
+                emit('segment_ended',segment_id=packet.segment_id,playback_seconds=submitted)
+            if stream is not None:
+                stream.stop()
+                ended = True
+                emit('playback_ended',playback_seconds=submitted)
+        except (VoiceError,KeyboardInterrupt):
             raise
         except Exception as exc:
-            raise VoiceError("Audio playback unavailable; check output device") from exc
+            raise VoiceError('Audio playback unavailable; check output device') from exc
         finally:
-            if stream is not None:
-                try:
-                    stream.abort()
-                finally:
-                    stream.close()
-                    if started and not ended:
-                        emit("playback_ended", playback_seconds=submitted)
+            try:
+                if stream is not None:
+                    try:
+                        stream.abort()
+                    finally:
+                        stream.close()
+                        if started and not ended:
+                            emit('playback_ended',playback_seconds=submitted)
+            finally:
+                lease.__exit__()
 
 
 def sentences(text: str) -> list[str]:
@@ -177,8 +206,13 @@ class VoiceSession:
         self.event_sink = event_sink or (lambda event: None)
         self.metrics: dict[str, Any] = {}
         self.transcript_preview = False
+        self.playback_mode = 'stable'
+        self.prebuffer_seconds = 1.0
+        self.prebuffer_segments = 2
 
     def emit(self, kind: str, **values) -> None:
+        if kind == 'playback_underrun':
+            self.metrics['device_underruns'] = self.metrics.get('device_underruns',0)+1
         if kind == "playback_amplitude" and self.cancelled.is_set():
             raise VoiceError("Voice playback cancelled")
         if kind == "playback_started" and hasattr(self,"eos"):
@@ -255,12 +289,17 @@ class VoiceSession:
     def _reply(self, text: str, detected: str | None) -> None:
         # Two bounded stages: LLM -> text segments -> synthesis -> ordered main-thread playback.
         self.cancelled.clear()
+        if self.playback_mode not in {'stable','fast','balanced'} or not 0 <= self.prebuffer_seconds <= 5 or not 1 <= self.prebuffer_segments <= 3:
+            raise VoiceError('Invalid playback mode or bounded prebuffer settings')
+        self.metrics.update(playback_mode=self.playback_mode,duplicate_segments=0,sequence_errors=0,
+                            device_underruns=0,buffer_starvations=0,continuity_wait_seconds=0.0)
         session = str(uuid4())
         segments = queue.Queue(maxsize=3)
         audios = queue.Queue(maxsize=2)
         failures = []
         end = object()
         expected = [1]
+        seen_segments = set()
         def put(target, value):
             while not self.cancelled.is_set():
                 try:
@@ -276,23 +315,31 @@ class VoiceSession:
                     pass
             return end
         def accept(data):
-            if data.get("sequence") != expected[0]:
-                raise VoiceError("Speech event ordering mismatch")
+            sequence = data.get('sequence')
+            identity = data.get('segment_id') or f'{session}:{sequence}'
+            if identity in seen_segments:
+                self.metrics['duplicate_segments'] += 1
+                raise VoiceError('Duplicate speech segment')
+            if type(sequence) is not int or sequence != expected[0]:
+                self.metrics['sequence_errors'] += 1
+                raise VoiceError('Speech event ordering mismatch')
+            seen_segments.add(identity)
             expected[0] += 1
             self.metrics.setdefault("first_safe_token_seconds",time.monotonic()-self.eos)
             if "first_segment_seconds" not in self.metrics:
                 self.metrics["first_segment_seconds"] = time.monotonic()-self.eos
-            put(segments, (data["text"],data.get("language")))
-        options = {"voice_mode":True, "voice_tools":self.tools, "voice_language":self.language, "reasoning":self.reasoning}
+            put(segments, (identity,sequence,data["text"],data.get("language")))
+        options = {"voice_mode":True, "voice_tools":self.tools, "voice_language":self.language, "reasoning":self.reasoning,"voice_playback":self.playback_mode}
         # Tool turns read approvals on the main thread and buffer only committed final speech.
         buffered = []
-        if self.tools:
+        sequential = self.tools or self.playback_mode == 'stable'
+        if sequential:
             self.cli.send_message(text, speech_sink=buffered.append, voice_options=options)
             if getattr(self.cli,"last_stream_failed",False):
                 raise VoiceError("Voice conversation failed; reply was not spoken")
         def produce():
             try:
-                if self.tools:
+                if sequential:
                     for data in buffered:
                         accept(data)
                 else:
@@ -312,7 +359,7 @@ class VoiceSession:
                     segment = get(segments)
                     if segment is end:
                         break
-                    segment, route = segment
+                    identity, sequence, segment, route = segment
                     started = time.monotonic()
                     response = self.cli.client.post(
                         f"{self.cli.backend_url}/voice/synthesize",
@@ -335,7 +382,9 @@ class VoiceSession:
                     if response.headers.get("x-tts-fallback") == "true":
                         self.cli.output("Voice fallback: macOS speech is active.")
                     self.metrics.setdefault("first_generated_audio_seconds",time.monotonic()-self.eos)
-                    put(audios, audio)
+                    latencies = self.metrics.setdefault('synthesis_latencies_seconds',[])
+                    latencies.append(time.monotonic()-started)
+                    put(audios, PlaybackPacket(identity,sequence,audio))
             except Exception:
                 if not self.cancelled.is_set():
                     category = self.metrics.get("synthesis_error_category","synthesis_failure")
@@ -347,18 +396,58 @@ class VoiceSession:
         self.pending_threads = threads
         for thread in threads:
             thread.start()
-        try:
+        def ordered_audio():
+            initial = []
+            finished = False
             while not self.cancelled.is_set():
-                audio = get(audios)
-                if audio is end:
+                packet = get(audios)
+                if packet is end:
+                    finished = True
                     break
-                self.change("speaking")
-                self.metrics.setdefault("first_audio_ready_seconds",time.monotonic()-self.eos)
-                self.emit("speech_start",playback_seconds=0)
+                initial.append(packet)
+                duration = sum(p.audio.duration for p in initial)
+                if (self.playback_mode != 'balanced' or
+                    (len(initial)>=self.prebuffer_segments and duration>=self.prebuffer_seconds) or len(initial)>=3):
+                    break
+            self.metrics['prebuffered_segments'] = len(initial)
+            self.metrics['prebuffered_audio_seconds'] = sum(p.audio.duration for p in initial)
+            played = set()
+            next_sequence = 1
+            for packet in initial:
+                if self.cancelled.is_set():return
+                if packet.sequence != next_sequence or packet.segment_id in played:
+                    raise VoiceError('Audio segment ordering mismatch')
+                played.add(packet.segment_id);next_sequence+=1
+                yield packet
+            while not finished and not self.cancelled.is_set():
+                wait_started = time.monotonic()
+                packet = get(audios)
+                waited = time.monotonic()-wait_started
+                if packet is end:break
+                if waited>0.02:
+                    self.metrics['buffer_starvations']+=1
+                    self.metrics['continuity_wait_seconds']+=waited
+                if packet.segment_id in played or packet.sequence != next_sequence:
+                    raise VoiceError('Audio segment ordering mismatch')
+                played.add(packet.segment_id);next_sequence+=1
+                yield packet
+            self.metrics['played_segments'] = len(played)
+        try:
+            packets = iter(ordered_audio())
+            first = next(packets,None)
+            if first is not None:
+                self.change('speaking')
+                self.metrics.setdefault('first_audio_ready_seconds',time.monotonic()-self.eos)
+                self.emit('speech_start',playback_seconds=0)
+                def ready_packets():
+                    yield first
+                    yield from packets
                 try:
-                    self.device.play(audio,self.emit)
-                finally:
-                    self.emit("speech_end")
+                    if hasattr(self.device,'play_sequence'):
+                        self.device.play_sequence(ready_packets(),self.emit)
+                    else:  # Compatible injected/test devices; real hardware uses one stream.
+                        for packet in ready_packets():self.device.play(packet.audio,self.emit)
+                finally:self.emit('speech_end')
             if failures:
                 raise VoiceError(failures[0])
         except BaseException:

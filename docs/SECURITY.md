@@ -40,3 +40,14 @@
 - Response-language recovery uses at most one bounded tools-disabled rewrite of unspoken text. It never invokes tools/approval decisions again or writes another conversation turn. Original text stays unchanged; rewrite fluency/factual equivalence is not guaranteed by alphabet checks. Unsupported scripts are denied in the neural provider and worker.
 - Neural diagnostics expose fixed categories/stages and numeric counters only, never provider exception text, request fields, audio or credentials. Deliberate cleanup reason is separate from observed exit codes. A signal alone cannot prove an OOM. Memory admission limits remain enabled; a rejected queued request cannot terminate another request's worker.
 - Authenticated UUID-scoped voice cancellation stops only matching provider operations. Mic capture remains half-duplex and explicitly activated. OS swap may contain traces; IPC/audio cleanup is not secure erasure. MLX allocation, RSS and system memory pressure measure different things.
+
+
+## Unreleased identity/disclosure defense in depth
+
+See [IDENTITY_SECURITY.md](IDENTITY_SECURITY.md) for the approved public profile, frozen
+identity, deterministic common-question handling, protected memory checks and shared
+context/output filtering. Chat credentials do not grant identity-edit authority. The
+existing owner bearer capability, default-deny roots, typed tools and fresh approvals
+remain the authorization boundary. This policy is heuristic for generated text, not a
+universal injection/privacy guarantee or a substitute for protecting unencrypted SQLite.
+[Playback modes](VOICE_PLAYBACK.md) cannot weaken tool safety or trigger automatic retries.

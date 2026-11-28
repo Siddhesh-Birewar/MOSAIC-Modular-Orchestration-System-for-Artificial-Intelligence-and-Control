@@ -104,3 +104,23 @@ orchestration, preserving approvals and avoiding the overlap path where static/r
 echo-like symptoms were reported. Their absence in a later tools-on run is correlation,
 not a confirmed root cause or permanent fix. Preview remains optional. Scope/performance
 limits move to Phase 12 explicitly; no permissions, memory limits or tests are waived.
+
+
+## Current follow-up: deterministic facts and conservative audio release
+
+**Decision made in this update:** centralize reviewed identity facts in a frozen dataclass
+and common identity questions in `identity_intent`/`identity_answer`. A model-only system
+prompt can hallucinate its name/provider; deterministic routing gives exact facts without
+reading private memories. Trade-off: finite paraphrase coverage. Style remains configurable,
+identity editing requires reviewed source configuration, and no new admin API is invented.
+
+Use `ApplicationPolicy.context`/`output` at shared boundaries rather than only a prompt.
+Known secret redaction and identity heuristics complement deterministic authentication/
+authorization; they cannot prove universal semantic or injection safety. A full multi-user
+permission/classification engine is deferred. Private remains the default classification.
+
+Reuse existing `Segmenter`, worker and queues. Add unique ordered packets, backpressure,
+a bounded Balanced prebuffer, one stream per turn and an output lease. Rejected alternative:
+reopening a stream per sentence. Large engine/callback/full-duplex refactoring would expand
+scope without acoustic evidence. Stable remains default; tools-on waits for orchestration
+in every mode. This trades startup latency for safe actions and conservative rollout.

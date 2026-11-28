@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
+    voice_playback: Literal["stable", "fast", "balanced"] = "stable"
     voice_mode: bool = False
     voice_tools: bool = True
     voice_language: Literal["auto", "en", "hi", "hinglish"] = "auto"

@@ -26,3 +26,13 @@
 - **Preserve actual cached precision:** BF16 in a repository label does not override F32 tensor metadata. Do not silently convert shared weights; report loaded dtypes and measured resource use.
 
 - **Whisper Small and tools-on at closeout:** the same 9.495 s Hindi clip favored Small for retained language/intent despite slower execution and phonetic errors. Low reasoning and completed-orchestration playback are recommended; overlap artifacts remain unconfirmed Phase 12 work, not permanently fixed. See VOICE_CLOSEOUT.md.
+
+
+## 2026-11-28 — post-release identity and playback follow-up
+
+Keep v0.6.0 immutable and use a separate feature branch/draft PR. Use frozen identity
+plus deterministic common answers instead of relying only on model instructions. Share
+context/output policy while retaining deterministic tool authorization. Keep style separate
+from identity. Reuse the persistent worker; add ordered bounded packets and one device
+stream instead of replacing the audio engine. Stable stays default until physical manual
+verification. See [learning decisions](learning/ARCHITECTURE_DECISIONS.md) for trade-offs.

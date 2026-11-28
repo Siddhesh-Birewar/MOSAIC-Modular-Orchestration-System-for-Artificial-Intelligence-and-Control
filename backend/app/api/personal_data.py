@@ -1,6 +1,7 @@
 """Authenticated local notes, learning records, and curated memories."""
 
 from datetime import date, datetime, timezone
+import json
 import re
 import sqlite3
 from typing import Literal
@@ -10,8 +11,23 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.tools import require_local_token
+from app.security.policy import protected_memory
 
-router = APIRouter(dependencies=[Depends(require_local_token)])
+
+async def validate_storage(request: Request) -> None:
+    if request.method in {'POST','PUT','PATCH'}:
+        try:
+            payload = await request.json()
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise HTTPException(status_code=422, detail='Invalid JSON input') from exc
+        text = str(payload)
+        if request.app.state.policy.contains_secret(text):
+            raise HTTPException(status_code=422,detail='Secret values cannot be saved as personal assistant data')
+        if request.url.path.startswith('/memories') and protected_memory(text):
+            raise HTTPException(status_code=422,detail='Protected identity is not editable through memories')
+
+
+router = APIRouter(dependencies=[Depends(require_local_token),Depends(validate_storage)])
 
 
 def now() -> str:

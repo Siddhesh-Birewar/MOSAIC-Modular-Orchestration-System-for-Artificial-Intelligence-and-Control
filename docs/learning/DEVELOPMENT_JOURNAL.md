@@ -129,3 +129,44 @@ sequence of edits inside a commit. No private conversation text is reproduced he
   compiled; whitespace, 175 local links, 42 code-symbol references, five 20-topic guides,
   source-version consistency and tracked credential/artifact checks passed. One existing
   Starlette/httpx deprecation warning remains. No frontend or Phase 7 code changed.
+
+
+## 2026-11-28 — unreleased playback and identity follow-up
+
+**Verified history:** PR #4 merged at `9c9971361f34f14238450d02cc4df47fcbf31a6f`;
+annotated v0.6.0 points there. The attachment explicitly permits a separate branch/PR
+when Phase 6 is already merged. Created `feature/voice-buffering-identity-guardrails`
+from that release, preserving Phase 5/7 and existing tags.
+
+**Current chronological implementation:** inspected instructions, existing phase/voice/
+learning docs and authentication, context, memory, tool and voice paths. Added frozen
+identity, conservative common-question matching and shared context/output/secret policy;
+kept style preferences subordinate. Integrated ordinary and streaming chat plus personal
+writes/transcription/synthesis. Added segment/turn IDs and a packet queue. Added modes and
+bounded prebuffering. Replaced per-sentence output streams with one stream/turn and a
+same-user lease. Retained existing worker, tool safety, language validation and cancellation.
+Added CLI controls, content-free counters and synthetic/real-provider silent probes.
+
+**Errors actually encountered:** two initial identity tests exposed the mutation detector
+mistaking “Who created MOSAIC?” for an edit. Recognized conservative intents now take
+priority over that mutation match. An older cancellation test waited for an incomplete
+raw token held by the new safe release buffer; interrupted only that test process and
+updated the fixture to emit a complete safe sentence. Malformed personal JSON gets safe
+422 handling; a final fragment now records the first-safe-release clock. No app was
+terminated during these experiments and no actual environment file changed.
+
+**Current verification:** 249 ordinary tests passed, one opt-in integration skipped;
+explicit cached-model integration passed separately (1 passed, 238 deselected). Compile
+and diff checks pass; one pre-existing Starlette/httpx warning. Silent local-model probes
+showed audio generated before LLM completion in Fast/Balanced on named samples; see
+[benchmark history](BENCHMARK_HISTORY.md), including earlier accelerated/cold trials.
+No personal input/audio, physical speaker or microphone used in these probes.
+
+**Pending:** owner listening/cancellation/language/tool/identity matrix. Observed earlier
+static/echo/repetition has no confirmed root cause. Do not claim a permanent fix, merge
+this follow-up, switch Balanced to default or create a new milestone tag without required
+acceptance. Future acoustic refactoring belongs to Phase 12 if these focused changes fail.
+
+**Published work in progress:** implementation commit `361310c152269f4d32adccd3686b9e3e3847cb24`
+was pushed to the named branch. [Draft PR #5](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/5)
+contains verification evidence and the outstanding manual checklist. No merge/tag created.

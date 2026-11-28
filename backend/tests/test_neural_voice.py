@@ -186,7 +186,7 @@ class Ollama:
 def test_voice_stream_contract_preserves_history_and_explicit_reasoning():
     ollama=Ollama()
     with TestClient(create_app(Settings(api_token='n'*40),ollama)) as client:
-        response=client.post('/chat/stream',headers=AUTH,json={'message':'hello','voice_mode':True,'voice_tools':False,'reasoning':'low'})
+        response=client.post('/chat/stream',headers=AUTH,json={'message':'hello','voice_mode':True,'voice_tools':False,'voice_playback':'fast','reasoning':'low'})
         assert response.status_code==200
         events=[(s.split('\n')[0],json.loads(s.split('data: ')[1])) for s in response.text.strip().split('\n\n')]
         speech=[value for name,value in events if name=='event: speech_segment']
@@ -282,7 +282,7 @@ def test_bounded_streaming_pipeline_orders_audio_and_cancels_playback():
             time.sleep(.001)
     device=Device()
     session=VoiceSession(CLI(),device)
-    session.tools=False
+    session.tools=False;session.playback_mode='fast'
     session.eos=time.monotonic()
     session._reply('hello','en')
     assert device.calls==10
@@ -290,7 +290,7 @@ def test_bounded_streaming_pipeline_orders_audio_and_cancels_playback():
         def play(self,audio,emit):raise KeyboardInterrupt()
     events=[]
     session=VoiceSession(CLI(),Interrupt(),event_sink=events.append)
-    session.tools=False;session.eos=time.monotonic()
+    session.tools=False;session.playback_mode='fast';session.eos=time.monotonic()
     with pytest.raises(KeyboardInterrupt):session._reply('hello','en')
     assert session.cancelled.is_set()
     assert any(event.kind=='cancellation' for event in events)

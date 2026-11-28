@@ -16,6 +16,7 @@ class Settings:
     context_limit: int = 20
     keep_alive: str = "5m"
     system_prompt: str = ""
+    personality_preferences: str = ""
     api_token: str = ""
     tts_provider: str = "macos"
     neural_python: str = "/opt/anaconda3/envs/mosaic-voice/bin/python"
@@ -90,6 +91,7 @@ class Settings:
             context_limit=context_limit,
             keep_alive=os.getenv("MOSAIC_KEEP_ALIVE", "5m"),
             system_prompt=os.getenv("MOSAIC_SYSTEM_PROMPT", ""),
+            personality_preferences=os.getenv("MOSAIC_PERSONALITY_PREFERENCES", ""),
             whisper_executable=os.getenv("MOSAIC_WHISPER_EXECUTABLE", ""),
             whisper_model=os.getenv("MOSAIC_WHISPER_MODEL", ""),
             api_token=os.getenv("MOSAIC_API_TOKEN", ""),

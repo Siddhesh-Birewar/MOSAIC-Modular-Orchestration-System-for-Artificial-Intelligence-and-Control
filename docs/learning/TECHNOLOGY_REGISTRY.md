@@ -68,3 +68,14 @@ hf_alpha serves Hindi/Hinglish. Tools-on is the stable playback recommendation, 
 permission override. Installed macOS **afconvert** was used for the owner's audio conversion;
 no FFmpeg installation was needed. The reported ~1.14 GB Anaconda archive/index cleanup
 did not remove the working neural environment. See [closeout](../VOICE_CLOSEOUT.md).
+
+
+## Current follow-up technologies (no installations)
+
+Frozen `dataclasses` hold identity/packets; `re` and Unicode normalization recognize bounded
+question patterns and common disclosure hazards. `queue.Queue` gives bounded producer/
+consumer backpressure; `uuid` gives turn/segment scope; `threading.Lock`, POSIX `fcntl.flock`
+and restrictive `os.open` flags provide playback ownership. Existing sounddevice blocking
+writes return an underflow boolean. Existing FastAPI, Ollama SSE, MLX Kokoro, SQLite and
+pytest are reused. No new package/model/license replacement. See `app.voice.playback`,
+`app.security.policy` and `scripts.voice` for actual use and Windows lease limitations.

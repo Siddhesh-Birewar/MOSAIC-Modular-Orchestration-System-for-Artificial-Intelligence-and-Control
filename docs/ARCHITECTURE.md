@@ -70,3 +70,15 @@ chat text remains stored once. Invalid recognition is rejected by the CLI before
 the transcription API reports its validation metadata for other clients. Optional terminal
 preview requires explicit activation and confirmation. VAD now separates capture completion
 from the last active-frame timestamp; playback metrics are set by device-stream events.
+
+
+## Unreleased shared identity and playback boundary
+
+`app.core.identity` owns frozen application facts; `app.security.policy.ApplicationPolicy`
+is shared by chat, saved-context retrieval, personal-data writes and voice ingress/egress.
+Common identity responses avoid probabilistic inference. Other streams buffer complete
+candidate sentences before policy release; existing `Segmenter` then prepares speech.
+`VoiceSession` preserves the persistent worker and bounded queues; `AudioDevice.play_sequence`
+keeps one output stream and `PlaybackLease` excludes a second MOSAIC owner. No new service
+or UI dependency. See [identity](IDENTITY_SECURITY.md) and [playback](VOICE_PLAYBACK.md)
+for data flow, security limits and manual acceptance; RAG/plugins remain future adapters.

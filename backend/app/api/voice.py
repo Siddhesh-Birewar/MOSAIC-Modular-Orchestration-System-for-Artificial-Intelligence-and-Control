@@ -116,6 +116,8 @@ async def transcribe(request: Request, response: Response, language: Literal["au
         started = time.monotonic()
         async with request.app.state.voice_lock:
             result = await _connected(request, request.app.state.stt.transcribe(bytes(data), language))
+        if request.app.state.policy.contains_secret(result.text):
+            raise HTTPException(status_code=422,detail='Secret transcript withheld')
         response.headers["Cache-Control"] = "no-store"
         issue = language_issue(result.text, language, result.language)
         return {"text": result.text, "language": result.language, "requested_language":language,
@@ -146,6 +148,8 @@ def _diagnostic_response(error: VoiceDiagnosticError) -> JSONResponse:
 @router.post("/synthesize")
 async def synthesize(body: SpeechRequest, request: Request):
     started = time.monotonic()
+    if request.app.state.policy.contains_secret(body.text):
+        raise HTTPException(status_code=422,detail='Secret speech input withheld')
     try:
         if body.provider is not None or request.app.state.settings.tts_provider == "kokoro":
             data = await _connected(request, request.app.state.voice_engine.synthesize(
