@@ -162,3 +162,13 @@ dependency consistency and git diff --check passed. Known configured-secret/toke
 sensitive-artifact scan passed across 112 tracked/prospective files; actual .env remains
 ignored. Documentation links, source symbols, all 20 guide subjects and no-overwrite demo
 were verified. Counts are observations, not a coverage percentage or manual acceptance.
+
+
+### Published Phase 7 draft evidence
+
+Implementation commit `683f5a51b694a4c21976e7d676658ec46bf5c518` (`feat: add local knowledge
+ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intelligence`.
+[Draft PR #6](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/6)
+is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
+PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
+reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.

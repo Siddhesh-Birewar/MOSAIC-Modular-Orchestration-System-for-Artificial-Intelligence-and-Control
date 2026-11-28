@@ -189,3 +189,13 @@ and why source references do not prove claim correctness. Show independent seman
 lists becoming RRF order. Demonstrate an injection requesting a tool action and the hard
 read-only boundary. Tell the honest story of an omitted model citation and the server's
 provided-context warning. Label synthetic benchmarks and pending physical verification.
+
+
+### Published Phase 7 draft evidence
+
+Implementation commit `683f5a51b694a4c21976e7d676658ec46bf5c518` (`feat: add local knowledge
+ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intelligence`.
+[Draft PR #6](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/6)
+is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
+PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
+reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.
