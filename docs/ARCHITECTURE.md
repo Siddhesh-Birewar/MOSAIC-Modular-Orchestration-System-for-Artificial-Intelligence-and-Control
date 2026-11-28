@@ -30,7 +30,7 @@ Configuration: `MOSAIC_DB_PATH` optionally selects the SQLite file; the default 
 
 The CLI at `scripts/chat.py` uses only the FastAPI API. It handles SSE incrementally and sends the token only in the authorization header when responding to approval requests. The Ollama adapter accumulates assistant content and structured tool calls across streamed chunks, merging partial calls with matching Ollama call indices or IDs; calls lacking either are retained as separate entries. Reasoning fields are excluded. Each assembled call still undergoes schema validation. If the model does not return Ollama's structured `tool_calls` field, MOSAIC does not infer or execute a tool from prose.
 
-Phase 4 closeout uses API/package version 0.4.0. Run a single backend worker. Conversation resets, deletes, and model updates share the inference lock; queued inference reloads current stored context and commits complete turns inside that lock. Transport/access logs are suppressed because URLs can contain private search terms; validation and integrity error responses omit submitted values and SQL details.
+Phase 4 closed at 0.4.0; Phase 6 API/package metadata is 0.6.0. Run a single backend worker. Conversation resets, deletes, and model updates share the inference lock; queued inference reloads current stored context and commits complete turns inside that lock. Transport/access logs are suppressed because URLs can contain private search terms; validation and integrity error responses omit submitted values and SQL details.
 
 ## Phase 6 neural voice (draft)
 

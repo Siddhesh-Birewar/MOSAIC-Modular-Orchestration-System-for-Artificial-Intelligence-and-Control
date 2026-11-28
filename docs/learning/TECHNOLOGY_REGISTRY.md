@@ -30,7 +30,7 @@ requirements, not proof of every installed version; see
 - **sounddevice >=0.5,<0.6 (optional voice extra):** PortAudio-backed microphone/output
   streams in [AudioDevice](../../scripts/voice.py). Needs OS permission/hardware; mocks do
   not test acoustic quality.
-- **Whisper.cpp + multilingual Base:** local STT executable/weights, configured paths only.
+- **Whisper.cpp + multilingual Small (current recommendation):** local STT executable/weights, configured paths only.
   [WhisperCpp](../../backend/app/voice/providers.py) uses fixed arguments and private
   temporary audio. Current implementation launches it per transcription.
 - **macOS say/afconvert:** installed native TTS/fallback in
@@ -55,3 +55,16 @@ forced-language metadata does not prove independently detected language or corre
 CPU/no-flash/greedy/prompt trials did not establish a reliable Hindi fix. No dependency/model
 replacement was made. [Benchmark history](BENCHMARK_HISTORY.md) records the exact evidence.
 The new script/diagnostic/recovery modules use only existing dependencies and stdlib.
+
+## 2026-11-28 accepted stack
+
+Whisper **Small multilingual** is the current recommendation and active configured file:
+487,601,967 bytes (about 465 MiB). Base 147,951,465 bytes (about 141 MiB) is retained only
+for optional historical comparisons and was not deleted. Benchmark tooling accepts
+`--whisper-model` and respects configured paths, so no runtime requires Base.
+
+GPT-OSS 20B stays primary, low reasoning is recommended, af_bella serves English and
+hf_alpha serves Hindi/Hinglish. Tools-on is the stable playback recommendation, not a
+permission override. Installed macOS **afconvert** was used for the owner's audio conversion;
+no FFmpeg installation was needed. The reported ~1.14 GB Anaconda archive/index cleanup
+did not remove the working neural environment. See [closeout](../VOICE_CLOSEOUT.md).

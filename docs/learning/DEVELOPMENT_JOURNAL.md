@@ -92,3 +92,40 @@ sequence of edits inside a commit. No private conversation text is reproduced he
   Compile/whitespace, 167 local links, 42 linked code symbols and five 20-topic phase-guide
   checks passed. Credential-pattern/tracked-artifact and private-path review passed;
   no credentials, personal transcripts, recordings, databases or models were added to Git.
+
+## 2026-11-28 — Phase 6 practical-use closeout
+
+- Owner confirmed practical English/Hindi/Hinglish voice, successful Small integration and
+  voice system tools. Accepted the current configuration with explicit Phase 12 optimization
+  deferrals. No new individual manual launch approval/rejection result is inferred.
+- Recorded the owner's same 9.495 s Hindi-clip comparison: Base 141 MiB, 0.905 s total /
+  0.638 s internal, wrong English/lost content; Small 465 MiB, 3.268 s / 3.124 s, Hindi and
+  intended question retained with phonetic errors. The private recording/text is not copied.
+- Selected existing Small, GPT-OSS 20B, Kokoro af_bella/hf_alpha, low reasoning and tools-on.
+  Verified ignored configuration references Small. Only local voice-tools changed from 0
+  to 1; the effective automatic voice override was already present. Credentials and other
+  preferences were preserved. Updated examples/benchmark defaults; no additional downloads.
+- Initial standalone neural checks encountered the live backend's duplicate-worker lock.
+  Verified real English/Hindi synthesis through that worker, then gracefully stopped only
+  the validated project localhost backend for the isolated test. It passed: 1 passed,
+  160 deselected. Restarted the backend with the same env file; health 200 and API 0.6.0.
+  No unrelated process was terminated and no model-lock check was bypassed.
+- Small loaded the existing local file and returned nonempty synthetic English recognition
+  in 0.616 s. This is a smoke test, not a rerun of the controlled Hindi recording.
+- Owner reported approximately 1.14 GB Anaconda package/index-cache cleanup and a functioning
+  mosaic-voice environment. Audio conversion used installed afconvert, avoiding FFmpeg
+  installation. This closeout performed no additional cache cleanup, environment removal
+  or model deletion. Base is optional and its exact removal command is documented only.
+- Updated API/package source metadata to 0.6.0, project/roadmap/release docs and learning
+  records. Full automated security/cancellation/approval/persistence regressions remain
+  required; owner-reported practical acceptance is distinct from simulated test evidence.
+- Static/repeated/echo-like overlap playback was absent in a later tools-on test; cause
+  unconfirmed. Kept this plus language/vocabulary/pronunciation, long answers, wrong-input
+  answers, sustained latency/memory and cancellation-UX work open for Phase 12.
+- Follow normal PR #4 merge and annotated v0.6.0 workflow; prepare only the Phase 7 branch.
+  Phase 5 frontend remains deferred. Git refs, rather than guessed hashes, identify release.
+- Final closeout verification: 160 deterministic tests passed (one optional integration
+  skipped); isolated cached-model integration 1 passed. Backend/scripts and neural worker
+  compiled; whitespace, 175 local links, 42 code-symbol references, five 20-topic guides,
+  source-version consistency and tracked credential/artifact checks passed. One existing
+  Starlette/httpx deprecation warning remains. No frontend or Phase 7 code changed.

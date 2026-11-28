@@ -6,6 +6,7 @@ import argparse
 from array import array
 import asyncio
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -54,7 +55,7 @@ async def benchmark(args):
             samples=array('h',data.pcm)
             resampled=array('h',(samples[min(int(i*data.rate/16000),len(samples)-1)] for i in range(int(len(samples)*16000/data.rate))))
             wav=encode_wav(resampled.tobytes())
-            stt=WhisperCpp('/opt/homebrew/bin/whisper-cli',str(Path.home()/'AI-Models/Whisper/ggml-base.bin'))
+            stt=WhisperCpp(args.whisper_executable,args.whisper_model)
             timings=[]
             for _ in range(2):
                 started=time.monotonic()
@@ -65,7 +66,7 @@ async def benchmark(args):
             # Known synthetic Hindi, not a user's microphone sample or an accuracy score.
             data=await worker.request({'text':'मुझे बताइए कि कृत्रिम बुद्धिमत्ता कैसे काम करती है।','voice':'hf_alpha','speed':1})
             wav=microphone_wav(data)
-            stt=WhisperCpp('/opt/homebrew/bin/whisper-cli',str(Path.home()/'AI-Models/Whisper/ggml-base.bin'))
+            stt=WhisperCpp(args.whisper_executable,args.whisper_model)
             result['synthetic_hindi_stt']=[]
             for language in ('hi','auto'):
                 started=time.monotonic()
@@ -112,10 +113,13 @@ async def benchmark(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python',default='/opt/anaconda3/envs/mosaic-voice/bin/python')
+    parser.add_argument('--whisper-model',default=os.path.expandvars(os.getenv('MOSAIC_WHISPER_MODEL',str(Path.home()/'AI-Models/Whisper/ggml-small.bin'))),
+                        help='Existing local multilingual model; defaults to configured model or Whisper Small')
+    parser.add_argument('--whisper-executable',default=os.getenv('MOSAIC_WHISPER_EXECUTABLE','/opt/homebrew/bin/whisper-cli'))
     parser.add_argument('--skip-stt',action='store_true')
     parser.add_argument('--cold-start',action='store_true',help='Skip pre-readiness warm-up to measure first language pipeline invocations')
     parser.add_argument('--llm',action='store_true',help='Run two synthetic gpt-oss:20b requests, one concurrent with TTS')
-    parser.add_argument('--language-check',action='store_true',help='Synthetic cached Kokoro Hindi -> existing Whisper Base; no mic or transcripts printed')
+    parser.add_argument('--language-check',action='store_true',help='Synthetic cached Kokoro Hindi -> configured local Whisper; no mic or transcripts printed')
     parser.add_argument('--stress-rounds',type=int,choices=range(1,5),default=0,
                         help='With --llm, run 1–4 English/Hindi/Hinglish synthesis cycles instead of six English requests')
     args=parser.parse_args()

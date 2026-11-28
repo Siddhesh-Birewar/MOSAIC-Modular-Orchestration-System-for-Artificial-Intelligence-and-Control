@@ -18,7 +18,7 @@
 - Phase 4's SQLite database contains personal conversations, notes, learning records, and curated memories. It defaults outside the repository, uses restrictive permissions where supported, and never stores API tokens. Backups must receive the same protection; stop the application or use SQLite's backup API for consistent copies. Database encryption at rest is not currently provided.
 - Conversation, chat, notes, learning, and memory endpoints require the configured bearer token. Memories are created only through explicit user-facing API requests; retrieval is bounded and labeled untrusted context. Conversation logs are not automatically promoted into memory.
 
-- Phase 4 closeout verified authentication, restart persistence, curated memory recall, learning integrity, and safe reset behavior. Transport/access URL logging is disabled and validation responses omit submitted input. SQLite integrity conflicts return a generic 409 response. The API/package release version is 0.4.0.
+- Phase 4 closeout verified authentication, restart persistence, curated memory recall, learning integrity, and safe reset behavior. Transport/access URL logging is disabled and validation responses omit submitted input. SQLite integrity conflicts return a generic 409 response. That Phase 4 milestone used 0.4.0; current Phase 6 metadata is 0.6.0.
 
 - Phase 6 speech endpoints require bearer authentication. Voice clients accept only loopback
   backend URLs. Audio requests are capped at 2 MB/30 seconds, mono 16 kHz 16-bit PCM; speech

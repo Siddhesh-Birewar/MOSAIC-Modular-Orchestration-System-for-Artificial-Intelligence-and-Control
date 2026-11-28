@@ -140,7 +140,7 @@ class MosaicCLI:
                     event_sink=lambda event: self.output(f"Voice: {event.state}") if event.kind == "state" else None,
                 )
                 self.voice_session.provider = os.getenv("MOSAIC_TTS_PROVIDER", "kokoro")
-                self.voice_session.reasoning = os.getenv("MOSAIC_VOICE_REASONING", "default")
+                self.voice_session.reasoning = os.getenv("MOSAIC_VOICE_REASONING", "low")
                 self.voice_session.tools = os.getenv("MOSAIC_VOICE_TOOLS", "1") == "1"
                 self.voice_session.transcript_preview = os.getenv("MOSAIC_TRANSCRIPT_PREVIEW","0") == "1"
             session = self.voice_session

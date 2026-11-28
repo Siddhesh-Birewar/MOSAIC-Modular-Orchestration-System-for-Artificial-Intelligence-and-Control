@@ -124,3 +124,22 @@ Three 20 ms voiced frames activate recording with bounded pre-roll; tests preser
 speech and a 1.2 s pause. Initial wait remains 10 s, total capture 30 s, trailing audio
 sent to STT 200 ms. Energy VAD still confuses sustained noise with speech. More silence
 tolerance increases endpoint latency; existing local overrides remain untouched.
+
+## Same-clip Small selection and overlap trade-off (2026-11-28)
+
+**Owner-reported controlled evidence:** Base on the 9.495 s Hindi recording was fast but
+returned English and lost part of the question. Small was slower but retained Hindi and
+intent, with phonetic spelling errors; practical English/Hindi/Hinglish integration worked.
+The accepted response is to select the existing Small file, not transliterate guessed
+Base output. Script gates/preview still cannot prove semantic accuracy.
+
+Intermittent static, repeated speech and echo-like output occurred during overlapping
+LLM generation/playback. Not observed in a subsequent tools-enabled test. The underlying
+cause is unconfirmed; tools-on is a current stable-mode recommendation, not a permanent
+repair. Phase 12 retains overlap, vocabulary/language/pronunciation, long-answer, incorrect-
+transcript answer, latency/sustained-pressure and cancellation-UX optimization.
+
+A standalone real-model test initially failed while the live backend held the correct
+per-model lock. Existing-worker HTTP smoke passed; after graceful project-backend stop,
+the original isolated test passed and the same configured localhost backend was restarted.
+No lock was weakened. This separates test-environment ownership from a synthesis defect.

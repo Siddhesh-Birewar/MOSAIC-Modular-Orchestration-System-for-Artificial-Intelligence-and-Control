@@ -44,9 +44,9 @@ Benchmark numbers are samples with conditions, not promises.
 - [Phase 3: safe tools](phases/PHASE_03_SAFE_TOOLS.md) — complete, v0.3.0, 20%.
 - [Phase 4: persistence](phases/PHASE_04_PERSISTENCE.md) — complete, v0.4.0, 30%.
 - Phase 5 dashboard/humanoid — deferred; no completion claimed.
-- [Phase 6: voice](phases/PHASE_06_VOICE.md) — active draft PR #4; manual acceptance pending.
+- [Phase 6: voice](phases/PHASE_06_VOICE.md) — complete for accepted practical use, v0.6.0 / 50%; see [closeout](../VOICE_CLOSEOUT.md).
 
-Latest completed cumulative milestone remains **30%**. Phase 7 has not started.
+Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phase 7 implementation has not started.
 
 ## Required phase coverage and review
 
@@ -66,4 +66,4 @@ it never authorizes a merge or changes phase completion by itself.
 The Phase 6 reliability follow-up adds measured failed Hindi-recognition trials, safe
 structured diagnostics, bounded response-only correction, VAD/metric explanations and
 new rebuilding exercises. The original intermittent worker stop remains unconfirmed;
-Hindi recognition accuracy and physical/sustained use still block acceptance.
+those were historical blockers before Small selection and the owner's practical-use acceptance. Remaining quality/overlap/physical/sustained optimization is Phase 12 work, with no permanent-fix claim.

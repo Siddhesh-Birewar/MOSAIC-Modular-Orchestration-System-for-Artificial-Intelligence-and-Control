@@ -76,7 +76,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             await app.state.neural.close()
             app.state.database.close()
 
-    app = FastAPI(title="MOSAIC API", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
     @app.exception_handler(sqlite3.IntegrityError)
     async def integrity_error(_request: Request, _exc: sqlite3.IntegrityError) -> JSONResponse:
         return JSONResponse(status_code=409, content={"detail": "Record conflicts with stored data"})

@@ -61,7 +61,8 @@
 - **Regression test / integration test:** a controlled check for known behavior / a check
   involving real components. Mocked sound output cannot establish audible quality.
 - **Commit / PR / annotated tag:** source snapshot / reviewable proposed merge / named
-  milestone with metadata. Draft PR #4 is not a release; v0.4.0 remains latest complete.
+  milestone with metadata. Phase 6 closes through PR #4 and annotated v0.6.0; a draft
+  branch alone was not a release. Phase 5 remains deferred.
 
 
 - **Selected versus detected language:** a forced decoder setting is an instruction;
@@ -82,3 +83,16 @@
   correction instead uses tools-disabled text and no new history write; it is not action replay.
 - **`setdefault` with None:** an existing key stays present even if its value is None;
   assigning on a null check fixes the first-audio metric without overwriting its first value.
+
+- **Fidelity versus speed:** a faster wrong transcript can be less useful than slower
+  input that retains intent. The controlled Base/Small example illustrates this trade-off.
+- **Wall versus internal processing time:** different timer boundaries; subtracting them
+  yields a difference, not a diagnosis of exactly where overhead occurred.
+- **MiB versus GB:** a MiB is 1,048,576 bytes. Report model storage units consistently;
+  the owner's ~1.14 GB cache figure remains approximate and is not model-file storage.
+- **Package cache versus environment:** downloaded archives/indexes are different from
+  installed packages/interpreters. Cache cleanup did not mean removing mosaic-voice.
+- **Correlation versus cause:** symptoms absent with tools-on do not prove why tools-off
+  overlap failed. Keep the observed workaround separate from a permanent-fix claim.
+- **Accepted scope versus defect-free product:** practical acceptance at v0.6.0 preserves
+  documented Phase 12 limits; security/permission gates remain mandatory.

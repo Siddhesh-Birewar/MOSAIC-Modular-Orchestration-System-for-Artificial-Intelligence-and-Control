@@ -16,7 +16,7 @@
 - **Application approval every time:** launches remain fixed to known application paths and cannot run until a short-lived, one-use, argument-bound user approval is consumed.
 - **Bounded in-memory audit:** audit events contain outcome metadata only and use a fixed-size ring; durable audit storage requires a later privacy and retention decision.
 
-- **Phase 5 deferred, Phase 6 next:** preserve phase numbering and frontend prototypes while completing backend voice first. Stable release remains 0.4.0 pending voice manual acceptance.
+- **Phase 5 deferred, Phase 6 accepted:** preserve phase numbering and frontend prototypes. Phase 6 closes at v0.6.0 after practical-use acceptance; Phase 7 branch preparation does not begin its implementation.
 - **Local speech adapters:** Whisper.cpp for existing approved multilingual weights; installed macOS voices provide an initial TTS adapter without speech model downloads. Kokoro/IndicF5 evaluation is in VOICE.md.
 - **Half-duplex voice and explicit activation:** capture never overlaps playback; `/voice on` explicitly enables repeated listening. Ctrl+C is the supported interruption path. All voice text passes through the existing authenticated conversation/tool pipeline and typed approval.
 
@@ -24,3 +24,5 @@
 - **Explicit speech safety modes:** default tools-on waits for final orchestration; explicit tools-off mode permits sentence streaming. Failed tools produce deterministic noncompletion speech, and raw thinking/tool JSON never enters playback.
 - **Reasoning controls from installed metadata:** validate low/medium/high against Ollama /api/show; default omits think. Avoid unreliable automatic reasoning/model switches.
 - **Preserve actual cached precision:** BF16 in a repository label does not override F32 tensor metadata. Do not silently convert shared weights; report loaded dtypes and measured resource use.
+
+- **Whisper Small and tools-on at closeout:** the same 9.495 s Hindi clip favored Small for retained language/intent despite slower execution and phonetic errors. Low reasoning and completed-orchestration playback are recommended; overlap artifacts remain unconfirmed Phase 12 work, not permanently fixed. See VOICE_CLOSEOUT.md.

@@ -147,7 +147,8 @@ The actual verification text/value is intentionally omitted from learning record
 
 `93c7807` → closeout `0f5f961` → [PR #3](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/3)
 merge `fd37903` → annotated v0.4.0. Package/API version 0.4.0, cumulative roadmap 30%.
-This remains the last completed milestone while Phase 6 acceptance is pending.
+This was the last completed milestone before Phase 6 acceptance; the later voice milestone
+is v0.6.0. Phase 5 remains deferred rather than being counted complete.
 
 ## 18. Remaining limitations
 

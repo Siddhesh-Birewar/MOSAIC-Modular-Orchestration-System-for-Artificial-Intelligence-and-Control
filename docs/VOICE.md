@@ -1,13 +1,38 @@
-# Phase 6 — Neural voice intelligence (draft)
+# Phase 6 — Voice intelligence (v0.6.0)
 
 For a beginner-friendly implementation walkthrough, source/function map, rebuilding
 exercises and evidence labels, see the [Phase 6 learning guide](learning/phases/PHASE_06_VOICE.md).
 The shared [benchmark history](learning/BENCHMARK_HISTORY.md) separates owner-reported
 component results from implementation measurements and pending audible/sustained checks.
 
-Phase 5 dashboard/humanoid remains deferred; no frontend files are changed. Continue on
-`feature/phase-6-voice-intelligence` / draft PR #4. Stable milestone remains v0.4.0 (30%).
-Do not merge, create v0.6.0, or begin Phase 7 before user acceptance.
+Phase 6 was accepted by the owner for practical English/Hindi/Hinglish and voice system-tool
+use on 2026-11-28, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid stays deferred;
+no frontend changes or Phase 7 implementation are included.
+
+## Current accepted configuration and closeout
+
+Recommend existing **Whisper Small multilingual**, GPT-OSS 20B, Kokoro af_bella/en and
+hf_alpha/hi/hinglish, **low reasoning** and **voice tools enabled**. Preview stays optional.
+The owner's same 9.495 s Hindi clip took Base 0.905 s total/0.638 s internal (wrong English,
+lost question content) versus Small 3.268 s/3.124 s (Hindi/intent preserved, phonetic errors).
+Base storage was 141 MiB, Small 465 MiB. These are owner-reported controlled samples, not
+newly rerun here or generalized accuracy guarantees.
+
+[VOICE_CLOSEOUT.md](VOICE_CLOSEOUT.md) is the current acceptance/evidence record. It contains
+all Phase 12 limitations, exact startup/configuration commands, the ~1.14 GB reported
+Anaconda cache cleanup, afconvert choice and optional Base-removal command. No model was
+deleted or downloaded during closeout. Individual new manual approval acceptance/rejection
+scenarios are not claimed; automated approval/security/cancellation regressions pass.
+
+Intermittent static/repeated/echo-like overlap playback was absent in a subsequent tools-on
+test; cause remains unconfirmed, not permanently resolved. Tools-on is the recommended
+stable mode. Language/vocabulary/pronunciation, long answers, transcript-driven answer
+errors, end-to-end latency/sustained pressure and clearer cancellation/error UX remain
+Phase 12 work. Acceptance covers practical current operation, not those optimizations.
+
+The following dated investigations preserve the development journey. References to Base
+failures or former acceptance blockers describe that earlier configuration; the current
+recommended model is Small. Benchmark clock definitions and safety policies still apply.
 
 ## Reliability and language investigation — 2026-11-26
 
@@ -122,8 +147,8 @@ but Hindi recognition quality and physical/sustained acceptance remain blockers.
 The existing `/opt/anaconda3/envs/mosaic-voice/bin/python` reports Python 3.12.16,
 mlx-audio 0.6.8, mlx 0.32.5 and misaki 0.9.4. The backend retains its separate existing
 virtual environment. No packages were reinstalled and no assets were downloaded for this
-upgrade. Whisper is `/opt/homebrew/bin/whisper-cli` with the existing multilingual Base at
-`~/AI-Models/Whisper/ggml-base.bin`.
+upgrade. Whisper is `/opt/homebrew/bin/whisper-cli` with the existing recommended multilingual Small at
+`~/AI-Models/Whisper/ggml-small.bin`. Earlier Base tests below remain historical evidence.
 
 Kokoro assets resolve from the local Hugging Face cache for
 `mlx-community/Kokoro-82M-bf16`, currently revision
@@ -246,9 +271,9 @@ MOSAIC_NEURAL_QUEUE_SIZE=3
 MOSAIC_NEURAL_MIN_AVAILABLE_MB=1024
 MOSAIC_TTS_FALLBACK=0
 MOSAIC_WHISPER_EXECUTABLE=/opt/homebrew/bin/whisper-cli
-MOSAIC_WHISPER_MODEL="${HOME}/AI-Models/Whisper/ggml-base.bin"
+MOSAIC_WHISPER_MODEL="${HOME}/AI-Models/Whisper/ggml-small.bin"
 MOSAIC_VOICE_LANGUAGE=auto
-MOSAIC_VOICE_REASONING=default
+MOSAIC_VOICE_REASONING=low
 MOSAIC_VOICE_TOOLS=1
 MOSAIC_TTS_SPEED=1
 MOSAIC_VAD_THRESHOLD=0.010
@@ -371,7 +396,7 @@ backend/.venv/bin/python scripts/benchmark_neural_voice.py --cold-start --skip-s
 ```
 
 The script uses the configured existing neural interpreter/cache, synthetic local speech,
-Whisper Base, and optional direct local GPT-OSS calls. It prints numeric metrics only,
+the configured Whisper model (Small by default), and optional direct local GPT-OSS calls. It prints numeric metrics only,
 including system before/after memory/swap, worker RSS and MLX allocation. It does not measure
 actual audio hardware. `scripts/benchmark_voice.py --tts-only` remains the native baseline;
 use the interactive voice metrics for the application pipeline. Do not interpret short
@@ -390,7 +415,7 @@ backend/.venv/bin/python -m pytest -c backend/pyproject.toml -q
 MOSAIC_TEST_NEURAL=1 backend/.venv/bin/python -m pytest -c backend/pyproject.toml -q -m integration
 ```
 
-## Manual acceptance checklist
+## Continuing verification checklist and evidence boundaries
 
 1. `/tts kokoro` then `/voice-status`: ready+warmed; repeated calls reuse a PID until idle.
 2. Test short English, Hindi, Hinglish and English technical terms in Hindi; report dropped
@@ -414,9 +439,9 @@ joined in 0.050 s and a subsequent chat completed successfully. This tests trans
 recovery, not physical microphone/speaker latency. UUID cancellation is remembered for 60
 seconds (bounded to 512 sessions) so a late synthesis request cannot escape an earlier cancel.
 
-No merge or v0.6.0 tag until these application-level checks are accepted by the user.
+The owner accepted the current practical configuration on 2026-11-28. This checklist is retained for continued regression/Phase 12 work; it is not a claim that each individual manual scenario was run. Approval boundaries remain mandatory and automated; physical/sustained optimization remains explicitly deferred.
 
-## Exact reliability retest sequence
+## Historical tools-off diagnostic sequence (not the stable playback recommendation)
 
 Keep the backend startup command above. In a second terminal from the repository root:
 
@@ -459,7 +484,7 @@ then retry `/tts kokoro` and a fresh harmless turn. Do not infer the cause from 
 
 Restore `/voice-tools on` for separate typed-approval/rejection checks. Test Ctrl+C during
 all stages, then a fresh turn with no stale audio. Disable preview with
-`/transcript-preview off`. Repeated/sustained and hardware checks still need owner acceptance.
+`/transcript-preview off`. Sustained/hardware optimization remains Phase 12 work; practical current operation was accepted. See the closeout guide for the tools-on recommended sequence.
 
 Optional silent existing-model experiments (no microphone/speaker or persistent chats):
 

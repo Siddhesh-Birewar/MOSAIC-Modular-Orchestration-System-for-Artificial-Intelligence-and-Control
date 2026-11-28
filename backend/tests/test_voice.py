@@ -93,7 +93,7 @@ def test_provider_failure_is_safe_and_next_request_recovers():
 
 
 def test_whisper_uses_fixed_arguments_and_removes_temporary_audio(monkeypatch, tmp_path):
-    executable, model = tmp_path / "whisper-cli", tmp_path / "ggml-base.bin"
+    executable, model = tmp_path / "whisper-cli", tmp_path / "ggml-test-multilingual.bin"
     executable.touch(); executable.chmod(0o700); model.touch()
     sources = []
     async def fake_run(*args, **kwargs):

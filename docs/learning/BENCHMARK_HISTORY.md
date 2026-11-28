@@ -164,3 +164,36 @@ a 1.2 s pause and low-amplitude speech, reject isolated spikes, cap initial wait
 capture 30 s. A successful playback-start event replaces the initial null metric. These
 are simulated-device correctness checks, not physical audible benchmarks. No physical
 playback-start value or sustained thermal result was measured in this update.
+
+## 2026-11-28 — Controlled Base/Small clip and practical acceptance
+
+**Owner-provided controlled benchmark, not rerun by the agent:** identical 9.495 s Hindi
+recording, Hindi explicitly selected. Raw personal recording/question is not retained.
+
+- Base: 141 MiB storage; 0.905 s total execution; 0.638 s internal processing. Incorrectly
+  returned English and lost part of the intended question.
+- Small: 465 MiB storage; 3.268 s total; 3.124 s internal. Preserved Hindi/intent despite
+  phonetic spelling errors. Successfully integrated with MOSAIC.
+
+Small took about 3.61 times the total time and 3.30 times the storage in this comparison.
+One recording cannot establish WER, accent coverage or universal model superiority.
+Wall time and internal processing have different boundaries; their difference alone
+cannot identify how much was initialization, file I/O or other overhead.
+
+**Owner-reported practical testing:** English, Hindi, Hinglish and voice system tools
+worked with the current configuration. Overlap static/repeated/echo-like symptoms were
+absent in a later tools-enabled run. Cause unconfirmed; no permanent-fix claim. No new
+individual manual approval-accept/reject result is implied. Quality, excessive length,
+transcript-driven wrong answers and sustained latency/memory remain Phase 12 work.
+
+**Fresh local smoke:** the existing Small file loaded and produced nonempty English
+transcription from disposable synthetic native speech in 0.616 s. Not the controlled Hindi
+clip. Existing-backend English/Hindi synthesis returned 24 kHz WAVs with one reused PID.
+The isolated cached-model integration passed after freeing the project's live-worker lock
+by a graceful backend stop; it was then restarted with the same env file, health 200 and
+API version 0.6.0. No microphone or physical speaker opened in these agent checks.
+
+**Owner-reported storage maintenance:** approximately 1.14 GB Anaconda downloaded archives/
+index cache removed, neural environment remained functional; macOS afconvert avoided an
+unnecessary FFmpeg installation. No new cleanup or model/environment deletion occurred
+here. Installed Small is 487,601,967 bytes; optional retained Base 147,951,465 bytes.

@@ -4,16 +4,16 @@ Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
-Development status: Phase 6 local voice intelligence in progress. Phase 5 dashboard/humanoid is deferred. Latest stable milestone: v0.4.0 (30%).
+Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 7 implementation has not started.
 
 ## Learn the codebase
 
 The [learning documentation](docs/learning/README.md) provides a study roadmap,
-evidence-backed guides to Phases 1–4 and active Phase 6, source/function references,
+evidence-backed guides to completed Phases 1–4 and 6, source/function references,
 commands, troubleshooting, benchmark history, rebuilding exercises and educational
 content ideas. Historical facts and reconstructed explanations are labeled separately.
 These records are maintained during every future development phase and verified at
-milestone closeout. They do not change pending acceptance or release status.
+milestone closeout. They distinguish historical experiments, user reports and current verification.
 
 ## Backend quick start
 
@@ -108,11 +108,13 @@ installed models, start the API and run `python scripts/benchmark_models.py` fro
 repository root. This makes ten model inferences by default and is not run automatically;
 use `--model qwen3:8b` to limit the run.
 
-## Neural voice CLI (Phase 6 draft)
+## Neural voice CLI (Phase 6 — v0.6.0)
 
 Phase 5 dashboard/humanoid remains deferred. The existing isolated `mosaic-voice` environment
 runs a persistent offline Kokoro worker; backend dependencies remain isolated. English uses
 af_bella; Hindi/Hinglish use hf_alpha. Installed macOS TTS remains explicitly selectable.
+Use existing Whisper Small multilingual (`ggml-small.bin`), GPT-OSS 20B, `/reasoning low`
+and `/voice-tools on`. Transcript preview stays optional. No new model download is required.
 Do not reinstall packages or download the already cached model unnecessarily. The cached
 repository name includes BF16 but its weight header is F32; status reports runtime dtypes.
 
@@ -130,7 +132,7 @@ Use `/tts kokoro` to warm the engine, `/voice-status`, `/voices`, `/mic [INDEX]`
 `/transcript-preview on|off` optionally displays recognized text locally and asks for
 confirmation; it is off by default and creates no additional persistent log. Hindi and
 Hinglish force Whisper's Hindi argument. Wrong/unsupported scripts stop before chat;
-the existing Base/runtime still failed synthetic Hindi quality checks. Explicit response
+Whisper Small multilingual is now recommended after the controlled Base/Small comparison. Explicit response
 language settings override old conversation preferences; one bounded tool-free correction
 may repair unspoken response text without repeating actions or adding history turns.
 Ctrl+C interrupts; the microphone closes during responses. Tools stay on by default and
@@ -146,6 +148,8 @@ start rather than staying null. See the voice guide for clock boundaries and ret
 
 Earlier short warm neural synthesis measured 0.130–0.171 s;
 concurrent synthesis measured 0.596–0.875 s. The earlier live HTTP probe reached generated audio in
-4.074 s, which misses the ideal three-second target even before playback. Actual audible
-latency and sustained concurrency require manual acceptance. No acoustic barge-in or
-phoneme/viseme alignment is claimed. The PR stays draft and stable release stays v0.4.0.
+4.074 s, which misses the ideal three-second target even before playback. The owner confirmed practical English/Hindi/Hinglish use and voice system tools. End-to-end
+latency, sustained pressure and overlap artifacts remain Phase 12 optimization work; tools-on
+is the stable playback recommendation. No acoustic barge-in or phoneme/viseme alignment is
+claimed. See [Phase 6 closeout](docs/VOICE_CLOSEOUT.md) for acceptance boundaries, controlled
+benchmarks, unresolved limitations and optional Base removal (no local model was deleted).

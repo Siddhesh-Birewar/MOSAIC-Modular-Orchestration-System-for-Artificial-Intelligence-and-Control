@@ -101,7 +101,7 @@ git ls-remote origin refs/heads/feature/phase-6-voice-intelligence
 These inspect work/history without resetting files. `git fetch origin` refreshes remote
 references without merging. Review tracked paths with `git ls-files`; ignored files can
 still be tracked if previously added. Follow [AGENTS.md](../../AGENTS.md) for commits,
-pushes, merges and tags. Phase 6 must remain draft until manual acceptance.
+pushes, merges and tags. That gate applied before the recorded 2026-11-28 practical-use acceptance; the same workflow still applies to future milestones.
 
 
 ## Voice reliability follow-up
@@ -129,3 +129,31 @@ This uses cached synthetic speech and existing Base, prints script counts withou
 contents, and runs 12 mixed TTS requests with partial short-LLM overlap. It does not open
 hardware, test full wall-time playback or establish accuracy. See [VOICE.md](../VOICE.md)
 for the exact manual sequence, metric clocks and safe diagnostic fields to report.
+
+## Current accepted configuration — v0.6.0
+
+From backend/ use the same startup command with `--env-file ../.env`. The reviewed local
+model setting is `MOSAIC_WHISPER_MODEL="${HOME}/AI-Models/Whisper/ggml-small.bin"`.
+Export trusted `.env` in the CLI terminal, then use `/tts kokoro`, `/reasoning low`,
+`/voice-tools on`, `/voice-status` and `/voice`. Restart an existing CLI to load changes.
+Preview remains optional. Tools-off commands above are diagnostic experiments, not the
+stable playback recommendation. Current model-selection options:
+
+```sh
+backend/.venv/bin/python scripts/benchmark_neural_voice.py --language-check --skip-stt --whisper-model "$HOME/AI-Models/Whisper/ggml-small.bin"
+```
+
+This generates synthetic samples; it does not replay the owner's private Hindi clip or
+measure physical playback. Run standalone neural integration after stopping your backend
+normally or after its worker idles; the per-model lock intentionally prevents duplication.
+Do not bypass that lock or terminate unrelated processes to get a test result.
+
+For a deliberately chosen disposable audio conversion, installed macOS tooling supports:
+
+```sh
+afconvert -f WAVE -d LEI16@16000 -c 1 input.aiff output.wav
+```
+
+This is a conversion example, not a command executed on private audio here. No FFmpeg
+install is necessary. The exact optional Base removal command is in
+[closeout](../VOICE_CLOSEOUT.md); it requires explicit owner approval and was not run.

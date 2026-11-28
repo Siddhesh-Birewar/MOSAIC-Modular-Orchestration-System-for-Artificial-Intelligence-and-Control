@@ -36,8 +36,8 @@ production permission checks to simplify an exercise. Keep exercises out of the 
 feature branch unless separately requested.
 
 The [product roadmap](../ROADMAP.md) remains authoritative for development scope.
-Phase 5 is deferred. Phase 6 implementation is present but awaits manual acceptance;
-studying it does not close it or start Phase 7.
+Phase 5 stays deferred. Phase 6 closes at v0.6.0 after practical-use acceptance; Phase 7
+implementation has not started. Studying a future phase does not authorize implementing it.
 
 
 Phase 6 reliability study checkpoint: trace one rejected transcript from

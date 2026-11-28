@@ -44,7 +44,7 @@ def test_transcript_language_script_checks(language,script,detected,issue):
 @pytest.mark.parametrize('language',['auto','en','hi'])
 def test_selected_language_reaches_real_whisper_argument_without_translation(monkeypatch,tmp_path,language):
     executable=tmp_path/'whisper-cli'; executable.touch(); executable.chmod(0o700)
-    model=tmp_path/'ggml-base.bin';model.touch()
+    model=tmp_path/'ggml-test-multilingual.bin';model.touch()
     async def run(*args,**kwargs):
         assert args[args.index('-l')+1]==language and '-tr' not in args
         Path(args[args.index('-of')+1]+'.json').write_text(json.dumps({

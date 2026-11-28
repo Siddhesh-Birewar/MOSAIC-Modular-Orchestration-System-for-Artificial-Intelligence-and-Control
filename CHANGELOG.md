@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — Phase 6 neural upgrade
+## v0.6.0 — Phase 6 Voice Intelligence (2026-11-28)
+- Closed practical-use acceptance after owner-reported English/Hindi/Hinglish and voice system-tool tests. Recommended existing Small multilingual, GPT-OSS 20B, Kokoro language voices, low reasoning and tools-on; preview remains optional.
+- Recorded the controlled 9.495 s Hindi comparison: Base 0.905 s total/0.638 s internal with lost intent/wrong English; Small 3.268 s/3.124 s with Hindi/intent retained and phonetic errors. No generalized accuracy guarantee.
+- Preserved overlap static/repetition/echo, imperfect recognition/pronunciation, long answers, transcript-driven answer errors, latency/sustained-memory and cancellation-UX limitations for Phase 12. Tools-on symptom absence is not proof of a permanent fix.
+- Recorded owner-reported ~1.14 GB Anaconda cache cleanup and afconvert use without FFmpeg installation. No model/environment/personal-file deletion; Base removal is optional and requires explicit approval.
+- Updated versions, current recommendations, benchmark model selection and all learning records. Security/approval mechanisms and deferred Phase 5 work remain intact.
+
+### Phase 6 implementation and verification history
 - Added content-free worker diagnostic categories/stages/exit and memory counters, healthy-worker preservation on rejected admission/queue timeout, bounded PCM accumulation and unused MLX cache release. The owner's intermittent worker failure remains unconfirmed.
 - Fixed Hinglish Whisper language forwarding, added transcript script/language validation and opt-in local preview/confirmation. Existing verified Base weights/runtime still fail synthetic Hindi script checks; no model/dependency replacement was made.
 - Enforced current voice response language independently of old history, blocked unsupported Kokoro scripts and added one bounded tool-free rewrite of unspoken mismatches without repeated tools/history. Added pause-tolerant VAD defaults/onset filtering and corrected first-audio/device-stream timing.

@@ -1,9 +1,14 @@
-# Phase 6 — Local neural voice intelligence (active)
+# Phase 6 — Local neural voice intelligence (v0.6.0)
 
-**Status:** implementation published on `feature/phase-6-voice-intelligence`, draft PR #4.
-Manual application acceptance pending; **no merge or v0.6.0**. Latest stable milestone
-remains v0.4.0 / 30%. Phase 5 dashboard/humanoid is deferred; Phase 7 has not started.
-This guide began 2026-11-26 and must be updated with subsequent work/acceptance evidence.
+**Status:** owner-accepted practical use, v0.6.0 / 50% roadmap milestone, closed through
+PR #4 using the normal milestone workflow. Phase 5 stays deferred; Phase 7 branch
+preparation does not start its implementation. [Closeout](../../VOICE_CLOSEOUT.md) records
+manual scope, controlled Small selection, cleanup and unresolved Phase 12 limitations.
+
+This guide began 2026-11-26 and was updated for closeout on 2026-11-28. Dated earlier
+Base failures, unknown worker causes and failed tunings are preserved as history, not
+silently rewritten as successful experiments. Small is recommended after the owner's
+same-clip comparison and practical integration tests. Imperfections remain documented.
 
 **Evidence:** `d8d3e46`, `ae5cf72`, `fd37407`, `a77185c`, current source/tests,
 [VOICE.md](../../VOICE.md), recorded silent experiments and owner-provided preliminary
@@ -31,10 +36,10 @@ clock boundaries. Understand that generated WAV availability is not audible soun
 
 ## 4. Technologies
 
-Whisper.cpp multilingual Base; optional sounddevice/PortAudio; existing macOS native TTS;
+Whisper.cpp multilingual Small (Base was the earlier tested model); optional sounddevice/PortAudio; existing macOS native TTS;
 isolated Python 3.12.16 with MLX Audio 0.6.8, MLX 0.32.5 and Misaki 0.9.4; cached Kokoro assets;
 existing FastAPI/HTTPX/Ollama/SQLite. English af_bella, Hindi/Hinglish hf_alpha.
-No cloud speech API, frontend package or new model download was introduced.
+No cloud speech API or frontend package was introduced. Closeout reused the owner-installed Small model without downloading additional assets.
 
 ## 5. Selection rationale
 
@@ -44,6 +49,8 @@ language pipelines; private pipes avoid an extra unauthenticated service. Explic
 fallback is visible rather than silently changing voice quality. Half-duplex is the
 reliable default, with typed tool approval unchanged.
 
+Closeout selection: the owner compared the same 9.495 s Hindi clip and chose existing Whisper Small for retained Hindi/intent over Base speed. Low reasoning and tools-on are recommended for practical playback; the absence of overlap symptoms in one later test does not establish their root cause.
+
 ## 6. Alternatives and trade-offs
 
 **Reconstructed:** in-process MLX simplifies IPC but couples Python/dependencies; per-call
@@ -52,6 +59,8 @@ boundary. Native TTS needs no neural assets but sounds different. Full-duplex re
 echo/feedback handling not implemented here. Automatic reasoning/model switches can be
 unreliable; explicit supported reasoning levels were selected. These are not claims that
 all alternatives were benchmarked.
+
+Base remains faster/smaller (141 MiB, 0.905 s total) but lost content in the controlled clip; Small costs 465 MiB and 3.268 s total while preserving intent with phonetic errors. No new decoder tuning, model download, dependency installation or major refactor was needed at closeout.
 
 ## 7. Architecture and flow
 
@@ -89,6 +98,8 @@ error record distinguish these facts from reconstructed explanations of internal
 The earlier learning-record addition changed no runtime behavior.
 
 Current verified sequence: trace CLI/API/Whisper language arguments; verify existing model hash/metadata; reproduce script failures; compare CPU/no-flash/greedy/neutral-prompt settings; adopt none without evidence; fix lifecycle/metric bugs; add gates, bounded correction and VAD tests; run two mixed synthesis batches and live response-language probes. No model/dependency replacement or frontend work occurred.
+
+On 2026-11-28, record the owner's practical-use confirmation and controlled Small comparison, verify the already installed/configured Small file, align only local voice-tools to enabled, update examples/benchmark selection and release versions, run the unchanged security/regression suite and real integration, then follow normal PR/merge/tag/branch preparation. An initial live-worker lock conflict was resolved by gracefully stopping/restarting only the project backend; no lock was bypassed.
 
 ## 10. Important source
 
@@ -138,6 +149,8 @@ Ctrl+C interrupts. `/mic` lists devices; `/tts macos` explicitly selects native 
 
 Use `/transcript-preview on` for an optional local recognized-text/language display and confirmation, off by default. Hindi/Hinglish both force `-l hi`; preview does not bypass invalid-script rejection. The exact capture overrides and mixed benchmark commands are in [command reference](../COMMAND_REFERENCE.md).
 
+Current recommended commands are `/tts kokoro`, `/reasoning low`, `/voice-tools on`, optional `/transcript-preview on`, and `/voice`. The [closeout guide](../../VOICE_CLOSEOUT.md) includes exact env-file startup, model paths and a conditional Base removal command. No deletion command was run.
+
 ## 13. Errors and solutions
 
 The cached snapshot lacked unrelated files; required local assets are validated without
@@ -167,6 +180,8 @@ in [benchmark history](../BENCHMARK_HISTORY.md). Concurrent <0.5 s TTS target wa
 ideal <3 s audible response and sustained acceptance remain unverified.
 
 Current silent repeats each generated 12 mixed segments / 68.3 s in one worker without failure. The final run had fully overlapping first-six TTS times 0.568–0.728 s / RTF 0.1081–0.1364, and English STT 0.330/0.229 s. Later TTS outlasted the short LLM request; this is not 68.3 s of sustained wall-time load. Forced-hi/auto recognition still failed script checks. Live response-layer hi/en/hinglish probes passed after fake Urdu history with no repair/tools. See [full results and failed trials](../BENCHMARK_HISTORY.md).
+
+Controlled owner-provided closeout sample: identical 9.495 s Hindi clip, Base total/internal 0.905/0.638 s versus Small 3.268/3.124 s. Base incorrectly returned English and lost intent; Small retained Hindi/intent with spelling errors. The agent's separate synthetic English Small smoke took 0.616 s; it is not a rerun of the private clip. [Benchmark history](../BENCHMARK_HISTORY.md) preserves both evidence types.
 
 ## 15. Security
 
@@ -199,26 +214,30 @@ physical sound or pronunciation; use the [manual checklist](../../VOICE.md).
 
 Current reliability suite: **160 passed, one optional integration skipped**, one existing warning. Separate real cached-model test: **1 passed**. New tests cover safe diagnostic categories, healthy-worker preservation, language forwarding, preview/rejection, history-language override, bounded repair/no action replay, VAD pauses/noise/caps and first-playback metrics. They do not establish physical audio quality.
 
+At closeout, manual English/Hindi/Hinglish and voice system-tool use were owner-confirmed. Individual new manual launch acceptance/rejection tests are not inferred. Automated authentication, file authorization, approval binding/expiry/replay/rejection, cancellation and persistence provide separate evidence. The complete regression remains 160 passing tests plus the separately passed real-model integration; both environments compile.
+
 ## 17. Git and milestones
 
-Branch `feature/phase-6-voice-intelligence`; earlier neural-upgrade evidence commit `a77185c`.
-[PR #4](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/4)
-is open/draft. Commits above are published work-in-progress, not a released phase. No
-v0.6.0 tag or merge before owner acceptance. Stable metadata remains 0.4.0. Future changes
-must follow the unchanged milestone gates plus learning-document verification.
+Implementation branch `feature/phase-6-voice-intelligence`; earlier evidence commits include
+`a77185c`, learning `5a0a74e` and reliability `2e8da79`. The owner accepted practical use
+on 2026-11-28; package/API metadata becomes 0.6.0. [PR #4](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/4)
+closes the milestone via normal merge and annotated v0.6.0. Create only the Phase 7 branch;
+no RAG code belongs in this closeout. Git refs are the authoritative merge/tag evidence.
 
-This follow-up continues from learning commit `5a0a74e` on the same branch/draft PR. Publication is work in progress; no merge, completion tag or roadmap increment is authorized by these tests alone.
+The reliability follow-up originally remained draft. Closeout additionally required the owner's later practical-use acceptance and the same automated/security gates; tests alone did not close it.
 
 ## 18. Limitations and outstanding acceptance
 
-Physical mic/playback/continuous use, multilingual listening quality, typed tool scenarios,
+At the earlier reliability stage, physical mic/playback/continuous use, listening quality and typed tool scenarios,
 interruption across actual devices, fallback/crash/idle recovery and sustained memory/heat
-need owner acceptance. Hindi truncation/phonemizer heuristics can still fail. Tools-on
+needed owner acceptance at that point. Hindi truncation/phonemizer heuristics can still fail. Tools-on
 waits longer by design; tool-free speech already played cannot be retracted on a later
 failure. No acoustic barge-in, full-duplex, wake word, echo cancellation or aligned mouth
 timings. The measured concurrent workload missed one latency goal and increased swap.
 
-The existing verified Base artifact/runtime produces Roman or unsupported-script Hindi even with forced hi. CPU/no-flash/greedy/neutral-prompt trials did not establish a fix. Recognition quality remains a manual acceptance blocker; safe rejection and typed input are the available paths. Two short synthesis batches do not diagnose the earlier worker stop. VAD hangover costs latency, and energy alone still admits sustained background noise.
+The existing verified Base artifact/runtime produces Roman or unsupported-script Hindi even with forced hi. CPU/no-flash/greedy/neutral-prompt trials did not establish a fix. This was an acceptance blocker before the owner selected Small and accepted practical use; safe rejection and preview remain protections, not guarantees of meaning. Two short synthesis batches do not diagnose the earlier worker stop. VAD hangover costs latency, and energy alone still admits sustained background noise.
+
+The owner accepted practical operation with explicit Phase 12 deferrals: intermittent static/repeated/echo-like overlap playback (not seen in a subsequent tools-on test; cause unconfirmed), imperfect auto-language/technical vocabulary, Hindi/Hinglish quality, excessively long answers, transcription-driven wrong/unsupported answers, end-to-end/sustained memory testing and clearer cancellation-versus-error UX. No issue is declared permanently fixed. Memory/permission/approval gates remain mandatory.
 
 ## 19. Rebuilding exercises
 
@@ -231,11 +250,16 @@ Do not download models, change production allowlists or open microphones automat
 
 Rebuild the null-metric bug with a dictionary and `setdefault`. Simulate a memory rejection separately from a process crash and a cancelled queued waiter; prove the active worker survives rejected admission. Feed Roman/unsupported-script Hindi to a gate and show no chat write occurs. Add one tool-free output correction and assert one tool execution and one original turn only.
 
+Recreate a controlled model comparison using a deliberately chosen disposable clip: hold audio/language constant, record wall and internal times plus fidelity, and do not publish private recordings. Explain why deleting Anaconda archives/indexes differs from deleting an environment and why optional Base removal cannot delete other models.
+
 ## 20. Educational content
 
 Teach persistent workers, backpressure, Hindi segmentation, safety-delayed speech or
 “first WAV is not first audible sound.” Show real numbers with methodology and missed
 targets. Explain BF16-name/F32-metadata as a reproducibility lesson. Use synthetic demos
-and label Phase 6 as pending acceptance; do not present it as a released voice assistant.
+and distinguish earlier pending experiments from the v0.6.0 practical-use milestone. Do not
+present remaining Phase 12 optimization as permanently resolved.
 
 New content ideas: selected language is not detected language; script validity is not meaning; failed experiments prevent unsafe tuning; why a signal does not prove OOM; natural pauses versus endpoint latency; and why correcting an answer must not execute an action twice.
+
+Explain why slower Small was selected, why tools-on is the stable recommendation without a root-cause claim, how approximately 1.14 GB cache cleanup preserved the neural environment, and why macOS afconvert avoided an unnecessary FFmpeg installation. Cite the evidence class and the remaining Phase 12 limits.

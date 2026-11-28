@@ -44,7 +44,7 @@ and inspectable; embeddings add models/indexes and belong to later scope. Curate
 requires an explicit API write rather than automatically promoting conversations.
 SQLite is unencrypted; a thread lock does not coordinate multiple backend processes.
 
-## Persistent isolated neural worker (recorded, active Phase 6)
+## Persistent isolated neural worker (recorded, Phase 6)
 
 [KokoroWorker](../../backend/app/voice/neural.py) keeps the existing MLX environment
 separate from backend dependencies. One child reuses model/pipelines over bounded private
@@ -52,14 +52,14 @@ JSONL pipes. A process per sentence repeats startup; an HTTP TTS service needs a
 authenticated boundary. Trade-offs: IPC validation, restart and cancellation complexity.
 The worker is an adapter within the monolith, not a separately deployed microservice.
 
-## Two explicit speech safety modes (recorded, active Phase 6)
+## Two explicit speech safety modes (recorded, Phase 6)
 
 [stream_chat](../../backend/app/api/intelligence.py) emits tool-free segments during
 generation only when tools are explicitly disabled. Tools-on waits for completed
 orchestration. This costs latency but prevents a provisional model preface from sounding
 like an executed action. Clients consume `speech_segment`, never raw token events.
 
-## Preserve measured reality (recorded, active Phase 6)
+## Preserve measured reality (recorded, Phase 6)
 
 The cached repository's BF16 name conflicts with its F32 tensor header. Preserve shared
 assets and report dtypes rather than silently converting. Explicit reasoning levels are
@@ -90,3 +90,17 @@ correction is validated before speech. No tool/approval retry, history rewrite o
 turn occurs; original chat text remains. Valid speech streams normally. A correction costs
 latency and cannot guarantee semantic equivalence; deterministic action notices are localized.
 VAD changes similarly trade pause tolerance for endpoint delay, with separate clocks.
+
+## Prefer Small fidelity and completed-orchestration playback (Phase 6 closeout)
+
+**Owner-provided experiment:** the same 9.495 s Hindi recording took Small 3.268 s total
+versus Base 0.905 s, but Small retained Hindi and the intended question. Base returned
+English and lost content. Small costs about 465 MiB instead of141 MiB; correctness on
+this clip mattered more than faster wrong input. This does not prove universal accuracy.
+Existing files are reused; the provider interface and fixed-argument boundary stay unchanged.
+
+Tools-on with low reasoning is recommended for practical operation. It waits for completed
+orchestration, preserving approvals and avoiding the overlap path where static/repetition/
+echo-like symptoms were reported. Their absence in a later tools-on run is correlation,
+not a confirmed root cause or permanent fix. Preview remains optional. Scope/performance
+limits move to Phase 12 explicitly; no permissions, memory limits or tests are waived.

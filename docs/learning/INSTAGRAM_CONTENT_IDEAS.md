@@ -45,8 +45,8 @@ recording. Do not show `.env`, personal chat history, recordings or audit record
 
 Before publication, reproduce the example, check the current symbol names and milestone
 status, show units/sample limits for every performance claim, and disclose reconstructed
-explanations. Phase 5 is deferred and Phase 6 is still under acceptance; neither is a
-completed showcase release.
+explanations. Phase 5 stays deferred. Phase 6 is accepted for practical use at v0.6.0,
+with documented Phase 12 limitations; avoid claiming perfect multilingual quality.
 
 
 Reliability follow-up ideas:
@@ -63,3 +63,16 @@ Reliability follow-up ideas:
   intentional cleanup; demonstrate safe structured diagnostics without raw exception text.
 - **Correcting an answer must not launch an app twice.** Show the no-tools recovery test
   and one persisted turn. Language fluency still needs human review.
+
+Phase 6 closeout ideas (use synthetic recreations, never the owner's private recording):
+
+- **0.905 seconds can still be the wrong answer.** Explain the same 9.495 s clip comparison,
+  lost intent versus slower Small recognition, and why latency alone cannot rank STT.
+- **Why I deliberately enabled tools for stable voice.** Draw completed-orchestration
+  playback and approvals; describe symptom absence without inventing an echo root cause.
+- **Clearing 1.14 GB without deleting the AI environment.** Separate Anaconda archives/
+  indexes, installed packages and model weights; do not recommend broad deletion commands.
+- **A Mac already has audio conversion.** Explain the afconvert choice without claiming
+  FFmpeg is generally unnecessary for every project.
+- **What closing a phase actually proves.** Show owner-reported acceptance, automated
+  approval/cancellation tests and the remaining Phase 12 backlog as three evidence categories.

@@ -5,12 +5,12 @@
 3. Safe tool execution — 20% (complete): validated tools, interactive CLI, deterministic filesystem boundary tests, and user-verified approval boundaries.
 4. Persistent memory, notes and learning — 30% (complete): local SQLite-backed user data.
 5. Desktop dashboard MVP — 40% (deferred; preserve prototypes): settings, permissions, plugins and chat UI.
-6. Natural voice assistant — 50% (active, manual verification pending): local multilingual speech recognition and synthesis.
+6. Natural voice assistant — 50% (complete, v0.6.0): user-accepted practical English/Hindi/Hinglish voice, Small multilingual STT and Kokoro; optimization limits remain documented.
 7. Knowledge base and RAG — 60%: local document ingestion, OCR and retrieval.
 8. Project intelligence — 70%: isolated development project context and GitHub integration.
 9. Plugin ecosystem — 80%: documented native and MCP extension interfaces.
 10. Personal integrations and automation — 88%: reminders, calendar, music and briefings.
 11. Advanced intelligence and optimization — 95%: model selection and resource tuning.
-12. Production readiness — 100%: packaging, reliability, security and release checks.
+12. Production readiness — 100%: packaging, reliability, security and release checks; deferred voice overlap artifacts, language/vocabulary/pronunciation quality, answer length, transcription-driven answer errors, end-to-end/sustained-memory measurement and cancellation/error UX.
 
-Backend-first strategy: Phase 5 dashboard/humanoid is deferred; original numbering is retained. Phase 6 is active. The last verified cumulative roadmap milestone remains Phase 4 (30%); deferral does not imply Phase 5 completion.
+Backend-first strategy: Phase 5 dashboard/humanoid remains deferred with its prototypes preserved. Phase 6 is accepted for practical use at the 50% roadmap milestone; this milestone number is not a claim that deferred Phase 5 is complete or an audited percentage of delivered features. Prepare Phase 7 branch only; no Phase 7 implementation is included. See VOICE_CLOSEOUT.md for evidence and Phase 12 limitations.

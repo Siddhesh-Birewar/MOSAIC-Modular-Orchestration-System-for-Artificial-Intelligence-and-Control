@@ -1,37 +1,57 @@
 # Project state
 
-## Current phase
-Phase 6 — Local Voice Intelligence is active on `feature/phase-6-voice-intelligence`.
-Phase 5 dashboard/humanoid is officially deferred; original numbering is retained.
-Phase 4 is complete at annotated `v0.4.0` / merge `fd37903`; the last verified cumulative
-roadmap milestone remains 30%. No Phase 5 work is removed or changed.
+## Current milestone
+Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
+release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
+existing work preserved. Phase 7 implementation has not started; prepare only
+`feature/phase-7-rag-knowledge-intelligence` after synchronized release main.
+The 50% milestone does not imply completion of deferred Phase 5.
+
+## Phase 6 closeout — 2026-11-28
+- Owner confirmed practical English, Hindi and Hinglish voice conversations, Small integration,
+  voice-based system tools and a working current configuration. This is user-reported
+  manual acceptance, not a claim that every scenario was individually tested.
+- Recommended existing stack: Whisper Small multilingual, GPT-OSS 20B, Kokoro af_bella/en
+  and hf_alpha/hi/hinglish, low reasoning and voice tools enabled. Preview remains optional.
+- Active ignored configuration references `ggml-small.bin`; only voice-tools was aligned to 1.
+  Credentials and unrelated configuration were preserved. Benchmark tooling now selects
+  the configured model or Small instead of requiring Base. No download/install/model deletion.
+- Owner's same 9.495 s Hindi clip: Base 141 MiB, total 0.905 s/internal 0.638 s, wrong English
+  and lost question content; Small 465 MiB, total 3.268 s/internal 3.124 s, preserved Hindi
+  and intent with phonetic spelling errors. This is one controlled clip, not a general accuracy score.
+- Current Small smoke loaded the local model and returned nonempty English text from
+  synthetic disposable audio in 0.616 s. Existing live Kokoro worker generated English/Hindi
+  24 kHz audio with the same PID. The separate neural integration passed at closeout: 1 passed, 160 deselected.
+- Full regression suite: 160 passed, one opt-in real-model test skipped by default; existing
+  Starlette/httpx warning. Automated auth, permissions, traversal, approval expiry/replay,
+  rejection, cancellation/recovery and persistent-memory tests remain passing. Individual
+  new manual voice approval-accept/reject scenarios are not claimed as owner-verified.
+- Initial standalone neural test encountered the running backend's per-model worker lock;
+  no unrelated process was killed. Live-worker smoke verified reuse; after graceful project-backend
+  stop, the isolated retry passed and the backend restarted healthy at API version 0.6.0.
+- Owner reported approximately 1.14 GB of Anaconda package/index cache removed while
+  mosaic-voice remained functional. afconvert was used instead of installing FFmpeg.
+  No further cleanup occurred here; Base removal remains a separate explicit owner choice.
+- API/package metadata is 0.6.0. Normal PR/merge/tag protections and learning-document
+  verification apply. [VOICE_CLOSEOUT.md](VOICE_CLOSEOUT.md) records acceptance boundaries,
+  commands, storage advice and the known Phase 12 backlog.
+
+## Phase 12 voice optimization backlog — unresolved, not permanent fixes
+- Static, repeated speech and echo-like artifacts occurred during overlapping generation/
+  playback. Absent in a later tools-enabled test; cause unconfirmed. Tools-on is recommended.
+- Auto-language detection and technical vocabulary remain imperfect; Hindi/Hinglish
+  pronunciation and recognition need optimization; answers may be excessively long.
+- Incorrect transcripts can cause incorrect/unsupported answers. Script checks do not verify meaning.
+- End-to-end latency and sustained memory pressure need more testing; memory limits stay enabled.
+- Cancellation needs clearer separation from unexpected errors in user-facing reporting.
+- Earlier intermittent worker stop remains unconfirmed. No full-duplex, acoustic barge-in,
+  echo cancellation or phoneme/viseme alignment is claimed.
 
 ## Learning documentation
-- Added [docs/learning](learning/README.md) on 2026-11-26: reconstructed Phase 1–4 guides and an active Phase 6 guide, each covering the 20 required learning topics with real source references, exercises and evidence labels.
-- Tagged project-state records and merged PRs support historical test counts/results; alternatives and within-commit build explanations are labeled reconstructed. Missing benchmarks remain explicitly unmeasured. Private verification content is omitted.
-- AGENTS.md now requires continuous learning-record updates and documentation verification during the existing milestone documentation step. All existing test/manual/security/merge/tag gates remain in force.
-- Documentation-update regression run: 116 passed, one optional real-model integration skipped, one existing Starlette/httpx warning. The earlier explicit real-model pass remains historical evidence, not a new run. Runtime behavior is unchanged; Phase 6 manual acceptance remains pending.
-
-## Phase 6 neural upgrade — application acceptance pending
-- Reliability follow-up: safe structured worker diagnostics now distinguish memory rejection, exit/signal, stage timeouts, invalid IPC, synthesis/audio failures, cancellation and resource limits. Rejected admission/queued timeout no longer unnecessarily destroys a healthy worker. Memory limits remain; unused MLX cache is released and PCM accumulation is bounded incrementally. The owner's earlier intermittent failure was not reproduced or assigned an unverified cause.
-- Hindi/Hinglish now propagate the intended Whisper Hindi argument. Optional local transcript preview/confirmation is off by default; unsupported/wrong-script recognition stops before chat. Verified Base model metadata/hash and tested forced/auto Hindi, CPU, no-flash, greedy and a neutral prompt: existing Base/runtime still produces Roman/unsupported-script Hindi. No larger model was downloaded; Hindi recognition quality remains an acceptance blocker.
-- Current response language overrides old conversation language; valid speech keeps streaming. One bounded tools-disabled rewrite repairs only the unspoken mismatched tail; actions/approvals and original conversation messages are not repeated. Unsupported scripts are denied before Kokoro. Language/script checks cannot establish semantic accuracy.
-- VAD defaults now follow the owner's 0.010 / 2.0 s trial, with sustained onset, bounded initial wait and trailing-silence trimming. Actual `.env` unchanged. Playback-start now populates the previously null first-audio metric; VAD endpoint, visible token, eligible speech, generated audio and device-stream clocks are documented separately.
-- Reliability suite: 160 deterministic tests passed; separate real cached-model integration passed. Synthetic 12-segment mixed-language batch generated 68.3 s audio without a worker stop, but ran for only seconds and does not establish sustained/physical acceptance. Full measurements and failed trials are in [learning benchmark history](learning/BENCHMARK_HISTORY.md).
-- Continued from clean synchronized preview commit d8d3e46 on the same branch/PR #4; baseline 78 tests passed.
-- Verified existing isolated Python 3.12.16 neural environment (mlx-audio 0.6.8, mlx 0.32.5, misaki 0.9.4), Whisper executable/Base files and cached Kokoro assets. No dependencies reinstalled or weights downloaded. Actual cached tensor header is F32 despite the repository BF16 label; runtime dtype reporting is included.
-- Implemented one offline persistent Kokoro worker, reused model/language pipelines, configurable warm-up, bounded private IPC/queues, process lock, timeout/cancellation/reaping, bounded restart attempts, idle/memory-aware release and explicit labeled macOS fallback.
-- Added speech normalization, response-aware English/Hindi/Hinglish routing and bounded Hindi segmentation. Two bounded client stages overlap synthesis/playback with tool-free LLM generation. Tool-enabled turns buffer until completed orchestration; denied/failed tools receive deterministic spoken noncompletion notices.
-- Added explicit language/provider/speed/reasoning/tool-mode CLI controls. The installed Ollama 0.40.16 advertises GPT-OSS low/medium/high; requests are validated before sending think. GPT-OSS remains the default; no heuristic automatic model/reasoning switch.
-- Extended content-free playback/state/cancellation events and recovery. Half-duplex capture and typed approvals are preserved. No frontend, humanoid, acoustic barge-in or fabricated alignment.
-- Automated suite: 116 passed, one real-model integration skipped by default (executed separately and passed), one existing Starlette/httpx deprecation warning. Compile/diff checks passed at the last run; rerun after final edits.
-- Real offline warm neural generation reused one PID: short requests 0.130–0.171 s; synthetic Whisper first/repeat 0.331/0.229 s. Worker initialization with warm-up 2.677 s.
-- Concurrent TTS 0.596–0.875 s (misses <0.5 s goal); RTF 0.127–0.186. GPT-OSS 22.45 tokens/s alone vs 14.54 with TTS in a short cache-biased experiment. System swap increased; MLX allocation is not total memory.
-- Real tool-free HTTP pipeline: first token 1.998 s, first segment 2.941 s, first generated audio 4.074 s, chat complete 4.323 s, total generation 4.945 s. Generated audio overlapped chat; audible latency remains unmeasured and the three-second goal is not established.
-- Warm-up-disabled experiment: init 0.587 s, first English 2.976 s, first Hindi 0.468 s, repeated English 0.143 s. See [VOICE.md](VOICE.md) for full methodology/limits and user-provided earlier component measurements context.
-- User reported high-quality standalone Bella and successful initial Hindi/Hinglish samples. Integrated microphone/playback/continuous/tool-safety, recovery, and sustained resource acceptance remain pending. No microphone capture or actual application launch was performed by automated checks.
-- Real HTTP injected cancellation recovered in 0.050 s with zero remaining voice threads; a subsequent chat completed. Physical playback/microphone interruption still needs manual acceptance.
-- Stable API/package metadata remains 0.4.0. Do not merge or tag v0.6.0 until user acceptance. Phase 5 remains deferred and Phase 7 is not started.
+All nine learning records plus Phase 1–4/6 guides are maintained in [learning](learning/README.md).
+Historical Base failures, failed tunings and earlier test/benchmark results remain labeled
+as history. The controlled Small selection, manual acceptance scope, cache cleanup and
+engineering trade-offs are recorded for the post-development learning course.
 
 ## Phase 4 implementation status
 - Added a standard-library SQLite database with transactional `user_version` migrations, foreign keys, a serialized connection, and restrictive file/directory permissions where supported.
