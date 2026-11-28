@@ -45,10 +45,10 @@ def test_database_location_is_configurable_and_default_is_outside_repository(mon
 def test_database_migration_is_repeatable_and_private(tmp_path):
     path = tmp_path / "private" / "mosaic.sqlite3"
     first = Database(path)
-    assert first.connection.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert first.connection.execute("PRAGMA user_version").fetchone()[0] == 2
     first.close()
     second = Database(path)
-    assert second.connection.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert second.connection.execute("PRAGMA user_version").fetchone()[0] == 2
     assert second.connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     second.close()
     if hasattr(path.stat(), "st_mode") and path.exists():

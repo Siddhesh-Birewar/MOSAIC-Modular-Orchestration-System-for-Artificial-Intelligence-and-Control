@@ -56,3 +56,11 @@ Then trace ordinary model text through `OutputBuffer`, `Segmenter`, bounded queu
 one output stream. Compare authentication, authorization and conversational ownership
 claims. Rebuild tests before experimenting with audio hardware. This is current follow-up
 work; the released roadmap remains 50%, with Phase 5 deferred and no Phase 7 implementation.
+
+## Phase 7 study route (implementation, acceptance pending)
+
+Read [the 20-topic Phase 7 guide](phases/PHASE_07_KNOWLEDGE.md). Follow one synthetic
+PDF page from child extraction to chunks, float32 vector, filtered FTS/cosine results,
+RRF, JSON evidence and server source metadata. Then prove that a document cannot invoke
+a tool and that changing collections excludes old context. Study mathematical cosine
+before interpreting model examples. Complete the owner checklist before any milestone.

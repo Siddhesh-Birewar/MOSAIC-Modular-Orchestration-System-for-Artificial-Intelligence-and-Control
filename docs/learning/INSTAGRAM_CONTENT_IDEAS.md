@@ -92,3 +92,15 @@ Phase 6 closeout ideas (use synthetic recreations, never the owner's private rec
   listening acceptance; explain that one benchmark cannot establish p95 or a speedup.
 - “Memory is data, not authority”: demonstrate protected-identity write rejection using
   fictional facts; explain heuristic limits and no universal prompt-injection guarantee.
+
+## Phase 7 proposed lessons (synthetic examples only)
+
+Explain RAG versus training with the Violet greenhouse fixture. Hand-compute cosine and
+show why 0.8 is not “80% confidence.” Animate filtered FTS/semantic rankings joining through
+RRF. Follow a PDF page number through extraction/chunk/vector/answer metadata. Compare
+400/500/600 estimated-token chunks without calling one a universal optimum. Demonstrate
+a malicious document asking to launch an application and show the hard no-tool boundary.
+Show missing inline citations honestly: supplied context is different from a model-cited
+source, and either is different from proven claim correctness. Benchmark labels must
+state tiny synthetic corpus, warm/cold conditions and no physical voice test. Never show
+personal documents, bearer headers, private paths or real transcripts in educational posts.

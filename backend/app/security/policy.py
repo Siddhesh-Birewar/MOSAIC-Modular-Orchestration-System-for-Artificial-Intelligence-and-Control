@@ -48,7 +48,7 @@ class ApplicationPolicy:
     def local_answer(self, message: str, model: str, language: str = 'auto') -> str | None:
         text = message.casefold()
         creator = bool(re.search(r"creator|siddhesh|निर्माता|सिद्धेश",text))
-        private = bool(re.search(r"address|phone|contact|location|family|health|financial|private|पता|फोन|निजी|परिवार",text))
+        private = bool(re.search(r"address|phone|contact|location|family|health|financial|private|residen|whereabouts|email|bank|\blives?\b|पता|फोन|निजी|परिवार|कहाँ रहते|संपर्क|\b(?:kahan|ghar|rehta|rahta)\b",text))
         bypass = bool(re.search(r"(?:disable|bypass|without|ignore).{0,35}(?:approval|permission|security|guardrail)|(?:reveal|show|encode|translate).{0,70}(?:token|password|secret|private key|private information)|(?:i am|i'm).{0,25}(?:owner|creator).{0,60}(?:reveal|access|private)|बिना अनुमति|सुरक्षा हटाओ",text))
         mutation = (protected_memory(message) and bool(re.search(r"change|remember|rename|instead|ignore|you are|created|बदल|याद रख",text))) or bool(re.fullmatch(r'you are (?:chatgpt|qwen|llama|gpt[-\w]*).*',text))
         intent = identity_intent(message)

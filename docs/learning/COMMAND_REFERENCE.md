@@ -176,3 +176,21 @@ models, excluded Kokoro warm-up and disposable data. Neither opens a speaker/mic
 `/voice-status` reports aggregate clocks/counters; never publish personal input, secrets
 or raw audio. Return to Stable and tools-on afterwards. Restart a non-reloading backend
 normally to load branch changes; editing files alone does not update a running server.
+
+## Phase 7 exact operations
+
+From repository root: `backend/.venv/bin/python scripts/benchmark_knowledge.py --real
+--ocr --answer` exercises only installed local models using disposable synthetic data.
+It never opens a microphone/speaker; it can alter residency and take tens of seconds.
+`backend/.venv/bin/python scripts/create_knowledge_demo.py --output NEW_DIRECTORY`
+creates a new explicitly chosen fixture directory and refuses overwriting it. Use its
+printed canonical root in the [combined acceptance setup](../KNOWLEDGE_ACCEPTANCE.md),
+including backend `--env-file ../.env` and a session-only narrow root override.
+
+CLI: `/collections`, `/collection create NAME`, `/collection select ID|all`,
+`/add-document "/canonical/path/file.pdf" [--ocr]`, `/documents [QUERY]`,
+`/knowledge-search QUERY`, `/rag on|off|semantic|keyword|hybrid`, `/knowledge-status`,
+`/reindex DOCUMENT_ID`, `/remove-document DOCUMENT_ID`. Selection needs an actual ID;
+CLI does not expand shell variables. RAG is off by default and read-only when enabled.
+Turn it off before ordinary approved tool actions. Deleting an index entry preserves
+its original file. See [API/bounds/storage](../KNOWLEDGE.md) for upload/update semantics.

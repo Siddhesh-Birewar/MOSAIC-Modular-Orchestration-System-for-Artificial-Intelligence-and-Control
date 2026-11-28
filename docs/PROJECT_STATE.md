@@ -3,8 +3,8 @@
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
-existing work preserved. Phase 7 implementation has not started; prepare only
-`feature/phase-7-rag-knowledge-intelligence` after synchronized release main.
+existing work preserved. Phase 7 implementation is on a stacked draft branch based on unmerged PR #5.
+Combined manual acceptance remains pending; neither PR may merge yet.
 The 50% milestone does not imply completion of deferred Phase 5.
 
 ## Phase 6 closeout — 2026-11-28
@@ -71,9 +71,9 @@ engineering trade-offs are recorded for the post-development learning course.
 
 ## Known limitations
 - SQLite has no application-level encryption at rest; protect the OS account and backups.
-- Migrations are currently at schema version 1; future schema changes need additional numbered migrations.
+- Migrations are now at schema version 2 for knowledge storage; future changes need numbered migrations.
 - Keyword memory retrieval is intentionally simple; semantic retrieval belongs to Phase 7.
-- There is no automatic memory extraction, vector database, UI, or cloud storage.
+- There is no automatic personal-memory extraction, external vector server, UI, or cloud storage. Phase 7 adds separate document vectors inside SQLite.
 - Use one backend worker; inference and conversation mutations use a process-local lock.
 - A memory change affects subsequent retrieval; it cannot retract information already sent to an in-flight model request.
 
@@ -118,3 +118,57 @@ contains the separate follow-up and manual verification checklist.
 
 References: [playback verification](VOICE_PLAYBACK.md), [identity threat model](IDENTITY_SECURITY.md),
 [follow-up learning guide](learning/phases/POST_PHASE_06_GUARDRAILS.md).
+
+
+## Phase 7 knowledge implementation — 2026-11-29, manual acceptance pending
+
+- Safely fast-forwarded the existing Phase 7 branch to PR #5 `e35fd4c`; PR #5 remains
+  draft/unmerged. Phase 7 will use a stacked draft PR against that follow-up branch.
+- Added explicit authenticated PDF/TXT/Markdown/DOCX ingestion, bounded child parsing,
+  page/heading provenance, hash duplicate detection, visible indexing states and optional
+  existing local GLM-OCR for blank PDF pages. No automatic filesystem scan/default grant.
+- Added 500/75 estimated-token chunking, verified Nomic/digest/prefix/dimension contracts,
+  persistent compatible embedding reuse, schema 2 transactional pages/chunks/vectors/FTS,
+  bounded exact cosine search, FTS5 and reciprocal-rank fusion with collection isolation,
+  duplicate reduction, optional neighbors and evidence/prompt budgets.
+- Added authenticated collection/document management, safe replacement/reindex/delete,
+  CLI knowledge commands and explicit read-only RAG in ordinary/SSE/voice paths. Old
+  history/memory is excluded from scoped RAG context; completed turns still persist once.
+- Identity answers bypass retrieval; all model-driven ingestion/actions are blocked for
+  RAG, in addition to existing ToolExecutor permissions and shared identity/disclosure guards.
+  Sources/pages are server supplied; invalid labels are removed. Missing inline model
+  citations get a visible provided-context warning, never invented successful attribution.
+- Existing libraries were absent; added pypdf/NumPy/PDFium only (about 45.9 MB installed).
+  Existing Nomic/GLM-OCR reused; no new model, frontend, actual env change or Phase 8 work.
+- Six-document/six-query real fixture ranked expected source first in all three modes.
+  Current samples and omitted-inline-citation/latency limitations are in the learning
+  benchmark record; no general accuracy or physical voice claim. Automated checks and
+  exact combined owner verification are recorded in KNOWLEDGE_ACCEPTANCE.md.
+- Existing unencrypted SQLite, single-owner bearer access and keyword-only curated memory
+  persist. Phase 7 is implemented for testing, not a completed 60% milestone. Latest
+  released milestone is still v0.6.0 / 50%, Phase 5 deferred; no v0.7.0 tag or merge.
+
+Details: [knowledge architecture/API](KNOWLEDGE.md), [combined acceptance](KNOWLEDGE_ACCEPTANCE.md),
+[Phase 7 learning guide](learning/phases/PHASE_07_KNOWLEDGE.md).
+
+
+### Phase 7 automated verification snapshot
+
+Complete suite: **316 passed, 2 opt-in real-model tests skipped**, one existing Starlette/
+httpx deprecation warning. Separately executed cached-neural integration passed (1 passed,
+305 deselected at that run); separate real scanned-PDF/OCR/index integration passed
+(1 passed, 64 deselected at that run). Backend/scripts compilation, neural-worker compile,
+dependency consistency and git diff --check passed. Known configured-secret/token-pattern/
+sensitive-artifact scan passed across 112 tracked/prospective files; actual .env remains
+ignored. Documentation links, source symbols, all 20 guide subjects and no-overwrite demo
+were verified. Counts are observations, not a coverage percentage or manual acceptance.
+
+
+### Published Phase 7 draft evidence
+
+Implementation commit `683f5a51b694a4c21976e7d676658ec46bf5c518` (`feat: add local knowledge
+ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intelligence`.
+[Draft PR #6](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/6)
+is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
+PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
+reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.

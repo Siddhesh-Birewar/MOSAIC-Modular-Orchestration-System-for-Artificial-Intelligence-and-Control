@@ -6,6 +6,11 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
+    rag: bool = False
+    rag_mode: Literal['semantic','keyword','hybrid'] = 'hybrid'
+    rag_top_k: int = Field(default=5,ge=1,le=20)
+    collection_ids: list[str] = Field(default_factory=list,max_length=20)
+    document_ids: list[str] = Field(default_factory=list,max_length=20)
     voice_playback: Literal["stable", "fast", "balanced"] = "stable"
     voice_mode: bool = False
     voice_tools: bool = True
@@ -21,6 +26,9 @@ class ChatResponse(BaseModel):
     model: str
     response: str
     metrics: dict[str, Any]
+    citations: list[dict[str,Any]] = Field(default_factory=list)
+    retrieved_sources: list[dict[str,Any]] = Field(default_factory=list)
+    rag: dict[str,Any] | None = None
 
 
 class ConversationCreate(BaseModel):

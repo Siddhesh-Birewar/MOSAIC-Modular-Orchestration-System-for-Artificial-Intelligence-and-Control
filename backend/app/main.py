@@ -12,6 +12,10 @@ from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
 from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
+from app.api.knowledge import router as knowledge_router
+from app.knowledge.models import LocalKnowledgeModels
+from app.knowledge.service import KnowledgeService
+from app.knowledge.types import KnowledgeError, Limits
 from app.voice.providers import MacOSTTS, WhisperCpp
 from app.voice.neural import KokoroWorker, VoiceEngine
 from app.core.config import Settings
@@ -54,6 +58,10 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         app.state.voice_engine = VoiceEngine(app.state.neural, config.tts_provider, config.tts_fallback)
         app.state.tts = app.state.voice_engine if config.tts_provider == "kokoro" else MacOSTTS()
         app.state.file_access = FileAccess(config.allowed_roots)
+        app.state.knowledge = KnowledgeService(app.state.database,
+            LocalKnowledgeModels(config.ollama_url,config.embedding_model),app.state.policy,app.state.inference_lock,
+            Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
+                   batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
         app.state.permission_manager = PermissionManager(
             app.state.file_access, config.allowed_applications,
             application_available=lambda name: installed_application_path(name) is not None,
@@ -65,6 +73,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             "file_access": app.state.file_access,
             "ollama": app.state.ollama,
             "allowed_applications": config.allowed_applications,
+            'knowledge':app.state.knowledge,
         }
         app.state.tool_executor = ToolExecutor(
             app.state.tool_registry,
@@ -79,6 +88,10 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.database.close()
 
     app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
+    @app.exception_handler(KnowledgeError)
+    async def knowledge_error(_request: Request,exc: KnowledgeError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status,content={'detail':exc.code,
+            **({'document_id':exc.document_id} if hasattr(exc,'document_id') else {})},headers={'Cache-Control':'no-store'})
     @app.exception_handler(sqlite3.IntegrityError)
     async def integrity_error(_request: Request, _exc: sqlite3.IntegrityError) -> JSONResponse:
         return JSONResponse(status_code=409, content={"detail": "Record conflicts with stored data"})
@@ -94,6 +107,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(tools_router)
     app.include_router(personal_data_router)
     app.include_router(voice_router)
+    app.include_router(knowledge_router)
     return app
 
 

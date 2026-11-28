@@ -123,6 +123,7 @@ class OllamaClient:
         messages: list[dict[str, Any]],
         keep_alive: str = "5m",
         tools: list[dict[str, Any]] | None = None,
+        context_window: int | None = None,
     ) -> tuple[str, dict[str, Any]]:
         body: dict[str, Any] = {
             "model": model,
@@ -132,6 +133,7 @@ class OllamaClient:
         }
         if tools:
             body["tools"] = tools
+        if context_window is not None:body['options']={'num_ctx':context_window}
         payload = await self._request("POST", "/api/chat", json=body)
         response = payload.get("message")
         content = response.get("content") if isinstance(response, dict) else None
@@ -146,6 +148,7 @@ class OllamaClient:
         keep_alive: str = "5m",
         tools: list[dict[str, Any]] | None = None,
         think: str | None = None,
+        context_window: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         started = time.monotonic()
         accumulated_tool_calls: list[dict[str, Any]] = []
@@ -161,6 +164,7 @@ class OllamaClient:
                 }
                 if think is not None:
                     body["think"] = think
+                if context_window is not None:body['options']={'num_ctx':context_window}
                 if tools:
                     body["tools"] = tools
                 async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:

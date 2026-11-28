@@ -35,6 +35,7 @@ class Tool(ABC, Generic[InputT, OutputT]):
     required_permissions: tuple[PermissionRequirement, ...]
     timeout_seconds: float = 5.0
     requires_approval: bool = False
+    expose_to_model: bool = True
 
     @abstractmethod
     async def execute(self, arguments: InputT, context: ToolContext) -> OutputT:

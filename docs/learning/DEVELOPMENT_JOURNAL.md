@@ -170,3 +170,71 @@ acceptance. Future acoustic refactoring belongs to Phase 12 if these focused cha
 **Published work in progress:** implementation commit `361310c152269f4d32adccd3686b9e3e3847cb24`
 was pushed to the named branch. [Draft PR #5](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/5)
 contains verification evidence and the outstanding manual checklist. No merge/tag created.
+
+## 2026-11-29 — Phase 7 RAG implementation
+
+**Verified starting state:** main/tag v0.6.0 at `9c99713`; PR #5 draft/unmerged at
+`e35fd4c`. One worktree, no unrelated changes. Owner explicitly deferred PR #5 manual
+checks until Phase 7. Fast-forwarded `feature/phase-7-rag-knowledge-intelligence` to PR #5
+without merging/rebasing/force-pushing; Phase 5 branch and tags preserved.
+
+**Actual sequence:** inspected instructions/project/voice/identity/learning architecture,
+local FTS5, library inventory and model tags/show. No document/vector libraries existed
+in backend; installed pypdf 6.21.4, NumPy 2.5.5 and PDFium 5.15.2 (about 45.9 MB).
+Verified Nomic embedding capability/digest/768 dimensions and GLM vision capability.
+Added extraction child, bounds/ZIP/XML validation, chunking, model contract/cache, schema 2,
+transactional publication and FTS, bounded cosine/RRF, collections/documents/routes,
+hidden explicit ToolExecutor ingestion, read-only scoped RAG, citations and CLI commands.
+Added synthetic fixtures, deterministic tests, benchmark and manual-demo/checklist scripts.
+
+**Actual failures/fixes:** old migration test expected schema 1; updated to 2. Chunk test
+expected a trailing-space match; normalize only that assertion, retain original words.
+Overlap at paragraph granularity could be zero; choose complete trailing sentences under
+budget. Route introspection in the first benchmark aborted its answer phase; replaced
+with explicitly labeled direct ASGI timing. 50 ms job sleep was a latency floor; timed
+wait now wakes on completion. Real GPT-OSS initially omitted labels despite correct fixture
+content; stronger instruction plus explicit provided-context metadata/warning distinguishes
+missing references. A later warm sample used one valid inline reference. No universal fix claim.
+
+**Current real evidence:** six synthetic docs/six queries rank expected source first in
+semantic/keyword/hybrid samples; Nomic returns normalized 768-dimensional vectors; GLM-OCR
+finds synthetic expected words. A warm direct-answer sample first released at 1.731 s,
+but that run overlapped regression/neural validation; not a controlled latency comparison.
+Earlier 15.0/18.5 s answer samples and absent citations remain in benchmark history.
+No mic/speaker, personal documents or retained binary originals were used. Current tests,
+compilation, dependency consistency and security/doc verification accompany the draft PR.
+
+**Still pending:** combined owner PDF/restart/voice/mode/static/echo/identity/privacy/tool
+matrix. Neither PR #5 nor Phase 7 may merge or tag before confirmation. Current release
+stays v0.6.0 / 50%; Phase 5 deferred, Phase 8 absent. Retarget the stacked PR after safe
+reconciliation with main only once PR #5 is verified and merged.
+
+
+A separate explicit real scanned-PDF integration passed (1 passed, 64 deselected at
+that run). It tested full optional-OCR ingestion through Nomic/persistence and page-one
+retrieval, beyond the benchmark's direct OCR call. Final review added a 90 s retrieval
+budget, exact two-neighbor cap, truthful BM25 score units, residential-query refusal,
+strict numeric-vector elements and UTF-8-only DOCX XML to close an encoding bypass of
+DTD detection. These strengthen existing boundaries; no perfect sandbox/privacy claim.
+
+
+### Phase 7 automated verification snapshot
+
+Complete suite: **316 passed, 2 opt-in real-model tests skipped**, one existing Starlette/
+httpx deprecation warning. Separately executed cached-neural integration passed (1 passed,
+305 deselected at that run); separate real scanned-PDF/OCR/index integration passed
+(1 passed, 64 deselected at that run). Backend/scripts compilation, neural-worker compile,
+dependency consistency and git diff --check passed. Known configured-secret/token-pattern/
+sensitive-artifact scan passed across 112 tracked/prospective files; actual .env remains
+ignored. Documentation links, source symbols, all 20 guide subjects and no-overwrite demo
+were verified. Counts are observations, not a coverage percentage or manual acceptance.
+
+
+### Published Phase 7 draft evidence
+
+Implementation commit `683f5a51b694a4c21976e7d676658ec46bf5c518` (`feat: add local knowledge
+ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intelligence`.
+[Draft PR #6](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/6)
+is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
+PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
+reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.

@@ -124,3 +124,25 @@ a bounded Balanced prebuffer, one stream per turn and an output lease. Rejected 
 reopening a stream per sentence. Large engine/callback/full-duplex refactoring would expand
 scope without acoustic evidence. Stable remains default; tools-on waits for orchestration
 in every mode. This trades startup latency for safe actions and conservative rollout.
+
+## Phase 7 decisions made during this implementation
+
+Use existing SQLite plus NumPy batches instead of a vector server or SQLite native
+extension. Exact cosine is O(Nd) with a 128-vector batch/candidate heap and hard 50k-row
+cap; simplicity matters for a personal KB, while cap-scale performance remains unmeasured.
+Use FTS5 plus RRF (k=60) rather than adding unlike score units. No reranker needed by the
+six-query sanity fixture; that is not evidence against all future reranking needs.
+
+Keep extracted pages alongside chunks for reindex/traceability, but never copy original
+binary files/paths. A model key includes digest, dimension and prefixes; changing it
+requires reindex. Atomic publication and cascading FTS/cache cleanup preserve consistency.
+Parser children allow timeout/RSS/CPU enforcement and avoid PDFium cross-thread calls.
+Use pypdf first; explicitly opt into existing local OCR only for blank pages (max five).
+
+Choose 500 estimated tokens/75 overlap as a starting point after synthetic 400/500/600
+chunk trials, not an accuracy optimum. Use a fresh scoped RAG prompt, excluding automatic
+memory/old collection replies, with evidence and 6000-input/8192-context bounds. Deterministic
+identity still bypasses retrieval. RAG cannot execute tools; explicit path ingestion is a
+hidden registered capability through the existing executor. Backend source metadata is
+independent of model citation compliance; provided context is labeled separately from
+model references. No heuristic alone grants permissions or proves semantic entailment.

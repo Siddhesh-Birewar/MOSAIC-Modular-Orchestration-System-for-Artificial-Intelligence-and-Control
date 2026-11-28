@@ -148,6 +148,23 @@ class FileAccess:
         finally:
             os.close(fd)
 
+    def read_bytes(self, path: str, max_bytes: int) -> bytes:
+        """Explicit knowledge ingestion only; retain the same descriptor authorization."""
+        fd, _ = self._open(path)
+        try:
+            info=os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size>max_bytes:
+                raise ValueError('Only bounded regular documents can be read')
+            result=bytearray()
+            while len(result)<=max_bytes:
+                block=os.read(fd,min(64000,max_bytes+1-len(result)))
+                if not block:break
+                result.extend(block)
+            if len(result)>max_bytes:raise ValueError('Document grew beyond its limit')
+            return bytes(result)
+        finally:
+            os.close(fd)
+
     def metadata(self, path: str) -> dict:
         fd, _ = self._open(path)
         try:
