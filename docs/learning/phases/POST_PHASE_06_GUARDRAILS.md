@@ -139,9 +139,11 @@ passes separately. Manual listening remains necessary; test counts are not cover
 ## 17. Git and milestones
 
 Historical release: PR #4 merged, v0.6.0 at `9c9971361f34f14238450d02cc4df47fcbf31a6f`.
-Current follow-up uses a separate feature branch/draft PR; its actual commits/PR are
-visible in Git/GitHub after push, not invented here. Never rewrite the tag or claim a
-new milestone. Keep draft/unmerged until manual acceptance; roadmap remains 50%.
+Implementation commit: `361310c152269f4d32adccd3686b9e3e3847cb24`, conventional message
+`feat: add safe voice buffering and protected identity`, on the separate follow-up branch.
+[Draft PR #5](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/5)
+records tests, measurements and pending manual acceptance. Never rewrite the tag or claim
+a new milestone. Keep draft/unmerged until manual acceptance; roadmap remains 50%.
 
 ## 18. Limitations
 

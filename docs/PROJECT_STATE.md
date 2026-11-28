@@ -92,6 +92,8 @@ After Phase 6 was released, work continues separately on
 `feature/voice-buffering-identity-guardrails`. Released milestone remains v0.6.0 / 50%;
 Phase 7 implementation has not started and the deferred Phase 5 branch is preserved.
 No existing release tag is rewritten and this follow-up is not approved for merge yet.
+Implementation commit `361310c`; [draft PR #5](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/5)
+contains the separate follow-up and manual verification checklist.
 
 - Stable default; optional Fast first-sentence and Balanced bounded prebuffer modes.
   Tools-on always waits for completed orchestration. One output stream per turn, local

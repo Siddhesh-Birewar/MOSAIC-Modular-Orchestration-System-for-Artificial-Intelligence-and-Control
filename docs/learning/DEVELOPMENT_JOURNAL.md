@@ -166,3 +166,7 @@ No personal input/audio, physical speaker or microphone used in these probes.
 static/echo/repetition has no confirmed root cause. Do not claim a permanent fix, merge
 this follow-up, switch Balanced to default or create a new milestone tag without required
 acceptance. Future acoustic refactoring belongs to Phase 12 if these focused changes fail.
+
+**Published work in progress:** implementation commit `361310c152269f4d32adccd3686b9e3e3847cb24`
+was pushed to the named branch. [Draft PR #5](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/5)
+contains verification evidence and the outstanding manual checklist. No merge/tag created.
