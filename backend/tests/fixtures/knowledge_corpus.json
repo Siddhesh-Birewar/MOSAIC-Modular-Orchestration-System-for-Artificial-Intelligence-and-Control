@@ -1,0 +1,19 @@
+{
+  "provenance": "Entirely synthetic study corpus; no personal records.",
+  "documents": [
+    {"filename":"violet.md","text":"# Violet greenhouse\n\nThe Violet irrigation controller starts watering when soil moisture falls below 23 percent. Its sensors are sampled every 17 minutes. The calibration target belongs only to the Violet greenhouse experiment.\n\nRainwater is stored in a covered tank. Maintenance staff inspect the pump filter weekly."},
+    {"filename":"juniper.txt","text":"Juniper database design\n\nJuniper uses a B-tree index. Each leaf page contains sorted keys and references to stored rows. Internal pages guide lookups toward the correct leaf.\n\nThe index helps point queries avoid a full table scan. It does not itself store a second copy of every original document."},
+    {"filename":"sodium.md","text":"# Lumen battery study\n\nThe Lumen backup battery uses sodium-ion cells. The study compares cycle life and storage cost rather than claiming that sodium is always superior to lithium.\n\nA temperature sensor pauses charging above 42 degrees Celsius. Inspection is required before charging resumes."},
+    {"filename":"plants.txt","text":"Plant energy notes\n\nPhotosynthesis uses chlorophyll to capture sunlight. Plants convert light energy into chemical energy stored in sugars. Carbon dioxide and water are inputs to the process.\n\nRespiration releases energy from those sugars. It occurs in living plant cells even when sunlight is unavailable."},
+    {"filename":"queue.txt","text":"Queue protocol\n\nThe Cedar speech queue assigns a unique segment identifier and a consecutive sequence number to each audio packet. Duplicate identifiers are rejected. Missing sequence numbers cancel the turn rather than replaying earlier speech.\n\nA bounded buffer stops the producer from looking arbitrarily far ahead of playback."},
+    {"filename":"rocks.md","text":"# Rock classification\n\nIgneous rock forms as magma or lava cools and solidifies. Sedimentary rock forms from accumulated material, while metamorphic rock changes under heat and pressure.\n\nThe synthetic museum sample in this exercise is basalt, an igneous rock."}
+  ],
+  "questions": [
+    {"query":"At what soil moisture level does the Violet controller start watering?","expected":"violet.md"},
+    {"query":"How does Juniper locate rows without examining the entire table?","expected":"juniper.txt"},
+    {"query":"What type of cells power the Lumen backup battery?","expected":"sodium.md"},
+    {"query":"How do plants transform solar energy into stored chemical energy?","expected":"plants.txt"},
+    {"query":"How does Cedar handle duplicate audio packets?","expected":"queue.txt"},
+    {"query":"Which type of rock is formed when molten material cools?","expected":"rocks.md"}
+  ]
+}

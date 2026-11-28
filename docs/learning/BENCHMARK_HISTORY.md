@@ -255,3 +255,77 @@ before LLM completion on these samples; Stable intentionally waited. No listenin
 has confirmed that earlier static/echo/repetition is fixed. Keep Stable default and the
 follow-up PR draft until the documented manual matrix passes. Further substantial
 acoustic/sustained optimization remains Phase 12 work.
+
+
+## 2026-11-29 — Phase 7 actual fixture experiments
+
+**Conditions:** existing M4/24 GB Mac, backend Python 3.14, pypdf 6.21.4, NumPy 2.5.5,
+PDFium 5.15.2; existing Ollama Nomic/GPT-OSS/GLM-OCR. Six synthetic files (1803 bytes)
+and six fixed questions from `backend/tests/fixtures/knowledge_corpus.json`, temporary
+SQLite, no personal documents/mic/speaker. `scripts/benchmark_knowledge.py --real
+--ocr --answer` labels direct-handler first-safe answer timing separately from HTTP
+retrieval requests. Model digest/dimension was verified at runtime; Nomic returned 768
+finite normalized components. No download/pull, model deletion or environment reinstall.
+
+**Failed initial probe:** indexing/retrieval/OCR phases ran, but direct route lookup raised
+StopIteration before the report printed. Final metrics from that attempt were unavailable;
+do not invent them. The benchmark now invokes the handler directly with an explicitly
+labeled clock. This is not an application inference bug or an audio test.
+
+**First captured run:** six docs indexed in 1.252 s. Per-doc extraction 0.0639–0.0662 s,
+embedding phase 0.0979–0.1330 s (six one-chunk documents). All modes ranked all six expected
+sources first: top1 6/6, recall@3=1, MRR@3=1. Semantic request 0.1077–0.1585 s; keyword
+0.0534–0.0578 s; hybrid 0.1073–0.1648 s. These include a then-present 50 ms job poll floor.
+OCR render 0.1320 s, recognition 4.8826 s; synthetic expected `Violet`/`23` found, 41 output
+characters. First-safe answer 14.998 s, complete 15.009 s; zero inline citations. Model
+load boundaries were not recorded in that revision. No audible timing inference.
+
+The original chunk probe retained frequent headings: 400/500/600 all gave 41 chunks and
+12061 estimated overlap-inclusive tokens, showing heading boundaries dominated. Repeated
+text with headings removed is a better size probe; it is still not an accuracy study.
+
+**Revised captured run:** timed waiting removed the artificial poll floor; source
+metadata now distinguishes missing inline references. First Nomic embedding phase was
+1.0909 s; subsequent phases 0.0809–0.1725 s. Cold/cache/residency cannot be inferred from
+one timing alone. Six docs indexed in 2.0912 s; summed embedding phases 1.6734 s, about
+3.59 chunks/s including metadata checks/startup, not raw encoder-only throughput.
+Extraction 0.0647–0.0687 s, chunking roughly 0.000030–0.000042 s per small document.
+
+- Semantic: top1 6/6, recall@3=1, MRR@3=1; request 0.0536–0.1580 s.
+- Keyword: top1 6/6, recall@3=1, MRR@3=1; request 0.00103–0.00181 s.
+- Hybrid: top1 6/6, recall@3=1, MRR@3=1; request 0.0496–0.0741 s.
+- Duplicate addition: same document, no recomputation, 0.00116 s.
+- OCR: render 0.1915 s, model 6.2440 s; same expected words found, 41 characters.
+- Generated answer: first safe 18.5113 s, complete 18.5150 s; omitted inline labels
+  despite stronger instruction. Five actual supplied sources attached as provided context,
+  **not five model-used citations**. Claim entailment remains unproven.
+- Heading-free chunk probe: 400 → 40 chunks/14076 estimated tokens/0.00117 s;
+  500 → 28/13193/0.00109 s; 600 → 23/12950/0.000969 s. Keep 500/75 as a practical middle
+  default, not a demonstrated retrieval-quality optimum. Six-doc ranking alone cannot choose it.
+- DB allocation 188416 bytes (184 KiB), growth 24576 (24 KiB), six vectors 18432 (18 KiB).
+  Sampled backend RSS maximum 93700096 bytes. This excludes Ollama/parser children and
+  is not continuous peak memory or total unified-memory pressure. No cap-scale result.
+
+**Additional warm answer sample:** a `--real --answer` run overlapped complete-suite and
+cached-neural validation. Keep this confounder explicit: it is not a controlled speedup
+or physical acceptance. LLM load 0.001645 s; first safe answer 1.73134 s, complete 1.73323 s,
+one valid inline reference and no stream error. GPT-OSS 23.169 tokens/s, 1433 input/36 output
+tokens. The preceding OCR runs may have affected residency; do not equate their 15–18 s
+startup with this warm sample as an optimization ratio. Six-mode results remained top1
+6/6 per mode, indexing 1.6043 s, sampled backend RSS 97337344 bytes. No OCR in this run.
+This single citation success does not eliminate the observed omission limitation.
+
+All accuracy figures are tiny-fixture sanity results, not general document correctness,
+WER/OCR fidelity, multilingual retrieval quality, p95, physical first sound, or a proof
+of injection prevention. Public references and score units are not confidence percentages.
+Manual PDF/restart and English/Hindi/Hinglish Fast/Balanced/Stable/static/echo/identity/
+approval/rejection acceptance is still pending for PR #5 and Phase 7.
+
+
+**Separate end-to-end real scan integration:** `MOSAIC_TEST_RAG=1` selected
+`test_cached_real_scanned_pdf_ingestion`: 1 passed, 64 deselected in 7.12 s at that run.
+This includes test/fixture/parse/model/database overhead, not isolated OCR latency.
+A synthetic rendered image became a raster-only PDF, actual optional OCR indexed it,
+and keyword retrieval returned the expected Violet/23 text on page 1 with `glm_ocr`
+provenance. It verifies pipeline integration on one disposable sample, not general OCR
+accuracy or physical voice quality. No personal data or retained document binary.

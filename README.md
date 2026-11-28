@@ -4,7 +4,7 @@ Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
-Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 7 implementation has not started.
+Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 7 knowledge implementation is available on a stacked draft branch; PR #5 and Phase 7 manual acceptance are pending.
 
 ## Learn the codebase
 
@@ -167,3 +167,19 @@ Hinglish answers; shared context/output guards complement existing authenticatio
 tool permissions. See [identity, privacy and security limits](docs/IDENTITY_SECURITY.md).
 No new models/dependencies, frontend work, Phase 7 implementation or milestone changes.
 This follow-up requires its own manual verification before merge.
+
+
+## Knowledge and RAG (Phase 7 — draft, manual acceptance pending)
+
+Explicitly ingest PDF, TXT, Markdown and DOCX into private local collections. Existing
+Nomic embeddings, SQLite/FTS5 hybrid retrieval, structured source/page metadata and
+read-only RAG integrate with chat, SSE and voice. RAG is off by default; use `/collections`,
+`/collection create NAME`, `/collection select ID`, `/add-document PATH [--ocr]`,
+`/documents`, `/knowledge-search QUERY`, `/rag on|off|semantic|keyword|hybrid`,
+`/knowledge-status`, `/reindex ID` and `/remove-document ID`.
+
+[Architecture/API/security/storage](docs/KNOWLEDGE.md) and [exact combined manual commands](docs/KNOWLEDGE_ACCEPTANCE.md)
+explain narrow path authorization, optional installed GLM-OCR, citations versus supplied
+context, dependency/storage costs and limits. Do not trust similarity as confidence or
+source metadata as proof of every generated claim. No new model/download/cloud service.
+PR #5 is the unmerged dependency; Stable playback and released v0.6.0 / 50% remain unchanged.

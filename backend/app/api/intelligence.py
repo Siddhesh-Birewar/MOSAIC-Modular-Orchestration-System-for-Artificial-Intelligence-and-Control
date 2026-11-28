@@ -33,6 +33,8 @@ from app.voice.text import Segmenter, SpeechSegment
 from app.voice.language import language_issue, language_notice, resolve_language, voice_instruction
 from app.voice.response import repair_response
 from app.security.policy import OutputBuffer
+from app.knowledge.rag import Evidence, insufficient_notice
+from app.knowledge.types import KnowledgeError
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -82,6 +84,15 @@ async def _prepare_model(ollama: OllamaClient, model: str, managed_models: tuple
         loaded_name = _model_name(running)
         if loaded_name in managed_models and loaded_name != model:
             await ollama.unload_model(loaded_name)
+
+
+async def _rag_window(ollama: OllamaClient, model: str) -> int:
+    installed=await ollama.list_models()
+    item=next((item for item in installed if _model_name(item)==model),{})
+    context=item.get('details',{}).get('context_length')
+    if type(context) is not int or context<8192:
+        raise KnowledgeError('rag_model_context_unverified',422)
+    return 8192
 
 
 def _messages(
@@ -181,6 +192,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
     conversation = await _resolve_chat(body, request)
     ollama: OllamaClient = request.app.state.ollama
     started = time.monotonic()
+    evidence = None
     try:
         async with request.app.state.inference_lock:
             conversation = request.app.state.conversations.set_model(conversation.id, conversation.model)
@@ -189,9 +201,15 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
             answer = policy.local_answer(body.message,model,body.voice_language)
             raw_metrics = {}
             if answer is None:
-                messages = _messages(request, conversation, body.message)
-                await _prepare_model(ollama, model, request.app.state.settings.allowed_models)
-                answer, raw_metrics = await ollama.chat(model,messages,request.app.state.settings.keep_alive)
+                if body.rag:evidence=await Evidence.retrieve(body,request.app.state.knowledge)
+                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, conversation, body.message)
+                if evidence and not evidence.context:
+                    answer=insufficient_notice(resolve_language(body.message,body.voice_language))
+                else:
+                    await _prepare_model(ollama, model, request.app.state.settings.allowed_models)
+                    answer, raw_metrics = await ollama.chat(model,messages,request.app.state.settings.keep_alive,
+                        **({'context_window':await _rag_window(ollama,model)} if evidence else {}))
+                if evidence:answer=evidence.validate(answer)
                 answer = policy.output(answer,body.message)
             request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), answer)
     except ConversationNotFoundError as exc:
@@ -206,6 +224,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
         model=model,
         response=answer,
         metrics=asdict(metrics),
+        **(evidence.metadata(answer) if evidence else {}),
     )
 
 
@@ -258,11 +277,24 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
         try:
             async with request.app.state.inference_lock:
                 current = request.app.state.conversations.set_model(conversation.id, model)
-                messages = _messages(request, current, body.message, model)
+                evidence=await Evidence.retrieve(body,request.app.state.knowledge) if body.rag else None
+                if evidence and not evidence.context:
+                    notice=insufficient_notice(resolve_language(body.message,body.voice_language))
+                    yield _sse('token',{'text':notice})
+                    if body.voice_mode:
+                        for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(notice,final=True),1):
+                            yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,
+                                'language':segment.language,'safety':'completed_orchestration'})
+                    request.app.state.conversations.append_turn(current,policy.storage_message(body.message),notice)
+                    yield _sse('done',{'conversation_id':current.id,'model':model,'metrics':{'total_duration_seconds':time.monotonic()-started},
+                                      'tool_calls':0,**evidence.metadata(notice)})
+                    return
+                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, current, body.message, model)
                 if body.voice_mode:
                     messages[0]["content"] += ("\nVoice conversation: answer naturally and concisely, without repeated introductions or decorative emojis. "
                         "Use minimal formatting. Explain at length when the user requests it. Preserve teaching accuracy and tool safety.")
                     messages[0]["content"] += " " + voice_instruction(resolve_language(body.message,body.voice_language))
+                    if evidence:messages[0]['content']+=' Begin the document answer with a valid [K#] citation label in text; it is removed before speech.'
                     if not body.voice_tools:
                         messages[0]["content"] += " Tools are disabled for this turn. You cannot perform actions; never claim an action was performed."
                 response_language = resolve_language(body.message,body.voice_language)
@@ -292,8 +324,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             'language':response_language, 'safety':safety,'segment_id':f'{turn}:{speech_sequence}'})
                 await _prepare_model(ollama, model, request.app.state.settings.allowed_models)
                 definitions = (
-                    [tool.ollama_definition() for tool in request.app.state.tool_registry.list()]
-                    if tools_authorized and (not body.voice_mode or body.voice_tools) else []
+                    [tool.ollama_definition() for tool in request.app.state.tool_registry.list() if tool.expose_to_model]
+                    if tools_authorized and not body.rag and (not body.voice_mode or body.voice_tools) else []
                 )
                 tool_speech_blocked = False
                 application_launch_requested = False
@@ -308,6 +340,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         yield _sse("error", {"detail": "Orchestration time limit reached"})
                         return
                     options = {"think":think} if think else {}
+                    if evidence:options['context_window']=await _rag_window(ollama,model)
                     stream = ollama.stream_chat(
                         model, messages, request.app.state.settings.keep_alive, tools=definitions, **options
                     )
@@ -320,6 +353,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             async for chunk in stream:
                                 if chunk.content:
                                     chunk.content = ''.join(release.feed(chunk.content))
+                                    if evidence:chunk.content=evidence.validate(chunk.content)
                                 if chunk.content:
                                     if first_chunk_at is None:
                                         first_chunk_at = time.monotonic()
@@ -327,7 +361,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                     iteration_answer.append(chunk.content)
                                     yield _sse("token", {"text": chunk.content})
                                     if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
-                                        for event in speech_events(speech.feed_segments(chunk.content),'tool_free'):
+                                        for event in speech_events(speech.feed_segments(evidence.spoken(chunk.content) if evidence else chunk.content),'tool_free'):
                                             yield event
                                 if chunk.done:
                                     final_metrics = chunk.metrics or {}
@@ -339,19 +373,20 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     finally:
                         await stream.aclose()
                     tail = ''.join(release.feed('',final=True))
+                    if evidence:tail=evidence.validate(tail)
                     if tail:
                         if first_chunk_at is None:
                             first_chunk_at = time.monotonic()
                         answer.append(tail); iteration_answer.append(tail)
                         yield _sse('token',{'text':tail})
                         if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
-                            for event in speech_events(speech.feed_segments(tail),'tool_free'):yield event
+                            for event in speech_events(speech.feed_segments(evidence.spoken(tail) if evidence else tail),'tool_free'):yield event
                     if calls is None:
                         raise OllamaError("Ollama stream ended before completion")
                     if not calls:
                         completed = True
                         break
-                    if not tools_authorized or (body.voice_mode and not body.voice_tools):
+                    if not tools_authorized or body.rag or (body.voice_mode and not body.voice_tools):
                         yield _sse("error", {"detail": "Tool execution requires authenticated CLI access"})
                         return
                     if (
@@ -370,6 +405,9 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             yield _sse("error", {"detail": "Model returned an invalid structured tool request"})
                             return
                         tool_id = function["name"]
+                        if any(tool.tool_id==tool_id and not tool.expose_to_model for tool in request.app.state.tool_registry.list()):
+                            yield _sse('error',{'detail':'This capability requires explicit owner API/CLI access'})
+                            return
                         raw_arguments = function.get("arguments", {})
                         if isinstance(raw_arguments, str):
                             try:
@@ -450,6 +488,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), "".join(answer))
                 if body.voice_mode:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""
+                    if evidence:final_speech=evidence.spoken(final_speech)
                     if body.voice_tools and tool_speech_blocked:
                         final_speech = ("The requested action was not completed. Details are available in the text response."
                             if response_language == 'en' else "अनुरोधित कार्य पूरा नहीं हुआ। विवरण लिखित उत्तर में उपलब्ध है।")
@@ -469,7 +508,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         # Never retry tools or rewrite already-played sentences. Validate the full
                         # correction before emitting any of it; one failed repair ends in a notice.
                         corrected = Segmenter(language=response_language).feed_segments(
-                            policy.output(repaired,body.message) if repaired else language_notice(response_language),final=True)
+                            evidence.spoken(evidence.validate(policy.output(repaired,body.message))) if repaired and evidence else policy.output(repaired,body.message) if repaired else language_notice(response_language),final=True)
                         for segment in corrected:
                             speech_sequence += 1
                             yield _sse('speech_segment', {'sequence':speech_sequence,'text':segment.text,
@@ -481,10 +520,13 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     "metrics": {**asdict(metrics), **({'voice_language_repair_seconds':round(repair_seconds,6),
                                                       'voice_language_repair_attempts':1} if repair_seconds is not None else {})},
                     "tool_calls": tool_calls_used,
+                    **(evidence.metadata(''.join(answer)) if evidence else {}),
                 })
                 logger.info("Streaming chat completed")
         except ValueError:
             yield _sse("error", {"detail":"Voice segment buffer limit reached"})
+        except KnowledgeError as exc:
+            yield _sse('error',{'detail':exc.code})
         except ConversationNotFoundError:
             yield _sse("error", {"detail": "Conversation not found"})
         except asyncio.CancelledError:

@@ -51,3 +51,8 @@ existing owner bearer capability, default-deny roots, typed tools and fresh appr
 remain the authorization boundary. This policy is heuristic for generated text, not a
 universal injection/privacy guarantee or a substitute for protecting unencrypted SQLite.
 [Playback modes](VOICE_PLAYBACK.md) cannot weaken tool safety or trigger automatic retries.
+
+
+## Phase 7 knowledge implementation — acceptance pending
+
+All knowledge routes require owner bearer authentication. RAG source filters apply before semantic/FTS/neighbor retrieval; RAG uses fresh scoped evidence and no tools. Model-driven ingestion is blocked. Explicit path ingestion retains configured roots/no-follow/inode checks through ToolExecutor. Parser children/ZIP/size/time/RSS limits reduce risk but are not an OS sandbox. Known secret rejection/output heuristics supplement hard auth/action boundaries. Unencrypted SQLite and single-owner privileges remain; citation reference validity is not semantic entailment. See [knowledge threat boundaries](KNOWLEDGE.md).

@@ -36,3 +36,8 @@ context/output policy while retaining deterministic tool authorization. Keep sty
 from identity. Reuse the persistent worker; add ordered bounded packets and one device
 stream instead of replacing the audio engine. Stable stays default until physical manual
 verification. See [learning decisions](learning/ARCHITECTURE_DECISIONS.md) for trade-offs.
+
+
+## Phase 7 knowledge implementation — acceptance pending
+
+Use SQLite plus bounded NumPy exact cosine batches and FTS5/RRF, without a vector server or native SQLite extension. Reuse installed Nomic/GLM-OCR; choose 500 estimated tokens/75 overlap as a measured starting point, not an optimum. Isolate parsers, retain extracted pages for reindex, and make all RAG turns hard read-only. Source metadata is validated independently of model claims; omitted inline labels are visibly distinguished from model citations. See [learning decisions](learning/ARCHITECTURE_DECISIONS.md).

@@ -75,3 +75,8 @@ those were historical blockers before Small selection and the owner's practical-
 unreleased branch in the same 20-topic format. It does not change historical milestone
 acceptance. All current acoustic checks remain pending; benchmarks separate generated,
 simulated stream-start and physical clocks.
+
+
+## Phase 7 knowledge implementation — acceptance pending
+
+[Phase 7 knowledge guide](phases/PHASE_07_KNOWLEDGE.md) covers all 20 subjects with actual code/fixture/benchmark evidence. It is a stacked draft based on PR #5, not a completed milestone; combined manual acceptance is pending.

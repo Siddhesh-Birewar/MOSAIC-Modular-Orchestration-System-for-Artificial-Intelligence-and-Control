@@ -118,3 +118,28 @@
   detection aborts rather than retrying tool actions or replaying speech.
 - **Underrun vs starvation:** a device write underflow flag differs from waiting for a
   packet in software. Neither simulated start nor generated WAV proves audible onset.
+
+## Phase 7 concepts
+
+- **RAG:** retrieval-augmented generation; evidence is supplied at inference time, not
+  learned into foundation-model weights. See `Evidence.messages`.
+- **Embedding:** a numeric representation. Nearby cosine directions can indicate related
+  meaning, but do not prove truth or a confidence percentage. See `LocalKnowledgeModels`.
+- **Normalization/cosine:** divide each vector by its Euclidean norm; a normalized dot
+  product gives cosine. Reject zero/NaN/infinite vectors before storage/search.
+- **FTS5/BM25:** local indexed term matching/ranking, complementary to semantic similarity.
+- **RRF:** sum reciprocal rank terms; combines list order instead of mixing score units.
+- **Chunk/overlap/provenance:** a bounded original-text piece, optional repeated trailing
+  context, and traceable document/page/section/ordinal metadata. Counts are byte estimates.
+- **Model compatibility key:** digest/dimension/prefix identity prevents mixing embeddings
+  that occupy incompatible spaces. Hash equality avoids duplicate work, not authorization.
+- **Atomic index publication:** all pages, vectors, chunks and FTS rows become ready together;
+  cancellation cannot expose a half-built new index. See `KnowledgeService.ingest`.
+- **OCR:** image-to-text recognition with possible errors; ordinary text extraction comes
+  first, and nonempty OCR output is not proof of correct recognition.
+- **Context engineering:** selecting/scoping/budgeting untrusted evidence for the model;
+  old collection history is excluded in RAG to protect scope boundaries.
+- **Grounded generation/citation validation:** actual supplied source IDs/pages can be
+  verified deterministically, while whether every generated claim follows remains semantic.
+- **Read-only action boundary:** RAG never executes model tool calls, even if a document
+  contains a persuasive permission claim. A prompt/regex is not the authorization layer.

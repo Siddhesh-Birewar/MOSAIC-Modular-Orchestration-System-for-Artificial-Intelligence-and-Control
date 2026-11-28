@@ -82,3 +82,8 @@ candidate sentences before policy release; existing `Segmenter` then prepares sp
 keeps one output stream and `PlaybackLease` excludes a second MOSAIC owner. No new service
 or UI dependency. See [identity](IDENTITY_SECURITY.md) and [playback](VOICE_PLAYBACK.md)
 for data flow, security limits and manual acceptance; RAG/plugins remain future adapters.
+
+
+## Phase 7 knowledge implementation — acceptance pending
+
+Phase 7 adds `app.knowledge` extraction/chunk/model/schema/service/RAG modules and authenticated `app.api.knowledge`. SQLite schema 2 retains private pages/chunks/cache/FTS. Explicit path ingestion uses a hidden registered tool through ToolExecutor; RAG turns have no tool execution. See [KNOWLEDGE.md](KNOWLEDGE.md) for bounded data flow and [acceptance](KNOWLEDGE_ACCEPTANCE.md) for pending checks.

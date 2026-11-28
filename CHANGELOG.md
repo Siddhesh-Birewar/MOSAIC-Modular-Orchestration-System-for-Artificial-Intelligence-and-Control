@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 7 knowledge foundation (stacked on PR #5)
+- Added bounded explicit PDF/TXT/Markdown/DOCX ingestion, optional existing GLM-OCR, source/page chunks, compatible persistent Nomic vectors, SQLite schema 2/FTS5 and filtered semantic/keyword/hybrid retrieval.
+- Added collection/document CRUD, duplicate/cache reuse, reindex/delete, read-only RAG in chat/SSE/voice, server-validated source metadata and CLI knowledge commands. Missing inline references are labeled provided context, not claimed model citations.
+- Added deterministic/synthetic tests, real installed-model probes, combined manual checklist and Phase 7 learning records. pypdf/NumPy/PDFium are the only new libraries; no model download or frontend.
+- Implementation is draft, pending combined manual acceptance with PR #5. No merge, v0.7.0 tag, roadmap-completion claim or Phase 8 work.
+
 ## Unreleased — playback buffering and protected identity follow-up
 - Added Stable (default), Fast and Balanced CLI modes, bounded configurable prebuffering,
   turn/segment IDs, sequence validation, a single output stream/owner and continuity metrics.

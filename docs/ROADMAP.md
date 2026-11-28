@@ -6,7 +6,7 @@
 4. Persistent memory, notes and learning — 30% (complete): local SQLite-backed user data.
 5. Desktop dashboard MVP — 40% (deferred; preserve prototypes): settings, permissions, plugins and chat UI.
 6. Natural voice assistant — 50% (complete, v0.6.0): user-accepted practical English/Hindi/Hinglish voice, Small multilingual STT and Kokoro; optimization limits remain documented.
-7. Knowledge base and RAG — 60%: local document ingestion, OCR and retrieval.
+7. Knowledge base and RAG — 60% target (implementation in stacked draft; manual acceptance pending): local ingestion, bounded vectors/FTS hybrid retrieval, optional installed OCR and validated source metadata.
 8. Project intelligence — 70%: isolated development project context and GitHub integration.
 9. Plugin ecosystem — 80%: documented native and MCP extension interfaces.
 10. Personal integrations and automation — 88%: reminders, calendar, music and briefings.
@@ -20,3 +20,5 @@ Unreleased post-Phase-6 follow-up: playback modes/ordering and protected identit
 under verification on a separate branch. This does not advance the 50% milestone,
 reopen/rewrite v0.6.0, start Phase 7 or complete deferred Phase 5. See
 [VOICE_PLAYBACK.md](VOICE_PLAYBACK.md) and [IDENTITY_SECURITY.md](IDENTITY_SECURITY.md).
+
+Phase 7 is now implemented on the stack above PR #5. Neither PR merges before combined acceptance; the latest released milestone stays 50%. See [KNOWLEDGE_ACCEPTANCE.md](KNOWLEDGE_ACCEPTANCE.md).

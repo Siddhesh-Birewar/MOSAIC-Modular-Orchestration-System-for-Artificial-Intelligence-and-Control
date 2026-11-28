@@ -18,6 +18,7 @@ from app.tools.builtin.system import (
     UptimeTool,
 )
 from app.tools.registry import ToolRegistry
+from app.knowledge.tool import IngestDocumentTool
 
 
 def build_registry() -> ToolRegistry:
@@ -25,7 +26,7 @@ def build_registry() -> ToolRegistry:
     for tool in (
         CpuUsageTool(), MemoryTool(), BatteryTool(), DiskTool(), OperatingSystemTool(),
         UptimeTool(), RunningOllamaModelsTool(), ListDirectoryTool(), SearchFilesTool(),
-        ReadTextFileTool(), FileMetadataTool(), LaunchApplicationTool(),
+        ReadTextFileTool(), FileMetadataTool(), LaunchApplicationTool(), IngestDocumentTool(),
     ):
         registry.register(tool)
     return registry

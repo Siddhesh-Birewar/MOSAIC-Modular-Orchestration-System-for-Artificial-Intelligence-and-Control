@@ -161,3 +161,22 @@ No lock was weakened. This separates test-environment ownership from a synthesis
 - **Benchmark lesson:** initial 20 ms packet consumption created software starvation even
   where audio duration could cover synthesis. Repeat with normal-rate consumption and
   separate worker warm-up, retaining initial figures instead of discarding failed trials.
+
+## Phase 7 observed errors and boundaries
+
+- Migration test failure was an outdated schema-1 expectation, not lost personal data.
+  Schema 2 applies within the existing transaction; restart/personal-data tests remain.
+- Initial overlap selected whole paragraphs; long paragraphs could produce no overlap.
+  Use complete trailing sentences within the overlap budget. A whitespace-only fixture
+  mismatch was corrected without rewriting original content into speech-normalized text.
+- First benchmark's answer phase aborted because framework route introspection found no
+  direct path entry. Direct handler timing is now explicitly labeled, excluding transport.
+- A 50 ms polling sleep inflated fast keyword requests. Timed task waiting removes the
+  floor; earlier runs are retained with their conditions, not presented as a fair speedup.
+- Real GPT-OSS omitted inline references in initial probes. Stronger instructions may help,
+  but cannot guarantee compliance. Server metadata marks provided context versus model
+  references and warns on omission. A later sample cited one real label; no universal claim.
+- `needs_ocr` means blank pages require a fresh explicit OCR upload, not a successfully
+  indexed partial document. Model/digest changes cause `reindex_required`, never mixed vectors.
+- Secret/malformed/unauthorized files fail with safe categories; a failed replacement keeps
+  the old ready revision. Interrupted jobs recover visibly on restart; no automatic retries.

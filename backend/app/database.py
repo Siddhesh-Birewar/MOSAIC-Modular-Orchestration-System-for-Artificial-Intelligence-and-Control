@@ -120,6 +120,13 @@ class Database:
                     for statement in script.split(";"):
                         if statement.strip():
                             self.connection.execute(statement)
+                if version < 2:
+                    from app.knowledge.schema import STATEMENTS
+                    for statement in STATEMENTS:
+                        self.connection.execute(statement)
+                    self.connection.execute('PRAGMA user_version = 2')
+                # A killed process cannot finish its indexing job; retain the old revision if any.
+                self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")
                 self.connection.commit()
             except Exception:
                 self.connection.rollback()

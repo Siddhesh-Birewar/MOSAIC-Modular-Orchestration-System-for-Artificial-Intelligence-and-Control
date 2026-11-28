@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shlex
 import sys
 from collections.abc import Iterable
 from typing import Any, Callable
@@ -53,6 +54,10 @@ class MosaicCLI:
         self.voice_session = None
         self.last_metrics = {}
         self.last_stream_failed = False
+        self.rag_enabled = False
+        self.rag_mode = 'hybrid'
+        self.collection_ids: list[str] = []
+        self.last_citations: list[dict] = []
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
@@ -75,6 +80,7 @@ class MosaicCLI:
 
     def help(self) -> None:
         self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off] /playback [stable|fast|balanced] /prebuffer SECONDS /buffer-segments N")
+        self.output('Knowledge: /collections /collection create NAME /collection select ID|all /add-document PATH [--ocr] /documents [QUERY] /knowledge-search QUERY /rag [on|off|semantic|keyword|hybrid] /knowledge-status /reindex ID /remove-document ID')
 
     def command(self, text: str) -> bool:
         parts = text.strip().split(maxsplit=1)
@@ -116,6 +122,8 @@ class MosaicCLI:
         elif name == "/metrics":
             self.show_metrics = not self.show_metrics
             self.output(f"Metrics {'on' if self.show_metrics else 'off'}.")
+        elif name in {'/collections','/collection','/add-document','/documents','/knowledge-search','/rag','/knowledge-status','/reindex','/remove-document'}:
+            self._knowledge_command(name,argument)
         elif name in {"/voice", "/mic", "/voices", "/voice-status", "/language", "/tts", "/speed", "/reasoning", "/voice-tools", "/transcript-preview", "/playback", "/prebuffer", "/buffer-segments"}:
             self._voice_command(name, argument)
         elif name.startswith("/"):
@@ -123,6 +131,52 @@ class MosaicCLI:
         else:
             self.send_message(text)
         return True
+
+    def _knowledge_command(self, name: str, argument: str) -> None:
+        base=self.backend_url+'/knowledge'
+        if name=='/rag':
+            if argument in {'on','off'}:self.rag_enabled=argument=='on'
+            elif argument in {'semantic','keyword','hybrid'}:self.rag_mode=argument
+            elif argument: self.output('Usage: /rag on|off|semantic|keyword|hybrid');return
+            self.output(f'RAG {"on" if self.rag_enabled else "off"}; {self.rag_mode}; collections {self.collection_ids or "all"}. RAG turns are read-only.')
+            return
+        if name=='/collection':
+            action,_,value=argument.partition(' ')
+            if action=='create' and value.strip():
+                response=self.client.post(base+'/collections',headers=self._auth_headers(),json={'name':value.strip()})
+            elif action=='select' and value.strip():
+                if value.strip()=='all':self.collection_ids=[]
+                else:
+                    response=self.client.get(base+'/collections',headers=self._auth_headers());response.raise_for_status()
+                    if value.strip() not in {item['id'] for item in response.json()['collections']}:
+                        self.output('Unknown collection ID. Use /collections.');return
+                    self.collection_ids=[value.strip()]
+                self.output('Selected collections: '+str(self.collection_ids or 'all'));return
+            else:self.output('Usage: /collection create NAME | /collection select ID|all');return
+        elif name=='/add-document':
+            try:values=shlex.split(argument)
+            except ValueError:self.output('Use a correctly quoted document path.');return
+            if not values or len(values)>2 or (len(values)==2 and values[1]!='--ocr') or len(self.collection_ids)!=1:
+                self.output('Select one collection, then /add-document "/canonical/path/file.pdf" [--ocr]. The backend must authorize its narrow root.');return
+            response=self.client.post(base+'/documents/from-path',headers=self._auth_headers(),json={
+                'path':values[0],'collection_id':self.collection_ids[0],'ocr':len(values)==2})
+        elif name=='/documents':
+            response=self.client.get(base+'/documents',headers=self._auth_headers(),params={
+                **({'collection_id':self.collection_ids[0]} if len(self.collection_ids)==1 else {}),'q':argument})
+        elif name=='/knowledge-search':
+            if not argument:self.output('Usage: /knowledge-search QUERY');return
+            response=self.client.post(base+'/search',headers=self._auth_headers(),json={
+                'query':argument,'collection_ids':self.collection_ids,'mode':self.rag_mode})
+        elif name in {'/reindex','/remove-document'}:
+            if not argument or '/' in argument:self.output('Supply one document ID.');return
+            response=(self.client.post if name=='/reindex' else self.client.delete)(
+                base+'/documents/'+argument+('/reindex' if name=='/reindex' else ''),headers=self._auth_headers())
+        else:
+            response=self.client.get(base+('/collections' if name=='/collections' else '/status'),headers=self._auth_headers())
+        if response.status_code>=400:
+            self.output(f'Knowledge request failed ({response.status_code}). Check document status and configured roots; no original file was changed.')
+            return
+        self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Removed from the index; original file preserved.')
 
     def _voice_command(self, name: str, argument: str) -> None:
         from scripts.voice import AudioDevice, VoiceSession
@@ -240,7 +294,9 @@ class MosaicCLI:
         response = self.client.stream(
             "POST",
             f"{self.backend_url}/chat/stream",
-            json={"message": message, "conversation_id": self.conversation_id, **(voice_options or {})},
+            json={"message": message, "conversation_id": self.conversation_id,
+                  **({'rag':True,'rag_mode':self.rag_mode,'collection_ids':self.collection_ids} if self.rag_enabled else {}),
+                  **(voice_options or {})},
             headers=self._auth_headers(),
         )
         with response as stream:
@@ -278,6 +334,12 @@ class MosaicCLI:
                     self.output(f"Request failed: {data.get('detail', 'unknown error')}")
                 elif event == "done":
                     completed = True
+                    self.last_citations=data.get('citations',[])
+                    for source in self.last_citations:
+                        kind='Retrieved context' if source.get('reference_kind')=='provided_context' else 'Cited source'
+                        self.output(f"{kind} [{source['label']}] {source['title']}"+(f" p. {source['page']}" if source.get('page') else '')+f" (document {source['document_id']})")
+                    if data.get('rag',{}).get('citation_warning'):
+                        self.output('The model omitted inline citations. Listed documents were supplied as context; verify the answer against them.')
                     self.last_metrics = data.get("metrics", {})
                     if self.show_metrics:
                         self.output(f"Metrics: {json.dumps(data.get('metrics', {}), sort_keys=True)}")

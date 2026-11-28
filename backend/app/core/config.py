@@ -39,6 +39,11 @@ class Settings:
     max_tool_seconds: float = 30.0
     max_tool_iterations: int = 3
     max_orchestration_seconds: float = 180.0
+    embedding_model: str = 'nomic-embed-text:latest'
+    knowledge_chunk_tokens: int = 500
+    knowledge_overlap_tokens: int = 75
+    knowledge_batch_size: int = 8
+    knowledge_context_tokens: int = 2400
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -76,6 +81,11 @@ class Settings:
         if min_available_mb < 1:
             raise ValueError("MOSAIC_NEURAL_MIN_AVAILABLE_MB must be positive")
         return cls(
+            embedding_model=os.getenv('MOSAIC_EMBEDDING_MODEL','nomic-embed-text:latest'),
+            knowledge_chunk_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_CHUNK_TOKENS','500')),
+            knowledge_overlap_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_OVERLAP_TOKENS','75')),
+            knowledge_batch_size=int(os.getenv('MOSAIC_KNOWLEDGE_BATCH_SIZE','8')),
+            knowledge_context_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_CONTEXT_TOKENS','2400')),
             tts_provider=provider,
             neural_python=os.getenv("MOSAIC_NEURAL_PYTHON", cls.neural_python),
             kokoro_model=os.getenv("MOSAIC_KOKORO_MODEL", ""),

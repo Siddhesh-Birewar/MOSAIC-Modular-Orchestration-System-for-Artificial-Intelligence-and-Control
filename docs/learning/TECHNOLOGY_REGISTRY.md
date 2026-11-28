@@ -79,3 +79,18 @@ and restrictive `os.open` flags provide playback ownership. Existing sounddevice
 writes return an underflow boolean. Existing FastAPI, Ollama SSE, MLX Kokoro, SQLite and
 pytest are reused. No new package/model/license replacement. See `app.voice.playback`,
 `app.security.policy` and `scripts.voice` for actual use and Windows lease limitations.
+
+## Phase 7 verified inventory and added libraries
+
+Backend Python 3.14 environment lacked PDF/DOCX/NumPy libraries; SQLite FTS5 was available.
+Added pypdf 6.21.4 (4,124,103 installed bytes), NumPy 2.5.5 (33,134,886 bytes), pypdfium2
+5.15.2 (8,653,022 bytes). Measurements sum package-distribution files, not virtualenv-wide
+or compressed-download size. Preserve their upstream notices. DOCX uses stdlib zipfile/
+ElementTree instead of python-docx; safe subset only. No paid service/vector server/model download.
+
+Existing Nomic model 274,302,450 bytes, installed digest
+`0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f`, embedding capability,
+metadata and actual response both 768 dimensions. Existing GLM-OCR 2,655,025,740 bytes,
+vision capability and synthetic image recognition verified. Actual tag/digest is the
+version key; the upstream Nomic model card supplies query/document task-prefix guidance,
+not a claim of independent training-provenance verification. GPT-OSS/Qwen/Small/Kokoro remain.
