@@ -1,7 +1,57 @@
 # Project state
 
-## Current phase
-Phase 4 — Persistent Memory, Notes and Learning is complete. Target release: `v0.4.0`; roadmap completion: 30%. Prepare `feature/phase-5-dashboard` after merging and synchronizing main; Phase 5 implementation has not started.
+## Current milestone
+Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
+release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
+existing work preserved. Phase 7 implementation has not started; prepare only
+`feature/phase-7-rag-knowledge-intelligence` after synchronized release main.
+The 50% milestone does not imply completion of deferred Phase 5.
+
+## Phase 6 closeout — 2026-11-28
+- Owner confirmed practical English, Hindi and Hinglish voice conversations, Small integration,
+  voice-based system tools and a working current configuration. This is user-reported
+  manual acceptance, not a claim that every scenario was individually tested.
+- Recommended existing stack: Whisper Small multilingual, GPT-OSS 20B, Kokoro af_bella/en
+  and hf_alpha/hi/hinglish, low reasoning and voice tools enabled. Preview remains optional.
+- Active ignored configuration references `ggml-small.bin`; only voice-tools was aligned to 1.
+  Credentials and unrelated configuration were preserved. Benchmark tooling now selects
+  the configured model or Small instead of requiring Base. No download/install/model deletion.
+- Owner's same 9.495 s Hindi clip: Base 141 MiB, total 0.905 s/internal 0.638 s, wrong English
+  and lost question content; Small 465 MiB, total 3.268 s/internal 3.124 s, preserved Hindi
+  and intent with phonetic spelling errors. This is one controlled clip, not a general accuracy score.
+- Current Small smoke loaded the local model and returned nonempty English text from
+  synthetic disposable audio in 0.616 s. Existing live Kokoro worker generated English/Hindi
+  24 kHz audio with the same PID. The separate neural integration passed at closeout: 1 passed, 160 deselected.
+- Full regression suite: 160 passed, one opt-in real-model test skipped by default; existing
+  Starlette/httpx warning. Automated auth, permissions, traversal, approval expiry/replay,
+  rejection, cancellation/recovery and persistent-memory tests remain passing. Individual
+  new manual voice approval-accept/reject scenarios are not claimed as owner-verified.
+- Initial standalone neural test encountered the running backend's per-model worker lock;
+  no unrelated process was killed. Live-worker smoke verified reuse; after graceful project-backend
+  stop, the isolated retry passed and the backend restarted healthy at API version 0.6.0.
+- Owner reported approximately 1.14 GB of Anaconda package/index cache removed while
+  mosaic-voice remained functional. afconvert was used instead of installing FFmpeg.
+  No further cleanup occurred here; Base removal remains a separate explicit owner choice.
+- API/package metadata is 0.6.0. Normal PR/merge/tag protections and learning-document
+  verification apply. [VOICE_CLOSEOUT.md](VOICE_CLOSEOUT.md) records acceptance boundaries,
+  commands, storage advice and the known Phase 12 backlog.
+
+## Phase 12 voice optimization backlog — unresolved, not permanent fixes
+- Static, repeated speech and echo-like artifacts occurred during overlapping generation/
+  playback. Absent in a later tools-enabled test; cause unconfirmed. Tools-on is recommended.
+- Auto-language detection and technical vocabulary remain imperfect; Hindi/Hinglish
+  pronunciation and recognition need optimization; answers may be excessively long.
+- Incorrect transcripts can cause incorrect/unsupported answers. Script checks do not verify meaning.
+- End-to-end latency and sustained memory pressure need more testing; memory limits stay enabled.
+- Cancellation needs clearer separation from unexpected errors in user-facing reporting.
+- Earlier intermittent worker stop remains unconfirmed. No full-duplex, acoustic barge-in,
+  echo cancellation or phoneme/viseme alignment is claimed.
+
+## Learning documentation
+All nine learning records plus Phase 1–4/6 guides are maintained in [learning](learning/README.md).
+Historical Base failures, failed tunings and earlier test/benchmark results remain labeled
+as history. The controlled Small selection, manual acceptance scope, cache cleanup and
+engineering trade-offs are recorded for the post-development learning course.
 
 ## Phase 4 implementation status
 - Added a standard-library SQLite database with transactional `user_version` migrations, foreign keys, a serialized connection, and restrictive file/directory permissions where supported.
@@ -10,9 +60,9 @@ Phase 4 — Persistent Memory, Notes and Learning is complete. Target release: `
 - Retrieved memories are separate untrusted user-context data. Conversations are never automatically promoted to memories; memory API endpoints are authenticated.
 - `MOSAIC_DB_PATH` can override the default OS application-data location outside the repository. Database files and sidecars are ignored by Git.
 
-## Verification status
+## Phase 4 verification history
 - Existing Phase 1–3 behavior remains covered by regression tests.
-- Phase 4 automated tests currently pass: 53 passed, one Starlette/httpx deprecation warning.
+- Phase 4 closeout tests: 53 passed, one Starlette/httpx deprecation warning.
 - Tests cover repeatable migrations, restrictive permissions, conversation persistence across app recreation, ordering/model/reset/delete, notes CRUD/search and injection-safe queries, learning progress and cascade integrity, memory enable/edit/delete/context behavior, auth, and failed/aborted turn handling.
 - Full suite, compile checks and `git diff --check` passed during closeout.
 - User confirmed MacBook manual verification: bearer authentication works; unauthenticated personal APIs return 401; note creation returns 201; the original note retains its UUID, content and timestamps after a full backend restart.
