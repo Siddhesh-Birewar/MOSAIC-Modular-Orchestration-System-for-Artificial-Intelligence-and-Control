@@ -10,6 +10,8 @@
 - Expose operating-system capabilities only through registered tools and `ToolExecutor`. Never pass arbitrary model text to a shell or executable.
 - Keep filesystem authorization empty unless `MOSAIC_ALLOWED_ROOTS` explicitly lists narrow roots. Never grant the home directory or MOSAIC repository by default.
 - Keep `MOSAIC_API_TOKEN` out of prompts, responses, logs, audit records, and Git. Application launches require a fresh user approval for each request.
+- Protected identity/public creator profile live in `app.core.identity`; chat, memories and a general API token never grant identity-admin authority. Future RAG/plugin context must use `ApplicationPolicy.context` and the shared output-release policy, without weakening tool authorization. No conversational identity editing endpoint exists.
+- Keep Stable playback the default until Balanced passes user-confirmed audio verification. Simulation and generated WAV timing do not prove physical continuity or audible latency; never rewrite existing milestone tags for follow-up work.
 
 ## Permanent learning documentation
 

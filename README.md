@@ -153,3 +153,17 @@ latency, sustained pressure and overlap artifacts remain Phase 12 optimization w
 is the stable playback recommendation. No acoustic barge-in or phoneme/viseme alignment is
 claimed. See [Phase 6 closeout](docs/VOICE_CLOSEOUT.md) for acceptance boundaries, controlled
 benchmarks, unresolved limitations and optional Base removal (no local model was deleted).
+
+## Playback and protected-identity follow-up (unreleased)
+
+The separate `feature/voice-buffering-identity-guardrails` branch adds Fast, Balanced
+and Stable playback, ordered bounded audio delivery and one output stream per turn.
+**Stable remains the default** until manual Balanced audio verification. Tools-on always
+waits for completed orchestration. See [setup, metrics and exact manual checks](docs/VOICE_PLAYBACK.md).
+
+MOSAIC's protected identity and approved public creator profile are independent of the
+selected foundation model. Common identity questions use deterministic English/Hindi/
+Hinglish answers; shared context/output guards complement existing authentication and
+tool permissions. See [identity, privacy and security limits](docs/IDENTITY_SECURITY.md).
+No new models/dependencies, frontend work, Phase 7 implementation or milestone changes.
+This follow-up requires its own manual verification before merge.

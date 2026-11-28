@@ -76,3 +76,19 @@ Phase 6 closeout ideas (use synthetic recreations, never the owner's private rec
   FFmpeg is generally unnecessary for every project.
 - **What closing a phase actually proves.** Show owner-reported acceptance, automated
   approval/cancellation tests and the remaining Phase 12 backlog as three evidence categories.
+
+
+## Follow-up educational ideas (use synthetic demonstrations)
+
+- “Why my assistant has its own identity”: contrast model provider with MOSAIC's creator;
+  demonstrate deterministic answers before/after model switching, with truthful attribution.
+- “A prompt is not a permission check”: show false ownership being refused and a fresh
+  typed application-launch approval. Hide credentials, private app lists and personal paths.
+- “First token is not first sound”: animate sentence buffering, synthesis, prebuffer and
+  a single device stream. Label simulated clocks and show unknown physical latency honestly.
+- “Fixing double speech with packet IDs”: use a synthetic duplicate/gap test and explain
+  cancellation rather than replay. Do not claim this proves acoustic echo cancellation.
+- “Why we keep a slower default”: compare Fast/Balanced/Stable trade-offs and pending
+  listening acceptance; explain that one benchmark cannot establish p95 or a speedup.
+- “Memory is data, not authority”: demonstrate protected-identity write rejection using
+  fictional facts; explain heuristic limits and no universal prompt-injection guarantee.

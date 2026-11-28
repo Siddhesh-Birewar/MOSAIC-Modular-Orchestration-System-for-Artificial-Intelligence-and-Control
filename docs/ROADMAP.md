@@ -14,3 +14,9 @@
 12. Production readiness — 100%: packaging, reliability, security and release checks; deferred voice overlap artifacts, language/vocabulary/pronunciation quality, answer length, transcription-driven answer errors, end-to-end/sustained-memory measurement and cancellation/error UX.
 
 Backend-first strategy: Phase 5 dashboard/humanoid remains deferred with its prototypes preserved. Phase 6 is accepted for practical use at the 50% roadmap milestone; this milestone number is not a claim that deferred Phase 5 is complete or an audited percentage of delivered features. Prepare Phase 7 branch only; no Phase 7 implementation is included. See VOICE_CLOSEOUT.md for evidence and Phase 12 limitations.
+
+
+Unreleased post-Phase-6 follow-up: playback modes/ordering and protected identity are
+under verification on a separate branch. This does not advance the 50% milestone,
+reopen/rewrite v0.6.0, start Phase 7 or complete deferred Phase 5. See
+[VOICE_PLAYBACK.md](VOICE_PLAYBACK.md) and [IDENTITY_SECURITY.md](IDENTITY_SECURITY.md).

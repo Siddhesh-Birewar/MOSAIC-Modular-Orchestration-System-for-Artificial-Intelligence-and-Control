@@ -46,3 +46,13 @@ why selecting hi differs from detecting hi, and why script correctness is not me
 correctness. Then trace a response-only repair and prove it cannot repeat a tool action.
 Finally explain the difference between memory rejection, process exit and intentional
 cleanup using [VoiceDiagnosticError](../../backend/app/voice/diagnostics.py), without guessing OOM.
+
+
+## After the Phase 6 release: follow the safe streaming boundary
+
+Study [the follow-up guide](phases/POST_PHASE_06_GUARDRAILS.md) after Phase 6. Trace a
+recognized identity question through deterministic routing, storage, SSE and speech.
+Then trace ordinary model text through `OutputBuffer`, `Segmenter`, bounded queues and
+one output stream. Compare authentication, authorization and conversational ownership
+claims. Rebuild tests before experimenting with audio hardware. This is current follow-up
+work; the released roadmap remains 50%, with Phase 5 deferred and no Phase 7 implementation.

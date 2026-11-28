@@ -74,7 +74,7 @@ class MosaicCLI:
         self.output(f"Started conversation {self.conversation_id} ({self.model}).")
 
     def help(self) -> None:
-        self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off]")
+        self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off] /playback [stable|fast|balanced] /prebuffer SECONDS /buffer-segments N")
 
     def command(self, text: str) -> bool:
         parts = text.strip().split(maxsplit=1)
@@ -116,7 +116,7 @@ class MosaicCLI:
         elif name == "/metrics":
             self.show_metrics = not self.show_metrics
             self.output(f"Metrics {'on' if self.show_metrics else 'off'}.")
-        elif name in {"/voice", "/mic", "/voices", "/voice-status", "/language", "/tts", "/speed", "/reasoning", "/voice-tools", "/transcript-preview"}:
+        elif name in {"/voice", "/mic", "/voices", "/voice-status", "/language", "/tts", "/speed", "/reasoning", "/voice-tools", "/transcript-preview", "/playback", "/prebuffer", "/buffer-segments"}:
             self._voice_command(name, argument)
         elif name.startswith("/"):
             self.output("Unknown command. Use /help.")
@@ -143,8 +143,24 @@ class MosaicCLI:
                 self.voice_session.reasoning = os.getenv("MOSAIC_VOICE_REASONING", "low")
                 self.voice_session.tools = os.getenv("MOSAIC_VOICE_TOOLS", "1") == "1"
                 self.voice_session.transcript_preview = os.getenv("MOSAIC_TRANSCRIPT_PREVIEW","0") == "1"
+                self.voice_session.playback_mode = os.getenv('MOSAIC_VOICE_PLAYBACK_MODE','stable')
+                self.voice_session.prebuffer_seconds = float(os.getenv('MOSAIC_VOICE_PREBUFFER_SECONDS','1.0'))
+                self.voice_session.prebuffer_segments = int(os.getenv('MOSAIC_VOICE_PREBUFFER_SEGMENTS','2'))
             session = self.voice_session
-            if name == "/transcript-preview":
+            if name in {'/playback','/prebuffer','/buffer-segments'}:
+                if name == '/playback' and argument:
+                    if argument not in {'stable','fast','balanced'}:raise VoiceError('Playback: stable, fast, balanced')
+                    session.playback_mode=argument
+                elif name == '/prebuffer' and argument:
+                    value=float(argument)
+                    if not 0 <= value <= 5:raise VoiceError('Prebuffer: 0–5 seconds')
+                    session.prebuffer_seconds=value
+                elif name == '/buffer-segments' and argument:
+                    value=int(argument)
+                    if not 1 <= value <= 3:raise VoiceError('Buffer segments: 1–3')
+                    session.prebuffer_segments=value
+                self.output(f'Playback: {session.playback_mode}; prebuffer {session.prebuffer_seconds}s / {session.prebuffer_segments} segments. Tools-on always waits for completed orchestration. Fast/Balanced require manual audio verification; Stable remains default.')
+            elif name == "/transcript-preview":
                 if argument not in {"","on","off"}:
                     raise VoiceError("Usage: /transcript-preview on|off")
                 if argument:
@@ -199,6 +215,7 @@ class MosaicCLI:
                         "voice":session.voice or "automatic: af_bella/en, hf_alpha/hi/hinglish",
                         "speed":session.speed,"reasoning":session.reasoning,"tools":session.tools,
                         "transcript_preview":session.transcript_preview,
+                        "playback_mode":session.playback_mode,"prebuffer_seconds":session.prebuffer_seconds,"prebuffer_segments":session.prebuffer_segments,
                         "metrics":session.metrics,"transport_releasing":any(t.is_alive() for t in session.pending_threads)}))
             elif argument == "off":
                 session.continuous = False
@@ -219,6 +236,7 @@ class MosaicCLI:
         self.last_stream_failed = True
         answer: list[str] = []
         completed = False
+        turn_id = None
         response = self.client.stream(
             "POST",
             f"{self.backend_url}/chat/stream",
@@ -237,12 +255,16 @@ class MosaicCLI:
                 except json.JSONDecodeError:
                     self.output("Backend returned malformed streaming data.")
                     return ""
-                if event == "token":
+                if event == 'start':
+                    turn_id = data.get('turn_id')
+                elif event == "token":
                     answer.append(data.get("text", ""))
                     self.write(data.get("text", ""))
                     if token_sink:
                         token_sink(data)
                 elif event == "speech_segment" and speech_sink:
+                    if turn_id and data.get('segment_id') != f"{turn_id}:{data.get('sequence')}":
+                        raise ValueError('Speech segment belongs to a different turn')
                     if data.get("safety") not in {"tool_free", "completed_orchestration"}:
                         raise ValueError("Uncommitted speech event")
                     speech_sink(data)

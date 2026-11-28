@@ -157,3 +157,22 @@ afconvert -f WAVE -d LEI16@16000 -c 1 input.aiff output.wav
 This is a conversion example, not a command executed on private audio here. No FFmpeg
 install is necessary. The exact optional Base removal command is in
 [closeout](../VOICE_CLOSEOUT.md); it requires explicit owner approval and was not run.
+
+
+## Current follow-up: repeatable playback/identity checks
+
+From repository root, `backend/.venv/bin/python -m pytest -c backend/pyproject.toml -q`
+runs all deterministic tests. `MOSAIC_TEST_NEURAL=1 backend/.venv/bin/python -m pytest
+-c backend/pyproject.toml -m integration -q` explicitly loads existing cached neural assets;
+ensure the live backend's model lease is idle/free. No download is authorized.
+
+`PYTHONPATH=backend backend/.venv/bin/python scripts/benchmark_voice_playback.py` uses
+synthetic providers and normal-rate simulated consumption; `--real` uses existing local
+models, excluded Kokoro warm-up and disposable data. Neither opens a speaker/mic. Faster
+`--playback-scale 0.1` changes continuity conditions and must be labeled accelerated.
+
+[Exact backend/CLI/manual sequence](../VOICE_PLAYBACK.md) includes `--env-file ../.env`,
+`/playback`, `/prebuffer`, `/buffer-segments`, languages and separate tool approvals.
+`/voice-status` reports aggregate clocks/counters; never publish personal input, secrets
+or raw audio. Return to Stable and tools-on afterwards. Restart a non-reloading backend
+normally to load branch changes; editing files alone does not update a running server.

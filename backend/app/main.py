@@ -22,6 +22,7 @@ from app.models.ollama_client import OllamaClient
 from app.security.approvals import ApprovalManager
 from app.security.audit import AuditLog
 from app.security.permissions import PermissionManager
+from app.security.policy import ApplicationPolicy
 from app.tools.builtin.files import FileAccess
 from app.tools.builtin.registry import build_registry
 from app.tools.builtin.applications import installed_application_path
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     async def lifespan(app: FastAPI):
         app.state.ollama = ollama or OllamaClient(config.ollama_url, config.request_timeout)
         app.state.settings = config
+        app.state.policy = ApplicationPolicy(config.api_token)
         app.state.database = Database(config.database_path)
         app.state.conversations = ConversationStore(app.state.database)
         app.state.inference_lock = asyncio.Lock()

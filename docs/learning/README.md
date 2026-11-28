@@ -67,3 +67,11 @@ The Phase 6 reliability follow-up adds measured failed Hindi-recognition trials,
 structured diagnostics, bounded response-only correction, VAD/metric explanations and
 new rebuilding exercises. The original intermittent worker stop remains unconfirmed;
 those were historical blockers before Small selection and the owner's practical-use acceptance. Remaining quality/overlap/physical/sustained optimization is Phase 12 work, with no permanent-fix claim.
+
+
+## Active post-release study guide
+
+[Playback and identity follow-up](phases/POST_PHASE_06_GUARDRAILS.md) covers the current
+unreleased branch in the same 20-topic format. It does not change historical milestone
+acceptance. All current acoustic checks remain pending; benchmarks separate generated,
+simulated stream-start and physical clocks.

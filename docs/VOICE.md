@@ -495,3 +495,16 @@ backend/.venv/bin/python scripts/benchmark_neural_voice.py --llm --language-chec
 This synthesizes 12 mixed-language segments alongside one short LLM request, with overlap
 only while that request is running. It prints script counts, not transcript contents.
 68.3 s of generated audio is not 68.3 s of wall-time load or a physical playback test.
+
+
+## Unreleased playback-mode follow-up
+
+Stable is now the default on the follow-up branch. Prior tool-free concurrent examples
+above describe the earlier implementation; select `/playback fast` or `/playback balanced`
+explicitly to test concurrency. Tools-on always waits for completed orchestration.
+`/prebuffer 1.0` and `/buffer-segments 2` configure Balanced's bounded initial buffer.
+The actual ignored environment is preserved. [VOICE_PLAYBACK.md](VOICE_PLAYBACK.md)
+defines ordering, the single device stream/lease, metrics, sample conditions and manual
+acceptance. [IDENTITY_SECURITY.md](IDENTITY_SECURITY.md) explains the shared safe release
+boundary; deterministic identity responses also support SSE and speech. This is a separate
+unreleased follow-up, not a changed v0.6.0 tag or permanent acoustic-fix claim.

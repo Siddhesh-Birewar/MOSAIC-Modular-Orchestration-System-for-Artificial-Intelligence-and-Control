@@ -85,3 +85,34 @@ Set `MOSAIC_DB_PATH` to a private local file in ignored `.env`, configure a stro
 ```
 
 Create a conversation or note through an authenticated API call, stop the backend, restart it with the same `.env`, and retrieve the same record. Use disposable test content; do not place credentials or sensitive personal information in test records.
+
+## Active follow-up — playback buffering and identity (2026-11-28)
+
+After Phase 6 was released, work continues separately on
+`feature/voice-buffering-identity-guardrails`. Released milestone remains v0.6.0 / 50%;
+Phase 7 implementation has not started and the deferred Phase 5 branch is preserved.
+No existing release tag is rewritten and this follow-up is not approved for merge yet.
+
+- Stable default; optional Fast first-sentence and Balanced bounded prebuffer modes.
+  Tools-on always waits for completed orchestration. One output stream per turn, local
+  playback lease, unique ordered IDs, duplicate/gap rejection and explicit metrics.
+- Frozen identity/public creator profile, deterministic common multilingual identity
+  responses, real selected-model attribution, shared context/output filtering, protected
+  memory-write rejection and secret boundaries. No conversational/admin editing API.
+- Current automated evidence: 249 passed, one opt-in test skipped in the ordinary suite;
+  cached-neural integration separately passed (1 passed, 238 deselected). Compile and
+  whitespace checks pass. Existing Starlette/httpx warning only. These counts supersede
+  earlier follow-up development runs, not historical release verification.
+- Silent warmed local-model samples produced first audio at 5.006 s Stable, 2.361 s Fast
+  and 3.581 s Balanced; simulated playback at 5.006/2.361/4.943 s respectively. Inputs use
+  the same synthetic request, but generated replies differ; these are not controlled
+  speedups or physical latency measurements. Physical underruns/audible quality unmeasured.
+- Static/echo/repetition root cause remains unconfirmed. Manual mode/language/cancellation/
+  tool-approval/identity verification remains pending. Keep Stable and the PR draft until
+  acceptance. Further acoustic/sustained optimization remains Phase 12 work.
+- Existing unencrypted SQLite and keyword memory limits remain. Known-value/regex policy
+  is defense in depth; arbitrary unknown secrets/private facts and all injection variants
+  cannot be guaranteed detectable. No new downloads, dependency changes or actual `.env` edits.
+
+References: [playback verification](VOICE_PLAYBACK.md), [identity threat model](IDENTITY_SECURITY.md),
+[follow-up learning guide](learning/phases/POST_PHASE_06_GUARDRAILS.md).

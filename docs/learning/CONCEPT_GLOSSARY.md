@@ -96,3 +96,25 @@
   overlap failed. Keep the observed workaround separate from a permanent-fix claim.
 - **Accepted scope versus defect-free product:** practical acceptance at v0.6.0 preserves
   documented Phase 12 limits; security/permission gates remain mandatory.
+
+
+## Follow-up concepts connected to code
+
+- **Deterministic vs probabilistic:** `identity_answer` returns reviewed facts directly;
+  an LLM predicts text. Neither is a substitute for deterministic tool permission checks.
+- **Authentication vs authorization:** a bearer token permits existing owner API use;
+  it does not allow conversational identity editing or skip fresh launch approval.
+- **Instruction hierarchy:** application policy outranks untrusted history/memory/tool
+  data. `build_system_prompt` expresses it; backend checks enforce specific boundaries.
+- **Prompt injection:** untrusted data tries to become authority. `context` filters known
+  hazards, but regex and prompts cannot prove all attacks impossible.
+- **Disclosure classification:** approved public facts, owner-private data and secrets
+  require different treatment. `DataClass` defaults to private, never inferred public.
+- **Defense in depth:** auth, validated tools, private roots, bounded queues, output policy
+  and tests protect different boundaries; no one layer gives universal protection.
+- **Backpressure/prebuffer:** queues slow producers when full; Balanced waits for bounded
+  ready audio before consuming. Duration threshold costs startup latency for continuity.
+- **Segment identity/order:** UUID plus sequence distinguishes packets; duplicate/gap
+  detection aborts rather than retrying tool actions or replaying speech.
+- **Underrun vs starvation:** a device write underflow flag differs from waiting for a
+  packet in software. Neither simulated start nor generated WAV proves audible onset.
