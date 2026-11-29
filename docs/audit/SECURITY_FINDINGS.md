@@ -189,5 +189,6 @@ The independent review found that `stream_chat` recorded a submitted launch
 internally and emitted acknowledgment only after successful model continuation.
 A synthetic fixture verified that the deterministic `tool_outcome` event now
 arrives after owner approval and before a simulated continuation error. The CLI
-shows a submission notice when its text response lacks one. The result reports
+reports an otherwise omitted receipt during stream cleanup, including on a
+transport disconnect. The result reports
 submission status and requires the owner to check the actual app.

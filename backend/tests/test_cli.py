@@ -137,3 +137,19 @@ def test_cli_reports_network_errors_and_closes_client():
     cli.run()
     assert any("Backend connection error" in line for line in output)
     assert client.closed
+
+
+def test_cli_reports_submitted_launch_after_transport_disconnect():
+    class Disconnected(Response):
+        def iter_lines(self):
+            yield from sse("tool_outcome", {"tool_id":"applications_launch","status":"launch_requested"})
+            raise httpx.ReadError("synthetic disconnect")
+
+    client = FakeClient()
+    client.stream_response = Disconnected()
+    output = []
+    cli = MosaicCLI("http://localhost:8000", client=client, output_fn=output.append)
+    with pytest.raises(httpx.ReadError):
+        cli.send_message("Open Finder")
+    assert output == ["MOSAIC submitted a launch request. Check the application on your computer."]
+    assert client.stream_response.closed

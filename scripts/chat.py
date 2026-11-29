@@ -7,6 +7,7 @@ import shlex
 import sys
 from uuid import UUID
 from collections.abc import Iterable
+from contextlib import ExitStack
 from typing import Any, Callable
 
 import httpx
@@ -509,8 +510,13 @@ class MosaicCLI:
                   **(voice_options or {})},
             headers=self._auth_headers(),
         )
+        def report_launch_if_omitted() -> None:
+            notices = ("launch request was sent", "ऐप खोलने का अनुरोध भेजा गया है")
+            if not any(notice in "".join(answer) for notice in notices):
+                self.output("MOSAIC submitted a launch request. Check the application on your computer.")
+
         launch_submitted = False
-        with response as stream:
+        with response as stream, ExitStack() as outcomes:
             stream.raise_for_status()
             if stream_ready:
                 stream_ready(stream)
@@ -542,8 +548,10 @@ class MosaicCLI:
                         raise ValueError("Unexpected approval on tool-free voice turn")
                     self._handle_approval(data)
                 elif event == "tool_outcome":
-                    launch_submitted |= (data.get("tool_id") == "applications_launch"
-                                         and data.get("status") == "launch_requested")
+                    if (not launch_submitted and data.get("tool_id") == "applications_launch"
+                            and data.get("status") == "launch_requested"):
+                        launch_submitted = True
+                        outcomes.callback(report_launch_if_omitted)
                 elif event == "error":
                     self.output(f"Request failed: {data.get('detail', 'unknown error')}")
                 elif event == "done":
@@ -561,9 +569,6 @@ class MosaicCLI:
                     if self.show_metrics:
                         self.output(f"Metrics: {json.dumps(data.get('metrics', {}), sort_keys=True)}")
             self.output("")
-        launch_notices = ("launch request was sent", "ऐप खोलने का अनुरोध भेजा गया है")
-        if launch_submitted and not any(notice in "".join(answer) for notice in launch_notices):
-            self.output("MOSAIC submitted a launch request. Check the application on your computer.")
         self.last_stream_failed = not completed
         return "".join(answer) if completed else ""
 

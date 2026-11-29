@@ -72,16 +72,21 @@ bundle. The original installer archive and download source were not available fo
 hash comparison, so provenance is corroborated by signatures and the publisher's
 release record. [Upstream v0.40.16 release](https://github.com/ollama/ollama/releases/tag/v0.40.16)
 
-The GitHub Advisory Database version query returned no exact matches for either
-binary across reviewed and unreviewed entries. That query is incomplete.
-For example, public CVE-2026-103663 lists the server range 0.34.2 to before
-0.35.0, outside the observed listener. The older 0.24.0 client is within the published
-range for the experimental agent-mode advisory CVE-2026-102699. That CLI mode was
-outside this audit and is not used by MOSAIC. Neither version result establishes
-freedom from vulnerabilities. The daemon's model endpoints are independent of
-MOSAIC bearer authentication. No runtime install or upgrade was done.
-[NVD 2026-103663](https://nvd.nist.gov/vuln/detail/CVE-2026-103663) ·
-[NVD 2026-102699](https://nvd.nist.gov/vuln/detail/CVE-2026-102699)
+The GitHub Advisory Database version-filtered query returned no exact matches
+for either binary across reviewed and unreviewed entries. Independent CVE
+records show why that result cannot stand alone. The publisher's CVE-2026-103663
+record lists Ollama 0.14.3 to before 0.35.0, while NVD lists the narrower range
+0.34.2 to before 0.35.0. The observed 0.40.16 listener is outside both ranges.
+The 0.24.0 Homebrew client falls within the broader publisher range if it is
+run as a server. It did not own the observed listener. CVE-2026-7482 lists
+versions before 0.17.1. CVE-2026-65315 uses a Git commit range and the audit
+did not establish affected-build equivalence from that record. MOSAIC's bearer
+does not protect Ollama's separate loopback listener. No runtime install or
+upgrade was done.
+[Publisher CVE-2026-103663](https://www.cve.org/CVERecord?id=CVE-2026-103663) ·
+[NVD CVE-2026-103663](https://nvd.nist.gov/vuln/detail/CVE-2026-103663) ·
+[Publisher CVE-2026-7482](https://www.cve.org/CVERecord?id=CVE-2026-7482) ·
+[Publisher CVE-2026-65315](https://www.cve.org/CVERecord?id=CVE-2026-65315)
 
 GitHub reports a public repository with default branch `main`. Public ruleset
 and effective branch-rule endpoints returned empty lists. The legacy protection
@@ -92,7 +97,7 @@ See [dependency and GitHub owner steps](DEPENDENCY_AUDIT.md#phase-105-owner-upda
 
 ## Automated verification
 
-The final Mac suite passed 446 tests with two default opt-in skips and the
+The final Mac suite passed 447 tests with two default opt-in skips and the
 existing Starlette/httpx warning. Cached neural and raster-PDF/OCR each passed
 separately. Compilation, dependency consistency, documentation and staged
 secret/history checks passed. The independent reviewer completed a read-only

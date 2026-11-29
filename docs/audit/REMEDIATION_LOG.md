@@ -48,3 +48,7 @@
   Provider dispatch rechecks cancellation and revision after asynchronous discovery.
   A separate event reports launch submission before more inference. Fixtures verify
   the latter three behaviors. The shared-ancestor path assumption is documented.
+  The reviewer confirmed the four changes in 9ed8184. Their last CLI-only
+  disconnect observation is covered by a regression that receives a launch
+  receipt before a synthetic read error. The CLI now reports the receipt during
+  stream cleanup.
