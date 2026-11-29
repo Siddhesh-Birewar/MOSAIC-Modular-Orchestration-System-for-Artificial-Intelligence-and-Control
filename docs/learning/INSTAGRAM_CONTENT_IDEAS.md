@@ -121,3 +121,9 @@ Show a disposable local MCP server returning a typed echo. Contrast enablement, 
 3. “Why I use two approvals” showing automation enablement and exact plugin dispatch.
 4. “What happened to my action?” showing interrupted versus unknown external outcome.
 5. “How much does a sleeping coroutine cost?” with the benchmark window and limits.
+
+
+## Pre-Phase-11 audit
+
+Show a diagram of the same request crossing the HTTP, owner approval and executable boundaries. Explain absence of a leak in a small fixture without claiming proof for every input.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

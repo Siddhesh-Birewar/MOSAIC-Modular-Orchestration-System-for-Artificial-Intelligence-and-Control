@@ -1,0 +1,58 @@
+# Comprehensive MOSAIC audit
+
+**Phase 11 readiness: NO-GO.** The audit restored missing layers of credential,
+filesystem, transport and approval-result protection. The required owner checks and
+several deployment assumptions still need evidence before authority expands.
+
+Audited `d5315aeeb9994a79079810c172455ffd9a8e6c0d` on MacBook Air M4 with 24 GiB,
+Python 3.14.5, SQLite schema 5 and existing cached models. Baseline tests were
+421 passing plus independent neural and raster-PDF/OCR passes. The audit branch
+is based on Phase 10. Phase 5 is deferred and released progress remains v0.6.0 / 50%.
+See the [independent baseline](BASELINE.md).
+
+The audit fixed five High findings in the app. Direct tool responses now withhold
+recognized credential values. Filesystem and project reads reject multiply linked
+files. CLI and Ollama requests stay on loopback without inherited HTTP proxies.
+Local parser and voice children have less environment access and bounded output.
+Tool-capable replies settle approval and execution before releasing result claims.
+Medium changes cover hostile Host/origin/peer and oversized requests, malformed
+bearers, future schemas, and project path/index limits. These fixes have disposable
+regressions. No unresolved Critical runtime issue was established by the review.
+See [the findings](SECURITY_FINDINGS.md).
+
+The one-owner process model remains the supported deployment. Separate backend
+processes share the automation lock but other writer coordination is process-local.
+Physical voice, actual Apple Music consent, live GitHub provider acceptance and
+real Mac sleep/resume remain pending. SQLite remains unencrypted, approved local
+executables retain account privileges, and prompt filtering has finite coverage.
+See [threat model](THREAT_MODEL.md) and [readiness criteria](PHASE_11_READINESS.md).
+
+The public advisory scan found three distinct baseline advisories in pip and pytest
+and zero matches in the patched audit overlay for the 41 queried distributions.
+The owner's development environment remains unchanged. Repository visibility was
+verified public. Protection settings returned 401 and are not verified. A pinned
+Linux job is provided for independent regression, compile, history and dependency
+checks. [Dependency and CI scope](DEPENDENCY_AUDIT.md)
+
+Real retrieved-source top-1 was 18/18 semantic/hybrid and 16/18 keyword. The 12-cycle
+mixed workload ended with baseline thread and FD counts and zero surviving children.
+Cached and silent tests are separate from physical audio and do not establish
+device continuity. [Measured results](PERFORMANCE_AUDIT.md)
+
+Evidence index:
+
+- [HTTP endpoint inventory](API_INVENTORY.md)
+- [Functional checks](FUNCTIONAL_TEST_MATRIX.md) and [cross-component checks](INTEGRATION_TEST_MATRIX.md)
+- [Owner checklist and disposable restore drill](MANUAL_ACCEPTANCE.md)
+- [Remediation sequence](REMEDIATION_LOG.md)
+- [Learning guide](../learning/phases/SYSTEM_AUDIT.md)
+
+Final ordinary suite passed **434**, with two opt-in tests skipped and the existing
+Starlette/httpx warning. Independent cached neural passed 1 test in 6.61 s and
+independent raster-PDF/OCR passed 1 in 7.43 s. Python compilation, dependency
+consistency, whitespace, a disposable Uvicorn loopback bearer smoke test and
+documentation references passed. Evidence and test counts apply to the audit branch.
+
+Baseline evidence commit `f85aece`. Remediation, independent tests, expanded corpus
+and CI commit `ec926b4499686c064ade52ef42b00ffed1a9ef2a` on
+`audit/pre-phase-11-system-security`, based on `feature/phase-10-automation`.

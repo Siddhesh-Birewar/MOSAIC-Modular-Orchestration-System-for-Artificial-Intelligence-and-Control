@@ -214,3 +214,9 @@ for a paste-ready CLI definition. Run
 for isolated timings. Use `/automation status`, `/automations`, `/automation approvals`
 and `/notifications unread` for inspection. Startup uses `--env-file ../.env` from
 `backend/`. See [the complete commands](../AUTOMATION_ACCEPTANCE.md).
+
+
+## Pre-Phase-11 audit
+
+Use the audit baseline pytest commands, run scripts/audit_repository.py --history for local Git scans and scripts/audit_dependencies.py for public-version OSV queries. See the audit report for work directories and optional fixture flags.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

@@ -176,3 +176,9 @@
   scope. **Safe autonomy** keeps the action set and resource budgets narrow.
 - **Notification inbox** is a persistent local record separate from delivery to a
   banner or external device. **Resource management** bounds wait time, tasks and data.
+
+
+## Pre-Phase-11 audit
+
+A canary is a unique synthetic marker used to see where data flows. Defense in depth means enforcing a security property at independently useful boundaries. A readiness gate is a decision based on required evidence and accepted residual risk.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

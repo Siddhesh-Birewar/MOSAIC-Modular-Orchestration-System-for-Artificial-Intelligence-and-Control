@@ -404,3 +404,9 @@ A repeat after the recovery ledger began marking interrupted steps as well as ru
 measured 4.37 ms real due-to-start and 47.84 ms to finish the same 24-workflow
 simulated-time batch. Reopening and classifying one simulated external operation
 took 1.073 ms. The second trial allocated the same 40,960 additional database bytes.
+
+
+## Pre-Phase-11 audit
+
+Audit samples used an 18-document retrieval corpus, a 12-cycle mixed workload, and cached-model voice. Real first generated audio and simulated playback have separate clocks. The performance report records measured values and resource limits.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

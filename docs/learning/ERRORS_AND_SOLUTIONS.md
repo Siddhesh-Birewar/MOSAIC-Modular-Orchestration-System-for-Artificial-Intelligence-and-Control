@@ -205,3 +205,9 @@ Controlled MCP failures cover mismatched versions, expired/replayed approvals, m
   cannot repopulate the cache after config changes.
 - Initial normal-tick pickup took about four seconds. A deadline-aware wake-up
   retained periodic clock checks while reducing due-time delay in the repeat trial.
+
+
+## Pre-Phase-11 audit
+
+Intermediate failures came from subprocess mocks using the old interface, a fixture name caught by the sensitive path filter, invocation path setup and a package helper name clash. The recorded fixes retained the intended behavioral checks.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

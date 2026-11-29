@@ -90,3 +90,6 @@ simulated stream-start and physical clocks.
 
 [Phase 10 automation](phases/PHASE_10_AUTOMATION.md) covers scheduling, authorization,
 local notification delivery, recovery and benchmarks. Owner acceptance remains pending.
+
+[System audit before Phase 11](phases/SYSTEM_AUDIT.md) explains threat modeling,
+independent tests, dependency checks, performance and the readiness decision.

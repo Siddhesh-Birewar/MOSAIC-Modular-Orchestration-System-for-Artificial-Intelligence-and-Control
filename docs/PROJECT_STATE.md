@@ -271,3 +271,11 @@ The implementation commit `06b8e0b` is published on `feature/phase-10-automation
 [Draft PR #9](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/9)
 targets `feature/phase-9-plugins-mcp`. The latest released milestone is v0.6.0 / 50%.
 Phase 5 remains deferred.
+
+## Pre-Phase-11 system audit
+
+The audit branch starts at verified Phase 10 `d5315ae`. Five High boundary issues
+were addressed and retested with disposable fixtures. The readiness verdict is
+NO-GO pending combined owner acceptance and the documented deployment evidence.
+Latest released milestone remains v0.6.0 / 50%.
+See [audit summary](audit/AUDIT_SUMMARY.md) and [manual acceptance](audit/MANUAL_ACCEPTANCE.md).

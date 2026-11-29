@@ -215,3 +215,6 @@ to enable the reviewed revision and `/notifications` to check the local inbox.
 Sensitive plugin invocations still need fresh approval. The backend must be running
 and the Mac awake to execute on time. See [automation](docs/AUTOMATION.md) and
 [combined acceptance](docs/AUTOMATION_ACCEPTANCE.md).
+
+The [pre-Phase-11 audit](docs/audit/AUDIT_SUMMARY.md) records security fixes,
+independent verification and the outstanding owner acceptance gate.

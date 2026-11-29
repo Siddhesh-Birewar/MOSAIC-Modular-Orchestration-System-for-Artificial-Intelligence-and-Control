@@ -165,3 +165,9 @@ reserve each slot, and atomic schedule advancement to avoid replay. Use a small
 sequential action vocabulary to keep validation and recovery understandable. External
 calls require fresh approval and get a durable uncertainty marker. SQLite transactions
 cannot promise exactly-once behavior outside SQLite. See [automation](../AUTOMATION.md).
+
+
+## Pre-Phase-11 audit
+
+Check authority at the transport, tool, approval and result boundaries. Keep a current schema guard and path checks on opened descriptors. A scheduler-only lock cannot safely promise full backend writer isolation.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

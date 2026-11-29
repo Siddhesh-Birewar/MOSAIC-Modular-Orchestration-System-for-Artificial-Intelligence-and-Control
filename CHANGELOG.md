@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — pre-Phase-11 audit
+
+- Harden HTTP loopback, local model and CLI transport, filesystem descriptor checks,
+  direct tool credential release, subprocess IPC and approval outcome ordering.
+- Add independent regression fixtures, an expanded synthetic retrieval corpus,
+  audit learning records and a least-privilege deterministic CI workflow.
+- Record a NO-GO readiness gate for pending owner and deployment verification.
+
 ## Unreleased — Phase 10 automation
 
 - Added an owner-enabled registry, timezone-aware schedules and deterministic conditions, bounded local workflows, exact revision grants and fresh plugin approvals.

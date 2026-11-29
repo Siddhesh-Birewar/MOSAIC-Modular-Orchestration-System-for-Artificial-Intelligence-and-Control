@@ -79,3 +79,9 @@ After Phase 8, trace the explicit plugin lifecycle in [Phase 9](phases/PHASE_09_
 Learn UTC, time zones, asyncio lifecycles, transaction isolation, duplicate dispatch,
 idempotency and safe retries. Build a local reminder before adding a condition or
 plugin call. The [20-topic automation guide](phases/PHASE_10_AUTOMATION.md) follows that order.
+
+
+## Pre-Phase-11 audit
+
+Study the audit after Phase 10. Start with asset and actor mapping, then independent baselines, expected-denial contracts, incident triage and release gates.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).

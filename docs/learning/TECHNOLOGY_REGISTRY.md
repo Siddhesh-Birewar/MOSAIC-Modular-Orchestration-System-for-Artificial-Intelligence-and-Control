@@ -110,3 +110,9 @@ Python `zoneinfo` supplies civil-time rules, asyncio manages waits and two task 
 and `fcntl.flock` supplies a process-level ownership guard on the supported local
 filesystem. Existing SQLite and FastAPI/Pydantic support the registry, inbox and API.
 Existing psutil supplies system readings and benchmark samples. No packages were added.
+
+
+## Pre-Phase-11 audit
+
+Audit additions are OSV package-version queries, a disposable pytest/pip overlay, pinned CI, bounded ASGI and child process helpers. No new runtime dependency or model was added.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
