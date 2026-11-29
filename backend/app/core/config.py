@@ -40,6 +40,8 @@ class Settings:
     max_tool_iterations: int = 3
     max_orchestration_seconds: float = 180.0
     embedding_model: str = 'nomic-embed-text:latest'
+    automation_enabled: bool = True
+    automation_timezone: str = 'Asia/Kolkata'
     mcp_config_path: str = ''
     github_enabled: bool = False
     github_token: str = field(default='',repr=False)
@@ -84,6 +86,8 @@ class Settings:
         if min_available_mb < 1:
             raise ValueError("MOSAIC_NEURAL_MIN_AVAILABLE_MB must be positive")
         return cls(
+            automation_enabled=os.getenv('MOSAIC_AUTOMATION_ENABLED','1')=='1',
+            automation_timezone=os.getenv('MOSAIC_AUTOMATION_TIMEZONE','Asia/Kolkata'),
             mcp_config_path=os.getenv('MOSAIC_MCP_CONFIG',''),
             github_enabled=os.getenv('MOSAIC_GITHUB_ENABLED','0')=='1',
             github_token=os.getenv('MOSAIC_GITHUB_TOKEN',''),

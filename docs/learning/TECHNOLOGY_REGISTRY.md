@@ -103,3 +103,10 @@ Phase 8 adds no dependency/model. Verified existing Git 2.54.0 (Apple Git-157), 
 ## Phase 9 plugin architecture
 
 Verified jsonschema 4.26.0, attrs 26.1.0, jsonschema-specifications 2025.9.1, referencing 0.37.0 and rpds-py 2026.9.1. Installed distribution files total 2,763,490 bytes. MCP uses asyncio stdio and the 2025-11-25 handshake revision, without an SDK dependency. Read-only Calendar, Reminder and WebSearch provider protocols have no live adapter.
+
+## Phase 10 additions to the stack in use
+
+Python `zoneinfo` supplies civil-time rules, asyncio manages waits and two task pools,
+and `fcntl.flock` supplies a process-level ownership guard on the supported local
+filesystem. Existing SQLite and FastAPI/Pydantic support the registry, inbox and API.
+Existing psutil supplies system readings and benchmark samples. No packages were added.

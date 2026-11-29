@@ -154,3 +154,25 @@
 ## Phase 9 plugin architecture
 
 **Plugin lifecycle** covers explicit configuration, enablement, discovery, review, invocation and cleanup. **JSON-RPC** pairs request IDs with responses. **Stdio** uses process pipes. **Fingerprint** identifies the reviewed capability. **Approval binding** combines request, scope, arguments, schema identity and configuration generation. **Least privilege** limits launch config, environment, capability grants and per-call permission.
+
+## Phase 10 concepts
+
+- **Scheduling** maps trigger rules and the current time to due work.
+- **Event-driven design** reacts to a signal. **Polling** makes repeated observations
+  on a timer. They can coexist when a system has no sensor event stream.
+- **Asyncio** cooperatively runs coroutines. **Concurrency** means several tasks
+  can make progress across waits. It does not require each task to get its own thread.
+- **Task queue** holds waiting work. A **state machine** describes valid progress
+  through queued, running, waiting or terminal states.
+- **UTC** names instants consistently. **IANA time zones** convert civil time and
+  include changing offsets. **Cron** is a compact recurring calendar rule grammar.
+- **Idempotency** means repeating an operation has the same effect. A distinct
+  reservation key can prevent duplicate execution attempts locally.
+- **Retry** is another attempt. **Backoff** is the wait before trying again.
+  **Crash recovery** reconciles persisted state after a process exits mid-operation.
+- **Conditional trigger** starts work when a typed observation crosses a boundary.
+  **Workflow orchestration** connects validated actions and their results in order.
+- **Persistent authorization** records who authorized a particular revision and
+  scope. **Safe autonomy** keeps the action set and resource budgets narrow.
+- **Notification inbox** is a persistent local record separate from delivery to a
+  banner or external device. **Resource management** bounds wait time, tasks and data.

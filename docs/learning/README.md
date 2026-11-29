@@ -87,3 +87,6 @@ simulated stream-start and physical clocks.
 [Phase 8 project intelligence](phases/PHASE_08_PROJECT_INTELLIGENCE.md) covers the current stacked implementation in all 20 subjects. It is not a released milestone. Combined acceptance for PR #5/Phase 7/Phase 8 is pending.
 
 [Phase 9 plugins and MCP](phases/PHASE_09_PLUGINS_MCP.md) covers the current draft and the disposable fixture in all 20 topics.
+
+[Phase 10 automation](phases/PHASE_10_AUTOMATION.md) covers scheduling, authorization,
+local notification delivery, recovery and benchmarks. Owner acceptance remains pending.

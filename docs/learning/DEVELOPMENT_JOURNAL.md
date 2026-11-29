@@ -280,3 +280,22 @@ Verification recorded 387 passing ordinary regressions and two passing opt-in ex
 Implementation commit `a34965b4b57e90a804ceeca217e74bffc02883bd` was published on
 `feature/phase-9-plugins-mcp`. [Draft PR #8](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/8)
 targets Phase 8 at `62f8bc6`. Drafts #5–#8 await the combined manual checklist.
+
+## Phase 10 automation — 2026-11-29
+
+Verified the Phase 9 parent at `adca014` and all four stacked draft states. Implemented
+SQLite schema 5, a single asyncio scheduler owner, typed actions, approvals and local
+inbox, followed by CLI and deterministic reminder proposals. An on-database lock
+failed during SQLite startup on macOS. The private companion lock fixed the conflict.
+Simulated clocks exercised recurrence, cooldown, missed slots and retry. A live
+fixture exercised approval and MCP schema drift. A benchmark revealed a four-second
+pick-up delay with fixed ticks and led to deadline-aware waits.
+See [the guide](phases/PHASE_10_AUTOMATION.md) and [acceptance checklist](../AUTOMATION_ACCEPTANCE.md).
+
+Published the implementation as `06b8e0be7f61f6187fc62ce2c72be2b296c58e4f` on
+`feature/phase-10-automation`. The ordinary suite passed 421 tests with two
+opt-in integrations skipped. Both opt-in cached-model tests passed separately.
+Documentation references, compilation, pip, staged artifacts and whitespace
+were checked. The branch targets Phase 9 in
+[draft PR #9](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/9).
+Owner acceptance remains pending.

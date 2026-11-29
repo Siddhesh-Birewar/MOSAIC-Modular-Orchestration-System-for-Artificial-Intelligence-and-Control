@@ -93,6 +93,12 @@ class ApprovalManager:
         approval.state = "consumed"
         return approval
 
+    def revoke(self, approval_id: str) -> None:
+        approval = self._items.get(approval_id)
+        if approval is not None and approval.state in ('pending', 'approved'):
+            approval.state = 'rejected'
+            approval.event.set()
+
     def get(self, approval_id: str) -> Approval:
         return self._get_live(approval_id)
 

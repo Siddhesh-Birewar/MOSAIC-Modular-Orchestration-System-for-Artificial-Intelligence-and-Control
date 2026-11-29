@@ -368,3 +368,39 @@ remain pending for PR #5, Phase 7 and Phase 8; released milestone stays v0.6.0 /
 ## Phase 9 plugin architecture
 
 On the local development Mac, a disposable subprocess and TestClient/temp SQLite measured eight capabilities in 26.87 ms including discovery request, 19.88 ms initialization after spawn, 0.18 ms paged tool listing and 0.066 ms raw same-session echo. The real approved path with fresh launch and re-discovery took 42.83 ms. Native RAM invocation took 0.44 ms and mean preflight over 50 calls was 0.154 ms. One exposed echo schema serialized to 284 bytes (about 95 estimated tokens using the byte heuristic). Normal cleanup took 1.93 ms. Forced cancellation and reap took 256.17 ms with zero active operations. Database allocation was 253,952 bytes with zero page growth over the already migrated empty service during this small run. Sampled backend RSS was 82,952,192 bytes, excluding the subprocess and model services. These are single synthetic samples without live Music, external provider, voice or peak-RSS measurements.
+
+## Phase 10 automation — 2026-11-29
+
+Verified disposable measurements on the development MacBook Air M4. Run from the
+repo root with `PYTHONPATH=backend backend/.venv/bin/python scripts/benchmark_automation.py`.
+The benchmark uses a temporary SQLite database and existing system disk read.
+It performs no model inference, external plugin call or desktop delivery.
+
+- Idle process CPU 0.001981 s over 10.5012 s of real time, about 0.019% of
+  one CPU's time. Whole-process RSS stayed at 78,741,504 bytes across those two
+  samples. This includes the imported backend and does not isolate scheduler memory.
+- Mean of 30 disk observations through the executor was 0.861 ms. No disk content
+  was read or reported.
+- A simulated clock moved 24 interval definitions forward 60 s. Reservation and
+  dispatch took 9.37 ms of elapsed time. All 24 workflows completed in 49.44 ms
+  with two execution slots and a mean recorded workflow duration of 1.25 ms.
+- Mean inbox transaction time across 50 inserts was 0.294 ms. The migrated
+  database grew from 303,104 bytes to 344,064 bytes across the registry, run and
+  inbox samples. RSS after the batch was 79,478,784 bytes.
+- Canceling a waiting approval took 0.442 ms. Reopening and recovering one
+  simulated outstanding external operation took 0.912 ms. Its terminal state was
+  `unknown_outcome`. No actual provider action was in flight.
+- Real one-time schedule pickup in one idle sample was 4.26 ms from due time
+  to run start after deadline-aware waiting. Earlier fixed-tick pickup was
+  4,004.8 ms for a job due one second after the first tick. Both measurements
+  use one trial. This comparison does not predict tail latency under load,
+  SQLite contention, system wake-up or sleep.
+
+The values are single-host samples. The simulated batch measures real execution
+overhead under injected scheduling time, while the one-time probe uses the real
+system clock. No continuous monitoring while asleep or powered off was measured.
+
+A repeat after the recovery ledger began marking interrupted steps as well as runs
+measured 4.37 ms real due-to-start and 47.84 ms to finish the same 24-workflow
+simulated-time batch. Reopening and classifying one simulated external operation
+took 1.073 ms. The second trial allocated the same 40,960 additional database bytes.

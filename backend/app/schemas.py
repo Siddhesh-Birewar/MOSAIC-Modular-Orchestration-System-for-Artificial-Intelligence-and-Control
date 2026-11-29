@@ -32,6 +32,7 @@ class ChatResponse(BaseModel):
     citations: list[dict[str,Any]] = Field(default_factory=list)
     retrieved_sources: list[dict[str,Any]] = Field(default_factory=list)
     rag: dict[str,Any] | None = None
+    automation_proposal: dict[str, Any] | None = None
 
 
 class ConversationCreate(BaseModel):

@@ -9,7 +9,7 @@
 7. Knowledge base and RAG — 60% target (implementation in stacked draft; manual acceptance pending): local ingestion, bounded vectors/FTS hybrid retrieval, optional installed OCR and validated source metadata.
 8. Project intelligence — 70% implementation target (stacked draft, acceptance pending): isolated registry/code/context, read-only Git/optional GitHub and project records.
 9. Plugin ecosystem — 80% implementation target (stacked draft, acceptance pending): native plugins, bounded local MCP and exact approval review.
-10. Personal integrations and automation — 88%: reminders, calendar, music and briefings.
+10. Automation and proactive intelligence — 88% implementation target (stacked draft, acceptance pending): local schedules, scoped workflows, reminders and inbox. Calendar remains a provider interface.
 11. Advanced intelligence and optimization — 95%: model selection and resource tuning.
 12. Production readiness — 100%: packaging, reliability, security and release checks; deferred voice overlap artifacts, language/vocabulary/pronunciation quality, answer length, transcription-driven answer errors, end-to-end/sustained-memory measurement and cancellation/error UX.
 
@@ -25,3 +25,5 @@ Phase 7 is now implemented on the stack above PR #5. Neither PR merges before co
 Phase 8 is implemented for combined testing on the Phase 7/PR #5 stack. Released progress remains 50%; see [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md). The Phase 8 release remains pending.
 
 Phase 9 is implemented for testing on the PR #5/#6/#7 stack. Target implementation progress is 80%. Released progress is 50%. [Combined checklist](PLUGINS_ACCEPTANCE.md).
+
+Phase 10 extends PRs #5–#8. Latest released milestone is v0.6.0 / 50%. Phase 5 remains deferred. See [combined acceptance](AUTOMATION_ACCEPTANCE.md).

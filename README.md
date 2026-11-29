@@ -4,7 +4,7 @@ Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
-Phase 9 plugin architecture is implemented on a stacked draft. The voice follow-up and Phases 7–9 await combined manual acceptance. The latest release is v0.6.0 (50%), and Phase 5 remains deferred.
+Phase 10 local automation is implemented on a stacked draft. The voice follow-up and Phases 7–10 await combined manual acceptance. The latest release is v0.6.0 (50%), and Phase 5 remains deferred.
 
 ## Learn the codebase
 
@@ -203,3 +203,15 @@ Phase 8 was the 70% implementation target. Phase 5 remains deferred.
 ## Plugin architecture (Phase 9 draft)
 
 Native integrations retain existing permissions. Local MCP is opt-in and uses reviewed executable configuration, explicit capability grants and per-call approval. The exact setup, CLI commands and combined acceptance checks are documented. [Plugin architecture](docs/PLUGIN_SPEC.md) and [fixture and manual checks](docs/PLUGINS_ACCEPTANCE.md).
+
+
+## Automation (Phase 10 draft)
+
+MOSAIC schedules local reminders and runs bounded, owner-enabled workflows using
+an existing SQLite database and a single scheduler owner. Start with
+`/automation propose Remind me to revise every day at 8 PM`, review the definition,
+then use `/automation confirm` to save it disabled. Use `/automation enable ID REV`
+to enable the reviewed revision and `/notifications` to check the local inbox.
+Sensitive plugin invocations still need fresh approval. The backend must be running
+and the Mac awake to execute on time. See [automation](docs/AUTOMATION.md) and
+[combined acceptance](docs/AUTOMATION_ACCEPTANCE.md).

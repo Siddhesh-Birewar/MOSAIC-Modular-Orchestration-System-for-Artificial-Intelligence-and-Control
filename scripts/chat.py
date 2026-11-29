@@ -5,6 +5,7 @@ import json
 import os
 import shlex
 import sys
+from uuid import UUID
 from collections.abc import Iterable
 from typing import Any, Callable
 
@@ -60,6 +61,7 @@ class MosaicCLI:
         self.last_citations: list[dict] = []
         self.project_id: str | None=None
         self.project_enabled=False
+        self.automation_proposal: dict | None = None
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
@@ -81,6 +83,7 @@ class MosaicCLI:
         self.output(f"Started conversation {self.conversation_id} ({self.model}).")
 
     def help(self) -> None:
+        self.output('Automation: /automations | /automation status|templates|approvals | /automation propose TEXT | /automation template NAME [PROJECT_ID|THRESHOLD] | /automation confirm | /automation create JSON | /automation preview JSON | /automation update ID REV JSON | /automation info|history ID | /automation enable|disable|run|delete ID REV | /automation cancel RUN_ID | /automation decide APPROVAL_ID yes|no | /notifications [unread] | /notification read|delete ID')
         self.output('Plugins: /plugins | /plugin info|enable|disable|permissions|health ID | /plugin call TOOL_ID JSON | /mcp servers | /mcp register|tools|status|refresh|cancel ID | /mcp grant ID KIND NAME DIGEST [model|revoke]')
         self.output('Projects: /projects /project create NAME PATH | select ID | status | index | refresh | off /code-search QUERY /symbols [EXACT] /git status|log|diff /github status|issues /tasks /task add TITLE | update ID JSON /project-memories /project-memory add JSON /milestones /milestone add TITLE')
         self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off] /playback [stable|fast|balanced] /prebuffer SECONDS /buffer-segments N")
@@ -123,6 +126,8 @@ class MosaicCLI:
             backend = self.client.get(f"{self.backend_url}/health")
             ollama = self.client.get(f"{self.backend_url}/health/ollama")
             self.output(f"Backend: {backend.status_code}; Ollama: {ollama.status_code}.")
+        elif name in {'/automations','/automation','/notifications','/notification'}:
+            self._automation_command(name, argument)
         elif name in {'/plugins','/plugin','/mcp'}:
             self._plugin_command(name,argument)
         elif name == "/metrics":
@@ -139,6 +144,92 @@ class MosaicCLI:
         else:
             self.send_message(text)
         return True
+
+    def _automation_command(self, name: str, argument: str) -> None:
+        path, method, payload = '/automations', 'GET', None
+        action, _, tail = argument.partition(' ')
+        try:
+            if name == '/notifications':
+                if argument not in ('', 'unread'):
+                    raise ValueError
+                path = '/notifications' + ('?unread=true' if argument else '')
+            elif name == '/notification':
+                path = '/notifications/'+str(UUID(tail))
+                method, suffix = {'read': ('PUT', '/read'), 'delete': ('DELETE', '')}[action]
+                path += suffix
+            elif name == '/automations':
+                if argument:
+                    raise ValueError
+            elif action in {'status','templates','approvals'} and not tail:
+                path += '/'+action
+            elif action == 'propose':
+                self.automation_proposal = None
+                method, path, payload = 'POST', path+'/propose', {'text': tail}
+            elif action == 'template':
+                self.automation_proposal = None
+                template, _, option = tail.partition(' ')
+                payload = {'name': template}
+                if option:
+                    if template in {'battery', 'storage'}:
+                        payload['threshold'] = float(option)
+                    else:
+                        payload['project'] = str(UUID(option))
+                method, path = 'POST', path+'/templates/preview'
+            elif action in {'create', 'preview', 'confirm'}:
+                method = 'POST'
+                if action == 'confirm':
+                    if tail or self.automation_proposal is None:
+                        self.output('No automation proposal is waiting for confirmation.')
+                        return
+                    self.output(json.dumps(self.automation_proposal, ensure_ascii=True))
+                    if self.input('Save this automation disabled? [y/N] ').strip().lower() != 'y':
+                        return
+                    payload = self.automation_proposal
+                else:
+                    payload = json.loads(tail)
+                if action == 'preview':
+                    path += '/preview'
+            elif action == 'decide':
+                identity, decision = tail.split()
+                if not identity or len(identity)>40 or not identity.replace('-', '').replace('_', '').isalnum():
+                    raise ValueError
+                if decision not in {'yes', 'no'}:
+                    raise ValueError
+                path += '/approvals/'+identity+'/decision'
+                method, payload = 'POST', {'approved': decision == 'yes'}
+            elif action in {'info','history','cancel'}:
+                identity = str(UUID(tail))
+                if action == 'cancel':
+                    method, path = 'POST', path+'/runs/'+identity+'/cancel'
+                else:
+                    path += '/'+identity+('/runs' if action == 'history' else '')
+            else:
+                identity, revision, *body = tail.split(maxsplit=2)
+                path += '/'+str(UUID(identity))
+                revision = int(revision)
+                if action == 'delete' and not body:
+                    method, path = 'DELETE', path+'?revision='+str(revision)
+                elif action == 'update' and body:
+                    method, payload = 'PUT', {'revision': revision, 'definition': json.loads(body[0])}
+                elif action in {'enable','disable','run'} and not body:
+                    method = 'POST' if action == 'run' else 'PUT'
+                    path += '/'+action
+                    payload = {'revision': revision}
+                else:
+                    raise ValueError
+            response = self.client.request(method, self.backend_url+path, headers=self._auth_headers(),
+                                           **({'json': payload} if payload is not None else {}))
+            if response.status_code == 204:
+                self.output('Done.')
+            else:
+                result = response.json()
+                if response.is_success and action in {'propose','template'}:
+                    self.automation_proposal = result.get('definition')
+                if response.is_success and action == 'confirm':
+                    self.automation_proposal = None
+                self.output(json.dumps(result, ensure_ascii=True))
+        except (ValueError, KeyError, TypeError):
+            self.output('Invalid automation command. Use /help for syntax.')
 
     def _plugin_command(self, name: str, argument: str) -> None:
         base = self.backend_url+'/plugins'
@@ -450,6 +541,9 @@ class MosaicCLI:
                     self.output(f"Request failed: {data.get('detail', 'unknown error')}")
                 elif event == "done":
                     completed = True
+                    if proposal := data.get('automation_proposal'):
+                        self.automation_proposal = proposal.get('definition')
+                        self.output(json.dumps(proposal, ensure_ascii=True))
                     self.last_citations=data.get('citations',[])
                     for source in self.last_citations:
                         kind='Retrieved context' if source.get('reference_kind')=='provided_context' else 'Cited source'

@@ -28,3 +28,6 @@ voice-models/
 
 # Owner-managed MCP launch configuration
 .mosaic-mcp.local.json
+
+# Automation scheduler ownership file
+*.automation.lock

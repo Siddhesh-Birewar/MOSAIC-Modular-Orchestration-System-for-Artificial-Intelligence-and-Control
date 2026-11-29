@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 10 automation
+
+- Added an owner-enabled registry, timezone-aware schedules and deterministic conditions, bounded local workflows, exact revision grants and fresh plugin approvals.
+- Added crash and missed-run recovery, private inbox, authenticated API, CLI and deterministic text/voice reminder proposals.
+- Added disposable fixtures, benchmark and combined manual acceptance. Phase 10 remains a stacked draft.
+
 ## Unreleased — Phase 9 plugin architecture
 
 - Added authenticated plugin lifecycle, reviewed local MCP stdio capabilities, exact approvals, persistent content-free audit and owner CLI controls.

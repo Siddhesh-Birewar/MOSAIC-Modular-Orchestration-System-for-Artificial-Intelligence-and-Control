@@ -1,6 +1,7 @@
 """The only execution path for registered tools."""
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass
 import json
 import time
@@ -54,6 +55,8 @@ class ToolExecutor:
         context: ToolContext,
         approval_id: str | None = None,
         timeout_cap: float | None = None,
+        before_dispatch: Callable[[], None] | None = None,
+        require_fresh_approval: bool = False,
     ) -> ToolInvocation:
         plugins = context.services.get('plugins')
         try:
@@ -108,6 +111,8 @@ class ToolExecutor:
         if tool.requires_approval:
             decision = Decision.REQUIRE_APPROVAL
 
+        if require_fresh_approval and decision != Decision.REQUIRE_APPROVAL:
+            raise ToolExecutionError("Fresh approval required", "automation_fresh_approval_required")
         validated_arguments = arguments.model_dump(mode="json")
         approval_arguments = {'arguments':validated_arguments,'binding':binding} if binding else validated_arguments
         if decision == Decision.REQUIRE_APPROVAL and approval_id is None:
@@ -150,6 +155,8 @@ class ToolExecutor:
                     row = plugins.row(binding['plugin'])
                     if not row['enabled'] or row['generation'] != binding['generation']:
                         raise ToolExecutionError('Plugin permission changed','plugin_capability_changed')
+                if before_dispatch is not None:
+                    before_dispatch()
                 return await tool.execute(arguments,context)
             output = await asyncio.wait_for(execute_checked(), timeout=timeout)
             validated_output = tool.output_model.model_validate(output)

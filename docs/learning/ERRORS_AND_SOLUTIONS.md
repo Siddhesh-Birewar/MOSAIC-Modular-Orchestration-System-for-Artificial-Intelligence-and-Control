@@ -191,3 +191,17 @@ Git config/helper execution is a threat addressed by clean snapshot design and a
 ## Phase 9 plugin architecture
 
 Controlled MCP failures cover mismatched versions, expired/replayed approvals, malformed frames, excessive frames, crashes and timeouts. Treat these as safe error categories. Missing local configuration can leave a persisted entry unavailable. Re-register changed reviewed configuration and grant new fingerprints. Music Automation permission denial maps to a safe category and requires an explicit owner decision.
+
+## Phase 10 observed development failures
+
+- SQLite startup reported `database is locked` with the initial database-inode
+  scheduler lock on macOS. A separate protected companion file resolved it.
+- Fixture recovery opened a transaction from inside another one. Reading fixture
+  rows before that transaction fixed the error. The scoped knowledge fixture also
+  initially assumed a nonexistent column and now uses the actual schema.
+- Existing GitHub fixtures changed only an in-memory copy of a project. The new
+  repository consistency check rejected it. The fixtures now set the repository
+  through the owner API before reading. Responses from an in-flight old scope
+  cannot repopulate the cache after config changes.
+- Initial normal-tick pickup took about four seconds. A deadline-aware wake-up
+  retained periodic clock checks while reducing due-time delay in the repeat trial.
