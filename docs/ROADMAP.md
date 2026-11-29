@@ -7,7 +7,7 @@
 5. Desktop dashboard MVP — 40% (deferred; preserve prototypes): settings, permissions, plugins and chat UI.
 6. Natural voice assistant — 50% (complete, v0.6.0): user-accepted practical English/Hindi/Hinglish voice, Small multilingual STT and Kokoro; optimization limits remain documented.
 7. Knowledge base and RAG — 60% target (implementation in stacked draft; manual acceptance pending): local ingestion, bounded vectors/FTS hybrid retrieval, optional installed OCR and validated source metadata.
-8. Project intelligence — 70%: isolated development project context and GitHub integration.
+8. Project intelligence — 70% implementation target (stacked draft, acceptance pending): isolated registry/code/context, read-only Git/optional GitHub and project records.
 9. Plugin ecosystem — 80%: documented native and MCP extension interfaces.
 10. Personal integrations and automation — 88%: reminders, calendar, music and briefings.
 11. Advanced intelligence and optimization — 95%: model selection and resource tuning.
@@ -22,3 +22,5 @@ reopen/rewrite v0.6.0, start Phase 7 or complete deferred Phase 5. See
 [VOICE_PLAYBACK.md](VOICE_PLAYBACK.md) and [IDENTITY_SECURITY.md](IDENTITY_SECURITY.md).
 
 Phase 7 is now implemented on the stack above PR #5. Neither PR merges before combined acceptance; the latest released milestone stays 50%. See [KNOWLEDGE_ACCEPTANCE.md](KNOWLEDGE_ACCEPTANCE.md).
+
+Phase 8 is implemented for combined testing on the Phase 7/PR #5 stack. Released progress remains 50%; see [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md). No Phase 9 work or new tag.

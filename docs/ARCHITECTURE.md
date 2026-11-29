@@ -87,3 +87,8 @@ for data flow, security limits and manual acceptance; RAG/plugins remain future 
 ## Phase 7 knowledge implementation — acceptance pending
 
 Phase 7 adds `app.knowledge` extraction/chunk/model/schema/service/RAG modules and authenticated `app.api.knowledge`. SQLite schema 2 retains private pages/chunks/cache/FTS. Explicit path ingestion uses a hidden registered tool through ToolExecutor; RAG turns have no tool execution. See [KNOWLEDGE.md](KNOWLEDGE.md) for bounded data flow and [acceptance](KNOWLEDGE_ACCEPTANCE.md) for pending checks.
+
+
+## Phase 8 implementation — acceptance pending
+
+`app.projects` adds contracts/discovery/AST/Git/GitHub/schema/service/hidden tools and authenticated `app.api.projects`. Phase 7 vectors/FTS are reused. Managed collections and conversation tags enforce project scope before model context; request/session selection is explicit. See [PROJECTS.md](PROJECTS.md).

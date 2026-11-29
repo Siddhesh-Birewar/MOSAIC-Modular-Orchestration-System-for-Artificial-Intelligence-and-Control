@@ -76,10 +76,13 @@ class ConversationStore:
         return [dict(row) for row in rows]
 
     def context(self, conversation: Conversation, user_message: str, limit: int) -> list[dict[str, str]]:
-        prior = conversation.messages[-(limit - 1):]
+        with self.database.transaction() as conn:
+            rows=conn.execute('SELECT role,content FROM conversation_messages WHERE conversation_id=? AND project_id IS NULL ORDER BY seq DESC LIMIT ?',
+                              (conversation.id,limit-1)).fetchall()
+        prior=[dict(r) for r in reversed(rows)]
         return [*prior, {"role": "user", "content": user_message}]
 
-    def append_turn(self, conversation: Conversation, user_message: str, answer: str) -> None:
+    def append_turn(self, conversation: Conversation, user_message: str, answer: str,project_id: str | None=None) -> None:
         with self.database.transaction() as conn:
             row = conn.execute(
                 "SELECT COALESCE(MAX(seq), 0) FROM conversation_messages WHERE conversation_id = ?",
@@ -87,9 +90,9 @@ class ConversationStore:
             ).fetchone()
             seq = row[0]
             conn.executemany(
-                "INSERT INTO conversation_messages(conversation_id, seq, role, content) VALUES (?, ?, ?, ?)",
-                ((conversation.id, seq + 1, "user", user_message),
-                 (conversation.id, seq + 2, "assistant", answer)),
+                "INSERT INTO conversation_messages(conversation_id, seq, role, content,project_id) VALUES (?, ?, ?, ?, ?)",
+                ((conversation.id, seq + 1, "user", user_message,project_id),
+                 (conversation.id, seq + 2, "assistant", answer,project_id)),
             )
         conversation.messages.extend([
             {"role": "user", "content": user_message}, {"role": "assistant", "content": answer}

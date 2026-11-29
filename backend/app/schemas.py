@@ -6,6 +6,9 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
+    project_context: bool = False
+    project_id: str | None = Field(default=None,max_length=100)
+    project_online: bool = False
     rag: bool = False
     rag_mode: Literal['semantic','keyword','hybrid'] = 'hybrid'
     rag_top_k: int = Field(default=5,ge=1,le=20)

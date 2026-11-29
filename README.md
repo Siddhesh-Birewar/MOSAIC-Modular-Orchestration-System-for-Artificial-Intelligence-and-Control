@@ -4,7 +4,7 @@ Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
-Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 7 knowledge implementation is available on a stacked draft branch; PR #5 and Phase 7 manual acceptance are pending.
+Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 8 project intelligence is implemented on a stacked draft branch; PR #5, Phase 7 and Phase 8 manual acceptance are pending.
 
 ## Learn the codebase
 
@@ -183,3 +183,19 @@ explain narrow path authorization, optional installed GLM-OCR, citations versus 
 context, dependency/storage costs and limits. Do not trust similarity as confidence or
 source metadata as proof of every generated claim. No new model/download/cloud service.
 PR #5 is the unmerged dependency; Stable playback and released v0.6.0 / 50% remain unchanged.
+
+
+## Project intelligence (Phase 8 — stacked draft)
+
+Register only explicitly authorized project roots. Python AST symbols/file-line citations,
+shared Nomic/SQLite code retrieval, incremental embedding reuse, read-only Git snapshots,
+optional explicitly enabled read-only GitHub, project memories/tasks/milestones and scoped
+text/voice context are available. Selection is per CLI session/request; managed project
+collections and tagged history stay out of unrelated RAG/conversations. No new dependencies.
+
+Use `/projects`, `/project create NAME PATH`, `/project select ID`, `/project index`,
+`/project refresh`, `/code-search QUERY`, `/symbols QUALIFIED_NAME`, `/git status|log|diff`,
+`/tasks`, `/task add TITLE`, `/project off`. [Full API/architecture/limitations](docs/PROJECTS.md),
+[exact combined manual commands](docs/PROJECTS_ACCEPTANCE.md) and the
+[20-topic learning guide](docs/learning/phases/PHASE_08_PROJECT_INTELLIGENCE.md) cover details.
+Implementation target 70%; released milestone stays v0.6.0 / 50%. Phase 5 deferred; Phase 9 absent.

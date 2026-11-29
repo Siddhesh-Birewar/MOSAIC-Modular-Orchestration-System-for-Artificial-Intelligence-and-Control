@@ -513,3 +513,8 @@ unreleased follow-up, not a changed v0.6.0 tag or permanent acoustic-fix claim.
 ## Phase 7 knowledge implementation — acceptance pending
 
 RAG is explicitly selectable in the same CLI; sources print separately and citation labels are stripped before speech. RAG turns are read-only even with voice tools selected; use `/rag off` for a separate approved action. Stable remains default; combined multilingual/mode/static/echo/identity/approval testing for PR #5 and Phase 7 is [pending](KNOWLEDGE_ACCEPTANCE.md).
+
+
+## Phase 8 implementation — acceptance pending
+
+Project selection is explicit per request/CLI session; source citations print separately and labels are stripped before speech. Project turns never execute tools even with voice-tools on. Restore project/RAG off for separate approved actions. Stable remains default. All physical/multilingual/playback checks from PR #5/#6 are preserved in [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md).

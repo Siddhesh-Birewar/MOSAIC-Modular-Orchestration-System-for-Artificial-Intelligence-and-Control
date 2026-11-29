@@ -185,3 +185,8 @@ dependency consistency and git diff --check passed. Known configured-secret/toke
 sensitive-artifact scan passed across 112 tracked/prospective files; actual .env remains
 ignored. Documentation links, source symbols, all 20 guide subjects and no-overwrite demo
 were verified. Counts are observations, not a coverage percentage or manual acceptance.
+
+
+## Phase 8 implementation — acceptance pending
+
+Phase 8 extends, rather than completes, this checklist. Also follow [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md) for project registry/index/isolation/line citations/Git/records/persistence and combined voice/security checks. All three draft PRs require owner confirmation.

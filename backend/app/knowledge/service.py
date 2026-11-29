@@ -56,6 +56,7 @@ class KnowledgeService:
                      ocr: bool = False, replace_id: str | None = None, reindex: bool = False) -> dict:
         validate_filename(filename)
         self.collection(collection_id)
+        if self.collection(collection_id).get('managed_project_id'):raise KnowledgeError('project_collection_managed',403)
         identity: str | None = None
         old: dict | None = None
         started=time.monotonic()
@@ -173,12 +174,14 @@ class KnowledgeService:
                 error.document_id=identity
                 raise error
 
-    def _filters(self, collections: list[str], documents: list[str]) -> tuple[str,list[str]]:
-        for collection_id in collections: self.collection(collection_id)
+    def _filters(self, collections: list[str], documents: list[str], project_id: str | None = None) -> tuple[str,list[str]]:
+        for collection_id in collections:
+            if self.collection(collection_id).get('managed_project_id')!=project_id:raise KnowledgeError('project_collection_scope',403)
         for document_id in documents:
             item=self.document(document_id)
+            if self.collection(item['collection_id']).get('managed_project_id')!=project_id:raise KnowledgeError('project_collection_scope',403)
             if collections and item['collection_id'] not in collections: raise KnowledgeError('collection_mismatch',403)
-        clauses=["d.status='ready'"];args=[]
+        clauses=["d.status='ready'",'EXISTS (SELECT 1 FROM knowledge_collections kc WHERE kc.id=d.collection_id AND kc.managed_project_id IS ?)'];args=[project_id]
         for field,values in [('d.collection_id',collections),('d.id',documents)]:
             if values:
                 clauses.append(field+' IN ('+','.join('?' for _ in values)+')');args.extend(values)
@@ -186,21 +189,21 @@ class KnowledgeService:
 
     async def search(self, query: str, *, mode: str = 'hybrid', collections: list[str] | None = None,
                      documents: list[str] | None = None, top_k: int = 5, neighbors: bool = True,
-                     budget: int | None = None) -> dict:
+                     budget: int | None = None,project_id: str | None = None) -> dict:
         try:
             async with asyncio.timeout(90):
                 return await self._search(query,mode=mode,collections=collections,documents=documents,
-                                          top_k=top_k,neighbors=neighbors,budget=budget)
+                                          top_k=top_k,neighbors=neighbors,budget=budget,project_id=project_id)
         except TimeoutError as exc:raise KnowledgeError('retrieval_timeout',504) from exc
 
     async def _search(self, query: str, *, mode: str = 'hybrid', collections: list[str] | None = None,
                      documents: list[str] | None = None, top_k: int = 5, neighbors: bool = True,
-                     budget: int | None = None) -> dict:
+                     budget: int | None = None,project_id: str | None = None) -> dict:
         started=time.monotonic();collections=collections or [];documents=documents or []
         if mode not in {'semantic','keyword','hybrid'} or not 1<=top_k<=20 or not query.strip() or len(query)>2000:
             raise KnowledgeError('invalid_search')
-        if len(collections)>20 or len(documents)>20: raise KnowledgeError('filter_limit')
-        where,args=self._filters(collections,documents)
+        if len(collections)>20 or len(documents)>(300 if project_id else 20): raise KnowledgeError('filter_limit')
+        where,args=self._filters(collections,documents,project_id)
         if self.policy.contains_secret(query): raise KnowledgeError('secret_query',403)
         semantic: list[str]=[];keyword: list[str]=[];scores: dict[str,float]={}
         candidate_limit=min(80,top_k*4)

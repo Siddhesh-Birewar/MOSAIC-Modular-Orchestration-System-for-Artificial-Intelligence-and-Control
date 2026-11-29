@@ -25,9 +25,9 @@ def protected_memory(text: str) -> bool:
 
 
 class ApplicationPolicy:
-    def __init__(self, api_token: str) -> None:
+    def __init__(self, api_token: str, *configuration_secrets: str) -> None:
         # Known configuration secrets never enter prompts; variants prevent common encoded echoes.
-        self.secrets = tuple({variant for value in [api_token] if value for variant in
+        self.secrets = tuple({variant for value in [api_token,*configuration_secrets] if value for variant in
             (value,base64.b64encode(value.encode()).decode(),value.encode().hex(),quote(value,safe=''))})
         self.secret_patterns = tuple(re.compile(r'\s*'.join(re.escape(c) for c in value)) for value in self.secrets)
 

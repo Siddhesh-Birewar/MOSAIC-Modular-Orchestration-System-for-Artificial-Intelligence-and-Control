@@ -180,3 +180,10 @@ No lock was weakened. This separates test-environment ownership from a synthesis
   indexed partial document. Model/digest changes cause `reindex_required`, never mixed vectors.
 - Secret/malformed/unauthorized files fail with safe categories; a failed replacement keeps
   the old ready revision. Interrupted jobs recover visibly on restart; no automatic retries.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+Changed-index unique collection-name failure was diagnosed by the actual SQLite constraint, not hidden by claiming success. Unique generation names preserve transactional publication; regression tests cover refresh, rename/delete and old-index retention on failure/cancellation. Schema-2 expectations became schema 3. A sensitive test-root name was denied correctly; only the fixture name changed. Long-line chunk citations and nested-function classification were corrected in source review.
+
+Git config/helper execution is a threat addressed by clean snapshot design and a marker-file regression, not a claim that a real user's machine was compromised. Dot-path repository validation, GitHub cache invalidation/next-page metadata, bounded response/backoff and known credential filtering are explicit checks. Missing/offline Git or GitHub fails visibly; no destructive recovery, secret logging, model download or disabled safety limit.

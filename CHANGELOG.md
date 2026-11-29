@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 8 project intelligence (stacked on Phase 7)
+- Added persistent authorized project registry, isolated managed code collections/history, bounded discovery, Python AST symbols/relationships and transactional incremental vector reuse.
+- Added restricted read-only Git metadata/text snapshots, optional opt-in GitHub REST/cache/backoff, scoped memories/tasks/milestones with dependency-cycle checks, context orchestration and CLI/API controls.
+- Added disposable code/Git fixtures, tests/real-model probes and learning/manual documentation. No new dependencies/models, write tools, frontend, graph server or Phase 9.
+- All accumulated manual acceptance remains pending. No merge/tag/released-progress change; implementation target 70%, released v0.6.0 / 50%.
+
 ## Unreleased — Phase 7 knowledge foundation (stacked on PR #5)
 - Added bounded explicit PDF/TXT/Markdown/DOCX ingestion, optional existing GLM-OCR, source/page chunks, compatible persistent Nomic vectors, SQLite schema 2/FTS5 and filtered semantic/keyword/hybrid retrieval.
 - Added collection/document CRUD, duplicate/cache reuse, reindex/delete, read-only RAG in chat/SSE/voice, server-validated source metadata and CLI knowledge commands. Missing inline references are labeled provided context, not claimed model citations.

@@ -66,6 +66,9 @@ def run(payload: dict) -> dict:
     data=base64.b64decode(payload['data'],validate=True)
     if len(data)>10_000_000: raise ValueError('file_limit')
     suffix=payload['suffix']
+    if suffix=='.source':
+        from app.projects.source import analyze
+        return analyze(data.decode('utf-8'), 'python' if payload.get('render')==1 else 'text')
     if payload.get('render') is not None: return {'image':_png(data,payload['render'])}
     if suffix=='.pdf':
         from pypdf import PdfReader

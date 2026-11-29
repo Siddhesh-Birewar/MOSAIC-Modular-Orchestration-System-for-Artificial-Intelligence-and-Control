@@ -14,7 +14,14 @@ from app.knowledge.types import KnowledgeError
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
 
-router=APIRouter(prefix='/knowledge',dependencies=[Depends(require_local_token)])
+async def protect_managed(request: Request) -> None:
+    collection_id=request.path_params.get('collection_id') or request.query_params.get('collection_id')
+    document_id=request.path_params.get('document_id')
+    if document_id:collection_id=request.app.state.knowledge.document(document_id)['collection_id']
+    if collection_id and request.app.state.knowledge.collection(collection_id).get('managed_project_id'):
+        raise KnowledgeError('project_collection_managed',403)
+
+router=APIRouter(prefix='/knowledge',dependencies=[Depends(require_local_token),Depends(protect_managed)])
 
 
 class CollectionInput(BaseModel):
@@ -48,7 +55,7 @@ async def await_job(request: Request, operation):
 @router.get('/collections')
 async def collections(request: Request):
     with request.app.state.database.transaction() as conn:
-        rows=conn.execute('SELECT * FROM knowledge_collections ORDER BY name LIMIT 1000').fetchall()
+        rows=conn.execute('SELECT * FROM knowledge_collections WHERE managed_project_id IS NULL ORDER BY name LIMIT 1000').fetchall()
     return {'collections':[dict(row) for row in rows]}
 
 
@@ -59,7 +66,7 @@ async def create_collection(body: CollectionInput, request: Request):
     identity=str(uuid4())
     with request.app.state.database.transaction() as conn:
         if conn.execute('SELECT count(*) FROM knowledge_collections').fetchone()[0]>=1000:raise KnowledgeError('collection_limit',409)
-        conn.execute('INSERT INTO knowledge_collections VALUES(?,?,?)',(identity,body.name.strip(),stamp()))
+        conn.execute('INSERT INTO knowledge_collections(id,name,created_at) VALUES(?,?,?)',(identity,body.name.strip(),stamp()))
     return request.app.state.knowledge.collection(identity)
 
 
@@ -101,7 +108,7 @@ async def documents(request: Request, collection_id: str | None = None,
                     offset: int = Query(default=0,ge=0)):
     if collection_id:request.app.state.knowledge.collection(collection_id)
     with request.app.state.database.transaction() as conn:
-        rows=conn.execute("SELECT * FROM knowledge_documents WHERE (? IS NULL OR collection_id=?) AND (instr(lower(title),lower(?))>0 OR instr(lower(filename),lower(?))>0) ORDER BY created_at,id LIMIT ? OFFSET ?",
+        rows=conn.execute("SELECT * FROM knowledge_documents WHERE collection_id IN (SELECT id FROM knowledge_collections WHERE managed_project_id IS NULL) AND (? IS NULL OR collection_id=?) AND (instr(lower(title),lower(?))>0 OR instr(lower(filename),lower(?))>0) ORDER BY created_at,id LIMIT ? OFFSET ?",
                           (collection_id,collection_id,q,q,limit,offset)).fetchall()
     return {'documents':[{**dict(r),'metrics':json.loads(r['metrics'])} for r in rows]}
 
