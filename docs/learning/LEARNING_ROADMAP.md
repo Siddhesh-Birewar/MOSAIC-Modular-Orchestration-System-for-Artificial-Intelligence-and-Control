@@ -69,3 +69,7 @@ before interpreting model examples. Complete the owner checklist before any mile
 ## Phase 8 project intelligence — 2026-11-29, draft
 
 Read [Phase 8](phases/PHASE_08_PROJECT_INTELLIGENCE.md) after Phase 7. Study Git objects/refs/index versus GitHub hosting/API, then AST syntax, source line provenance, project isolation and incremental manifests. Rebuild a two-project test before adding semantic search. Keep task facts, source/Git facts and model suggestions distinct. Implementation target 70% is not a released milestone.
+
+## Phase 9 plugin architecture
+
+After Phase 8, trace the explicit plugin lifecycle in [Phase 9](phases/PHASE_09_PLUGINS_MCP.md). Rebuild the disposable echo path and test approval reuse, schema changes and subprocess cleanup.

@@ -3,7 +3,8 @@
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
-existing work preserved. Phase 8 implementation is stacked on Phase 7 draft PR #6, itself based on unmerged PR #5.
+existing work preserved. The Phase 9 implementation is stacked on Phase 8 draft PR #7,
+which builds on drafts #6 and #5.
 Combined manual acceptance remains pending; none of the stacked PRs may merge yet.
 The 50% milestone does not imply completion of deferred Phase 5.
 
@@ -222,3 +223,13 @@ is stacked against `feature/phase-7-rag-knowledge-intelligence` at `3658def`; th
 remains on draft PR #6 above draft PR #5. All are unmerged pending combined owner acceptance.
 No main/tag rewrite, v0.7.0/v0.8.0 tag or released-progress increase. Reconcile/retarget
 safely only after the parent milestones are verified and merged.
+
+## Phase 9 draft
+
+Phase 9 branches from `62f8bc6` and adds schema 4, local MCP 2025-11-25 stdio, native tool groups, optional Music, exact approvals and a bounded content-free audit. Streamable HTTP and live Calendar, reminders and web search adapters are deferred. The implementation target is 80%. Released progress is v0.6.0 / 50%, with Phase 5 deferred and combined manual acceptance pending. [Plugin specification](PLUGIN_SPEC.md) and [combined checklist](PLUGINS_ACCEPTANCE.md).
+
+Verification recorded 387 passing ordinary regressions and two passing opt-in existing-model integrations in a separate run. The normal run skipped those two integrations. Compilation, dependency consistency, whitespace, source/document links and known secret/artifact checks passed. Manual acoustic, personal Music and combined owner checks are pending.
+
+Implementation commit `a34965b4b57e90a804ceeca217e74bffc02883bd` was published on
+`feature/phase-9-plugins-mcp`. [Draft PR #8](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/8)
+targets Phase 8 at `62f8bc6`. Drafts #5–#8 await the combined manual checklist.

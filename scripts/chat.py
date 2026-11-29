@@ -81,6 +81,7 @@ class MosaicCLI:
         self.output(f"Started conversation {self.conversation_id} ({self.model}).")
 
     def help(self) -> None:
+        self.output('Plugins: /plugins | /plugin info|enable|disable|permissions|health ID | /plugin call TOOL_ID JSON | /mcp servers | /mcp register|tools|status|refresh|cancel ID | /mcp grant ID KIND NAME DIGEST [model|revoke]')
         self.output('Projects: /projects /project create NAME PATH | select ID | status | index | refresh | off /code-search QUERY /symbols [EXACT] /git status|log|diff /github status|issues /tasks /task add TITLE | update ID JSON /project-memories /project-memory add JSON /milestones /milestone add TITLE')
         self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off] /playback [stable|fast|balanced] /prebuffer SECONDS /buffer-segments N")
         self.output('Knowledge: /collections /collection create NAME /collection select ID|all /add-document PATH [--ocr] /documents [QUERY] /knowledge-search QUERY /rag [on|off|semantic|keyword|hybrid] /knowledge-status /reindex ID /remove-document ID')
@@ -122,6 +123,8 @@ class MosaicCLI:
             backend = self.client.get(f"{self.backend_url}/health")
             ollama = self.client.get(f"{self.backend_url}/health/ollama")
             self.output(f"Backend: {backend.status_code}; Ollama: {ollama.status_code}.")
+        elif name in {'/plugins','/plugin','/mcp'}:
+            self._plugin_command(name,argument)
         elif name == "/metrics":
             self.show_metrics = not self.show_metrics
             self.output(f"Metrics {'on' if self.show_metrics else 'off'}.")
@@ -136,6 +139,66 @@ class MosaicCLI:
         else:
             self.send_message(text)
         return True
+
+    def _plugin_command(self, name: str, argument: str) -> None:
+        base = self.backend_url+'/plugins'
+        headers = self._auth_headers()
+        action, _, tail = argument.partition(' ')
+        method = 'GET'
+        payload = None
+        path = ''
+        try:
+            if name=='/plugins':
+                pass
+            elif name=='/mcp' and action=='servers':
+                path = '/configured'
+            elif name=='/plugin' and action=='call':
+                tool_id, _, raw = tail.partition(' ')
+                if not self.conversation_id:
+                    self._new_conversation()
+                payload = {'tool_id':tool_id,'arguments':json.loads(raw),
+                           'conversation_id':self.conversation_id}
+                response = self.client.post(base+'/invoke',headers=headers,json=payload)
+                if response.is_success and (approval := response.json().get('approval')):
+                    approved = self._handle_approval({'tool_id':tool_id,'arguments':approval['arguments'],
+                                                      'approval_id':approval['id']})
+                    if not approved:
+                        return
+                    payload['approval_id'] = approval['id']
+                    response = self.client.post(base+'/invoke',headers=headers,json=payload)
+                self._plugin_response(response)
+                return
+            elif name=='/mcp' and action=='grant':
+                values = shlex.split(tail)
+                if len(values) not in {4,5} or len(values)==5 and values[4] not in {'model','revoke'}:
+                    raise ValueError
+                identity, kind, capability, digest = values[:4]
+                if not identity.replace('_','').isalnum():
+                    raise ValueError
+                path = '/'+identity+'/permissions'
+                method = 'PUT'
+                payload = {'kind':kind,'name':capability,'digest':digest,
+                           'approved':'revoke' not in values[4:],'model_visible':'model' in values[4:]}
+            else:
+                identity = tail.strip()
+                if not identity or not identity.replace('_','').isalnum():
+                    raise ValueError
+                actions = {'info':('GET',''),'permissions':('GET','/permissions'),'health':('GET','/health'),
+                           'enable':('PUT','/enable'),'disable':('PUT','/disable'),
+                           'status':('GET','/health'),'tools':('GET','/permissions'),
+                           'register':('POST','/register'),'refresh':('POST','/refresh'),'cancel':('POST','/cancel')}
+                method,suffix = actions[action]
+                path = '/'+identity+suffix
+            self._plugin_response(self.client.request(method,base+path,headers=headers,
+                                                       **({'json':payload} if payload is not None else {})))
+        except (ValueError,KeyError):
+            self.output('Invalid plugin command. Use /help for syntax.')
+
+    def _plugin_response(self,response) -> None:
+        if response.is_success:
+            self.output(json.dumps(response.json(),ensure_ascii=True))
+        else:
+            self.output(f'Plugin request failed ({response.status_code}). Check plugin health and permissions.')
 
     def _knowledge_command(self, name: str, argument: str) -> None:
         base=self.backend_url+'/knowledge'
@@ -400,7 +463,7 @@ class MosaicCLI:
         self.last_stream_failed = not completed
         return "".join(answer) if completed else ""
 
-    def _handle_approval(self, data: dict[str, Any]) -> None:
+    def _handle_approval(self, data: dict[str, Any]) -> bool:
         self.output(
             f"Permission request: {data.get('tool_id')} "
             f"{json.dumps(data.get('arguments', {}), ensure_ascii=False, sort_keys=True)}"
@@ -413,6 +476,7 @@ class MosaicCLI:
         )
         response.raise_for_status()
         self.output("Approved." if approved else "Rejected.")
+        return approved
 
     def run(self) -> None:
         try:

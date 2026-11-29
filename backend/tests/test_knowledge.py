@@ -314,7 +314,7 @@ def test_vector_persistence_restart_and_migration_preserve_personal_data(tmp_pat
         second.app.state.knowledge.models=Models()
         assert search(second,cid).json()['results'][0]['document_id']==doc['id']
         assert second.get('/notes',headers=AUTH).json()['notes'][0]['content']=='A retained note.'
-        assert second.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==3
+        assert second.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==4
 
 
 def test_query_budgets_no_cross_scope_history_or_memories(client):
@@ -435,7 +435,7 @@ def test_existing_schema_one_upgrade_preserves_owner_note(tmp_path):
     old.execute('PRAGMA user_version=1');old.commit();old.close()
     upgraded=Database(path)
     assert upgraded.connection.execute('SELECT content FROM notes').fetchone()[0]=='Retain this synthetic note'
-    assert upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==3
+    assert upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==4
     assert upgraded.connection.execute('SELECT count(*) FROM knowledge_fts').fetchone()[0]==0
     upgraded.close()
 

@@ -153,3 +153,7 @@ model references. No heuristic alone grants permissions or proves semantic entai
 Use Python AST without executing source; unsupported languages are labeled text. Store only extracted syntactic contains/import relationships, not a claimed complete call graph. Reuse Phase 7 cache/vectors/FTS and switch managed project generations atomically. Hash unchanged text for embedding reuse; changed refresh still reparses source, a documented trade-off. Isolate project collections, records and tagged history before prompt construction.
 
 Do not trust repository Git config. Copy bounded metadata/eligible text into a private temporary view with a generated config and fixed read-only argument lists; this costs disk/time and restricts supported Git layouts. Optional GitHub uses fixed HTTPS GET resources, numeric pagination, cache/backoff and configured local credentials; no automatic connection or writes. Keep a read-only provider Protocol for future MCP adapters, not an implemented Phase 9 feature. Owner task/memory provenance is explicit; no LLM completion or permissions inference.
+
+## Phase 9 plugin architecture
+
+Choose short-lived stdio sessions with pre-parse frame bounds. Pin reviewed executable/script content and expose a restricted final MCP 2025-11-25 handshake subset. Separate enablement from capability fingerprint review and fresh exact-argument approval. Limit model-visible tools and isolate an external call from secondary actions. Keep HTTP deferred until an endpoint/transport policy exists.

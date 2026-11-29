@@ -24,6 +24,8 @@ class RiskLevel(StrEnum):
 class ToolContext:
     conversation_id: str
     services: dict[str, Any]
+    project_id: str | None = None
+    visible_tools: dict[str,int] | None = None
 
 
 class Tool(ABC, Generic[InputT, OutputT]):

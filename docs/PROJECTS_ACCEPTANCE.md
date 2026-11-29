@@ -156,3 +156,5 @@ prospective files found no known configured credential/token-pattern or sensitiv
 matches; actual .env is ignored. Local doc links, named source symbols, 20 guide subjects
 and synthetic demo/no-overwrite behavior verified. No live GitHub/physical/manual owner
 acceptance is inferred. Git snapshots/provider filters are bounded defense in depth.
+
+Continue with [Phase 9 plugin and MCP acceptance](PLUGINS_ACCEPTANCE.md) after completing these checks.

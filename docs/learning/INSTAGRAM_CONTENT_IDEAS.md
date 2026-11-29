@@ -109,3 +109,7 @@ personal documents, bearer headers, private paths or real transcripts in educati
 ## Phase 8 project intelligence — 2026-11-29, draft
 
 Proposed synthetic demos: Git versus GitHub; parse a class without importing it; follow a source line through vectors/citations; show zero embedding work on unchanged refresh; make a task dependency cycle and reject it; compare actual Git facts with model next-step suggestions. Demonstrate project history exclusion and malicious source/issue instructions failing to authorize actions. Explain why a clean Git view sacrifices full-status coverage for command safety. Use only disposable files/IDs, hide credentials/private roots, and label tiny-fixture/model versus physical/manual evidence honestly.
+
+## Phase 9 plugin architecture
+
+Show a disposable local MCP server returning a typed echo. Contrast enablement, capability review and approval with three separate actions. Demonstrate a changed schema and why the approval is stale, then compare graceful shutdown with cancellation. Explain the OS-user trust boundary and label local timings.

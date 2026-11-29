@@ -364,3 +364,7 @@ non-Python understanding, full Git-status equivalence, 300-file cap performance,
 continuous memory/model-service pressure, physical voice acceptance or live GitHub proof.
 No optimization speedup ratio is inferred between initial and changed work. Owner checks
 remain pending for PR #5, Phase 7 and Phase 8; released milestone stays v0.6.0 / 50%.
+
+## Phase 9 plugin architecture
+
+On the local development Mac, a disposable subprocess and TestClient/temp SQLite measured eight capabilities in 26.87 ms including discovery request, 19.88 ms initialization after spawn, 0.18 ms paged tool listing and 0.066 ms raw same-session echo. The real approved path with fresh launch and re-discovery took 42.83 ms. Native RAM invocation took 0.44 ms and mean preflight over 50 calls was 0.154 ms. One exposed echo schema serialized to 284 bytes (about 95 estimated tokens using the byte heuristic). Normal cleanup took 1.93 ms. Forced cancellation and reap took 256.17 ms with zero active operations. Database allocation was 253,952 bytes with zero page growth over the already migrated empty service during this small run. Sampled backend RSS was 82,952,192 bytes, excluding the subprocess and model services. These are single synthetic samples without live Music, external provider, voice or peak-RSS measurements.

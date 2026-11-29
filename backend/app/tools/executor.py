@@ -55,11 +55,18 @@ class ToolExecutor:
         approval_id: str | None = None,
         timeout_cap: float | None = None,
     ) -> ToolInvocation:
+        plugins = context.services.get('plugins')
         try:
-            tool = self.registry.get(tool_id)
+            try:
+                tool = self.registry.get(tool_id)
+            except KeyError:
+                tool = plugins.lookup(tool_id) if plugins else None
+                if tool is None:
+                    raise
         except KeyError as exc:
             self.audit.record(
-                tool_id="unknown", conversation_id=context.conversation_id,
+                tool_id="mcp_unknown" if tool_id.startswith("mcp_") else "unknown",
+                conversation_id=context.conversation_id,
                 decision=Decision.DENY.value, execution_result="denied", error_category="unknown_tool",
             )
             raise ToolExecutionError("Unknown tool", "unknown_tool") from exc
@@ -72,7 +79,26 @@ class ToolExecutor:
             )
             raise ToolExecutionError("Invalid tool arguments", "invalid_arguments") from exc
 
-        decision = self.permissions.evaluate(tool_id, tool.required_permissions, arguments)
+        binding = {}
+        try:
+            if plugins:
+                from app.plugins.manager import native_owner
+                owner = native_owner(tool_id)
+                if owner:
+                    row = plugins.row(owner)
+                    if not row['enabled']:
+                        raise ToolExecutionError('Plugin is disabled','plugin_disabled')
+                    binding = {'plugin':owner,'generation':row['generation']}
+            if hasattr(tool,'approval_binding'):
+                binding = tool.approval_binding(arguments,context)
+        except ToolExecutionError as exc:
+            self.audit.record(tool_id=tool_id,conversation_id=context.conversation_id,decision='deny',
+                              execution_result='denied',error_category=exc.category)
+            raise
+        if binding and (tool_id.startswith('mcp_') or tool_id.startswith('music_')):
+            decision = Decision.REQUIRE_APPROVAL
+        else:
+            decision = self.permissions.evaluate(tool_id, tool.required_permissions, arguments)
         if decision == Decision.DENY:
             self.audit.record(
                 tool_id=tool_id, conversation_id=context.conversation_id,
@@ -83,8 +109,9 @@ class ToolExecutor:
             decision = Decision.REQUIRE_APPROVAL
 
         validated_arguments = arguments.model_dump(mode="json")
+        approval_arguments = {'arguments':validated_arguments,'binding':binding} if binding else validated_arguments
         if decision == Decision.REQUIRE_APPROVAL and approval_id is None:
-            approval = self.approvals.create(context.conversation_id, tool_id, validated_arguments)
+            approval = self.approvals.create(context.conversation_id, tool_id, approval_arguments)
             self.audit.record(
                 tool_id=tool_id, conversation_id=context.conversation_id,
                 decision=decision.value, approval_outcome="requested", execution_result="pending",
@@ -101,7 +128,7 @@ class ToolExecutor:
         if decision == Decision.REQUIRE_APPROVAL:
             try:
                 approval = self.approvals.consume(
-                    approval_id or "", context.conversation_id, tool_id, validated_arguments
+                    approval_id or "", context.conversation_id, tool_id, approval_arguments
                 )
             except ApprovalError as exc:
                 self.audit.record(
@@ -118,11 +145,21 @@ class ToolExecutor:
             timeout = min(tool.timeout_seconds, timeout_cap) if timeout_cap is not None else tool.timeout_seconds
             if timeout <= 0:
                 raise asyncio.TimeoutError
-            output = await asyncio.wait_for(tool.execute(arguments, context), timeout=timeout)
+            async def execute_checked():
+                if plugins and binding:
+                    row = plugins.row(binding['plugin'])
+                    if not row['enabled'] or row['generation'] != binding['generation']:
+                        raise ToolExecutionError('Plugin permission changed','plugin_capability_changed')
+                return await tool.execute(arguments,context)
+            output = await asyncio.wait_for(execute_checked(), timeout=timeout)
             validated_output = tool.output_model.model_validate(output)
             result = validated_output.model_dump(mode="json")
             if len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > self.max_result_bytes:
                 raise ToolExecutionError("Tool result exceeds size limit", "result_too_large")
+        except asyncio.CancelledError:
+            self.audit.record(tool_id=tool_id,conversation_id=context.conversation_id,decision=decision.value,
+                              execution_result='cancelled',error_category='cancelled')
+            raise
         except asyncio.TimeoutError as exc:
             self.audit.record(
                 tool_id=tool_id, conversation_id=context.conversation_id, decision=decision.value,

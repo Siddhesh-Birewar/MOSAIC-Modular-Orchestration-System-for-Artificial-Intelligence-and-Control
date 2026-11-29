@@ -25,3 +25,6 @@ voice-models/
 
 *.safetensors
 *.npz
+
+# Owner-managed MCP launch configuration
+.mosaic-mcp.local.json
