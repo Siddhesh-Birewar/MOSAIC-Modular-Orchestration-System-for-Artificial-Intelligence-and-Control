@@ -176,3 +176,14 @@ citation through a chunk. Animate unchanged-vector reuse and atomic index genera
 Demonstrate project isolation and why issue text cannot grant permission. Contrast commit
 facts, owner task state and model suggestions. Label benchmark scope, physical audio
 absence and unsupported parser/graph features honestly. Hide credentials/private paths.
+
+
+### Published Phase 8 draft evidence
+
+Implementation commit `af924ef82023ef83d6651e6b331aa678de049003` (`feat: add isolated read-only
+project intelligence`) was pushed to `feature/phase-8-project-intelligence`.
+[Draft PR #7](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/7)
+is stacked against `feature/phase-7-rag-knowledge-intelligence` at `3658def`; that parent
+remains on draft PR #6 above draft PR #5. All are unmerged pending combined owner acceptance.
+No main/tag rewrite, v0.7.0/v0.8.0 tag or released-progress increase. Reconcile/retarget
+safely only after the parent milestones are verified and merged.
