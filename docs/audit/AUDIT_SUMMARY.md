@@ -56,3 +56,10 @@ documentation references passed. Evidence and test counts apply to the audit bra
 Baseline evidence commit `f85aece`. Remediation, independent tests, expanded corpus
 and CI commit `ec926b4499686c064ade52ef42b00ffed1a9ef2a` on
 `audit/pre-phase-11-system-security`, based on `feature/phase-10-automation`.
+
+Published as [stacked draft PR #10](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/10).
+[Hosted Linux verification run 46271270966](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/actions/runs/46271270966)
+passed deterministic tests, compile, history scan and OSV at `ec3f3cf`.
+The final local publication review checked 178 staged paths, 555 reachable
+historical blobs and 185 documentation links, with no credential-pattern or
+artifact matches in the scanned scope. Branch-protection status is still unverified.

@@ -18,7 +18,7 @@ Conditions to reassess the gate:
    storage/work coordination before expanding standby or concurrency.
 3. Verify installed runtime provenance and its advisory applicability. Update the
    owner’s affected development tools from trusted package sources.
-4. Inspect and record protection/required checks and a hosted CI result. Adopt an
+4. Inspect and record branch protection and required checks. The hosted check passed. Adopt an
    explicit owner/guest boundary before any Phase 11 work that widens authority.
 5. Re-evaluate external plugin capability isolation and cancellation under the
    proposed Phase 11 scope. Physical owner verification must stay distinct from
