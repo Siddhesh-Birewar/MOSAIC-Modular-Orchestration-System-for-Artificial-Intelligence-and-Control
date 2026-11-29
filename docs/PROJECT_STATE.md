@@ -266,3 +266,8 @@ run separately. The normal run skips those two and reports the existing
 Starlette/httpx warning. Backend, tests, scripts and isolated neural-worker
 compilation, dependency consistency and whitespace checks passed. The staged-file
 credential and artifact scan covered 155 paths. No manual acceptance is claimed.
+
+The implementation commit `06b8e0b` is published on `feature/phase-10-automation`.
+[Draft PR #9](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/9)
+targets `feature/phase-9-plugins-mcp`. The latest released milestone is v0.6.0 / 50%.
+Phase 5 remains deferred.
