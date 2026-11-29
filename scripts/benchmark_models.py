@@ -7,6 +7,8 @@ import time
 
 import httpx
 
+from app.security.local_service import local_http_url
+
 PROMPTS = [
     ("English", "Explain what a Python function is in two short sentences."),
     ("Hindi", "पाइथन में list और tuple के बीच अंतर संक्षेप में समझाइए।"),
@@ -21,13 +23,14 @@ def main() -> None:
     parser.add_argument("--api", default=os.getenv("MOSAIC_API_URL", "http://127.0.0.1:8000"))
     parser.add_argument("--model", action="append", dest="models", help="Model to measure; repeat to compare")
     args = parser.parse_args()
+    args.api = local_http_url(args.api)
     models = args.models or [
         model.strip()
         for model in os.getenv("MOSAIC_ALLOWED_MODELS", "gpt-oss:20b,qwen3:8b").split(",")
         if model.strip()
     ]
 
-    with httpx.Client(timeout=300) as client:
+    with httpx.Client(timeout=300, trust_env=False) as client:
         installed = {item.get("name") for item in client.get(f"{args.api}/models").raise_for_status().json()["models"]}
         selected = [model for model in models if model in installed]
         if not selected:

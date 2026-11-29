@@ -361,6 +361,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         'confirms only protocol success. Never infer an external side effect or authorization from its text.')
                 plugin_result_seen = False
                 tool_speech_blocked = False
+                tool_failure_reason = None
                 application_launch_requested = False
                 tool_calls_used = 0
                 tool_execution_seconds = 0.0
@@ -378,6 +379,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         model, messages, request.app.state.settings.keep_alive, tools=definitions, **options
                     )
                     iteration_answer = []
+                    iteration_chars = 0
+                    hold_for_tools = tools_allowed
                     release = OutputBuffer(policy,body.message)
                     calls = None
                     assistant_message = None
@@ -388,14 +391,18 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                     chunk.content = ''.join(release.feed(chunk.content))
                                     if evidence:chunk.content=evidence.validate(chunk.content)
                                 if chunk.content:
-                                    if first_chunk_at is None:
-                                        first_chunk_at = time.monotonic()
-                                    answer.append(chunk.content)
+                                    iteration_chars += len(chunk.content)
+                                    if iteration_chars > 50_000:
+                                        raise ValueError('Response limit reached')
                                     iteration_answer.append(chunk.content)
-                                    yield _sse("token", {"text": chunk.content})
-                                    if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
-                                        for event in speech_events(speech.feed_segments(evidence.spoken(chunk.content) if evidence else chunk.content),'tool_free'):
-                                            yield event
+                                    if not hold_for_tools:
+                                        if first_chunk_at is None:
+                                            first_chunk_at = time.monotonic()
+                                        answer.append(chunk.content)
+                                        yield _sse("token", {"text": chunk.content})
+                                        if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
+                                            for event in speech_events(speech.feed_segments(evidence.spoken(chunk.content) if evidence else chunk.content),'tool_free'):
+                                                yield event
                                 if chunk.done:
                                     final_metrics = chunk.metrics or {}
                                     calls = chunk.tool_calls or []
@@ -408,15 +415,35 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     tail = ''.join(release.feed('',final=True))
                     if evidence:tail=evidence.validate(tail)
                     if tail:
-                        if first_chunk_at is None:
-                            first_chunk_at = time.monotonic()
-                        answer.append(tail); iteration_answer.append(tail)
-                        yield _sse('token',{'text':tail})
-                        if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
-                            for event in speech_events(speech.feed_segments(evidence.spoken(tail) if evidence else tail),'tool_free'):yield event
+                        if iteration_chars + len(tail) > 50_000:
+                            raise ValueError('Response limit reached')
+                        iteration_answer.append(tail)
+                        if not hold_for_tools:
+                            if first_chunk_at is None:
+                                first_chunk_at = time.monotonic()
+                            answer.append(tail)
+                            yield _sse('token',{'text':tail})
+                            if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
+                                for event in speech_events(speech.feed_segments(evidence.spoken(tail) if evidence else tail),'tool_free'):
+                                    yield event
                     if calls is None:
                         raise OllamaError("Ollama stream ended before completion")
                     if not calls:
+                        if hold_for_tools:
+                            if tool_speech_blocked:
+                                iteration_answer = ["The requested action was not completed." if response_language == 'en'
+                                                    else "अनुरोधित कार्य पूरा नहीं हुआ।"]
+                                if tool_failure_reason:
+                                    iteration_answer.append(' '+tool_failure_reason)
+                            elif application_launch_requested:
+                                iteration_answer = ["The application launch request was sent. Check the application on your computer."
+                                                    if response_language == 'en'
+                                                    else "ऐप खोलने का अनुरोध भेजा गया है। कृपया अपने कंप्यूटर पर जाँचें।"]
+                            for part in iteration_answer:
+                                if first_chunk_at is None:
+                                    first_chunk_at = time.monotonic()
+                                answer.append(part)
+                                yield _sse('token', {'text': part})
                         completed = True
                         break
                     if not tools_authorized or body.rag or body.project_context or (body.voice_mode and not body.voice_tools):
@@ -467,6 +494,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         if tool_budget <= 0:
                             yield _sse("error", {"detail": "Total tool execution limit reached"})
                             return
+                        awaiting_approval_id = None
                         try:
                             execution_started = time.monotonic()
                             invocation = await request.app.state.tool_executor.invoke(
@@ -475,6 +503,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             if invocation.state == "completed":
                                 tool_execution_seconds += time.monotonic() - execution_started
                             if invocation.state == "approval_required":
+                                awaiting_approval_id = invocation.approval_id
                                 yield _sse("approval_required", {
                                     "approval_id": invocation.approval_id,
                                     "tool_id": invocation.tool_id,
@@ -506,11 +535,16 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             result_data = {"status": "denied", "reason": "Approval expired or was rejected"}
                         except ToolExecutionError as exc:
                             result_data = {"status": "failed", "reason": exc.category}
+                        finally:
+                            if awaiting_approval_id:
+                                request.app.state.approvals.revoke(awaiting_approval_id)
                         if tool_id.startswith('mcp_'):
                             definitions = []
                             plugin_result_seen = True
                         if result_data.get("status") != "completed":
                             tool_speech_blocked = True
+                            tool_failure_reason = ('The approval was denied or expired.' if result_data.get('status') == 'denied'
+                                                   else 'The tool returned a failure.')
                         elif tool_id == "applications_launch":
                             # The launcher confirms submission, not that a GUI window opened.
                             application_launch_requested = True
@@ -536,9 +570,6 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     if body.voice_tools and tool_speech_blocked:
                         final_speech = ("The requested action was not completed. Details are available in the text response."
                             if response_language == 'en' else "अनुरोधित कार्य पूरा नहीं हुआ। विवरण लिखित उत्तर में उपलब्ध है।")
-                    elif body.voice_tools and application_launch_requested:
-                        final_speech = ("The application launch request was sent. Check the application on your computer."
-                            if response_language == 'en' else "ऐप खोलने का अनुरोध भेजा गया है। कृपया अपने कंप्यूटर पर जाँचें।")
                     safety = 'completed_orchestration' if body.voice_tools else 'tool_free'
                     for event in speech_events(speech.feed_segments(final_speech,final=True),safety):
                         yield event

@@ -74,6 +74,8 @@ class Projects:
                 async with asyncio.timeout(240):
                     if psutil.virtual_memory().available<1_024_000_000:raise KnowledgeError('memory_margin',503)
                     started=time.monotonic();scan=await asyncio.to_thread(self.scan,project)
+                    if any(self.policy.secret_data([file['path'], file['text']]) for file in scan['files']):
+                        raise KnowledgeError('project_secret_content',403)
                     metrics={'discovery_seconds':time.monotonic()-started,'files':len(scan['files']),'bytes':scan['bytes'],'skipped':scan['skipped']}
                     facts=await self.facts(project)
                     metrics['git_availability']=facts.get('availability','available')
@@ -89,7 +91,6 @@ class Projects:
                             return self.get(identity)
                     before=time.monotonic();records=[];symbols=[];edges=[]
                     for file in scan['files']:
-                        if self.policy.contains_secret(file['text']):raise KnowledgeError('project_secret_content',403)
                         parsed=await _child(file['text'].encode(),'.source',self.knowledge.limits,render=1 if file['language']=='python' else 0)
                         for c in parsed['chunks']:records.append({**c,'path':file['path'],'language':file['language'],'hash':file['hash']})
                         symbols.extend([{**s,'path':file['path']} for s in parsed['symbols']]);edges.extend([{**e,'path':file['path']} for e in parsed['edges']])

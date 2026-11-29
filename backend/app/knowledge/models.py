@@ -2,14 +2,13 @@
 
 from dataclasses import dataclass
 import hashlib
-from ipaddress import ip_address
 import json
-from urllib.parse import urlsplit
 
 import httpx
 import numpy as np
 
 from app.knowledge.types import KnowledgeError
+from app.security.local_service import local_http_url
 
 
 @dataclass(frozen=True)
@@ -39,12 +38,7 @@ def vector(values: object, dimension: int) -> np.ndarray:
 
 class LocalKnowledgeModels:
     def __init__(self, url: str, model: str = 'nomic-embed-text:latest', timeout: float = 60) -> None:
-        parsed=urlsplit(url)
-        try: local=parsed.hostname=='localhost' or ip_address(parsed.hostname or '').is_loopback
-        except ValueError: local=False
-        if not local or parsed.scheme!='http' or parsed.username or parsed.query or parsed.fragment:
-            raise ValueError('Knowledge model service must use local HTTP')
-        self.url,self.model,self.timeout=url.rstrip('/'),model,timeout
+        self.url, self.model, self.timeout = local_http_url(url), model, timeout
 
     async def request(self, path: str, body: dict | None = None) -> dict:
         try:

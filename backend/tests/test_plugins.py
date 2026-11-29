@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import json
 import time
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import pytest
 
 from app.core.config import Settings

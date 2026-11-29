@@ -37,6 +37,7 @@ from app.security.approvals import ApprovalManager
 from app.security.audit import AuditLog
 from app.security.permissions import PermissionManager
 from app.security.policy import ApplicationPolicy
+from app.security.http_boundary import LocalHTTPBoundary
 from app.tools.builtin.files import FileAccess
 from app.tools.builtin.registry import build_registry
 from app.tools.builtin.applications import installed_application_path
@@ -45,8 +46,9 @@ from app.tools.executor import ToolExecutor
 
 def create_app(settings: Settings | None = None, ollama: OllamaClient | None = None) -> FastAPI:
     config = settings or Settings.from_env()
-    if config.api_token and len(config.api_token) < 32:
-        raise ValueError("MOSAIC_API_TOKEN must contain at least 32 characters")
+    if config.api_token and (len(config.api_token) < 32 or not config.api_token.isascii()
+                             or not config.api_token.isprintable() or any(c.isspace() for c in config.api_token)):
+        raise ValueError("MOSAIC_API_TOKEN must contain at least 32 printable ASCII characters without spaces")
     configure_logging(config.log_level)
     zone(config.automation_timezone)
 
@@ -97,6 +99,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         app.state.audit.persist = app.state.plugins.record
         app.state.tool_services = {
             "plugins": app.state.plugins,
+            "policy": app.state.policy,
             "file_access": app.state.file_access,
             "ollama": app.state.ollama,
             "allowed_applications": config.allowed_applications,
@@ -124,6 +127,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.database.close()
 
     app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
+    app.add_middleware(LocalHTTPBoundary)
+
     @app.exception_handler(KnowledgeError)
     async def knowledge_error(_request: Request,exc: KnowledgeError) -> JSONResponse:
         return JSONResponse(status_code=exc.status,content={'detail':exc.code,
@@ -135,7 +140,9 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
         # Default validation responses echo submitted personal content.
-        errors = [{"loc": error["loc"], "type": error["type"]} for error in exc.errors()]
+        # Error locations may contain arbitrary submitted dictionary keys.
+        errors = [{"loc": [error["loc"][0]] if error["loc"] else [], "type": error["type"]}
+                  for error in exc.errors()]
         return JSONResponse(status_code=422, content={"detail": errors})
 
     app.include_router(health_router)

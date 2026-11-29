@@ -59,6 +59,7 @@ class ToolExecutor:
         require_fresh_approval: bool = False,
     ) -> ToolInvocation:
         plugins = context.services.get('plugins')
+        policy = context.services.get('policy')
         try:
             try:
                 tool = self.registry.get(tool_id)
@@ -91,7 +92,8 @@ class ToolExecutor:
                     row = plugins.row(owner)
                     if not row['enabled']:
                         raise ToolExecutionError('Plugin is disabled','plugin_disabled')
-                    binding = {'plugin':owner,'generation':row['generation']}
+                    binding = {'plugin':owner,'generation':row['generation'],
+                               'scope':'owner' if context.visible_tools is None else 'conversation'}
             if hasattr(tool,'approval_binding'):
                 binding = tool.approval_binding(arguments,context)
         except ToolExecutionError as exc:
@@ -114,6 +116,10 @@ class ToolExecutor:
         if require_fresh_approval and decision != Decision.REQUIRE_APPROVAL:
             raise ToolExecutionError("Fresh approval required", "automation_fresh_approval_required")
         validated_arguments = arguments.model_dump(mode="json")
+        if policy and policy.secret_data(validated_arguments):
+            self.audit.record(tool_id=tool_id, conversation_id=context.conversation_id, decision='deny',
+                              execution_result='denied', error_category='secret_tool_argument')
+            raise ToolExecutionError('Secret tool arguments withheld', 'secret_tool_argument')
         approval_arguments = {'arguments':validated_arguments,'binding':binding} if binding else validated_arguments
         if decision == Decision.REQUIRE_APPROVAL and approval_id is None:
             approval = self.approvals.create(context.conversation_id, tool_id, approval_arguments)
@@ -161,6 +167,8 @@ class ToolExecutor:
             output = await asyncio.wait_for(execute_checked(), timeout=timeout)
             validated_output = tool.output_model.model_validate(output)
             result = validated_output.model_dump(mode="json")
+            if policy and policy.secret_data(result):
+                raise ToolExecutionError("Secret tool result withheld", "secret_tool_result")
             if len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > self.max_result_bytes:
                 raise ToolExecutionError("Tool result exceeds size limit", "result_too_large")
         except asyncio.CancelledError:

@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import psutil
 
+from app.security.child_process import bounded_stdout, child_environment
 from app.knowledge.types import KnowledgeError, Limits, Page
 from app.tools.builtin.files import is_sensitive_component
 
@@ -22,10 +23,11 @@ def validate_filename(filename: str) -> str:
 
 async def _child(data: bytes, suffix: str, limits: Limits, render: int | None = None) -> dict:
     process = await asyncio.create_subprocess_exec(sys.executable,'-m','app.knowledge.extract_worker',
-        stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+        stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,
+        cwd=Path(__file__).resolve().parents[2], env=child_environment())
     payload = json.dumps({'data':base64.b64encode(data).decode(),'suffix':suffix,'render':render,
                           'max_pages':limits.max_pages,'max_chars':limits.max_chars}).encode()
-    communication=asyncio.create_task(process.communicate(payload))
+    communication=asyncio.create_task(bounded_stdout(process, payload, 6_000_000))
     try:
         async with asyncio.timeout(limits.extract_timeout):
             while not communication.done():
@@ -34,8 +36,8 @@ async def _child(data: bytes, suffix: str, limits: Limits, render: int | None = 
                         raise KnowledgeError('extraction_memory_limit')
                 except psutil.NoSuchProcess:pass
                 await asyncio.sleep(.03)
-            output,_ = await communication
-        if len(output)>6_000_000 or process.returncode: raise KnowledgeError('extraction_failed')
+            output = await communication
+        if process.returncode: raise KnowledgeError('extraction_failed')
         result=json.loads(output)
         if result.get('error'): raise KnowledgeError(result['error'])
         return result
@@ -46,9 +48,10 @@ async def _child(data: bytes, suffix: str, limits: Limits, render: int | None = 
     finally:
         if process.returncode is None:
             process.kill()
-        await process.wait()
         if not communication.done():communication.cancel()
         await asyncio.gather(communication,return_exceptions=True)
+        # Drain the bounded pipe transport after killing, even if the reader stopped early.
+        await process.communicate()
 
 
 async def extract(data: bytes, filename: str, limits: Limits) -> list[Page]:

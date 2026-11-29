@@ -37,10 +37,14 @@ async def require_local_token(request: Request, authorization: str | None = Head
 
 def local_token_is_valid(request: Request, authorization: str | None = None) -> bool:
     expected = request.app.state.settings.api_token
-    value = authorization if authorization is not None else request.headers.get("authorization")
+    values = request.headers.getlist("authorization")
+    if len(values) > 1:
+        return False
+    value = authorization if authorization is not None else (values[0] if values else None)
     if not expected or not value or not value.startswith("Bearer "):
         return False
-    return hmac.compare_digest(value.removeprefix("Bearer "), expected)
+    supplied = value.removeprefix("Bearer ")
+    return supplied.isascii() and hmac.compare_digest(supplied, expected)
 
 
 def _invocation_data(invocation) -> dict[str, Any]:
@@ -74,6 +78,8 @@ async def invoke_tool(body: ToolInvokeRequest, request: Request) -> dict[str, An
         status = {
             "unknown_tool": 404,
             "invalid_arguments": 422,
+            "secret_tool_argument": 422,
+            "secret_tool_result": 403,
             "permission_denied": 403,
             "plugin_disabled": 403,
             "plugin_capability_not_approved": 403,

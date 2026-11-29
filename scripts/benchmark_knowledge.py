@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
 sys.path.insert(0,str(ROOT))
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import psutil
 from pypdf import PdfWriter
 from pypdf.generic import NameObject, DictionaryObject, DecodedStreamObject
@@ -41,12 +41,13 @@ def make_pdf(text: str) -> bytes:
 
 def main() -> None:
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--corpus',type=Path,default=ROOT/'backend/tests/fixtures/knowledge_corpus.json')
     parser.add_argument('--real',action='store_true',help='Required: explicitly exercise existing local models')
     parser.add_argument('--ocr',action='store_true',help='Also verify existing GLM-OCR using a rendered synthetic page')
     parser.add_argument('--answer',action='store_true',help='Also time a real read-only streaming answer (no audio playback)')
     args=parser.parse_args()
     if not args.real:parser.error('--real is required; this probe deliberately runs local models')
-    corpus=json.loads((ROOT/'backend/tests/fixtures/knowledge_corpus.json').read_text())
+    corpus=json.loads(args.corpus.read_text())
     token=secrets.token_urlsafe(32);auth={'Authorization':'Bearer '+token}
     process=psutil.Process();sampled_rss=[process.memory_info().rss]
     result={'kind':'real_local_models_synthetic_data','clock':'wall time except explicitly labeled',

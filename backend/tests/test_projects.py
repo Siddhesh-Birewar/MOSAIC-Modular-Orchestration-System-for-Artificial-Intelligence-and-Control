@@ -8,7 +8,7 @@ import time
 from unittest.mock import AsyncMock
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from app.core.config import Settings
 from app.main import create_app
 from app.projects.source import analyze

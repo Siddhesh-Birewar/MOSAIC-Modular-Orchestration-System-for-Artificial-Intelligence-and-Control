@@ -10,7 +10,7 @@ import tempfile
 import time
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'));sys.path.insert(0,str(ROOT))
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from starlette.requests import Request
 import psutil
 from app.core.config import Settings

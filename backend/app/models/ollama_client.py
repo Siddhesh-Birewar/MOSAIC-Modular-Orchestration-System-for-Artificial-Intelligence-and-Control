@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from app.security.local_service import local_http_url
+
 
 class OllamaError(RuntimeError):
     """Base error for local Ollama API failures."""
@@ -61,12 +63,12 @@ def _merge_tool_value(current: Any, incoming: Any) -> Any:
 
 class OllamaClient:
     def __init__(self, base_url: str, timeout: float = 120.0) -> None:
-        self.base_url = base_url.rstrip("/")
+        self.base_url = local_http_url(base_url)
         self.timeout = timeout
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
                 response = await client.request(method, f"{self.base_url}{path}", **kwargs)
                 response.raise_for_status()
                 payload = response.json()
@@ -155,7 +157,7 @@ class OllamaClient:
         accumulated_tool_call_keys: dict[tuple[str, str | int], int] = {}
         accumulated_content: list[str] = []
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
                 body: dict[str, Any] = {
                     "model": model,
                     "messages": messages,

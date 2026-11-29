@@ -1,6 +1,6 @@
 """Allowlisted application launcher; launches always require approval."""
 
-import subprocess
+import asyncio
 import sys
 from pathlib import Path
 
@@ -42,5 +42,15 @@ class LaunchApplicationTool(Tool):
         installed = installed_application_path(name)
         if installed is None:
             raise FileNotFoundError("Allowlisted application is not installed")
-        subprocess.Popen(["/usr/bin/open", "-a", installed], shell=False, close_fds=True)
+        process = await asyncio.create_subprocess_exec(
+            "/usr/bin/open", "-a", installed, env={}, stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            if await process.wait() != 0:
+                raise RuntimeError("Application launch submission failed")
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
         return ObjectOutput(result={"application": name, "status": "launch_requested"})

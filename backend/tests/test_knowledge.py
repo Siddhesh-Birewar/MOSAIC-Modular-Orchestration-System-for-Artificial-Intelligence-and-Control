@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import zipfile
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import numpy as np
 import pytest
 from pypdf import PdfWriter

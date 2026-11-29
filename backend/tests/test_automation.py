@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import time
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from pydantic import ValidationError
 import pytest
 
@@ -521,3 +521,13 @@ def test_pause_resume_preserves_condition_that_is_still_true(client, monkeypatch
     control(client,paused,'enable')
     dispatch(client,clock,120)
     assert len(history(client,row))==len(inbox(client))==1
+
+
+def test_due_burst_records_queue_overflow_without_exceeding_capacity(client):
+    _, clock = clocked(client)
+    rows = [create(client,definition({'kind':'once','at':display(START+60)},name=f'Burst {index}'))
+            for index in range(27)]
+    dispatch(client,clock,60)
+    records = request(client,'GET','/automations/runs')['runs']
+    assert len(records)==len(rows)
+    assert sum(row['state']=='skipped' and row['error']=='queue_limit' for row in records)==3

@@ -10,6 +10,8 @@ import threading
 import time
 
 import httpx
+
+from app.security.local_service import local_http_url
 import psutil
 
 if __package__ in {None, ""}:
@@ -28,6 +30,7 @@ def main() -> None:
     parser.add_argument("--backend", default="http://127.0.0.1:8000")
     parser.add_argument("--backend-pid", type=int, help="Include backend and its children in RSS sampling")
     args = parser.parse_args()
+    args.backend = local_http_url(args.backend)
     if not args.tts_only and args.audio is None:
         parser.error("Choose --tts-only or --audio; --audio persists the transcript and answer as a new conversation")
     require_loopback(args.backend)
@@ -66,7 +69,7 @@ def main() -> None:
             decode_wav(data, microphone=True)
             token = os.getenv("MOSAIC_API_TOKEN", "")
             headers = {"Authorization": f"Bearer {token}"}
-            with httpx.Client(timeout=180) as client:
+            with httpx.Client(timeout=180, trust_env=False) as client:
                 result = client.post(args.backend + "/voice/transcribe", content=data,
                                      headers={**headers, "Content-Type": "audio/wav"})
                 result.raise_for_status()

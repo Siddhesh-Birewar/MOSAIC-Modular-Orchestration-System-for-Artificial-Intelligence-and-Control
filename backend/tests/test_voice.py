@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import wave
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import pytest
 
 from app.core.config import Settings
@@ -137,8 +137,19 @@ def test_provider_child_is_reaped_on_timeout_or_cancellation(monkeypatch, cancel
         returncode = None
         killed = False
         waited = False
-        async def communicate(self, _input):
+        stdin = None
+
+        @property
+        def stdout(self):
+            return self
+
+        async def read(self, _size):
             await asyncio.Event().wait()
+
+        async def communicate(self):
+            await self.wait()
+            return b'', b''
+
         def kill(self):
             self.killed = True
         async def wait(self):
@@ -225,7 +236,7 @@ def test_voice_states_reuse_chat_conversation_and_preserve_approval(monkeypatch)
         assert any(e.kind == "speech_start" for e in events) and any(e.kind == "speech_end" for e in events)
         assert all(e.visemes is None and e.phonemes is None for e in events)
         history = client.get(f"/conversations/{identity}", headers=AUTH).json()["messages"]
-        assert [m["content"] for m in history] == ["test utterance", "Request rejected."]
+        assert [m["content"] for m in history] == ["test utterance", "The requested action was not completed. The approval was denied or expired."]
         assert any(e["approval_outcome"] == "denied" for e in client.app.state.audit.recent())
 
 

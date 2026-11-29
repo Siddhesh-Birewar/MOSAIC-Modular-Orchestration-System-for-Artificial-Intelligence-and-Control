@@ -1,6 +1,6 @@
 import pytest
 import asyncio
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from starlette.requests import Request
 
 from app.api.intelligence import stream_chat

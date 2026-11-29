@@ -15,7 +15,7 @@ import time
 if __package__ in {None,''}:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from app.core.config import Settings
 from app.main import create_app
 from app.models.ollama_client import StreamEvent

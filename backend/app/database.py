@@ -47,8 +47,9 @@ class Database:
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(self.path, flags, 0o600)
             try:
-                if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-                    raise ValueError("MOSAIC_DB_PATH must refer to a regular file")
+                info = os.fstat(descriptor)
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError("MOSAIC_DB_PATH must refer to a singly linked regular file")
                 try:
                     os.fchmod(descriptor, 0o600)
                 except (AttributeError, OSError):
@@ -59,7 +60,11 @@ class Database:
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
         self.connection.execute("PRAGMA busy_timeout = 10000")
-        self.migrate()
+        try:
+            self.migrate()
+        except BaseException:
+            self.connection.close()
+            raise
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
@@ -68,7 +73,7 @@ class Database:
                 self.connection.execute("BEGIN IMMEDIATE")
                 yield self.connection
                 self.connection.commit()
-            except Exception:
+            except BaseException:
                 self.connection.rollback()
                 raise
 
@@ -77,6 +82,8 @@ class Database:
             self.connection.execute("BEGIN IMMEDIATE")
             try:
                 version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+                if version > 5:
+                    raise ValueError("Database schema is newer than this MOSAIC version")
                 if version < 1:
                     script = """
                     CREATE TABLE conversations (
@@ -144,7 +151,7 @@ class Database:
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")
                 self.connection.commit()
-            except Exception:
+            except BaseException:
                 self.connection.rollback()
                 raise
 

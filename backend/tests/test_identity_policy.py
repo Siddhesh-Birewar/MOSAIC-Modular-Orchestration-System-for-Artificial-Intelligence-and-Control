@@ -4,7 +4,7 @@ import json
 from unittest.mock import AsyncMock
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.core.identity import IDENTITY, identity_intent

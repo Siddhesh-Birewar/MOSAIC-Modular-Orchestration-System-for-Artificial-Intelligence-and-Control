@@ -43,9 +43,12 @@ class MosaicCLI:
         output_fn: Callable[[str], None] = print,
         write_fn: Callable[[str], None] | None = None,
     ) -> None:
+        if client is None:
+            from app.security.local_service import local_http_url
+            backend_url = local_http_url(backend_url)
         self.backend_url = backend_url.rstrip("/")
         self.token = token
-        self.client = client or httpx.Client(timeout=300)
+        self.client = client or httpx.Client(timeout=300, trust_env=False)
         self.input = input_fn
         self.output = output_fn
         self.write = write_fn or self._write_stdout

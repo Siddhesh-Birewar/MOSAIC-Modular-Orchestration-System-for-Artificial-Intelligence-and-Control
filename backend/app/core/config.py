@@ -17,7 +17,7 @@ class Settings:
     keep_alive: str = "5m"
     system_prompt: str = ""
     personality_preferences: str = ""
-    api_token: str = ""
+    api_token: str = field(default="", repr=False)
     tts_provider: str = "macos"
     neural_python: str = "/opt/anaconda3/envs/mosaic-voice/bin/python"
     kokoro_model: str = ""

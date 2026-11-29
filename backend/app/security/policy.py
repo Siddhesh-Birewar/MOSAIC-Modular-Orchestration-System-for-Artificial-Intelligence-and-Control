@@ -40,6 +40,18 @@ class ApplicationPolicy:
     def contains_secret(self, text: str) -> bool:
         return bool(SECRET_PATTERN.search(text) or any(pattern.search(text) for pattern in self.secret_patterns))
 
+    def secret_data(self, value: object) -> bool:
+        """Check original strings before JSON escaping changes their representation."""
+        if isinstance(value, str):
+            return self.contains_secret(value)
+        if isinstance(value, dict):
+            return any(self.secret_data(key) or self.secret_data(item) or (
+                isinstance(key, str) and isinstance(item, str) and self.contains_secret(f'{key}={item}')
+            ) for key, item in value.items())
+        if isinstance(value, (list, tuple)):
+            return any(self.secret_data(item) for item in value)
+        return False
+
     def redact(self, text: str) -> str:
         for pattern in self.secret_patterns:
             text = pattern.sub('[secret withheld]',text)
