@@ -143,3 +143,10 @@
   verified deterministically, while whether every generated claim follows remains semantic.
 - **Read-only action boundary:** RAG never executes model tool calls, even if a document
   contains a persuasive permission claim. A prompt/regex is not the authorization layer.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+**Repository/worktree/index/commit:** project files, current working files, Git's staged representation and immutable history objects are different. A commit is not automatic proof a task is complete. **Git versus GitHub:** local version control versus an optional hosting/REST service. **AST:** syntax tree, not executed code or a complete type/call graph. **Symbol/provenance:** qualified name, real file/line/hash/revision tying a retrieved chunk to its captured source.
+
+**Incremental manifest:** path/content hashes identify changes and allow unchanged-vector reuse. **Atomic generation:** switch all source/vector relationships in one transaction, retaining the old valid snapshot on failure. **Project isolation:** owner selection scopes SQL, history and context before generation, not a prompt-only request. **Task dependency DAG:** no task can indirectly depend on itself; owner status remains explicit. **REST/backoff/cache:** fixed read requests, bounded pages, fresh/stale timestamps and delayed retry eligibility after rate limits. **Safe subprocess boundary:** fixed argv, clean environment/config and bounded snapshots; not arbitrary shell text or a perfect OS sandbox.

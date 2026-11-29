@@ -238,3 +238,24 @@ ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intellig
 is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
 PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
 reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+Verified main v0.6.0 at `9c99713`, PR #5 draft `e35fd4c`, Phase 7 draft #6 `3658def`, one clean worktree. Created `feature/phase-8-project-intelligence` from Phase 7, preserving parent branches/tags. Inspected dependencies; reused existing packages and Git 2.54.0, no model/dependency install. Added schema 3, scoped registry/source/records/history, bounded discovery/parser, shared vector generations, clean Git snapshots, optional GitHub provider, hidden tools/APIs and CLI. Added fixture/tests/probes/docs alongside work.
+
+Actual failures: old tests expected schema 2; updated expectations and retained prior-data assertions. Changed-file refresh hit collection-name uniqueness; use a unique generation name, keep project ID stable, publish atomically. Reviewed long-line citation endpoints/nested-method labels and fixed them. A cache-redaction test's generated directory contained the word “secret”, correctly denied by existing filesystem protection; renamed only the fixture/test, never weakened permissions. First benchmark counted expected paths anywhere in results; the revised probe also measured top-1/MRR to avoid overstating accuracy.
+
+Review added project-tagged history so ordinary context cannot reuse project turns, fixed cache invalidation/pagination/backoff and rejected GitHub dot-paths. All known-secret filters now include optional locally configured provider credentials. Runtime Git snapshots exclude original config/hooks/filters and reject external objects. Manual checks and live GitHub remain pending; existing model smoke tests passed. No merge/tag/Phase 9 work.
+
+
+### Phase 8 verification snapshot
+
+Complete ordinary suite: **360 passed, two opt-in integrations skipped**, one pre-existing
+Starlette/httpx deprecation warning. Both explicit existing-model integrations passed
+in one selected run (2 passed, 357 deselected at that run). Compilation, neural-worker
+compile, dependency consistency and git diff --check passed. Scan of 127 tracked/
+prospective files found no known configured credential/token-pattern or sensitive-artifact
+matches; actual .env is ignored. Local doc links, named source symbols, 20 guide subjects
+and synthetic demo/no-overwrite behavior verified. No live GitHub/physical/manual owner
+acceptance is inferred. Git snapshots/provider filters are bounded defense in depth.

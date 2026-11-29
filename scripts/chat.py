@@ -58,6 +58,8 @@ class MosaicCLI:
         self.rag_mode = 'hybrid'
         self.collection_ids: list[str] = []
         self.last_citations: list[dict] = []
+        self.project_id: str | None=None
+        self.project_enabled=False
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
@@ -79,6 +81,7 @@ class MosaicCLI:
         self.output(f"Started conversation {self.conversation_id} ({self.model}).")
 
     def help(self) -> None:
+        self.output('Projects: /projects /project create NAME PATH | select ID | status | index | refresh | off /code-search QUERY /symbols [EXACT] /git status|log|diff /github status|issues /tasks /task add TITLE | update ID JSON /project-memories /project-memory add JSON /milestones /milestone add TITLE')
         self.output("Commands: /help /new /clear /models /model MODEL /status /metrics /exit /voice [on|off] /mic [INDEX] /voices /voice-status /language /tts /speed /reasoning /voice-tools /transcript-preview [on|off] /playback [stable|fast|balanced] /prebuffer SECONDS /buffer-segments N")
         self.output('Knowledge: /collections /collection create NAME /collection select ID|all /add-document PATH [--ocr] /documents [QUERY] /knowledge-search QUERY /rag [on|off|semantic|keyword|hybrid] /knowledge-status /reindex ID /remove-document ID')
 
@@ -126,6 +129,8 @@ class MosaicCLI:
             self._knowledge_command(name,argument)
         elif name in {"/voice", "/mic", "/voices", "/voice-status", "/language", "/tts", "/speed", "/reasoning", "/voice-tools", "/transcript-preview", "/playback", "/prebuffer", "/buffer-segments"}:
             self._voice_command(name, argument)
+        elif name in {'/projects','/project','/code-search','/symbols','/git','/github','/tasks','/task','/project-memories','/project-memory','/milestones','/milestone'}:
+            self._project_command(name,argument)
         elif name.startswith("/"):
             self.output("Unknown command. Use /help.")
         else:
@@ -177,6 +182,54 @@ class MosaicCLI:
             self.output(f'Knowledge request failed ({response.status_code}). Check document status and configured roots; no original file was changed.')
             return
         self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Removed from the index; original file preserved.')
+
+    def _project_command(self,name: str,argument: str) -> None:
+        base=self.backend_url+'/projects';headers=self._auth_headers()
+        try:
+            parts=shlex.split(argument)
+            if name=='/projects':response=self.client.get(base,headers=headers)
+            elif name=='/project' and parts and parts[0]=='create' and len(parts)==3:
+                response=self.client.post(base,headers=headers,json={'name':parts[1],'root':parts[2]})
+            elif name=='/project' and parts and parts[0]=='off':
+                self.project_enabled=False;self.output('Project context off; existing RAG selection preserved.');return
+            elif name=='/project' and parts and parts[0]=='select' and len(parts)==2:
+                response=self.client.get(base+'/'+parts[1],headers=headers);response.raise_for_status()
+                self.project_id=parts[1];self.project_enabled=True;self.output('Project selected for this CLI session.');return
+            elif not self.project_id:self.output('Select a project first: /project select ID');return
+            elif name=='/project':
+                action=parts[0] if parts else 'status';url=base+'/'+self.project_id
+                if action in {'index','refresh'}:response=self.client.post(url+'/index',headers=headers)
+                elif action=='update':response=self.client.patch(url,headers=headers,json=json.loads(argument.partition(' ')[2]))
+                elif action=='archive':response=self.client.patch(url,headers=headers,json={'status':'archived'})
+                elif action=='remove':
+                    response=self.client.delete(url,headers=headers)
+                    if response.status_code==204:self.project_id=None;self.project_enabled=False
+                elif action=='status':response=self.client.get(url+'/status',headers=headers)
+                else:self.output('Project: create NAME PATH | select ID | status | index | refresh | off | update JSON | archive | remove');return
+            elif name=='/code-search':response=self.client.post(base+'/'+self.project_id+'/search',headers=headers,json={'query':argument,'mode':self.rag_mode})
+            elif name=='/symbols':response=self.client.get(base+'/'+self.project_id+'/symbols',headers=headers,params={'name':argument} if argument else {})
+            elif name in {'/git','/github'}:
+                action=parts[0] if parts else 'status'
+                if name=='/github' and action=='status':action='repository'
+                response=self.client.get(base+'/'+self.project_id+name+'/'+action,headers=headers,
+                    params=({'rev':parts[1],**({'base':parts[2]} if len(parts)>2 else {})} if name=='/git' and len(parts)>1 else {}))
+            else:
+                resource={'/tasks':'tasks','/task':'tasks','/project-memory':'memories','/project-memories':'memories','/milestones':'milestones','/milestone':'milestones'}[name]
+                url=base+'/'+self.project_id+'/'+resource
+                if name in {'/tasks','/project-memories','/milestones'}:response=self.client.get(url,headers=headers,params={'status':argument} if argument else {})
+                elif parts and parts[0]=='add':
+                    payload=json.loads(argument.partition(' ')[2]) if resource=='memories' else {'title':argument.partition(' ')[2]}
+                    response=self.client.post(url,headers=headers,json=payload)
+                elif parts and parts[0]=='delete' and len(parts)==2:response=self.client.delete(url+'/'+parts[1],headers=headers)
+                elif parts and parts[0]=='update' and len(parts)>=3:
+                    rid=parts[1];old=self.client.get(url,headers=headers);old.raise_for_status()
+                    current=next(r for r in old.json()[resource] if r['id']==rid)
+                    for key in ['id','project_id','created_at','updated_at']:current.pop(key,None)
+                    current.update(json.loads(argument.split(' ',2)[2]));response=self.client.put(url+'/'+rid,headers=headers,json=current)
+                else:self.output('Records: add TITLE (memory: JSON) | update ID JSON | delete ID');return
+            if response.status_code>=400:self.output(f'Project request failed ({response.status_code}); check permissions/status.');return
+            self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Registration/index record removed; original files preserved.')
+        except (ValueError,KeyError,StopIteration):self.output('Invalid project command. Use documented syntax and JSON.')
 
     def _voice_command(self, name: str, argument: str) -> None:
         from scripts.voice import AudioDevice, VoiceSession
@@ -295,7 +348,7 @@ class MosaicCLI:
             "POST",
             f"{self.backend_url}/chat/stream",
             json={"message": message, "conversation_id": self.conversation_id,
-                  **({'rag':True,'rag_mode':self.rag_mode,'collection_ids':self.collection_ids} if self.rag_enabled else {}),
+                  **({'project_context':True,'project_id':self.project_id,'rag_mode':self.rag_mode} if self.project_enabled else {'rag':True,'rag_mode':self.rag_mode,'collection_ids':self.collection_ids} if self.rag_enabled else {}),
                   **(voice_options or {})},
             headers=self._auth_headers(),
         )
@@ -337,7 +390,7 @@ class MosaicCLI:
                     self.last_citations=data.get('citations',[])
                     for source in self.last_citations:
                         kind='Retrieved context' if source.get('reference_kind')=='provided_context' else 'Cited source'
-                        self.output(f"{kind} [{source['label']}] {source['title']}"+(f" p. {source['page']}" if source.get('page') else '')+f" (document {source['document_id']})")
+                        self.output(f"{kind} [{source['label']}] {source.get('title',source.get('path','Project source'))}"+(f" lines {source['start_line']}-{source['end_line']}" if source.get('start_line') else '')+(f" p. {source['page']}" if source.get('page') else '')+(f" (document {source['document_id']})" if source.get('document_id') else ''))
                     if data.get('rag',{}).get('citation_warning'):
                         self.output('The model omitted inline citations. Listed documents were supplied as context; verify the answer against them.')
                     self.last_metrics = data.get("metrics", {})

@@ -41,3 +41,8 @@ verification. See [learning decisions](learning/ARCHITECTURE_DECISIONS.md) for t
 ## Phase 7 knowledge implementation — acceptance pending
 
 Use SQLite plus bounded NumPy exact cosine batches and FTS5/RRF, without a vector server or native SQLite extension. Reuse installed Nomic/GLM-OCR; choose 500 estimated tokens/75 overlap as a measured starting point, not an optimum. Isolate parsers, retain extracted pages for reindex, and make all RAG turns hard read-only. Source metadata is validated independently of model claims; omitted inline labels are visibly distinguished from model citations. See [learning decisions](learning/ARCHITECTURE_DECISIONS.md).
+
+
+## Phase 8 implementation — acceptance pending
+
+Use AST syntax-only parsing, existing vector storage and atomically switched managed collections; record scoped owner facts separately. Use restricted clean Git snapshots instead of trusting repo config. Gate GitHub explicitly and retain a read-only provider interface; no MCP/Graphify/write tools. Project turns are hard read-only and tagged so unrelated context cannot reuse them. See learning decisions.

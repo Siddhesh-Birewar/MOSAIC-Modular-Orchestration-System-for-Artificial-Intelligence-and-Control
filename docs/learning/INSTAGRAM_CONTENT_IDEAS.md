@@ -104,3 +104,8 @@ Show missing inline citations honestly: supplied context is different from a mod
 source, and either is different from proven claim correctness. Benchmark labels must
 state tiny synthetic corpus, warm/cold conditions and no physical voice test. Never show
 personal documents, bearer headers, private paths or real transcripts in educational posts.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+Proposed synthetic demos: Git versus GitHub; parse a class without importing it; follow a source line through vectors/citations; show zero embedding work on unchanged refresh; make a task dependency cycle and reject it; compare actual Git facts with model next-step suggestions. Demonstrate project history exclusion and malicious source/issue instructions failing to authorize actions. Explain why a clean Git view sacrifices full-status coverage for command safety. Use only disposable files/IDs, hide credentials/private roots, and label tiny-fixture/model versus physical/manual evidence honestly.

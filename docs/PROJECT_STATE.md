@@ -3,8 +3,8 @@
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
-existing work preserved. Phase 7 implementation is on a stacked draft branch based on unmerged PR #5.
-Combined manual acceptance remains pending; neither PR may merge yet.
+existing work preserved. Phase 8 implementation is stacked on Phase 7 draft PR #6, itself based on unmerged PR #5.
+Combined manual acceptance remains pending; none of the stacked PRs may merge yet.
 The 50% milestone does not imply completion of deferred Phase 5.
 
 ## Phase 6 closeout — 2026-11-28
@@ -71,7 +71,7 @@ engineering trade-offs are recorded for the post-development learning course.
 
 ## Known limitations
 - SQLite has no application-level encryption at rest; protect the OS account and backups.
-- Migrations are now at schema version 2 for knowledge storage; future changes need numbered migrations.
+- Migrations are now at schema version 3 for project knowledge and scoped history; future changes need numbered migrations.
 - Keyword memory retrieval is intentionally simple; semantic retrieval belongs to Phase 7.
 - There is no automatic personal-memory extraction, external vector server, UI, or cloud storage. Phase 7 adds separate document vectors inside SQLite.
 - Use one backend worker; inference and conversation mutations use a process-local lock.
@@ -172,3 +172,42 @@ ingestion and hybrid RAG`) was pushed to `feature/phase-7-rag-knowledge-intellig
 is stacked against `feature/voice-buffering-identity-guardrails` (PR #5), not main. Both
 PRs remain unmerged pending the combined manual checklist. After PR #5 passes/merges,
 reconcile without destructive rewriting and retarget Phase 7 to main. No new milestone tag.
+
+
+## Phase 8 implementation — 2026-11-29, acceptance pending
+
+- Created `feature/phase-8-project-intelligence` from verified Phase 7 `3658def`. PR #5
+  (`e35fd4c`) and #6 (`3658def`) remain draft/unmerged; no existing tag/main change.
+- Schema 3 adds registry, source mappings, AST symbols/contains/import edges, project
+  memories/tasks/milestones, GitHub cache and project-tagged conversation messages.
+- Explicit narrow roots/device/inode/no-follow authorization; bounded code discovery,
+  Python AST/fallback chunks, shared Phase 7 embedding/vector/FTS/RRF, atomic generations,
+  unchanged-vector reuse and visible stale/failed/interrupted refresh state.
+- Hidden registered tools mediate project reads. Model project turns are read-only and
+  isolated from ordinary RAG, other projects and unrelated history. File/line/revision
+  citations use actual indexed sources; recommendations remain unverified suggestions.
+- Fixed Git read adapter uses sanitized bounded metadata/eligible-text snapshots; no
+  original hooks/config/filter execution or runtime Git writes. Optional explicitly enabled
+  GitHub GET provider has fixed host/resources, local-only token, cache/backoff and no writes.
+- Owner records are explicit, with provenance, acyclic task dependencies and no inferred
+  completion percentages. CLI selection is session-local. No background watcher/reminders.
+- No new dependency/model/framework. Initial four-file real fixture indexed in 1.105 s,
+  unchanged refresh 0.062 s/zero embeddings, changed refresh 0.423 s/two computed/seven
+  reused. Three questions had top path 3/3 per retrieval mode. Tiny synthetic evidence only.
+- Both existing real-model integration tests passed; physical voice/live GitHub and all
+  combined owner checks remain pending. [Projects architecture](PROJECTS.md),
+  [combined acceptance](PROJECTS_ACCEPTANCE.md), [learning guide](learning/phases/PHASE_08_PROJECT_INTELLIGENCE.md).
+- Target implementation progress 70%; **released progress remains 50%, v0.6.0**. Phase 5
+  remains deferred. Do not merge/tag accumulated milestones or begin Phase 9 prematurely.
+
+
+### Phase 8 verification snapshot
+
+Complete ordinary suite: **360 passed, two opt-in integrations skipped**, one pre-existing
+Starlette/httpx deprecation warning. Both explicit existing-model integrations passed
+in one selected run (2 passed, 357 deselected at that run). Compilation, neural-worker
+compile, dependency consistency and git diff --check passed. Scan of 127 tracked/
+prospective files found no known configured credential/token-pattern or sensitive-artifact
+matches; actual .env is ignored. Local doc links, named source symbols, 20 guide subjects
+and synthetic demo/no-overwrite behavior verified. No live GitHub/physical/manual owner
+acceptance is inferred. Git snapshots/provider filters are bounded defense in depth.

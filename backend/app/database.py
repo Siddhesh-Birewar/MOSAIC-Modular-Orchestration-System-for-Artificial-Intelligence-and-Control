@@ -126,6 +126,12 @@ class Database:
                         self.connection.execute(statement)
                     self.connection.execute('PRAGMA user_version = 2')
                 # A killed process cannot finish its indexing job; retain the old revision if any.
+                if version < 3:
+                    from app.projects.schema import STATEMENTS as PROJECT_STATEMENTS
+                    for statement in PROJECT_STATEMENTS:self.connection.execute(statement)
+                    self.connection.execute('PRAGMA user_version = 3')
+                self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
+                self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")
                 self.connection.commit()
             except Exception:

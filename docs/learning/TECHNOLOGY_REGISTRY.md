@@ -94,3 +94,8 @@ metadata and actual response both 768 dimensions. Existing GLM-OCR 2,655,025,740
 vision capability and synthetic image recognition verified. Actual tag/digest is the
 version key; the upstream Nomic model card supplies query/document task-prefix guidance,
 not a claim of independent training-provenance verification. GPT-OSS/Qwen/Small/Kokoro remain.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+Phase 8 adds no dependency/model. Verified existing Git 2.54.0 (Apple Git-157), FastAPI 0.165.0, httpx 0.28.1 and NumPy 2.5.5. Uses stdlib ast, hashlib, os descriptors, pathlib, fnmatch, configparser, tempfile, asyncio/subprocess and existing psutil. Existing Nomic/GPT-OSS/Kokoro/Whisper/GLM remain; no Graphify, Tree-sitter, Git SDK, graph database or paid service. SQLite schema 3 reuses dense vectors/FTS and adds project/source/record tables plus scoped conversation tags.

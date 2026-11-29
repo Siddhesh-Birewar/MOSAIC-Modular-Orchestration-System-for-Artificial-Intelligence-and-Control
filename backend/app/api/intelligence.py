@@ -36,6 +36,14 @@ from app.security.policy import OutputBuffer
 from app.knowledge.rag import Evidence, insufficient_notice
 from app.knowledge.types import KnowledgeError
 
+async def _evidence(body: ChatRequest,request: Request) -> Evidence | None:
+    if body.project_context:
+        if not body.project_id:raise KnowledgeError('project_selection_required')
+        from app.api.projects import read_project
+        result=await read_project(request,body.project_id,'context',body.model_dump())
+        return Evidence(**result)
+    return await Evidence.retrieve(body,request.app.state.knowledge) if body.rag else None
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -201,7 +209,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
             answer = policy.local_answer(body.message,model,body.voice_language)
             raw_metrics = {}
             if answer is None:
-                if body.rag:evidence=await Evidence.retrieve(body,request.app.state.knowledge)
+                evidence=await _evidence(body,request)
                 messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, conversation, body.message)
                 if evidence and not evidence.context:
                     answer=insufficient_notice(resolve_language(body.message,body.voice_language))
@@ -211,7 +219,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
                         **({'context_window':await _rag_window(ollama,model)} if evidence else {}))
                 if evidence:answer=evidence.validate(answer)
                 answer = policy.output(answer,body.message)
-            request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), answer)
+            request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), answer,**({"project_id":body.project_id} if body.project_context else {}))
     except ConversationNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Conversation not found") from exc
     except OllamaError as exc:
@@ -277,7 +285,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
         try:
             async with request.app.state.inference_lock:
                 current = request.app.state.conversations.set_model(conversation.id, model)
-                evidence=await Evidence.retrieve(body,request.app.state.knowledge) if body.rag else None
+                evidence=await _evidence(body,request)
                 if evidence and not evidence.context:
                     notice=insufficient_notice(resolve_language(body.message,body.voice_language))
                     yield _sse('token',{'text':notice})
@@ -285,7 +293,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(notice,final=True),1):
                             yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,
                                 'language':segment.language,'safety':'completed_orchestration'})
-                    request.app.state.conversations.append_turn(current,policy.storage_message(body.message),notice)
+                    request.app.state.conversations.append_turn(current,policy.storage_message(body.message),notice,**({"project_id":body.project_id} if body.project_context else {}))
                     yield _sse('done',{'conversation_id':current.id,'model':model,'metrics':{'total_duration_seconds':time.monotonic()-started},
                                       'tool_calls':0,**evidence.metadata(notice)})
                     return
@@ -325,7 +333,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 await _prepare_model(ollama, model, request.app.state.settings.allowed_models)
                 definitions = (
                     [tool.ollama_definition() for tool in request.app.state.tool_registry.list() if tool.expose_to_model]
-                    if tools_authorized and not body.rag and (not body.voice_mode or body.voice_tools) else []
+                    if tools_authorized and not (body.rag or body.project_context) and (not body.voice_mode or body.voice_tools) else []
                 )
                 tool_speech_blocked = False
                 application_launch_requested = False
@@ -386,7 +394,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     if not calls:
                         completed = True
                         break
-                    if not tools_authorized or body.rag or (body.voice_mode and not body.voice_tools):
+                    if not tools_authorized or body.rag or body.project_context or (body.voice_mode and not body.voice_tools):
                         yield _sse("error", {"detail": "Tool execution requires authenticated CLI access"})
                         return
                     if (
@@ -485,7 +493,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     round(first_chunk_at - started, 6) if first_chunk_at is not None else None
                 )
                 metrics.total_duration_seconds = round(time.monotonic() - started, 6)
-                request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), "".join(answer))
+                request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), "".join(answer),**({"project_id":body.project_id} if body.project_context else {}))
                 if body.voice_mode:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""
                     if evidence:final_speech=evidence.spoken(final_speech)

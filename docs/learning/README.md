@@ -80,3 +80,8 @@ simulated stream-start and physical clocks.
 ## Phase 7 knowledge implementation — acceptance pending
 
 [Phase 7 knowledge guide](phases/PHASE_07_KNOWLEDGE.md) covers all 20 subjects with actual code/fixture/benchmark evidence. It is a stacked draft based on PR #5, not a completed milestone; combined manual acceptance is pending.
+
+
+## Phase 8 implementation — acceptance pending
+
+[Phase 8 project intelligence](phases/PHASE_08_PROJECT_INTELLIGENCE.md) covers the current stacked implementation in all 20 subjects. It is not a released milestone. Combined acceptance for PR #5/Phase 7/Phase 8 is pending.

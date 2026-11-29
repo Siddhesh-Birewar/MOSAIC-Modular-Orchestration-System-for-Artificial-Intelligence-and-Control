@@ -329,3 +329,38 @@ A synthetic rendered image became a raster-only PDF, actual optional OCR indexed
 and keyword retrieval returned the expected Violet/23 text on page 1 with `glm_ocr`
 provenance. It verifies pipeline integration on one disposable sample, not general OCR
 accuracy or physical voice quality. No personal data or retained document binary.
+
+
+## 2026-11-29 — Phase 8 synthetic repository samples
+
+Existing M4/24 GB Mac, backend Python 3.14, Git 2.54.0, existing Nomic/GPT-OSS. No new
+model/dependency, personal repository, real GitHub or physical mic/speaker. Four UTF-8
+source/doc files, two explicit fixture commits and one owner task; fixture setup hooks
+are disabled. Timings use wall clock. Pipeline uses actual local embeddings, not fake
+vectors, in `scripts/benchmark_projects.py --real`.
+
+First `--real --answer` sample: 684 initial source bytes, discovery 0.000505 s, parser
+0.2612 s, embedding phase 0.8294 s, initial index 1.1214 s/eight vectors computed.
+Unchanged refresh 0.05968 s/zero computed. One-file edit to 720 total bytes: 0.4063 s,
+two computed/seven reused, three files unchanged; parsing still 0.2663 s. Retrieval
+expected path present 3/3 in each mode, but this initial metric was too weak to claim
+rank quality. Exact symbol lookup one hit/0.00144 s; Git log 0.01367 s.
+Direct ASGI first-safe answer 14.1115 s, complete 17.2339 s, three supplied/cited source
+references; model load state not recorded, no audible-latency claim. Backend sampled RSS
+84312064 bytes, excluding model services/children and not continuous peak.
+
+Revised metric sample (`--real`, no answer): top-1 expected file 3/3 and MRR over returned
+chunks 1.0 for semantic, keyword and hybrid, only three known fixture questions. Semantic
+HTTP requests 0.1043–0.1277 s, keyword 0.0317–0.0458 s, hybrid 0.1069–0.1272 s; these
+include explicit freshness/Git checks, unlike bare vector-only latency. Initial index
+1.1050 s (0.000621 discovery, 0.26244 parse, 0.8130 embedding), unchanged 0.06204 s/zero
+computed, changed 0.42304 s/two computed/seven reused. Exact symbol 0.001515 s, Git log
+0.01495 s. SQLite allocation 290816 bytes (284 KiB), vectors 27648 bytes (27 KiB, nine
+768-dimension float32 vectors), sampled backend RSS 95059968 bytes. Schema/text/FTS/task
+rows contribute additional storage; original source repositories are not permanent copies.
+
+These are single small synthetic samples, not general source-code embedding quality,
+non-Python understanding, full Git-status equivalence, 300-file cap performance, p95,
+continuous memory/model-service pressure, physical voice acceptance or live GitHub proof.
+No optimization speedup ratio is inferred between initial and changed work. Owner checks
+remain pending for PR #5, Phase 7 and Phase 8; released milestone stays v0.6.0 / 50%.

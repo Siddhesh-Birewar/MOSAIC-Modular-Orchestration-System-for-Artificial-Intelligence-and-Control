@@ -56,3 +56,8 @@ universal injection/privacy guarantee or a substitute for protecting unencrypted
 ## Phase 7 knowledge implementation — acceptance pending
 
 All knowledge routes require owner bearer authentication. RAG source filters apply before semantic/FTS/neighbor retrieval; RAG uses fresh scoped evidence and no tools. Model-driven ingestion is blocked. Explicit path ingestion retains configured roots/no-follow/inode checks through ToolExecutor. Parser children/ZIP/size/time/RSS limits reduce risk but are not an OS sandbox. Known secret rejection/output heuristics supplement hard auth/action boundaries. Unencrypted SQLite and single-owner privileges remain; citation reference validity is not semantic entailment. See [knowledge threat boundaries](KNOWLEDGE.md).
+
+
+## Phase 8 implementation — acceptance pending
+
+Project OS/network reads go through hidden registered tools with existing root permissions. Project context is hard read-only; ordinary knowledge/history excludes project evidence. Git uses bounded clean config/text/object snapshots; optional GitHub uses fixed GET host/resources, no redirects, explicit enablement and local secrets. Parser/native Git remain defense in depth, not an OS sandbox. SQLite stays unencrypted/single-owner; citation validity does not prove entailment. See [PROJECTS.md](PROJECTS.md).

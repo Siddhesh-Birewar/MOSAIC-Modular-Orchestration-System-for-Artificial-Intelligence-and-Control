@@ -1,6 +1,6 @@
 """Environment-based application configuration."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 
 from app.database import default_database_path
@@ -40,6 +40,8 @@ class Settings:
     max_tool_iterations: int = 3
     max_orchestration_seconds: float = 180.0
     embedding_model: str = 'nomic-embed-text:latest'
+    github_enabled: bool = False
+    github_token: str = field(default='',repr=False)
     knowledge_chunk_tokens: int = 500
     knowledge_overlap_tokens: int = 75
     knowledge_batch_size: int = 8
@@ -81,6 +83,8 @@ class Settings:
         if min_available_mb < 1:
             raise ValueError("MOSAIC_NEURAL_MIN_AVAILABLE_MB must be positive")
         return cls(
+            github_enabled=os.getenv('MOSAIC_GITHUB_ENABLED','0')=='1',
+            github_token=os.getenv('MOSAIC_GITHUB_TOKEN',''),
             embedding_model=os.getenv('MOSAIC_EMBEDDING_MODEL','nomic-embed-text:latest'),
             knowledge_chunk_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_CHUNK_TOKENS','500')),
             knowledge_overlap_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_OVERLAP_TOKENS','75')),

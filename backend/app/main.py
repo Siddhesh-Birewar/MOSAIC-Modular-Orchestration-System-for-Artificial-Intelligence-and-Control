@@ -13,6 +13,8 @@ from app.api.personal_data import router as personal_data_router
 from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
 from app.api.knowledge import router as knowledge_router
+from app.api.projects import router as projects_router
+from app.projects.service import Projects
 from app.knowledge.models import LocalKnowledgeModels
 from app.knowledge.service import KnowledgeService
 from app.knowledge.types import KnowledgeError, Limits
@@ -43,7 +45,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     async def lifespan(app: FastAPI):
         app.state.ollama = ollama or OllamaClient(config.ollama_url, config.request_timeout)
         app.state.settings = config
-        app.state.policy = ApplicationPolicy(config.api_token)
+        app.state.policy = ApplicationPolicy(config.api_token,config.github_token)
         app.state.database = Database(config.database_path)
         app.state.conversations = ConversationStore(app.state.database)
         app.state.inference_lock = asyncio.Lock()
@@ -62,6 +64,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             LocalKnowledgeModels(config.ollama_url,config.embedding_model),app.state.policy,app.state.inference_lock,
             Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
                    batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
+        app.state.projects=Projects(app.state.knowledge,app.state.file_access,config.github_enabled,config.github_token)
         app.state.permission_manager = PermissionManager(
             app.state.file_access, config.allowed_applications,
             application_available=lambda name: installed_application_path(name) is not None,
@@ -74,6 +77,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             "ollama": app.state.ollama,
             "allowed_applications": config.allowed_applications,
             'knowledge':app.state.knowledge,
+            'projects':app.state.projects,
         }
         app.state.tool_executor = ToolExecutor(
             app.state.tool_registry,
@@ -108,6 +112,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(personal_data_router)
     app.include_router(voice_router)
     app.include_router(knowledge_router)
+    app.include_router(projects_router)
     return app
 
 

@@ -194,3 +194,10 @@ CLI: `/collections`, `/collection create NAME`, `/collection select ID|all`,
 CLI does not expand shell variables. RAG is off by default and read-only when enabled.
 Turn it off before ordinary approved tool actions. Deleting an index entry preserves
 its original file. See [API/bounds/storage](../KNOWLEDGE.md) for upload/update semantics.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+From root, `backend/.venv/bin/python scripts/benchmark_projects.py` uses deterministic model simulation and a disposable synthetic two-commit repository; `--real --answer` explicitly exercises installed local models without audio/GitHub. `--create-demo NEW_DIRECTORY` creates a new fixture, refuses overwrite and disables hooks for its deliberate setup Git writes. Runtime project Git remains read-only.
+
+Exact startup/CLI/JSON and all accumulated manual checks are in [PROJECTS_ACCEPTANCE.md](../PROJECTS_ACCEPTANCE.md). Commands: `/projects`, `/project create "NAME" "/canonical/path"`, `/project select ID`, `/project status|index|refresh|off`, `/code-search QUERY`, `/symbols QUALIFIED_NAME`, `/git status|branch|branches|revision|log|commit|changed|diff|remotes`, `/github status|branches|commits|pulls|issues|labels|milestones`, `/tasks`, `/task add TITLE`, `/task update ID JSON`, `/project-memories`, `/project-memory add JSON`, `/milestones`, `/milestone add TITLE`. Rich records use authenticated full PUT APIs or CLI merging; no arbitrary Git command is accepted. Restore project/RAG off for separate approved tool actions.

@@ -146,3 +146,10 @@ identity still bypasses retrieval. RAG cannot execute tools; explicit path inges
 hidden registered capability through the existing executor. Backend source metadata is
 independent of model citation compliance; provided context is labeled separately from
 model references. No heuristic alone grants permissions or proves semantic entailment.
+
+
+## Phase 8 project intelligence — 2026-11-29, draft
+
+Use Python AST without executing source; unsupported languages are labeled text. Store only extracted syntactic contains/import relationships, not a claimed complete call graph. Reuse Phase 7 cache/vectors/FTS and switch managed project generations atomically. Hash unchanged text for embedding reuse; changed refresh still reparses source, a documented trade-off. Isolate project collections, records and tagged history before prompt construction.
+
+Do not trust repository Git config. Copy bounded metadata/eligible text into a private temporary view with a generated config and fixed read-only argument lists; this costs disk/time and restricts supported Git layouts. Optional GitHub uses fixed HTTPS GET resources, numeric pagination, cache/backoff and configured local credentials; no automatic connection or writes. Keep a read-only provider Protocol for future MCP adapters, not an implemented Phase 9 feature. Owner task/memory provenance is explicit; no LLM completion or permissions inference.
