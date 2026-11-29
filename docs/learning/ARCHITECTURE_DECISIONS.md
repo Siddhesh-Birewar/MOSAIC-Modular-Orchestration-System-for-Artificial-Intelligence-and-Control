@@ -157,3 +157,11 @@ Do not trust repository Git config. Copy bounded metadata/eligible text into a p
 ## Phase 9 plugin architecture
 
 Choose short-lived stdio sessions with pre-parse frame bounds. Pin reviewed executable/script content and expose a restricted final MCP 2025-11-25 handshake subset. Separate enablement from capability fingerprint review and fresh exact-argument approval. Limit model-visible tools and isolate an external call from secondary actions. Keep HTTP deferred until an endpoint/transport policy exists.
+
+## Phase 10 — one scheduler and explicit action authority
+
+Use a kernel lock beside the SQLite file for ownership, a unique occurrence key to
+reserve each slot, and atomic schedule advancement to avoid replay. Use a small
+sequential action vocabulary to keep validation and recovery understandable. External
+calls require fresh approval and get a durable uncertainty marker. SQLite transactions
+cannot promise exactly-once behavior outside SQLite. See [automation](../AUTOMATION.md).

@@ -161,8 +161,16 @@ def test_project_chat_voice_citations_and_history_scope(setup,stream):
     assert 'Explain plants sunlight' not in str(fake.messages)
     assert client.post('/chat',headers=AUTH,json={'message':'Who created you?','project_context':True,'project_id':'nonexistent'}).status_code==200
 
+def github_project(client, root):
+    project = register(client, root)
+    response = client.patch('/projects/'+project['id'], headers=AUTH,
+                            json={'github_repo':'example/synthetic'})
+    assert response.status_code == 200
+    return response.json()
+
+
 def test_github_opt_in_pagination_cache_and_redirect(monkeypatch,setup):
-    client,root,_=setup;p=register(client,root);service=client.app.state.projects;p['github_repo']='example/synthetic'
+    client,root,_=setup;p=github_project(client,root);service=client.app.state.projects
     provider=GitHubProvider(service.database,service.policy,True,'synthetic-local-token');calls=[]
     def handle(request):
         calls.append(request);assert request.url.host=='api.github.com'
@@ -207,7 +215,7 @@ def test_tasks_and_memories_cannot_cross_project_boundaries(setup):
 
 @pytest.mark.parametrize('status,code',[(301,'github_redirect_denied'),(401,'github_authentication_failed'),(429,'github_rate_limit_or_forbidden'),(500,'github_network_or_response_error')])
 def test_github_failures_never_follow_or_write(monkeypatch,setup,status,code):
-    c,root,_=setup;p=register(c,root);p['github_repo']='example/synthetic'
+    c,root,_=setup;p=github_project(c,root)
     provider=GitHubProvider(c.app.state.database,c.app.state.policy,True);requests=[];original=httpx.AsyncClient
     def handler(request):requests.append(request);return httpx.Response(status,headers={'location':'https://evil.invalid/'})
     monkeypatch.setattr('app.projects.github.httpx.AsyncClient',lambda **kw:original(transport=httpx.MockTransport(handler),**kw))
@@ -247,7 +255,7 @@ def test_source_discovery_never_executes_and_cancellation_keeps_index(setup):
 
 @pytest.mark.parametrize('failure',[httpx.ConnectError('Synthetic unavailable'),httpx.ReadTimeout('Synthetic timeout')])
 def test_github_network_failures_are_safe(monkeypatch,setup,failure):
-    c,root,_=setup;p=register(c,root);p['github_repo']='example/synthetic';original=httpx.AsyncClient
+    c,root,_=setup;p=github_project(c,root);original=httpx.AsyncClient
     def fail(request):raise failure
     monkeypatch.setattr('app.projects.github.httpx.AsyncClient',lambda **kw:original(transport=httpx.MockTransport(fail),**kw))
     with pytest.raises(KnowledgeError,match='github_network_or_response_error'):
@@ -255,10 +263,37 @@ def test_github_network_failures_are_safe(monkeypatch,setup,failure):
 
 def test_github_config_value_redacted_before_cache(monkeypatch,setup):
     from app.security.policy import ApplicationPolicy
-    c,root,_=setup;p=register(c,root);p['github_repo']='example/synthetic';original=httpx.AsyncClient
+    c,root,_=setup;p=github_project(c,root);original=httpx.AsyncClient
     secret='synthetic-provider-value-'+'s'*32
     policy=ApplicationPolicy(TOKEN,secret)
     monkeypatch.setattr('app.projects.github.httpx.AsyncClient',lambda **kw:original(transport=httpx.MockTransport(lambda r:httpx.Response(200,json=[{'title':secret}])),**kw))
     data=c.portal.call(GitHubProvider(c.app.state.database,policy,True,secret).fetch,p,'issues')
     assert secret not in str(data)
     with c.app.state.database.transaction() as conn:assert secret not in str([tuple(r) for r in conn.execute('SELECT data FROM project_online_cache')])
+
+
+def test_github_numbered_get_fixed_path_and_separate_cache(monkeypatch, setup):
+    client, root, _ = setup
+    project = github_project(client,root)
+    service = client.app.state.projects
+    provider = GitHubProvider(service.database,service.policy,True)
+    calls = []
+    original = httpx.AsyncClient
+
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(200,json={'number':7,'state':'closed'})
+
+    monkeypatch.setattr('app.projects.github.httpx.AsyncClient',
+                        lambda **kw:original(transport=httpx.MockTransport(handle),**kw))
+
+    async def fetch():
+        first = await provider.fetch(project,'pulls',item_number=7)
+        second = await provider.fetch(project,'pulls',item_number=7)
+        assert first['data']['number']==7 and second['cached']
+        with pytest.raises(KnowledgeError,match='invalid_github_item'):
+            await provider.fetch(project,'pulls',item_number='../issues')
+
+    client.portal.call(fetch)
+    assert len(calls)==1 and calls[0].method=='GET'
+    assert str(calls[0].url)=='https://api.github.com/repos/example/synthetic/pulls/7'

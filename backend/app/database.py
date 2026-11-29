@@ -135,6 +135,11 @@ class Database:
                     for statement in PLUGIN_STATEMENTS:
                         self.connection.execute(statement)
                     self.connection.execute('PRAGMA user_version = 4')
+                if version < 5:
+                    from app.automation.schema import STATEMENTS as AUTOMATION_STATEMENTS
+                    for statement in AUTOMATION_STATEMENTS:
+                        self.connection.execute(statement)
+                    self.connection.execute('PRAGMA user_version = 5')
                 self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")

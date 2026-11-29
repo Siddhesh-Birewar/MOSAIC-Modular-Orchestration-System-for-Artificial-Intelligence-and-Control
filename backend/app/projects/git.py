@@ -16,6 +16,16 @@ def revision(value: str) -> str:
         raise KnowledgeError('invalid_revision')
     return value
 
+async def _finish_file_work(function, *arguments):
+    """Wait for local file work before removing its temporary directory."""
+    task = asyncio.create_task(asyncio.to_thread(function, *arguments))
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await asyncio.gather(task, return_exceptions=True)
+        raise
+
+
 class GitReader:
     def __init__(self,access) -> None:self.access=access;self.executable=shutil.which('git')
 
@@ -89,13 +99,15 @@ class GitReader:
         if any(p.startswith('/') or '..' in Path(p).parts or p.startswith('-') for p in paths or []):raise KnowledgeError('invalid_git_path')
         started=time.monotonic()
         with tempfile.TemporaryDirectory(prefix='mosaic-git-view-') as folder:
-            await asyncio.to_thread(self._snapshot,root,identity,Path(folder))
+            await _finish_file_work(self._snapshot,root,identity,Path(folder))
             tree=Path(folder)/'worktree';tree.mkdir(mode=0o700)
-            scan=await asyncio.to_thread(discover,self.access,root,identity)
-            for file in scan['files']:
-                target=tree/file['path'];target.parent.mkdir(parents=True,exist_ok=True)
-                target.write_text(file['text'])
-            allowed={f['path'] for f in scan['files']}
+            allowed=set()
+            if operation not in {'revision','branch','branches','log','commit'}:
+                scan=await _finish_file_work(discover,self.access,root,identity)
+                for file in scan['files']:
+                    target=tree/file['path'];target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_text(file['text'])
+                allowed={f['path'] for f in scan['files']}
             if operation=='status' and not allowed:return {'text':'','source':'actual_git','scope':'no eligible text files'}
             if operation=='status':operations['status']=['status','--porcelain=v1','--untracked-files=all','--ignore-submodules=all','--',*sorted(allowed)] if allowed else ['status','--porcelain=v1','--untracked-files=no']
             env={'PATH':os.defpath,'HOME':folder,'LC_ALL':'C','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':os.devnull,

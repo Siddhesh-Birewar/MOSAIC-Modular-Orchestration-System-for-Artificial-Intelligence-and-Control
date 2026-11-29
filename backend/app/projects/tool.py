@@ -40,8 +40,11 @@ class ProjectReadTool(Tool):
         else:
             from app.projects.files import discover
             import asyncio
-            scan=await asyncio.to_thread(discover,service.access,project['root'],identity)
-            result=await service.git.read(project['root'],identity,paths=[f['path'] for f in scan['files']],**options)
+            paths = None
+            if options.get('operation') in {'diff','changed'}:
+                scan=await asyncio.to_thread(discover,service.access,project['root'],identity)
+                paths=[f['path'] for f in scan['files']]
+            result=await service.git.read(project['root'],identity,paths=paths,**options)
         # Source data is never diagnostic text. Secret redaction is supplementary to read-only authority.
         import json
         return ObjectOutput(result=json.loads(service.policy.redact(json.dumps(result,ensure_ascii=False))))

@@ -73,3 +73,9 @@ Read [Phase 8](phases/PHASE_08_PROJECT_INTELLIGENCE.md) after Phase 7. Study Git
 ## Phase 9 plugin architecture
 
 After Phase 8, trace the explicit plugin lifecycle in [Phase 9](phases/PHASE_09_PLUGINS_MCP.md). Rebuild the disposable echo path and test approval reuse, schema changes and subprocess cleanup.
+
+## Phase 10 study route
+
+Learn UTC, time zones, asyncio lifecycles, transaction isolation, duplicate dispatch,
+idempotency and safe retries. Build a local reminder before adding a condition or
+plugin call. The [20-topic automation guide](phases/PHASE_10_AUTOMATION.md) follows that order.

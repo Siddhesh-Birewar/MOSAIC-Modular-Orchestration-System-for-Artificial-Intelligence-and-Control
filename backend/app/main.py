@@ -7,6 +7,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
+from app.api.automation import router as automation_router
+from app.automation.actions import Actions
+from app.automation.contracts import zone
+from app.automation.scheduler import Scheduler
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
@@ -44,6 +48,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     if config.api_token and len(config.api_token) < 32:
         raise ValueError("MOSAIC_API_TOKEN must contain at least 32 characters")
     configure_logging(config.log_level)
+    zone(config.automation_timezone)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -104,9 +109,16 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.approvals,
             app.state.audit,
         )
+        app.state.automation = Scheduler(
+            Actions(app.state.database, app.state.policy, app.state.tool_executor, app.state.tool_services),
+            app.state.approvals, config.automation_timezone,
+            enabled=config.automation_enabled and bool(config.api_token),
+        )
         try:
+            app.state.automation.start()
             yield
         finally:
+            await app.state.automation.close()
             await app.state.plugins.close()
             await app.state.neural.close()
             app.state.database.close()
@@ -134,6 +146,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)
+    app.include_router(automation_router)
     return app
 
 

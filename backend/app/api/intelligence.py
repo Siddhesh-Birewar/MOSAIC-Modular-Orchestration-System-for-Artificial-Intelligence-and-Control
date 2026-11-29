@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from app.automation.templates import chat_proposal
 from app.conversations import Conversation, ConversationNotFoundError
 from app.core.prompts import build_system_prompt
 from app.models.metrics import InferenceMetrics
@@ -202,6 +203,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
     ollama: OllamaClient = request.app.state.ollama
     started = time.monotonic()
     evidence = None
+    proposal = None
     try:
         async with request.app.state.inference_lock:
             conversation = request.app.state.conversations.set_model(conversation.id, conversation.model)
@@ -209,6 +211,10 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
             policy = request.app.state.policy
             answer = policy.local_answer(body.message,model,body.voice_language)
             raw_metrics = {}
+            if answer is None and not (body.project_context or body.rag):
+                proposed = chat_proposal(body.message, request.app.state.settings.automation_timezone, policy)
+                if proposed:
+                    answer, proposal = proposed
             if answer is None:
                 evidence=await _evidence(body,request)
                 messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, conversation, body.message)
@@ -233,6 +239,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
         model=model,
         response=answer,
         metrics=asdict(metrics),
+        automation_proposal=proposal,
         **(evidence.metadata(answer) if evidence else {}),
     )
 
@@ -241,7 +248,7 @@ def _sse(event: str, data: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-async def _local_events(body: ChatRequest, request: Request, conversation: Conversation, answer: str):
+async def _local_events(body: ChatRequest, request: Request, conversation: Conversation, answer: str, proposal=None):
     turn = str(uuid4())
     async with request.app.state.inference_lock:
         current = request.app.state.conversations.set_model(conversation.id,conversation.model)
@@ -251,7 +258,9 @@ async def _local_events(body: ChatRequest, request: Request, conversation: Conve
     if body.voice_mode:
         for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(answer,final=True),1):
             yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,'language':segment.language,'safety':'completed_orchestration'})
-    yield _sse('done',{'conversation_id':current.id,'model':current.model,'tool_calls':0,'metrics':{},'source':'protected_policy'})
+    yield _sse('done',{'conversation_id':current.id,'model':current.model,'tool_calls':0,'metrics':{},
+        'source':'automation_proposal' if proposal else 'protected_policy',
+        **({'automation_proposal': proposal} if proposal else {})})
 
 
 @router.post("/chat/stream", dependencies=[Depends(require_local_token)])
@@ -265,6 +274,12 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
     local = request.app.state.policy.local_answer(body.message,conversation.model,body.voice_language)
     if local is not None:
         return StreamingResponse(_local_events(body,request,conversation,local),media_type='text/event-stream',headers={'Cache-Control':'no-cache'})
+    if not (body.project_context or body.rag):
+        proposed = chat_proposal(body.message, request.app.state.settings.automation_timezone, request.app.state.policy)
+        if proposed:
+            answer, proposal = proposed
+            return StreamingResponse(_local_events(body, request, conversation, answer, proposal),
+                                     media_type='text/event-stream', headers={'Cache-Control':'no-cache'})
     think = None
     if body.voice_mode and body.reasoning != "default":
         try:

@@ -3,8 +3,8 @@
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with
-existing work preserved. The Phase 9 implementation is stacked on Phase 8 draft PR #7,
-which builds on drafts #6 and #5.
+existing work preserved. The Phase 10 implementation is stacked on Phase 9 draft PR #8,
+which builds on drafts #7, #6 and #5. The implementation target is 88%.
 Combined manual acceptance remains pending; none of the stacked PRs may merge yet.
 The 50% milestone does not imply completion of deferred Phase 5.
 
@@ -72,7 +72,7 @@ engineering trade-offs are recorded for the post-development learning course.
 
 ## Known limitations
 - SQLite has no application-level encryption at rest; protect the OS account and backups.
-- Migrations are now at schema version 3 for project knowledge and scoped history; future changes need numbered migrations.
+- Current migrations reach schema version 5. Future storage changes need numbered migrations.
 - Keyword memory retrieval is intentionally simple; semantic retrieval belongs to Phase 7.
 - There is no automatic personal-memory extraction, external vector server, UI, or cloud storage. Phase 7 adds separate document vectors inside SQLite.
 - Use one backend worker; inference and conversation mutations use a process-local lock.
@@ -233,3 +233,36 @@ Verification recorded 387 passing ordinary regressions and two passing opt-in ex
 Implementation commit `a34965b4b57e90a804ceeca217e74bffc02883bd` was published on
 `feature/phase-9-plugins-mcp`. [Draft PR #8](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/8)
 targets Phase 8 at `62f8bc6`. Drafts #5–#8 await the combined manual checklist.
+
+
+## Phase 10 automation implementation — owner acceptance pending
+
+- Started from verified Phase 9 `adca014`. SQLite schema 5 adds durable enablement,
+  exact revision grants, schedule cursors, run and approval status, and a private inbox.
+- Standard-library timezone handling, bounded polling and execution, and a kernel
+  lock in a private companion file support due dispatch and takeover without duplicate
+  slots. Interrupted operations are classified conservatively. External outcomes are
+  never automatically retried, and the backend cannot run while the Mac is off.
+- Added disabled-by-default templates, private inbox/CLI, and deterministic text/voice
+  daily reminder proposals with separate owner confirmation and enablement. Project
+  reads are scoped. MCP and Music keep their fresh once-per-run approval paths.
+- No new dependencies or models. No startup service installed. Desktop delivery is
+  deferred and the local inbox remains available.
+- [Architecture and API](AUTOMATION.md), [combined manual acceptance](AUTOMATION_ACCEPTANCE.md),
+  and [Phase 10 learning guide](learning/phases/PHASE_10_AUTOMATION.md).
+- The loopback Uvicorn smoke test exercised authenticated creation, enablement,
+  execution and inbox delivery with a disposable environment file. Both existing
+  cached real-model integrations passed separately from the ordinary suite.
+- A disposable simulated-time batch completed 24/24 workflows in 49.44 ms.
+  One real idle reminder started 4.26 ms after its due time. Measurement details
+  and the initial fixed-wait result are in [benchmark history](learning/BENCHMARK_HISTORY.md).
+- Normal regression tests cover duplicate prevention, pause/resume, exact revisions,
+  daylight saving transitions, project isolation, retention, real local MCP approval,
+  permission changes and unknown external outcomes. Documentation includes a
+  20-topic learning guide and updates to all nine permanent learning records.
+
+Phase 10 verification passed with 421 normal tests and the two opt-in integrations
+run separately. The normal run skips those two and reports the existing
+Starlette/httpx warning. Backend, tests, scripts and isolated neural-worker
+compilation, dependency consistency and whitespace checks passed. The staged-file
+credential and artifact scan covered 155 paths. No manual acceptance is claimed.

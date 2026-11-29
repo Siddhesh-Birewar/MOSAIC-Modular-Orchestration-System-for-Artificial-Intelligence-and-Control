@@ -95,7 +95,7 @@ async def list_approvals(request: Request) -> dict[str, Any]:
     return {"approvals": [
         {"id": item.id, "conversation_id": item.conversation_id, "tool_id": item.tool_id,
          "expires_in_seconds": max(0, int(item.expires_at - time.monotonic()))}
-        for item in request.app.state.approvals.pending()
+        for item in request.app.state.approvals.pending() if not item.conversation_id.startswith("automation:")
     ]}
 
 
@@ -104,7 +104,10 @@ async def decide_approval(
     approval_id: str, body: ApprovalDecisionRequest, request: Request
 ) -> dict[str, str]:
     try:
-        approval = request.app.state.approvals.decide(approval_id, body.approved)
+        manager = request.app.state.approvals
+        if manager.get(approval_id).conversation_id.startswith("automation:"):
+            raise ApprovalError("Use the automation approval endpoint")
+        approval = manager.decide(approval_id, body.approved)
     except ApprovalError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     decision = "approved" if body.approved else "denied"

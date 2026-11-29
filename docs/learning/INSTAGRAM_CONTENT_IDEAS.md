@@ -113,3 +113,11 @@ Proposed synthetic demos: Git versus GitHub; parse a class without importing it;
 ## Phase 9 plugin architecture
 
 Show a disposable local MCP server returning a typed echo. Contrast enablement, capability review and approval with three separate actions. Demonstrate a changed schema and why the approval is stale, then compare graceful shutdown with cancellation. Explain the OS-user trust boundary and label local timings.
+
+## Phase 10 ideas
+
+1. “How my assistant remembers a reminder after restart” with a disposable SQLite fixture.
+2. “One time, two different clocks” comparing UTC and local daily schedules across DST.
+3. “Why I use two approvals” showing automation enablement and exact plugin dispatch.
+4. “What happened to my action?” showing interrupted versus unknown external outcome.
+5. “How much does a sleeping coroutine cost?” with the benchmark window and limits.

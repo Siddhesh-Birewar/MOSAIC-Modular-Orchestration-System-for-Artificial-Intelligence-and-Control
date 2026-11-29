@@ -205,3 +205,12 @@ Exact startup/CLI/JSON and all accumulated manual checks are in [PROJECTS_ACCEPT
 ## Phase 9 plugin architecture
 
 Use [the exact Phase 9 manual commands](../PLUGINS_ACCEPTANCE.md). The fixture config creator writes a new ignored file only. `/mcp refresh fixture` negotiates/discovers without granting. `/mcp grant` takes a shown fingerprint. `/plugin call` uses the existing typed approval flow. `/mcp cancel fixture` stops the tracked call. Run `backend/.venv/bin/python scripts/benchmark_plugins.py` for the synthetic benchmark.
+
+## Phase 10 automation
+
+From the repository root run `backend/.venv/bin/python scripts/automation_fixture.py gate`
+for a paste-ready CLI definition. Run
+`PYTHONPATH=backend backend/.venv/bin/python scripts/benchmark_automation.py`
+for isolated timings. Use `/automation status`, `/automations`, `/automation approvals`
+and `/notifications unread` for inspection. Startup uses `--env-file ../.env` from
+`backend/`. See [the complete commands](../AUTOMATION_ACCEPTANCE.md).
