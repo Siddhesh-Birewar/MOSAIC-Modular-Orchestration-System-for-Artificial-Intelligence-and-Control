@@ -211,3 +211,9 @@ Controlled MCP failures cover mismatched versions, expired/replayed approvals, m
 
 Intermediate failures came from subprocess mocks using the old interface, a fixture name caught by the sensitive path filter, invocation path setup and a package helper name clash. The recorded fixes retained the intended behavioral checks.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+The focused review identified that the first database-ownership draft called a POSIX-only API before its diagnostic. Persistent startup now reports its platform requirement explicitly.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

@@ -6,7 +6,7 @@ The bearer token and optional GitHub and plugin credentials authorize private ac
 and data. SQLite contains notes, learning records, memory, conversations, indexed text,
 embeddings, projects, workflow definitions, execution history and notices. Model caches,
 temporary audio and source snapshots are local assets. The protected creator profile
-and attribution are public information. The application has one owner capability.
+and attribution are public information. The application has one owner capability and an optional distinct stateless guest capability.
 An ordinary conversation, model, retrieved document or MCP response is a data source
 and carries no owner authority.
 
@@ -44,9 +44,9 @@ and carries no owner authority.
    scheduler ownership lock and reserves durable slots. Read-only steps and an inbox
    have bounded state. MCP/Music still need fresh approval. Interruptions can leave
    unknown external outcomes. The inbox releases only bounded projected results.
-8. SQLite uses transactions, foreign keys, schema versions and private files. The OS
-   account and backup destinations are trusted. A process-local lock coordinates
-   inference and index mutation. The scheduler lock only coordinates the scheduler.
+8. SQLite uses transactions, foreign keys, schema versions and private files. A private
+   process lease is held before migrations and startup recovery. The scheduler lock
+   separately coordinates the scheduler. The OS account and backup destinations are trusted.
 
 ## Adversaries and assumptions
 
@@ -62,10 +62,10 @@ and carries no owner authority.
 - A malicious or compromised dependency/MCP child can ignore protocol expectations and
   inherit the owner's OS permissions. Sanitized environment, private scratch, argument
   checks and byte limits are partial controls. There is no general OS sandbox.
-- Single bearer clients are indistinguishable at the server. Future sharing needs
-  separate owner administration, guest read scopes, action-specific capability checks
-  and revocable credentials. A guest layer should disable tools by default and exclude
-  owner memory, projects and automation unless separately granted.
+- All holders of the owner bearer are indistinguishable at the server. A distinct,
+  optional guest bearer authorizes only stateless `POST /guest/chat`. It supplies no
+  conversation history, owner prompt, RAG context or tools. The local inference
+  runtime and owner OS account are trusted across both paths.
 
 See [findings](SECURITY_FINDINGS.md), [endpoint inventory](API_INVENTORY.md) and
 [release gate](PHASE_11_READINESS.md).

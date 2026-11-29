@@ -44,10 +44,14 @@ endpoints; those routes require bearer authentication.
 Phase 4 stores conversations, notes, learning records, and curated memories in SQLite.
 `MOSAIC_DB_PATH` optionally selects the database file. The default is outside the
 repository: `~/Library/Application Support/MOSAIC/mosaic.sqlite3` on macOS,
-`~/.local/share/MOSAIC/mosaic.sqlite3` on Linux, and `%LOCALAPPDATA%/MOSAIC/mosaic.sqlite3`
-on Windows. The database directory and file use restrictive permissions where supported;
-SQLite foreign keys and transactional versioned migrations are enabled. `.gitignore`
-excludes database files and SQLite sidecars.
+and `~/.local/share/MOSAIC/mosaic.sqlite3` on Linux. Persistent startup requires POSIX
+file ownership and a local filesystem. The backend takes an exclusive database lease
+before migrations. Use an owner-controlled path and leave its lock files in place.
+See [Phase 10.5 storage ownership](docs/audit/PHASE_10_5_CLOSURE.md#persistent-ownership).
+
+Optional stateless educational chat uses `POST /guest/chat` and a distinct
+`MOSAIC_GUEST_API_TOKEN` in ignored local configuration. It starts disabled.
+See [guest authorization](docs/audit/PHASE_10_5_CLOSURE.md#guest-authorization).
 
 Back up the database only while MOSAIC is stopped, or use SQLite's online backup API; do
 not copy a live database file without accounting for journal state. The database contains

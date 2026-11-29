@@ -107,8 +107,9 @@ phrase and confirm the registry does not change. Repeat an identity question.
    synthetic Git in each root and use `/automation template project PROJECT_A_ID`
    to verify the fixed authorized HEAD read. Stop the fixture backend when finished.
 7. Start a second backend on another loopback port using the same disposable DB
-   configuration. Only one scheduler should report ownership. Read history and verify
-   nothing runs twice. Stop the first backend and wait up to 15 seconds for takeover.
+   configuration. The second must fail before reaching the scheduler. Read history
+   on the first and verify nothing runs twice. Stop the first and start the second
+   again to check that the database lease was released.
    Observe idle CPU/RSS with Activity Monitor and use the disposable benchmark for
    measured timing. A killed or sleeping Mac cannot continuously execute workflows.
 

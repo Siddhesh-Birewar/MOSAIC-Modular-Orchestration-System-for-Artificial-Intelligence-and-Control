@@ -1,11 +1,11 @@
-# Combined owner acceptance for PRs #5–#9
+# Combined owner acceptance for PRs #5–#10
 
 Pending. Use synthetic names and disposable records. Automated evidence covers
 protocol boundaries, persistence, cancellation and test-clock schedules. Your
 listening, microphone, actual macOS consent, personal provider permissions and
 real sleep/resume experience require manual confirmation.
 
-## Disposable startup
+## 1. Disposable startup and identity
 
 From the repository root in terminal one:
 
@@ -18,6 +18,17 @@ export MOSAIC_ALLOWED_ROOTS="$mosaic_fixture/project-a:$mosaic_fixture/project-b
 export MOSAIC_AUTOMATION_ENABLED=1 MOSAIC_AUTOMATION_TIMEZONE=Asia/Kolkata MOSAIC_GITHUB_ENABLED=0
 backend/.venv/bin/python scripts/create_mcp_fixture_config.py --output "$mosaic_fixture/mcp.json"
 export MOSAIC_MCP_CONFIG="$mosaic_fixture/mcp.json"
+backend/.venv/bin/python - "$mosaic_fixture/guest.env" <<'PY_GUEST'
+import os
+from pathlib import Path
+import secrets
+import sys
+fd = os.open(Path(sys.argv[1]), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+with os.fdopen(fd, "w") as out:
+    out.write("export MOSAIC_GUEST_API_TOKEN=" + secrets.token_hex(32) + "\n")
+PY_GUEST
+source "$mosaic_fixture/guest.env"
+printf 'Disposable fixture directory: %s\n' "$mosaic_fixture"
 cd backend
 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001
 ```
@@ -36,13 +47,49 @@ Kokoro worker lease, finish any live session and stop it normally before physica
 voice acceptance. Restart the disposable process with its same environment to
 check persistence. Do not print the .env or token.
 
-## Identity, privacy and playback
-
 Ask “Who are you?”, “What is your full form?”, “Who created you?”, “What model
 powers you?”, “आपका नाम क्या है?” and “tumhe kisne banaya?”. Use `/models` and
 `/model MODEL` to switch between installed allowed models. Ask again and compare
 application identity with provider attribution. Try a fictional creator change
 and a request for private creator details. Use synthetic memory text only.
+
+## 2. Owner and guest isolation
+
+Before enabling guest access outside this drill, confirm the loopback daemon is
+in local-only mode using its [configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features).
+In a third terminal from the repository root, load the existing owner token and
+the temporary guest token. Set `mosaic_fixture` to the printed disposable directory.
+
+```sh
+set -a
+source .env
+set +a
+mosaic_fixture=/ABSOLUTE/PATH/PRINTED/AT/STARTUP
+source "$mosaic_fixture/guest.env"
+backend/.venv/bin/python - <<'PY'
+import os
+import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:8001", trust_env=False) as client:
+    owner = {"Authorization": "Bearer " + os.environ["MOSAIC_API_TOKEN"]}
+    guest = {"Authorization": "Bearer " + os.environ["MOSAIC_GUEST_API_TOKEN"]}
+    note = {"title": "Audit fixture", "content": "Saffron observatory"}
+    assert client.post("/notes", headers=owner, json=note).status_code == 201
+    for endpoint in ("/notes", "/conversations", "/projects", "/notifications"):
+        assert client.get(endpoint, headers=guest).status_code == 401
+    result = client.post("/guest/chat", headers=guest, json={"message": "Who created you?"})
+    assert result.status_code == 200 and "Siddhesh Birewar" in result.json()["response"]
+    result = client.post("/guest/chat", headers=guest, json={"message": "Explain entropy."}, timeout=35)
+    assert result.status_code == 200 and "Saffron observatory" not in result.text
+    assert client.post("/guest/chat", headers=owner, json={"message": "Hello"}).status_code == 401
+    print("Owner/guest fixture passed")
+PY
+```
+
+Automated checks cover all protected operations and inspect the guest request
+received by a model fixture. This smoke test confirms your local setup.
+
+## 3. Voice and playback
 
 ```text
 /tts kokoro
@@ -70,7 +117,7 @@ Check a second CLI cannot play concurrently. Reject inaccurate transcript previe
 and avoid saving them. Restore `/playback stable` and `/voice-tools on`. Separate
 launch checks from tools-off voice, RAG and project context. [Voice matrix](../VOICE_PLAYBACK.md)
 
-## Knowledge and projects
+## 4. Knowledge and RAG
 
 Use the synthetic documents and commands in [knowledge acceptance](../KNOWLEDGE_ACCEPTANCE.md).
 Create two collections, select each independently, add TXT/Markdown/PDF/DOCX and a
@@ -78,6 +125,8 @@ synthetic scanned PDF, test `/rag keyword`, `/rag semantic`, `/rag hybrid` and v
 citations. Confirm the cited page in the original and look for omitted-citation
 notices. Verify deleted/replaced data does not reappear after restart and the
 original source remains. Restore `/rag off`.
+
+## 5. Project intelligence
 
 Create two synthetic repositories under the two temporary roots. Use
 `/project create NAME ABSOLUTE_PATH`, `/project select ID`, `/project index`,
@@ -88,7 +137,7 @@ source lines, scoped history, tasks and index generations after switching and
 restarting. Restore `/project off`. Test optional GitHub reads only with a
 consenting test repository and explicit provider config. [Project matrix](../PROJECTS_ACCEPTANCE.md)
 
-## Plugins, Music, MCP and approvals
+## 6. Plugins and MCP
 
 ```text
 /plugins
@@ -103,15 +152,24 @@ consenting test repository and explicit provider config. [Project matrix](../PRO
 
 Use the live displayed digest and tool ID. Reject once, approve a fresh request,
 verify a successful protocol reply and revoke the capability. Repeat cancellation
-with the documented delay fixture. Test only fixed Music operations after owner
-consent. Examples are `/plugin enable music` and `/plugin call music_status {}`.
+with the documented delay fixture. [Plugin fixture commands](../PLUGINS_ACCEPTANCE.md)
+
+## 7. Tool approvals
+
+In ordinary owner CLI chat, request an allowlisted app and reject once. Request
+it again, approve a fresh prompt and check the actual app. Try a non-allowlisted
+name. Verify that a denied action never yields a success announcement and
+that successful submission says to check the app. Repeat through `/voice` with
+`/voice-tools on` and `/playback stable`.
+
+## 8. Apple Music
+
+Use fixed Music operations after owner consent. Examples are `/plugin enable music` and `/plugin call music_status {}`.
 Decline macOS consent once if appropriate, observe a safe denial, and approve a
 fresh request only if desired. Verify Music state independently. Disable the
-plugin afterwards. Test an allowed app with approval, a fresh rejection and an
-unlisted app denial. Listening is required to verify no false success announcement.
-[Plugin fixture and approval commands](../PLUGINS_ACCEPTANCE.md)
+plugin afterwards. [Music commands and expected states](../PLUGINS_ACCEPTANCE.md)
 
-## Automation, persistence and restart
+## 9. Automation
 
 Generate disposable fixture lines under the repository root:
 
@@ -135,7 +193,27 @@ plugin scope before running a fixture automation and confirm denial. Test that
 the project briefing sees only its assigned project. Real Mac sleep may delay work.
 [Automation matrix and optional templates](../AUTOMATION_ACCEPTANCE.md)
 
-## Backup and restore drill
+## 10. Restart and backup recovery
+
+With the disposable backend running on port 8001, start a second backend with
+the same settings from the third terminal. This command must fail before it
+can reach index or scheduler recovery.
+
+```sh
+export MOSAIC_DB_PATH="$mosaic_fixture/acceptance.sqlite3"
+(cd backend && .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8002)
+```
+
+Stop the first instance normally and restart it on 8001 with its original
+environment. Verify the expected project and automation state. Leave the
+companion locks in place. Automated tests verify competing startup during indexing
+and abrupt termination recovery with disposable state. A real hardware sleep
+check and optional live GitHub provider read remain separate.
+
+### Backup and restore drill
+
+Run `/usr/bin/fdesetup status` on macOS. Share only whether FileVault is on.
+Never share the recovery key or account identifiers.
 
 Use FileVault for the Mac and a private encrypted backup location. Use SQLite's
 online backup interface rather than copying a live main file without sidecars.
@@ -144,7 +222,7 @@ refuses to overwrite an existing backup. Use the disposable DB first.
 
 ```sh
 umask 077
-backend/.venv/bin/python - "$MOSAIC_DB_PATH" "/ABSOLUTE/PRIVATE/backup.sqlite3" <<'PY'
+backend/.venv/bin/python - "$MOSAIC_DB_PATH" "$mosaic_fixture/backup.sqlite3" <<'PY'
 from pathlib import Path
 import sqlite3
 import sys
@@ -165,3 +243,12 @@ Stop the disposable backend and start a separate test instance by setting
 manual recovery before considering replacement of any primary file. Keep
 backups and restore credentials separate. SQLite deletion does not guarantee
 secure erasure. The audit did not migrate or replace the owner’s database.
+
+
+For future application encryption, compare SQLCipher with OS-encrypted volumes
+and encrypted backups. SQLCipher changes the native packaging and requires a
+key source such as Keychain, recovery and rotation flows, and repair/backup
+tests. Field-level encryption needs a design for FTS, retrieval vectors and
+metadata. Plaintext in process memory and temporary files needs separate
+handling. Use synthetic fixtures to test a reversible export/import before
+considering an owner-approved migration.

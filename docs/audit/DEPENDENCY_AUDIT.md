@@ -68,3 +68,41 @@ bundled licenses including BSD-3-Clause, 0BSD, MIT, Zlib and CC0-1.0. pypdfium2
 reports BSD-3-Clause, Apache-2.0 and dependency licenses. GLM-OCR upstream uses MIT
 and lists Apache 2.0 for the separately integrated layout pipeline. Kokoro upstream
 publishes its weights under Apache 2.0 and lists training source attribution separately.
+
+## Phase 10.5 owner update plan
+
+A fresh inventory observed pip **26.1.1** and pytest **8.4.2** in
+`backend/.venv`. The verified isolated overlay used pip **26.3** and pytest
+**9.2.0**. `pip check` passed and OSV returned zero matches for 41 queried
+public distributions in the overlay. Installing the two versions in the
+existing environment requires explicit owner approval. The Conda and neural
+voice environments are outside this update.
+
+From the repository root, after approval, use the following exact-version plan.
+It downloads only public wheels from PyPI and uses a disposable directory.
+Keep it private and retain the printed hashes if the install needs to be audited.
+
+```sh
+mosaic_wheels=$(mktemp -d)
+backend/.venv/bin/python -m pip --isolated download --index-url https://pypi.org/simple \
+  --only-binary=:all: --no-deps --dest "$mosaic_wheels" 'pip==26.3' 'pytest==9.2.0'
+shasum -a 256 "$mosaic_wheels"/*.whl
+backend/.venv/bin/python -m pip --isolated install --no-index --no-deps \
+  --find-links "$mosaic_wheels" 'pip==26.3' 'pytest==9.2.0'
+backend/.venv/bin/python -m pip check
+backend/.venv/bin/python -m pytest -c backend/pyproject.toml -q
+backend/.venv/bin/python scripts/audit_dependencies.py
+```
+
+For branch protection, sign into the MOSAIC repository as an administrator.
+Open **Settings → Branches** and inspect the protection matching `main`. Then
+open **Settings → Rules → Rulesets** and inspect active rules targeting the
+default branch. Record whether pull requests are required, approvals and
+status checks are required, bypass permissions are scoped, and force pushes
+are blocked. In **Actions → Deterministic verification**, compare the
+successful run's PR head to the intended commit. The workflow job is
+`backend`. Confirm the actual check name and GitHub Actions source in the
+required-check selector before saving an owner-approved change. No protection
+or visibility settings were changed during the audit.
+[Branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule) ·
+[Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)

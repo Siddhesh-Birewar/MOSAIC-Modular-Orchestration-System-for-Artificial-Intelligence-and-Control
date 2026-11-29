@@ -12,7 +12,7 @@ PATTERN = re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|'
                      rb'\b(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{25,}|\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}')
 ARTIFACT = re.compile(r'(?:^|/)(?:\.venv|\.pytest_cache|node_modules|__pycache__|\.ssh|\.codex)(?:/|$)'
                       r'|(?:^|/)\.env(?!\.example$)(?:\.|$)|(?:^|/)\.mosaic-mcp\.local\.json$'
-                      r'|\.(?:sqlite3?(?:-wal|-shm|-journal)?|db|wav|mp3|gguf|safetensors|pem|key|p12|log|automation\.lock)$', re.I)
+                      r'|\.(?:sqlite3?(?:-wal|-shm|-journal)?|db|wav|mp3|gguf|safetensors|pem|key|p12|log|(?:automation|backend)\.lock)$', re.I)
 
 
 def git(*args: str) -> bytes:

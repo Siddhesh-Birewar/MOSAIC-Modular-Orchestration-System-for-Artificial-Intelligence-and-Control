@@ -1,28 +1,23 @@
 # Phase 11 readiness gate
 
-**NO-GO for Phase 11 and additional autonomy at this revision.**
+**NO-GO for Phase 11.** Phase 10.5 fixed AUD-10 for cooperating backends and added
+a separate, default-off stateless guest capability. Exact-revision approval
+decisions are rejected once a run is being cancelled or its grant is revoked.
+These changes passed disposable verification. Owner acceptance is still pending.
 
-The audit fixed bounded High findings with deterministic regression evidence.
-The existing single-owner bearer and approved local child model remain useful
-for controlled development. The gate still lacks required independent evidence
-for physical listening, live approval-sensitive actions and owner acceptance.
-Current validated system behavior applies to one backend per database. Scheduler
-standby alone does not prove coordination of other writers. Binary provenance
-for the differing reported Ollama server/client versions remains unverified.
+Before reconsidering readiness:
 
-Conditions to reassess the gate:
+1. Complete combined owner acceptance. Physical audio, Apple Music consent,
+   the guest and owner smoke checks and the live approval flow need owner evidence.
+2. Keep one writable backend per database and the data directory under the
+   owner OS account. Third-party processes and pre-10.5 binaries cannot be
+   coordinated by MOSAIC's companion lock.
+3. Approve and run the targeted development-tool updates. Verify rules and
+   required checks as the repository administrator. The Ollama listener was
+   identified and its signed bundle verified. Independent installer archive
+   verification and complete advisory coverage remain outside the evidence.
+4. Re-evaluate executable sandboxing and permissions against any concrete proposal
+   to expand automation or guest authority. SQLite encryption remains a future
+   design decision.
 
-1. Complete and record the combined owner acceptance, including voice, approval
-   and permission revocation. Keep drafts and Stable default pending that evidence.
-2. Retain one full backend per database, or implement and test cross-process
-   storage/work coordination before expanding standby or concurrency.
-3. Verify installed runtime provenance and its advisory applicability. Update the
-   owner’s affected development tools from trusted package sources.
-4. Inspect and record branch protection and required checks. The hosted check passed. Adopt an
-   explicit owner/guest boundary before any Phase 11 work that widens authority.
-5. Re-evaluate external plugin capability isolation and cancellation under the
-   proposed Phase 11 scope. Physical owner verification must stay distinct from
-   cached integrations and simulated time.
-
-No new release tag or phase start is authorized by this audit. See
-[findings](SECURITY_FINDINGS.md) and [manual acceptance](MANUAL_ACCEPTANCE.md).
+See [closure evidence](PHASE_10_5_CLOSURE.md) and [manual acceptance](MANUAL_ACCEPTANCE.md).

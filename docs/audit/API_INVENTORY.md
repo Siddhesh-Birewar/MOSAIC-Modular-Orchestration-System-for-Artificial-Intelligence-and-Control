@@ -1,6 +1,6 @@
 # HTTP endpoint inventory
 
-Generated from 83 OpenAPI path templates and 112 operations at the audited revision.
+Generated from 84 OpenAPI path templates and 113 operations at the audited revision.
 The deterministic gate test checks missing, malformed and wrong bearer credentials across
 all owner operations. Every route requires a loopback peer and allowed Host. Public API
 discovery gives local runtime metadata. Owner routes may return private data. POST previews,
@@ -10,7 +10,7 @@ can refresh its bounded cache and public health GET can query the local Ollama s
 Framework-generated routes outside the OpenAPI inventory are public local GET/HEAD at
 `/openapi.json`, `/docs`, `/docs/oauth2-redirect` and `/redoc`. Swagger/ReDoc HTML references
 external static assets when opened in a browser. Owner authorization uses a bearer header.
-The API has no guest credential, cookie authentication or CORS support.
+The optional guest credential authorizes only stateless chat. Cookie authentication and CORS are unavailable.
 
 ## Operations
 
@@ -37,6 +37,7 @@ The API has no guest credential, cookie authentication or CORS support.
 - `/conversations` — GET (owner-only), POST (owner-only)
 - `/conversations/{conversation_id}` — DELETE (owner-only), GET (owner-only), PATCH (owner-only)
 - `/conversations/{conversation_id}/reset` — POST (owner-only)
+- `/guest/chat` — POST (guest-only, disabled by default, stateless)
 - `/health` — GET (public local read)
 - `/health/ollama` — GET (public local read)
 - `/knowledge/collections` — GET (owner-only), POST (owner-only)

@@ -182,3 +182,9 @@
 
 A canary is a unique synthetic marker used to see where data flows. Defense in depth means enforcing a security property at independently useful boundaries. A readiness gate is a decision based on required evidence and accepted residual risk.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+An advisory lock coordinates programs that agree to use it. A capability grants a narrow scope. A launch receipt confirms a request was submitted and requires separate visual confirmation of the app.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

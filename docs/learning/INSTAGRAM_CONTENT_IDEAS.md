@@ -127,3 +127,9 @@ Show a disposable local MCP server returning a typed echo. Contrast enablement, 
 
 Show a diagram of the same request crossing the HTTP, owner approval and executable boundaries. Explain absence of a leak in a small fixture without claiming proof for every input.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Illustrate why recovery runs after acquiring a lease, and compare a guest learning request to an owner request that reaches private tools.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

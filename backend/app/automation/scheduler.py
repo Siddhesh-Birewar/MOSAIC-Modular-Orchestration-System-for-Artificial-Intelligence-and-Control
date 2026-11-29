@@ -7,7 +7,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import stat
 import time
 from uuid import uuid4
 
@@ -17,6 +16,7 @@ from app.automation.schedule import advance, display
 from app.automation.store import ACTIVE, Store
 from app.knowledge.types import KnowledgeError
 from app.security.approvals import ApprovalError, ApprovalManager
+from app.security.file_lock import acquire_file_lock
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
 
@@ -60,23 +60,12 @@ class Ownership:
         if self.path == ':memory:':
             self.held = True  # Each connection owns a different in-memory database.
             return True
-        fd = None
         try:
-            import fcntl
             database = Path(self.path).resolve(strict=True)
             if database.stat().st_nlink != 1:
                 raise OSError('Use a single filesystem name for the automation database')
-            lock = database.with_name(database.name+'.automation.lock')
-            flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
-            fd = os.open(lock, flags, 0o600)
-            info = os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
-                raise OSError('Unsafe automation ownership file')
-            os.fchmod(fd, 0o600)
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except (AttributeError, ImportError, OSError) as exc:
-            if fd is not None:
-                os.close(fd)
+            fd = acquire_file_lock(database.with_name(database.name+'.automation.lock'))
+        except (AttributeError, OSError) as exc:
             self.error = 'another_scheduler' if isinstance(exc, BlockingIOError) else 'ownership_unavailable'
             return False
         self.fd, self.held, self.error = fd, True, None
@@ -199,7 +188,10 @@ class Scheduler:
         if current['grant'] != self.actions.authorization(row['id'], row['revision'], definition):
             raise KnowledgeError('automation_authorization_changed', 403)
 
-    def dispatch_check(self, row: dict, definition: Definition) -> None:
+    def dispatch_check(self, row: dict, definition: Definition, run_id: str) -> None:
+        task = self.runs.get(run_id)
+        if task is None or task.cancelling():
+            raise ToolExecutionError('Automation dispatch cancelled', 'automation_authorization_changed')
         try:
             self.validated(row, definition)
         except KnowledgeError as exc:
@@ -290,11 +282,19 @@ class Scheduler:
 
     def decide(self, identity: str, approved: bool) -> None:
         self.require_owner()
-        if identity not in self.pending:
+        pending = self.pending.get(identity)
+        if pending is None:
+            raise KnowledgeError('automation_approval_unavailable', 409)
+        task = self.runs.get(pending.run)
+        if task is None or task.cancelling():
             raise KnowledgeError('automation_approval_unavailable', 409)
         try:
+            row = self.store.get(pending.automation_id)
+            if row['revision'] != pending.revision or self.store.run(pending.run)['state'] != 'waiting_for_approval':
+                raise KnowledgeError('automation_approval_unavailable', 409)
+            self.validated(row, self.store.definition(row))
             self.approvals.decide(identity, approved)
-        except ApprovalError as exc:
+        except (ApprovalError, KnowledgeError) as exc:
             raise KnowledgeError('automation_approval_unavailable', 409) from exc
 
     async def wait_for_approval(self, row: dict, rid: str, steps: list[dict], approval_id: str,
@@ -372,7 +372,7 @@ class Scheduler:
             # A process crash after this marker cannot prove whether an external call took effect.
             self.write_step(rid, steps, external=True)
             await executor.invoke(step.tool, step.arguments, ctx, aid,
-                                  before_dispatch=lambda: self.dispatch_check(row, definition),
+                                  before_dispatch=lambda: self.dispatch_check(row, definition, rid),
                                   require_fresh_approval=True)
             self.write_step(rid, steps)
         finally:

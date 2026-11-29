@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import time
 from typing import Any
@@ -156,15 +156,15 @@ class ToolExecutor:
             timeout = min(tool.timeout_seconds, timeout_cap) if timeout_cap is not None else tool.timeout_seconds
             if timeout <= 0:
                 raise asyncio.TimeoutError
-            async def execute_checked():
+            async with asyncio.timeout(timeout):
                 if plugins and binding:
                     row = plugins.row(binding['plugin'])
                     if not row['enabled'] or row['generation'] != binding['generation']:
                         raise ToolExecutionError('Plugin permission changed','plugin_capability_changed')
                 if before_dispatch is not None:
                     before_dispatch()
-                return await tool.execute(arguments,context)
-            output = await asyncio.wait_for(execute_checked(), timeout=timeout)
+                    context = replace(context, before_dispatch=before_dispatch)
+                output = await tool.execute(arguments, context)
             validated_output = tool.output_model.model_validate(output)
             result = validated_output.model_dump(mode="json")
             if policy and policy.secret_data(result):

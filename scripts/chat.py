@@ -509,6 +509,7 @@ class MosaicCLI:
                   **(voice_options or {})},
             headers=self._auth_headers(),
         )
+        launch_submitted = False
         with response as stream:
             stream.raise_for_status()
             if stream_ready:
@@ -540,6 +541,9 @@ class MosaicCLI:
                     if voice_options and not voice_options.get("voice_tools", True):
                         raise ValueError("Unexpected approval on tool-free voice turn")
                     self._handle_approval(data)
+                elif event == "tool_outcome":
+                    launch_submitted |= (data.get("tool_id") == "applications_launch"
+                                         and data.get("status") == "launch_requested")
                 elif event == "error":
                     self.output(f"Request failed: {data.get('detail', 'unknown error')}")
                 elif event == "done":
@@ -557,6 +561,9 @@ class MosaicCLI:
                     if self.show_metrics:
                         self.output(f"Metrics: {json.dumps(data.get('metrics', {}), sort_keys=True)}")
             self.output("")
+        launch_notices = ("launch request was sent", "ऐप खोलने का अनुरोध भेजा गया है")
+        if launch_submitted and not any(notice in "".join(answer) for notice in launch_notices):
+            self.output("MOSAIC submitted a launch request. Check the application on your computer.")
         self.last_stream_failed = not completed
         return "".join(answer) if completed else ""
 

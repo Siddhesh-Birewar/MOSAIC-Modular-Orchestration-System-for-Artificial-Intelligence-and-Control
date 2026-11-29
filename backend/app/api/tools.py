@@ -1,6 +1,5 @@
 """Authenticated tool execution, approval, permission, and audit API."""
 
-import hmac
 import time
 from typing import Any
 from uuid import UUID
@@ -9,6 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.security.approvals import ApprovalError
+from app.security.auth import Capability, require_capability, valid_bearer
 from app.security.permissions import Decision
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
@@ -28,23 +28,11 @@ class ApprovalDecisionRequest(BaseModel):
 
 
 async def require_local_token(request: Request, authorization: str | None = Header(default=None)) -> None:
-    expected = request.app.state.settings.api_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="Tool security endpoints are disabled until MOSAIC_API_TOKEN is configured")
-    if not local_token_is_valid(request, authorization):
-        raise HTTPException(status_code=401, detail="Bearer authentication required")
+    require_capability(request, Capability.OWNER, authorization)
 
 
 def local_token_is_valid(request: Request, authorization: str | None = None) -> bool:
-    expected = request.app.state.settings.api_token
-    values = request.headers.getlist("authorization")
-    if len(values) > 1:
-        return False
-    value = authorization if authorization is not None else (values[0] if values else None)
-    if not expected or not value or not value.startswith("Bearer "):
-        return False
-    supplied = value.removeprefix("Bearer ")
-    return supplied.isascii() and hmac.compare_digest(supplied, expected)
+    return valid_bearer(request, request.app.state.settings.api_token, authorization)
 
 
 def _invocation_data(invocation) -> dict[str, Any]:

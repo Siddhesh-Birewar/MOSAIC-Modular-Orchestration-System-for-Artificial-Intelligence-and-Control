@@ -24,3 +24,27 @@
 6. Deferred application-wide standby writer coordination, a native sandbox,
    owner/guest authority separation and encrypted database migration. Some require
    additional design or owner approval. [Readiness](PHASE_11_READINESS.md)
+
+
+## Phase 10.5
+
+- Closed AUD-10 by taking ownership before database migration or recovery.
+  Reused the private lock primitive for automation. Kept the scheduler's
+  existing restart and queue semantics after database acquisition.
+- Added a separate stateless guest API and default-off credential. The owner
+  authorization contracts and CLI remain compatible. Retested every owner
+  operation with the guest bearer.
+- Closed the approval acknowledgment race in AUD-12. Tested concurrent
+  cancellation and revision revocation while an approval was pending.
+- Resolved the Ollama discrepancy to two installed binaries with separate
+  provenance evidence. Recorded the limitations of advisory matching and
+  read-only GitHub settings access. Verified backup/restore with disposable
+  WAL files. No owner package install or database migration was performed.
+- The independent local reviewer completed a source review. It found a Windows
+  startup diagnostic gap, a guest remote-model assumption, a final MCP dispatch
+  race after live discovery and a streamed launch receipt lost on model failure.
+  Persistent startup now explicitly requires POSIX locking. Guest checks reject
+  reported remote models and leave daemon locality as an owner prerequisite.
+  Provider dispatch rechecks cancellation and revision after asynchronous discovery.
+  A separate event reports launch submission before more inference. Fixtures verify
+  the latter three behaviors. The shared-ancestor path assumption is documented.

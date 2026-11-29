@@ -63,3 +63,10 @@ All knowledge routes require owner bearer authentication. RAG source filters app
 Project OS/network reads go through hidden registered tools with existing root permissions. Project context is hard read-only; ordinary knowledge/history excludes project evidence. Git uses bounded clean config/text/object snapshots; optional GitHub uses fixed GET host/resources, no redirects, explicit enablement and local secrets. Parser/native Git remain defense in depth, not an OS sandbox. SQLite stays unencrypted/single-owner; citation validity does not prove entailment. See [PROJECTS.md](PROJECTS.md).
 
 Phase 9 binds plugin approvals to capability fingerprint, generation and scope. Short-lived local MCP processes receive dedicated environment references only. The host trusts owner-reviewed executables with OS-user privileges. Project/RAG contexts remain read-only. [Plugin trust and permissions](PLUGIN_SPEC.md).
+
+## Phase 10.5 ownership and guest capability
+
+Persistent startup requires one backend lease per database. Guest chat is off
+by default and separates the guest bearer and public model context from every
+owner route. Provider dispatch rechecks automation cancellation and grants after
+live discovery. See [audit closure](audit/PHASE_10_5_CLOSURE.md) and [readiness](audit/PHASE_11_READINESS.md).

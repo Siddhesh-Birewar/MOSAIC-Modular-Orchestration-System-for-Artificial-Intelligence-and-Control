@@ -18,6 +18,7 @@ class Settings:
     system_prompt: str = ""
     personality_preferences: str = ""
     api_token: str = field(default="", repr=False)
+    guest_api_token: str = field(default="", repr=False)
     tts_provider: str = "macos"
     neural_python: str = "/opt/anaconda3/envs/mosaic-voice/bin/python"
     kokoro_model: str = ""
@@ -115,6 +116,7 @@ class Settings:
             whisper_executable=os.getenv("MOSAIC_WHISPER_EXECUTABLE", ""),
             whisper_model=os.getenv("MOSAIC_WHISPER_MODEL", ""),
             api_token=os.getenv("MOSAIC_API_TOKEN", ""),
+            guest_api_token=os.getenv("MOSAIC_GUEST_API_TOKEN", ""),
             database_path=os.getenv("MOSAIC_DB_PATH", "").strip() or str(default_database_path()),
             allowed_roots=allowed_roots,
             allowed_applications=allowed_applications,

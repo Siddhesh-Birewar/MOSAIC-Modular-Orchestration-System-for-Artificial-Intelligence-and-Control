@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 10.5 audit closure
+
+- Acquire exclusive backend ownership before opening persistent SQLite storage.
+- Add default-off stateless guest chat with an isolated bearer and public context.
+- Recheck automation approvals and dispatch after cancellation or revocation, and
+  report verified application launch submission before model continuation.
+- Document runtime provenance, the targeted dependency plan and combined owner acceptance.
+
 ## Unreleased — pre-Phase-11 audit
 
 - Harden HTTP loopback, local model and CLI transport, filesystem descriptor checks,

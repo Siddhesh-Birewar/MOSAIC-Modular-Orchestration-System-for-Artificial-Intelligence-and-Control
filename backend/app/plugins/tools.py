@@ -83,6 +83,8 @@ class MCPTool(Tool):
                 raise
             # Check the exact grant again in the same live session immediately before dispatch.
             self.approval_binding(arguments,context)
+            if context.before_dispatch is not None:
+                context.before_dispatch()
             if self.cap['kind']=='tools':
                 result = await session.request('tools/call',{'name':self.cap['name'],'arguments':arguments.root})
                 if result.get('isError',False) is not False:
@@ -154,15 +156,17 @@ class MusicTool(Tool):
     async def execute(self, arguments: EmptyInput, context: ToolContext) -> ObjectOutput:
         manager = context.services['plugins']
         try:
-            result = await manager.track('music',self.playback)
+            result = await manager.track('music',lambda: self.playback(context))
         except KnowledgeError as exc:
             raise ToolExecutionError('Music operation unavailable',exc.code) from exc
         return ObjectOutput(result=result)
 
-    async def playback(self) -> dict:
+    async def playback(self, context: ToolContext) -> dict:
         if sys.platform!='darwin' or not Path('/System/Applications/Music.app').exists():
             raise ToolExecutionError('Music is unavailable','music_unavailable')
         command = 'tell application id "com.apple.Music" to '+MUSIC[self.action]
+        if context.before_dispatch is not None:
+            context.before_dispatch()
         process = await asyncio.create_subprocess_exec('/usr/bin/osascript','-e',command,
             stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE,env={})
         try:

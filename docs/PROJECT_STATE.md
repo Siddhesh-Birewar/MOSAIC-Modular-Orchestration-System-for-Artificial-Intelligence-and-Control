@@ -279,3 +279,13 @@ were addressed and retested with disposable fixtures. The readiness verdict is
 NO-GO pending combined owner acceptance and the documented deployment evidence.
 Latest released milestone remains v0.6.0 / 50%.
 See [audit summary](audit/AUDIT_SUMMARY.md) and [manual acceptance](audit/MANUAL_ACCEPTANCE.md).
+
+## Phase 10.5 audit closure
+
+AUD-10 is fixed with exclusive persistent backend ownership before SQLite opens.
+Guest chat is separate, stateless and disabled by default. Audit follow-up closes
+approval decision and dispatch races and exposes a verified app launch submission
+even if the model continuation fails. Runtime signature, advisory and dependency
+evidence are recorded with the owner acceptance steps. Phase 11 remains NO-GO
+pending owner verification. The implementation target is 88%, and the released
+milestone is v0.6.0 / 50%. See [Phase 10.5](audit/PHASE_10_5_CLOSURE.md).

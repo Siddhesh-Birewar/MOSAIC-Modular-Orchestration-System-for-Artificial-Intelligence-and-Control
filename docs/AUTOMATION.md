@@ -10,10 +10,10 @@ while the combined manual checklist is pending.
 The backend uses asyncio, SQLite schema 5, and the platform IANA time zone database
 through Python's `zoneinfo`. It adds no dependencies. A scheduler takes a
 nonblocking `flock` on a private companion file next to the canonical database path.
-Another backend on that path waits on standby and will take over after the owner
-exits. Keep the database and lock file in a trusted local directory. Keep the lock
-file in place while backends are running. A hard-linked database or unsupported
-locking platform fails closed. Use one backend worker for normal operation.
+Phase 10.5 rejects a second backend on that database before startup recovery.
+Keep the database and lock files in a trusted local directory. Leave the lock files
+in place. A hard-linked database or unsupported locking platform fails closed.
+Use one backend worker. See [storage ownership](audit/PHASE_10_5_CLOSURE.md#persistent-ownership).
 
 An enabled definition stores its pending UTC instant. The scheduler checks the clock
 at least every five seconds while active, and wakes sooner for a known deadline, a setting change or a finished job. It records

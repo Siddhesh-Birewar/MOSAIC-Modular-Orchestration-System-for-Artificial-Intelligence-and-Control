@@ -63,3 +63,8 @@ passed deterministic tests, compile, history scan and OSV at `ec3f3cf`.
 The final local publication review checked 178 staged paths, 555 reachable
 historical blobs and 185 documentation links, with no credential-pattern or
 artifact matches in the scanned scope. Branch-protection status is still unverified.
+
+Phase 10.5 supersedes the original shared-database and guest capability findings.
+It adds exclusive persistent ownership and isolated guest chat. The prior report
+above remains evidence for its named commits. The current verdict remains NO-GO.
+[Phase 10.5 closure and verification](PHASE_10_5_CLOSURE.md)

@@ -1,6 +1,7 @@
 """Typed base contract for built-in and future MOSAIC tools."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Generic, TypeVar
@@ -26,6 +27,7 @@ class ToolContext:
     services: dict[str, Any]
     project_id: str | None = None
     visible_tools: dict[str,int] | None = None
+    before_dispatch: Callable[[], None] | None = None
 
 
 class Tool(ABC, Generic[InputT, OutputT]):

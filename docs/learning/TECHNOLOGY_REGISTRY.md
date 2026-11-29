@@ -116,3 +116,9 @@ Existing psutil supplies system readings and benchmark samples. No packages were
 
 Audit additions are OSV package-version queries, a disposable pytest/pip overlay, pinned CI, bounded ASGI and child process helpers. No new runtime dependency or model was added.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Phase 10.5 reuses Python flock, SQLite online backup and FastAPI. The audit used pip 26.3 and pytest 9.2.0 in an isolated overlay.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

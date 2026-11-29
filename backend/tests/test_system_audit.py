@@ -43,6 +43,9 @@ def test_all_openapi_owner_routes_reject_missing_and_invalid_auth(private):
         for method in methods:
             pair = method.upper(), template
             seen.add(pair)
+            if template == '/guest/chat':
+                assert client.post(template, json={'message':'Hello'}).status_code == 503
+                continue
             if pair in PUBLIC:
                 continue
             path = re.sub(r'{[^}]+}', 'c9223210-e3bf-4ddb-99c8-d2968cb606e1', template)

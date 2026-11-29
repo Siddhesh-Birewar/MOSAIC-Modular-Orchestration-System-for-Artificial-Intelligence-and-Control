@@ -548,6 +548,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         elif tool_id == "applications_launch":
                             # The launcher confirms submission, not that a GUI window opened.
                             application_launch_requested = True
+                            yield _sse("tool_outcome", {"tool_id": "applications_launch", "status": "launch_requested"})
                         messages.append({
                             "role": "tool",
                             "tool_name": tool_id,

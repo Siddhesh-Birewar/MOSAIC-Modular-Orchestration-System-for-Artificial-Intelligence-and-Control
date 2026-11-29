@@ -171,3 +171,9 @@ cannot promise exactly-once behavior outside SQLite. See [automation](../AUTOMAT
 
 Check authority at the transport, tool, approval and result boundaries. Keep a current schema guard and path checks on opened descriptors. A scheduler-only lock cannot safely promise full backend writer isolation.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+A private POSIX companion inode coordinates the entire persistent backend. Guest chat uses a distinct bearer and stateless public prompt. A local-only Ollama daemon is a deployment prerequisite.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

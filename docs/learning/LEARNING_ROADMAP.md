@@ -85,3 +85,9 @@ plugin call. The [20-topic automation guide](phases/PHASE_10_AUTOMATION.md) foll
 
 Study the audit after Phase 10. Start with asset and actor mapping, then independent baselines, expected-denial contracts, incident triage and release gates.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Trace process locking before SQLite startup, capability authorization before inference and live validation before provider dispatch.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

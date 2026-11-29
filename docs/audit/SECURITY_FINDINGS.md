@@ -131,23 +131,63 @@ the owner’s files or services.
 - **Impact and root cause** A second backend can misclassify an index job or race index
   writes. This lies outside the supported single-backend deployment. No user DB was
   opened by a second audit backend.
-- **Status and remedy** Confirmed by code path inspection. Keep one backend per DB.
-  Do not expand unattended standby beyond scheduler-only tests. Add shared writer
-  ownership or make standby strictly read-only before multi-process deployment.
-  An end-to-end concurrent indexing replay remains untested.
+- **Phase 10.5 status** Fixed and retested. `Database` holds an exclusive
+  companion lock before SQLite or startup recovery. A second backend process
+  was rejected during an actual disposable index, which stayed in progress
+  and completed. A killed process released the lease and the next start
+  recovered the interrupted index record. Keep one writable backend per DB.
 
 ## AUD-11 — Informational and remaining evidence
 
 - SQLite and scratch storage are unencrypted at the application layer. FileVault and
   encrypted backups help at rest. Secure erase and secret-pattern completeness are not
   established. [Backup and restore](MANUAL_ACCEPTANCE.md#backup-and-restore-drill)
-- There is no separate guest capability, OS sandbox for reviewed children, exactly-once
+- There is no OS sandbox for reviewed children, exactly-once
   external effect, or comprehensive prompt-injection guarantee. Historical declared
   application and tested model releases do not imply universal language support.
-- Static inspection found the usual trusted-local limits on API fairness and on response
+- Static inspection found trusted-local limits on API fairness and on response
   parsing from Ollama. Long concurrent saturation, malformed native model files, real
   external account behavior and broad adversarial language coverage remain untested.
 - Reported Ollama client and server versions differ. Version provenance and current
   platform runtime advisories need confirmation before trusting a redistribution.
 - No unresolved Critical runtime defect was established by this audit. Lack of evidence
   for mandatory owner checks is still a readiness blocker.
+
+
+## AUD-12 — Medium, a pending approval could acknowledge a stale decision
+
+- **Location** `Scheduler.decide` in `app/automation/scheduler.py`.
+- **Expected and observed** An approval decision should fail once cancellation
+  starts or the revision is revoked. The earlier decision handler accepted any
+  still-listed request. Dispatch did revalidate before acting, so this was a
+  misleading acknowledgment and not confirmed unauthorized execution.
+- **Fix and verification** The decision handler checks the live task, run state,
+  revision, capability grant and existing approval expiry. Deterministic tests
+  cover both interleavings and verify that no follow-up notification runs.
+
+## Phase 10.5 focused checks
+
+Independent test fixtures cover guest credentials across all owner operations,
+no guest data persistence or owner context injection, direct decoded canary
+filtering, link and loopback enforcement, sanitized child environment, tool
+approval-before-outcome ordering, and cancellation/revision guards. The separate
+review status is recorded in the closure log. [Phase 10.5 evidence](PHASE_10_5_CLOSURE.md)
+
+## AUD-13 — Medium, late provider dispatch after automation revocation
+
+The independent source review found that `ToolExecutor.invoke` checked an
+automation before MCP's asynchronous live discovery, while the provider rechecked
+only its plugin binding before dispatch. The revised executor stays in the caller
+task under `asyncio.timeout`. MCP and Music call the automation guard directly
+before provider dispatch. A disposable MCP test revokes the run after live discovery
+and checks that its tool operation is never sent. This verifies the guard. The timing
+of an unpatched Python 3.11 cancellation race was not reproduced.
+
+## AUD-14 — Medium, completed launcher submission lost on model failure
+
+The independent review found that `stream_chat` recorded a submitted launch
+internally and emitted acknowledgment only after successful model continuation.
+A synthetic fixture verified that the deterministic `tool_outcome` event now
+arrives after owner approval and before a simulated continuation error. The CLI
+shows a submission notice when its text response lacks one. The result reports
+submission status and requires the owner to check the actual app.

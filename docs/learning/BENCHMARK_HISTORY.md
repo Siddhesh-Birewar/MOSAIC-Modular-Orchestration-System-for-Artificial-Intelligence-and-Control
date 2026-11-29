@@ -410,3 +410,9 @@ took 1.073 ms. The second trial allocated the same 40,960 additional database by
 
 Audit samples used an 18-document retrieval corpus, a 12-cycle mixed workload, and cached-model voice. Real first generated audio and simulated playback have separate clocks. The performance report records measured values and resource limits.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+This closure reran functional tests and provider integrations. The 30-second guest inference budget is a configured limit. No new latency benchmark was taken.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

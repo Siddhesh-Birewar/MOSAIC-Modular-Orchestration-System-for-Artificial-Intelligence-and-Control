@@ -93,3 +93,5 @@ local notification delivery, recovery and benchmarks. Owner acceptance remains p
 
 [System audit before Phase 11](phases/SYSTEM_AUDIT.md) explains threat modeling,
 independent tests, dependency checks, performance and the readiness decision.
+
+[Phase 10.5 audit closure](phases/PHASE_10_5_AUDIT_CLOSURE.md) follows the system audit.

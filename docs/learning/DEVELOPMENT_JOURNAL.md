@@ -309,3 +309,9 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 The audit baseline is `f85aece`. Remediation and independent tests are `ec926b4`.
 The final suite passed 434 ordinary tests and both opt-in integrations separately.
 See [audit evidence](../audit/AUDIT_SUMMARY.md).
+
+
+## Phase 10.5 audit closure
+
+Phase 10.5 began at audit head a90023b. Added process ownership and isolated guest chat, closed repeat review findings and prepared disposable owner acceptance.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).

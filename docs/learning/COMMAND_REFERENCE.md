@@ -220,3 +220,9 @@ and `/notifications unread` for inspection. Startup uses `--env-file ../.env` fr
 
 Use the audit baseline pytest commands, run scripts/audit_repository.py --history for local Git scans and scripts/audit_dependencies.py for public-version OSV queries. See the audit report for work directories and optional fixture flags.
 See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Run the named audit pytest suite or follow the exact two-terminal guest and startup commands in combined acceptance. Use fdesetup status to check only FileVault state.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
