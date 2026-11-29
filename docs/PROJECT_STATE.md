@@ -229,3 +229,7 @@ safely only after the parent milestones are verified and merged.
 Phase 9 branches from `62f8bc6` and adds schema 4, local MCP 2025-11-25 stdio, native tool groups, optional Music, exact approvals and a bounded content-free audit. Streamable HTTP and live Calendar, reminders and web search adapters are deferred. The implementation target is 80%. Released progress is v0.6.0 / 50%, with Phase 5 deferred and combined manual acceptance pending. [Plugin specification](PLUGIN_SPEC.md) and [combined checklist](PLUGINS_ACCEPTANCE.md).
 
 Verification recorded 387 passing ordinary regressions and two passing opt-in existing-model integrations in a separate run. The normal run skipped those two integrations. Compilation, dependency consistency, whitespace, source/document links and known secret/artifact checks passed. Manual acoustic, personal Music and combined owner checks are pending.
+
+Implementation commit `a34965b4b57e90a804ceeca217e74bffc02883bd` was published on
+`feature/phase-9-plugins-mcp`. [Draft PR #8](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/8)
+targets Phase 8 at `62f8bc6`. Drafts #5–#8 await the combined manual checklist.
