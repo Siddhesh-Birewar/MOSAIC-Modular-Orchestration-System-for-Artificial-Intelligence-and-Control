@@ -99,3 +99,7 @@ not a claim of independent training-provenance verification. GPT-OSS/Qwen/Small/
 ## Phase 8 project intelligence — 2026-11-29, draft
 
 Phase 8 adds no dependency/model. Verified existing Git 2.54.0 (Apple Git-157), FastAPI 0.165.0, httpx 0.28.1 and NumPy 2.5.5. Uses stdlib ast, hashlib, os descriptors, pathlib, fnmatch, configparser, tempfile, asyncio/subprocess and existing psutil. Existing Nomic/GPT-OSS/Kokoro/Whisper/GLM remain; no Graphify, Tree-sitter, Git SDK, graph database or paid service. SQLite schema 3 reuses dense vectors/FTS and adds project/source/record tables plus scoped conversation tags.
+
+## Phase 9 plugin architecture
+
+Verified jsonschema 4.26.0, attrs 26.1.0, jsonschema-specifications 2025.9.1, referencing 0.37.0 and rpds-py 2026.9.1. Installed distribution files total 2,763,490 bytes. MCP uses asyncio stdio and the 2025-11-25 handshake revision, without an SDK dependency. Read-only Calendar, Reminder and WebSearch provider protocols have no live adapter.

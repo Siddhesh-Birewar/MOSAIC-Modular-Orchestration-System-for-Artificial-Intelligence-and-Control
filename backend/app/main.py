@@ -14,6 +14,10 @@ from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as projects_router
+from app.api.plugins import router as plugins_router
+from app.plugins.contracts import load_config
+from app.plugins.manager import PluginManager
+from app.plugins.tools import MUSIC, MusicTool
 from app.projects.service import Projects
 from app.knowledge.models import LocalKnowledgeModels
 from app.knowledge.service import KnowledgeService
@@ -45,7 +49,17 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     async def lifespan(app: FastAPI):
         app.state.ollama = ollama or OllamaClient(config.ollama_url, config.request_timeout)
         app.state.settings = config
-        app.state.policy = ApplicationPolicy(config.api_token,config.github_token)
+        try:
+            servers = load_config(config.mcp_config_path)
+            host_credentials = {value for value in (config.api_token, config.github_token) if value}
+            if any(value in host_credentials for server in servers.values() for value in server.environment().values()):
+                raise KnowledgeError('mcp_host_credential_reuse',422)
+            app.state.plugin_config_error = None
+        except KnowledgeError as exc:
+            servers = {}
+            app.state.plugin_config_error = exc.code
+        plugin_secrets = [value for server in servers.values() for value in server.environment().values()]
+        app.state.policy = ApplicationPolicy(config.api_token,config.github_token,*plugin_secrets)
         app.state.database = Database(config.database_path)
         app.state.conversations = ConversationStore(app.state.database)
         app.state.inference_lock = asyncio.Lock()
@@ -72,7 +86,12 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         app.state.approvals = ApprovalManager()
         app.state.audit = AuditLog(config.audit_capacity)
         app.state.tool_registry = build_registry()
+        for action in MUSIC:
+            app.state.tool_registry.register(MusicTool(action))
+        app.state.plugins = PluginManager(app.state.database,app.state.policy,servers,app.state.tool_registry)
+        app.state.audit.persist = app.state.plugins.record
         app.state.tool_services = {
+            "plugins": app.state.plugins,
             "file_access": app.state.file_access,
             "ollama": app.state.ollama,
             "allowed_applications": config.allowed_applications,
@@ -88,6 +107,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         try:
             yield
         finally:
+            await app.state.plugins.close()
             await app.state.neural.close()
             app.state.database.close()
 
@@ -113,6 +133,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(voice_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
+    app.include_router(plugins_router)
     return app
 
 

@@ -10,6 +10,7 @@ class AuditLog:
     def __init__(self, capacity: int = 500) -> None:
         self._events: deque[dict[str, Any]] = deque(maxlen=max(1, capacity))
         self._lock = Lock()
+        self.persist = None
 
     def record(
         self,
@@ -34,6 +35,8 @@ class AuditLog:
         }
         with self._lock:
             self._events.append(event)
+        if self.persist is not None:
+            self.persist(event)
 
     def recent(self, limit: int = 100) -> list[dict[str, Any]]:
         with self._lock:

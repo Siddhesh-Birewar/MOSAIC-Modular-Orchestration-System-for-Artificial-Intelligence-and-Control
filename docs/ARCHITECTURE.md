@@ -92,3 +92,5 @@ Phase 7 adds `app.knowledge` extraction/chunk/model/schema/service/RAG modules a
 ## Phase 8 implementation — acceptance pending
 
 `app.projects` adds contracts/discovery/AST/Git/GitHub/schema/service/hidden tools and authenticated `app.api.projects`. Phase 7 vectors/FTS are reused. Managed collections and conversation tags enforce project scope before model context; request/session selection is explicit. See [PROJECTS.md](PROJECTS.md).
+
+Phase 9 adds `PluginManager`, reviewed config, schema 4, a bounded stdio adapter and plugin tools under the existing executor. The local fixture covers the lifecycle end to end. [Plugin architecture](PLUGIN_SPEC.md).

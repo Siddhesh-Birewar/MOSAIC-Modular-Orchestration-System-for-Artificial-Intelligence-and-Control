@@ -270,3 +270,9 @@ is stacked against `feature/phase-7-rag-knowledge-intelligence` at `3658def`; th
 remains on draft PR #6 above draft PR #5. All are unmerged pending combined owner acceptance.
 No main/tag rewrite, v0.7.0/v0.8.0 tag or released-progress increase. Reconcile/retarget
 safely only after the parent milestones are verified and merged.
+
+## Phase 9 plugin architecture
+
+Verified clean Phase 8 parent 62f8bc6 and unmerged drafts #5–#7. Checked official MCP versioning, lifecycle and Python SDK v2 documentation. Existing backend had neither MCP nor jsonschema. The installed Music scripting dictionary declared player state, playpause, next track and previous track. Added reviewed local config, schema 4, bounded stdio, manager/executor integration, native Music, fixture, CLI and owner routes. Exercised real disposable subprocesses. Personal app/voice confirmation remains pending.
+
+Verification recorded 387 passing ordinary regressions and two passing opt-in existing-model integrations in a separate run. The normal run skipped those two integrations. Compilation, dependency consistency, whitespace, source/document links and known secret/artifact checks passed. Manual acoustic, personal Music and combined owner checks are pending.

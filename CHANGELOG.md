@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 9 plugin architecture
+
+- Added authenticated plugin lifecycle, reviewed local MCP stdio capabilities, exact approvals, persistent content-free audit and owner CLI controls.
+- Grouped existing native tools and added four optional bounded Music playback commands. Added provider interfaces for Calendar, reminders and web search.
+- Added the disposable fixture, regressions, measurements and combined acceptance instructions. Phase 9 remains draft.
+
 ## Unreleased — Phase 8 project intelligence (stacked on Phase 7)
 - Added persistent authorized project registry, isolated managed code collections/history, bounded discovery, Python AST symbols/relationships and transactional incremental vector reuse.
 - Added restricted read-only Git metadata/text snapshots, optional opt-in GitHub REST/cache/backoff, scoped memories/tasks/milestones with dependency-cycle checks, context orchestration and CLI/API controls.

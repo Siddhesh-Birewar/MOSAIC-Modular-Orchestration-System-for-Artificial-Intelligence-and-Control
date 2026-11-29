@@ -4,7 +4,7 @@ Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
-Development status: Phase 6 voice intelligence accepted for practical use, milestone v0.6.0 (50%). Phase 5 dashboard/humanoid remains deferred. Phase 8 project intelligence is implemented on a stacked draft branch; PR #5, Phase 7 and Phase 8 manual acceptance are pending.
+Phase 9 plugin architecture is implemented on a stacked draft. The voice follow-up and Phases 7–9 await combined manual acceptance. The latest release is v0.6.0 (50%), and Phase 5 remains deferred.
 
 ## Learn the codebase
 
@@ -198,4 +198,8 @@ Use `/projects`, `/project create NAME PATH`, `/project select ID`, `/project in
 `/tasks`, `/task add TITLE`, `/project off`. [Full API/architecture/limitations](docs/PROJECTS.md),
 [exact combined manual commands](docs/PROJECTS_ACCEPTANCE.md) and the
 [20-topic learning guide](docs/learning/phases/PHASE_08_PROJECT_INTELLIGENCE.md) cover details.
-Implementation target 70%; released milestone stays v0.6.0 / 50%. Phase 5 deferred; Phase 9 absent.
+Phase 8 was the 70% implementation target. Phase 5 remains deferred.
+
+## Plugin architecture (Phase 9 draft)
+
+Native integrations retain existing permissions. Local MCP is opt-in and uses reviewed executable configuration, explicit capability grants and per-call approval. The exact setup, CLI commands and combined acceptance checks are documented. [Plugin architecture](docs/PLUGIN_SPEC.md) and [fixture and manual checks](docs/PLUGINS_ACCEPTANCE.md).

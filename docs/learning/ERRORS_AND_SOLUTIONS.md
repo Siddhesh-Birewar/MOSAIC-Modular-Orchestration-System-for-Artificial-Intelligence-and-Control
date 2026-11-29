@@ -187,3 +187,7 @@ No lock was weakened. This separates test-environment ownership from a synthesis
 Changed-index unique collection-name failure was diagnosed by the actual SQLite constraint, not hidden by claiming success. Unique generation names preserve transactional publication; regression tests cover refresh, rename/delete and old-index retention on failure/cancellation. Schema-2 expectations became schema 3. A sensitive test-root name was denied correctly; only the fixture name changed. Long-line chunk citations and nested-function classification were corrected in source review.
 
 Git config/helper execution is a threat addressed by clean snapshot design and a marker-file regression, not a claim that a real user's machine was compromised. Dot-path repository validation, GitHub cache invalidation/next-page metadata, bounded response/backoff and known credential filtering are explicit checks. Missing/offline Git or GitHub fails visibly; no destructive recovery, secret logging, model download or disabled safety limit.
+
+## Phase 9 plugin architecture
+
+Controlled MCP failures cover mismatched versions, expired/replayed approvals, malformed frames, excessive frames, crashes and timeouts. Treat these as safe error categories. Missing local configuration can leave a persisted entry unavailable. Re-register changed reviewed configuration and grant new fingerprints. Music Automation permission denial maps to a safe category and requires an explicit owner decision.

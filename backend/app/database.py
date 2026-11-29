@@ -130,6 +130,11 @@ class Database:
                     from app.projects.schema import STATEMENTS as PROJECT_STATEMENTS
                     for statement in PROJECT_STATEMENTS:self.connection.execute(statement)
                     self.connection.execute('PRAGMA user_version = 3')
+                if version < 4:
+                    from app.plugins.schema import STATEMENTS as PLUGIN_STATEMENTS
+                    for statement in PLUGIN_STATEMENTS:
+                        self.connection.execute(statement)
+                    self.connection.execute('PRAGMA user_version = 4')
                 self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")
