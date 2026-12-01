@@ -416,3 +416,12 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 This closure reran functional tests and provider integrations. The 30-second guest inference budget is a configured limit. No new latency benchmark was taken.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+# 2026-12-01 live acceptance timings
+
+The disposable loopback runner in `scripts/acceptance/run_all.py` recorded
+per-request HTTP elapsed times in `docs/audit/live_acceptance.json`. These are
+warm software timings, not physical audible latency. The local guest inference
+returned HTTP 429 while inference was busy. The second project indexing request
+timed out at the client after 127.72 seconds and needs diagnosis. Previous
+project benchmark numbers remain user-reported in
+`docs/audit/PERFORMANCE_BASELINE.md`, without a new measurement claim.

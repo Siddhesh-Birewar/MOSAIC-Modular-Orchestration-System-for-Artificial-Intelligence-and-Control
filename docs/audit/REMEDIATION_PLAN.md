@@ -1,0 +1,16 @@
+# UAT remediation order
+
+1. Close privacy and authorization evidence for UAT-03 and approval denial
+   behavior for UAT-11 using synthetic records and fresh explicit requests.
+2. Diagnose physical audio defects UAT-08–10 with owner listening and status
+   captures, then rerun cancellation and playback regression tests.
+3. Reproduce language and transcription UAT-02, UAT-06 and UAT-07 with short
+   synthetic speech. Preserve preview rejection and selected language.
+4. Check identity and citation UAT-01 and UAT-12 with exact source text and
+   references. Keep the Unicode matcher issue H-01 in the test harness.
+5. Reassess latency and response length UAT-04 and UAT-05 with cold and warm
+   timings after reliability and security issues are understood.
+
+Every implementation change belongs in a later remediation task with focused
+tests. The [Phase 11 gate](PHASE_11_READINESS.md) stays closed until owner
+acceptance and critical findings are resolved.

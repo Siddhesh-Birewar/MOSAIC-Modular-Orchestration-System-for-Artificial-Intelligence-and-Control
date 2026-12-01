@@ -315,3 +315,12 @@ See [audit evidence](../audit/AUDIT_SUMMARY.md).
 
 Phase 10.5 began at audit head a90023b. Added process ownership and isolated guest chat, closed repeat review findings and prepared disposable owner acceptance.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+# 2026-12-01 acceptance testing
+
+Verified current audit branch `f6b7309` and the live process holding the
+disposable acceptance database lock. Added a bounded live API runner at
+`scripts/acceptance/run_all.py` with explicit fixture validation, owner and
+guest checks, synthetic project records and optional model work. The full
+repository suite passed 447 tests with 2 skips. Existing owner-reported UAT
+findings remain open. The live run and its limitations are documented in
+`docs/audit/LIVE_ACCEPTANCE_REPORT.md`.
