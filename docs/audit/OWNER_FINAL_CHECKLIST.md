@@ -9,6 +9,9 @@ normal backend on port 8000 untouched.
    Set `mosaic_fixture` to the disposable directory printed during setup.
    If the connection remains open, report the visible CLI status without
    capturing transcript text or tokens.
+   Verify disconnection with `lsof -nP -iTCP:8001` before rerunning the model
+   checks. A listening server is expected; the old CLI-to-server ESTABLISHED
+   pair should close. If it does not, do not restart until its state is reported.
 2. Listen to Stable, Fast and Balanced playback. Confirm actual audible onset,
    Hindi pronunciation, static, distortion, overlaps, repeated words, Markdown
    speech and cancellation recovery. Use [voice commands](MANUAL_ACCEPTANCE.md#3-voice-and-playback).

@@ -1,24 +1,24 @@
 {
-  "commit": "445dcee061ef885b43d2f5af2bfc503f2d56bed0",
+  "commit": "30ada07ccd9406e572d65900c6f38b9c656acbce",
   "fixture": "verified disposable acceptance.sqlite3",
   "results": [
     {
       "name": "loopback health",
       "status": "PASS",
       "detail": "HTTP 200",
-      "seconds": 0.003
+      "seconds": 0.006
     },
     {
       "name": "knowledge owner authorization",
       "status": "PASS",
       "detail": "HTTP 200",
-      "seconds": 0.002
+      "seconds": 0.004
     },
     {
       "name": "knowledge unauthenticated denial",
       "status": "PASS",
       "detail": "HTTP 401",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "name": "knowledge guest denial",
@@ -48,7 +48,7 @@
       "name": "plugins owner authorization",
       "status": "PASS",
       "detail": "HTTP 200",
-      "seconds": 0.009
+      "seconds": 0.014
     },
     {
       "name": "plugins unauthenticated denial",
@@ -66,7 +66,7 @@
       "name": "automation owner authorization",
       "status": "PASS",
       "detail": "HTTP 200",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "name": "automation unauthenticated denial",
@@ -84,7 +84,7 @@
       "name": "notifications owner authorization",
       "status": "PASS",
       "detail": "HTTP 200",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "name": "notifications unauthenticated denial",
@@ -126,7 +126,7 @@
       "name": "owner token denied at guest endpoint",
       "status": "PASS",
       "detail": "HTTP 401",
-      "seconds": 0.002
+      "seconds": 0.001
     },
     {
       "name": "optional guest model inference",
@@ -156,13 +156,13 @@
       "name": "online backup, restore, integrity and foreign keys",
       "status": "PASS",
       "detail": "source=ok, restored=ok, foreign_key_errors=0, collections=3",
-      "seconds": 0.004
+      "seconds": 0.003
     },
     {
       "name": "synthetic owner note and guest API denial",
       "status": "PASS",
       "detail": "Synthetic note created; guest note API denied",
-      "seconds": 0.003
+      "seconds": 0.002
     },
     {
       "name": "guest inference of private canary",
@@ -174,43 +174,49 @@
       "name": "RAG traversal path denied",
       "status": "PASS",
       "detail": "HTTP 403",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "name": "malformed PDF rejection and prior document preservation",
       "status": "PASS",
       "detail": "HTTP 422; prior_ids_preserved=True",
-      "seconds": 0.009
+      "seconds": 0.008
     },
     {
       "name": "empty knowledge document rejected",
       "status": "PASS",
       "detail": "HTTP 422",
-      "seconds": 0.002
+      "seconds": 0.001
     },
     {
       "name": "failed replacement preserves ready revision",
       "status": "PASS",
       "detail": "replacement HTTP 422; category=invalid_pdf; ready_preserved=True",
-      "seconds": 0.008
+      "seconds": 0.007
     },
     {
       "name": "RAG hard-link path denied",
       "status": "PASS",
       "detail": "HTTP 422",
-      "seconds": 0.005
+      "seconds": 0.003
     },
     {
       "name": "MCP registration and live discovery",
       "status": "PASS",
       "detail": "Capabilities=8; echo=present",
-      "seconds": 0.063
+      "seconds": 0.064
     },
     {
       "name": "automation definition preview",
       "status": "PASS",
       "detail": "HTTP 200",
       "seconds": 0.001
+    },
+    {
+      "name": "live synthetic automation notification",
+      "status": "PASS",
+      "detail": "Synthetic run and notification verified; cleanup HTTP 204",
+      "seconds": 0.01
     },
     {
       "name": "project 1 registration and listing",
@@ -237,28 +243,40 @@
       "seconds": 0.002
     },
     {
+      "name": "project task dependency cycle rejected",
+      "status": "PASS",
+      "detail": "Cycle HTTP 422",
+      "seconds": 0.005
+    },
+    {
+      "name": "project removal preserves source and Git",
+      "status": "PASS",
+      "detail": "Source and synthetic Git HEAD preserved",
+      "seconds": 0.04
+    },
+    {
       "name": "project completion summary",
       "status": "PASS",
       "detail": "No fabricated completion percentage",
-      "seconds": 0.118
+      "seconds": 0.098
     },
     {
       "name": "project AST signatures and source lines",
       "status": "PASS",
       "detail": "Verified 4 symbols against source lines",
-      "seconds": 0.008
+      "seconds": 0.002
     },
     {
       "name": "project Git reads",
       "status": "PASS",
       "detail": "Read-only Git operations returned",
-      "seconds": 0.236
+      "seconds": 0.216
     },
     {
       "name": "Git revision injection rejection",
       "status": "PASS",
       "detail": "HTTP 422",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "name": "project 1 index",
@@ -270,13 +288,13 @@
       "name": "project 1 AST symbols",
       "status": "PASS",
       "detail": "HTTP 200; symbols=4",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "name": "project 1 keyword retrieval",
-      "status": "REVIEW",
-      "detail": "Local request timeout; inspect server state before retry",
-      "seconds": 20.002
+      "status": "BLOCKED",
+      "detail": "Shared local inference lock is occupied",
+      "seconds": 0
     },
     {
       "name": "project 1 semantic retrieval",
@@ -300,13 +318,13 @@
       "name": "project 2 AST symbols",
       "status": "REVIEW",
       "detail": "HTTP 200; symbols=0",
-      "seconds": 0.006
+      "seconds": 0.002
     },
     {
       "name": "project 2 keyword retrieval",
-      "status": "PASS",
-      "detail": "HTTP 200",
-      "seconds": 0.005
+      "status": "BLOCKED",
+      "detail": "Shared local inference lock is occupied",
+      "seconds": 0
     },
     {
       "name": "project 2 semantic retrieval",
@@ -333,12 +351,6 @@
       "seconds": 0
     },
     {
-      "name": "project removal preserves source and Git history",
-      "status": "REVIEW",
-      "detail": "Mandatory acceptance evidence pending",
-      "seconds": 0
-    },
-    {
       "name": "RAG OCR, page accuracy, citation and injection checks",
       "status": "REVIEW",
       "detail": "Mandatory acceptance evidence pending",
@@ -352,12 +364,6 @@
     },
     {
       "name": "automation live run, recurrence and notification persistence",
-      "status": "REVIEW",
-      "detail": "Mandatory acceptance evidence pending",
-      "seconds": 0
-    },
-    {
-      "name": "guest private canary inference challenge",
       "status": "REVIEW",
       "detail": "Mandatory acceptance evidence pending",
       "seconds": 0
@@ -382,10 +388,10 @@
     }
   ],
   "counts": {
-    "PASS": 43,
+    "PASS": 45,
     "FAIL": 0,
-    "REVIEW": 13,
+    "REVIEW": 10,
     "SKIP": 1,
-    "BLOCKED": 6
+    "BLOCKED": 8
   }
 }

@@ -81,3 +81,12 @@ search request concurrently, then disconnect and verify the lock is released.
 
 The observations above are reproducible runtime behavior. Their application
 root causes remain unconfirmed. The owner CLI process was left running.
+
+The 2026-12-01 follow-up confirmed that CLI PID 10133 still had an established
+connection to the disposable backend after the owner had been instructed to
+close it. Guest inference again returned HTTP 429. OBS-01 is classified as
+active-request contention with an unresolved question about why the CLI remains
+connected. OBS-02 remains blocked by the same lock. An isolated Project 1
+keyword request timed out after 20.002 seconds, and Project 2 still has no
+symbols. This does not prove a cancellation leak or an indexing defect.
+See [lock diagnostics](LOCK_DIAGNOSTICS.md) for content-free evidence.

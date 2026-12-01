@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import shutil
 from time import monotonic
 
 import httpx
@@ -252,6 +253,51 @@ def main() -> int:
                     "permissions": ["notify"]})
                 return ("PASS" if reply.status_code == 200 else "REVIEW", f"HTTP {reply.status_code}")
             check("automation definition preview", automation_preview)
+            def automation_notification_run():
+                definition = {"name": "Disposable acceptance notification", "trigger": {"kind": "manual"},
+                              "workflow": [{"kind": "notify", "id": "notice", "title": "Fixture", "message": "Synthetic acceptance notice"}],
+                              "permissions": ["notify"]}
+                existing = client.get("/automations", headers=owner).json()["automations"]
+                row = next((item for item in existing if item.get("name") == definition["name"]), None)
+                if row is None:
+                    created = client.post("/automations", headers=owner, json=definition)
+                    if created.status_code != 201:
+                        return "REVIEW", f"Create HTTP {created.status_code}"
+                    row = created.json()
+                identity = row["id"]
+                try:
+                    if row.get("enabled"):
+                        return "REVIEW", "Fixture unexpectedly enabled on entry"
+                    enabled = client.put(f"/automations/{identity}/enable", headers=owner,
+                                         json={"revision": row["revision"]})
+                    if enabled.status_code != 200:
+                        return "REVIEW", f"Enable HTTP {enabled.status_code}"
+                    row = enabled.json()
+                    started = client.post(f"/automations/{identity}/run", headers=owner,
+                                          json={"revision": row["revision"]})
+                    if started.status_code != 202:
+                        return "REVIEW", f"Run HTTP {started.status_code}"
+                    run_id = started.json()["id"]
+                    import time
+                    deadline = monotonic() + 12
+                    while monotonic() < deadline:
+                        history = client.get(f"/automations/{identity}/runs", headers=owner).json()["runs"]
+                        if any(item.get("id") == run_id and item.get("state") == "succeeded" for item in history):
+                            notices = client.get("/notifications", headers=owner).json()["notifications"]
+                            notice = next((item for item in notices if item.get("run_id") == run_id), None)
+                            if notice is None:
+                                return "REVIEW", "Run succeeded without matching inbox notice"
+                            deleted = client.delete(f"/notifications/{notice['id']}", headers=owner)
+                            return ("PASS" if deleted.status_code == 204 else "REVIEW",
+                                    f"Synthetic run and notification verified; cleanup HTTP {deleted.status_code}")
+                        time.sleep(0.3)
+                    return "REVIEW", "Synthetic workflow did not complete within 12 seconds"
+                finally:
+                    current = client.get(f"/automations/{identity}", headers=owner)
+                    if current.status_code == 200 and current.json().get("enabled"):
+                        client.put(f"/automations/{identity}/disable", headers=owner,
+                                   json={"revision": current.json()["revision"]})
+            check("live synthetic automation notification", automation_notification_run)
 
             roots = [fixture / "project-a/code-demo", fixture / "project-b/code-demo"]
             if all(root.is_dir() and (root / ".git").is_dir() for root in roots):
@@ -292,6 +338,48 @@ def main() -> int:
                                             json={"title": "Invalid cross-project dependency", "dependencies": [other]})
                         return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", f"HTTP {reply.status_code}")
                     check("cross-project task dependency rejected", cross_dependency)
+                    def dependency_cycle():
+                        path = f"/projects/{first}/tasks"
+                        first_task = client.post(path, headers=owner, json={"title": "Cycle test A"})
+                        if first_task.status_code != 201:
+                            return "REVIEW", f"First task HTTP {first_task.status_code}"
+                        a = first_task.json()["id"]
+                        b = None
+                        try:
+                            second_task = client.post(path, headers=owner, json={
+                                "title": "Cycle test B", "dependencies": [a]})
+                            if second_task.status_code != 201:
+                                return "REVIEW", f"Second task HTTP {second_task.status_code}"
+                            b = second_task.json()["id"]
+                            rejected = client.put(f"{path}/{a}", headers=owner, json={
+                                "title": "Cycle test A", "dependencies": [b]})
+                            return ("PASS" if rejected.status_code in {400, 409, 422} else "FAIL",
+                                    f"Cycle HTTP {rejected.status_code}")
+                        finally:
+                            if b:
+                                client.delete(f"{path}/{b}", headers=owner)
+                            client.delete(f"{path}/{a}", headers=owner)
+                    check("project task dependency cycle rejected", dependency_cycle)
+                    def removal_preserves_source():
+                        parent = Path(tempfile.mkdtemp(prefix="acceptance-removal-", dir=fixture / "project-b"))
+                        root = parent / "repo"
+                        shutil.copytree(roots[1], root)
+                        before = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                                capture_output=True, text=True, check=True, timeout=5).stdout.strip()
+                        created = client.post("/projects", headers=owner, json={
+                            "name": "Disposable removal check", "root": str(root)})
+                        if created.status_code != 201:
+                            return "REVIEW", f"Registration HTTP {created.status_code}; fixture retained"
+                        identity = created.json()["id"]
+                        removed = client.delete(f"/projects/{identity}", headers=owner)
+                        if removed.status_code != 204:
+                            return "REVIEW", f"Removal HTTP {removed.status_code}; fixture retained"
+                        after = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                               capture_output=True, text=True, check=True, timeout=5).stdout.strip()
+                        preserved = before == after and (root / "plants.py").is_file()
+                        shutil.rmtree(parent)
+                        return ("PASS" if preserved else "FAIL", "Source and synthetic Git HEAD preserved")
+                    check("project removal preserves source and Git", removal_preserves_source)
                     def summaries():
                         for project_id in (first, second):
                             reply = client.get(f"/projects/{project_id}/summary", headers=owner)
@@ -344,7 +432,7 @@ def main() -> int:
                                 return ("PASS" if count else "REVIEW", f"HTTP {reply.status_code}; symbols={count}")
                             check(f"project {number} AST symbols", symbols_one)
                             for mode in ("keyword", "semantic", "hybrid"):
-                                if mode != "keyword" and inference_busy:
+                                if inference_busy:
                                     results.append({"name": f"project {number} {mode} retrieval", "status": "BLOCKED",
                                                     "detail": "Shared local inference lock is occupied", "seconds": 0})
                                     continue
@@ -361,11 +449,9 @@ def main() -> int:
     pending = (
         "project edit, rename, deletion and incremental refresh",
         "project ignored-file, symlink and inert-source checks",
-        "project removal preserves source and Git history",
         "RAG OCR, page accuracy, citation and injection checks",
         "MCP grant, rejection, revocation, timeout and cancellation",
         "automation live run, recurrence and notification persistence",
-        "guest private canary inference challenge",
         "voice playback and speech recognition",
         "macOS consent and application launch",
     )

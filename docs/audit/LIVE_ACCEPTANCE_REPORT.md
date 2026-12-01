@@ -12,7 +12,8 @@ memories and milestones for subsequent restart checks.
 
 The [JSON results](live_acceptance.json) and [per-check report](live_acceptance.md)
 contain the current live counts and measured HTTP timings. The opt-in run recorded
-**43 PASS, 0 FAIL, 13 REVIEW, 1 SKIP and 6 BLOCKED**. Authentication,
+**45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED** in the latest strict-gate
+run. The gate exited unsuccessfully as required. Authentication,
 guest denial of owner endpoints, deterministic public identity, project record
 scope, cross-project task dependency rejection and read-only Git checks were
 verified. The local-model run uses sequential requests and may report resource
@@ -56,3 +57,13 @@ The owner-reported [12 UAT findings](UAT_DEFECT_REGISTER.md) remain open.
 The live access checks alone do not reproduce or close them. Manual speaker,
 microphone, consent, Apple Music and real approval results are pending in the
 [combined checklist](MANUAL_ACCEPTANCE.md). Phase 11 remains **NO-GO**.
+
+The owner CLI was still connected when this follow-up began. Guest inference
+continued to return HTTP 429. See [content-free lock diagnostics](LOCK_DIAGNOSTICS.md).
+Independent live checks additionally confirmed task dependency-cycle denial,
+project removal preserving synthetic source and Git HEAD, and a local
+notification automation run with a matching inbox record. The automation was
+disabled after the run. Its new test-owned inbox record was removed. Existing
+deterministic tests cover recurrence and approval state. Live MCP protocol
+discovery passed, while tool invocation still requires an approval-bound
+conversation and remains pending with the owner inference path occupied.

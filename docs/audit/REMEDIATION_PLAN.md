@@ -18,6 +18,13 @@ occupied, investigate `app.api.intelligence.stream_chat`,
 `app.api.guest.chat`, `Projects.index`, `Projects.search` and request cancellation
 before changing implementation. The normal backend stays untouched.
 
+The latest check found the CLI connection still open. The next diagnostic step
+is a normal CLI completion, followed by an idle guest turn and separate Project
+1 search and Project 2 index/search. A persistent 429 without an active client
+would move cancellation cleanup to the highest-priority investigation. The
+strict report remains red until the owner can confirm this idle state and
+mandatory tests run.
+
 Every implementation change belongs in a later remediation task with focused
 tests. The [Phase 11 gate](PHASE_11_READINESS.md) stays closed until owner
 acceptance and critical findings are resolved.

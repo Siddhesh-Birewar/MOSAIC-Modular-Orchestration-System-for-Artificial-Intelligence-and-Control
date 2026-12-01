@@ -326,3 +326,5 @@ findings remain open. The live run and its limitations are documented in
 `docs/audit/LIVE_ACCEPTANCE_REPORT.md`.
 
 Phase 10.6 follow-up inspected the port 8001 process and found an active owner CLI connection plus a backend-to-Ollama connection. Repeated guest requests returned HTTP 429. A separated project keyword search timed out after 20 seconds. The exact owner operation and original grouped timeout step remain unconfirmed. The runner now covers real MCP fixture discovery, SQLite online backup, synthetic note isolation and explicit pending-check status.
+
+Follow-up acceptance found the owner CLI still attached to the disposable backend, with a backend-to-Ollama connection. No restart or process termination was performed. The strict runner reported 45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED. New independent live checks passed for task-cycle rejection, project removal with intact synthetic Git HEAD, and a local notification automation run. The cause of the long-lived CLI connection remains unconfirmed. See docs/audit/LOCK_DIAGNOSTICS.md.

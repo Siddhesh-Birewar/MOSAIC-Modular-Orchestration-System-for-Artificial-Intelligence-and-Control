@@ -21,3 +21,9 @@ integrity. It also checks empty and malformed RAG uploads, failed revision
 replacement and hard-link denial. It lists unfinished mandatory work explicitly. Results are recorded in
 [LIVE_ACCEPTANCE_REPORT.md](LIVE_ACCEPTANCE_REPORT.md). Passing isolated API
 checks do not resolve the owner-reported UAT defects.
+
+Phase 10.6 follow-up added task-cycle rejection, disposable project removal
+with intact Git HEAD, and a live local notification workflow with inbox
+verification and cleanup. Model-backed Project 2 indexing, retrieval and the
+guest canary challenge remain blocked by the active CLI connection. The
+strict-gate report names these as BLOCKED and exits nonzero.

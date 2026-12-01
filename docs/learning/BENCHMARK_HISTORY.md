@@ -427,3 +427,5 @@ project benchmark numbers remain user-reported in
 `docs/audit/PERFORMANCE_BASELINE.md`, without a new measurement claim.
 
 Phase 10.6 repeat measured a guest busy response at 0.001 seconds and a bounded Project 1 keyword request timing out at 20.002 seconds while the owner CLI connection stayed active. These are software request durations. No audible measurement was made.
+
+The 2026-12-01 strict follow-up returned a guest busy response immediately while the acceptance CLI remained connected. No new generation throughput or audible latency was measured. The earlier isolated Project 1 keyword request timed out after 20.002 seconds under the same contention. See docs/audit/PERFORMANCE_BASELINE.md.
