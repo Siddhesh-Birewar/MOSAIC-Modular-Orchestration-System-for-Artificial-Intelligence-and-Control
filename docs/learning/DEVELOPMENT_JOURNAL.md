@@ -324,3 +324,5 @@ guest checks, synthetic project records and optional model work. The full
 repository suite passed 447 tests with 2 skips. Existing owner-reported UAT
 findings remain open. The live run and its limitations are documented in
 `docs/audit/LIVE_ACCEPTANCE_REPORT.md`.
+
+Phase 10.6 follow-up inspected the port 8001 process and found an active owner CLI connection plus a backend-to-Ollama connection. Repeated guest requests returned HTTP 429. A separated project keyword search timed out after 20 seconds. The exact owner operation and original grouped timeout step remain unconfirmed. The runner now covers real MCP fixture discovery, SQLite online backup, synthetic note isolation and explicit pending-check status.

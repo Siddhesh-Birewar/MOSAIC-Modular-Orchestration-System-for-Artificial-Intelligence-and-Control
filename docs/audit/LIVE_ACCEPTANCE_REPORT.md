@@ -12,26 +12,39 @@ memories and milestones for subsequent restart checks.
 
 The [JSON results](live_acceptance.json) and [per-check report](live_acceptance.md)
 contain the current live counts and measured HTTP timings. The opt-in run recorded
-**31 PASS, 0 FAIL, 2 REVIEW, 1 SKIP and 0 BLOCKED**. Authentication,
+**40 PASS, 0 FAIL, 14 REVIEW, 1 SKIP and 6 BLOCKED**. Authentication,
 guest denial of owner endpoints, deterministic public identity, project record
 scope, cross-project task dependency rejection and read-only Git checks were
 verified. The local-model run uses sequential requests and may report resource
 or timeout issues as REVIEW. Individual document ingestion, plugin invocation,
 automation scheduling and physical playback were not exercised by the runner.
 
-Guest model inference returned HTTP 429 immediately while the local inference
-lock was occupied. The source of contention is unconfirmed. The second project
-index request timed out at the client after 127.72 seconds. A follow-up status
-check found four symbols in the first project and zero in the second. This is a
-review finding for live resource contention or indexing, with no confirmed
-application root cause. Both synthetic projects and records remain in the
-disposable fixture for retry and restart testing.
+Guest model inference returned HTTP 429 immediately on repeat. Process inspection
+found an owner CLI with an established connection to this backend and an open
+backend-to-Ollama connection. `app.api.intelligence.stream_chat` holds the shared
+inference lock during streaming. The exact CLI operation and why it remains
+open are unconfirmed. The original grouped project run timed out after 127.72
+seconds and did not identify the request. Separated checks now show Project 1
+keyword search timed out after 20 seconds, while Project 2 has zero symbols.
+Indexing was deferred because the inference lock remained occupied. Both
+synthetic projects and records remain available for a supervised idle retry.
+
+New live checks passed for owner-bound backend process and database lock,
+disposable online backup and restoration, SQLite integrity and foreign keys,
+synthetic private note API isolation, malformed PDF rejection, real MCP fixture
+registration and discovery, automation preview, and four source-line AST symbol
+checks. Guest inference of the private canary is still pending. The runner now
+enumerates other mandatory checks as REVIEW, with a strict release-gate mode.
 
 The full repository suite passed **447**, skipped **2** opt-in tests and emitted
 one existing Starlette/httpx deprecation warning. Python compilation,
 `pip check` and `git diff --check` passed. The two existing opt-in cached-model
 integration tests passed in a separate run with 447 tests deselected. Restart
 and restore remain pending owner-supervised acceptance.
+
+After the runner changes, the focused project, knowledge, plugin, automation
+and audit-closure test set passed **185**, skipped **1** opt-in test and emitted
+the same warning. No application implementation was changed.
 
 The owner-reported [12 UAT findings](UAT_DEFECT_REGISTER.md) remain open.
 The live access checks alone do not reproduce or close them. Manual speaker,

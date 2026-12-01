@@ -425,3 +425,5 @@ returned HTTP 429 while inference was busy. The second project indexing request
 timed out at the client after 127.72 seconds and needs diagnosis. Previous
 project benchmark numbers remain user-reported in
 `docs/audit/PERFORMANCE_BASELINE.md`, without a new measurement claim.
+
+Phase 10.6 repeat measured a guest busy response at 0.001 seconds and a bounded Project 1 keyword request timing out at 20.002 seconds while the owner CLI connection stayed active. These are software request durations. No audible measurement was made.

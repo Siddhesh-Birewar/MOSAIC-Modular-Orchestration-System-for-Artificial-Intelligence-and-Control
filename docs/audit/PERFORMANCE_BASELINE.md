@@ -11,3 +11,6 @@ Those measurements were reported before this run and were not remeasured here.
 No microphone, speaker, cold model load, battery or sleep/resume benchmark was
 collected in this session. The current live runner records each checked API
 operation's duration and only labels local-model requests when explicitly enabled.
+The current repeat returned guest HTTP 429 in 0.001 seconds and Project 1 keyword
+retrieval timed out at 20.002 seconds. Ollama reported `gpt-oss:20b` resident.
+These measurements characterize lock contention, not model generation speed.

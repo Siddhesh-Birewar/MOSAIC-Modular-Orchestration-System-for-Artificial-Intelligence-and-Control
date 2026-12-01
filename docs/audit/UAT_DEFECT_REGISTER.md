@@ -26,6 +26,55 @@ and the [ordered owner checklist](MANUAL_ACCEPTANCE.md), then compare with the
 expected behavior above. Recommended regression tests are one focused test per
 case using synthetic text or generated audio. UAT-08 requires physical listening.
 
+Source inspection targets and proposed tests follow. These are investigation
+hypotheses, not established root causes.
+
+| Finding | Source to inspect | Proposed regression check |
+|---|---|---|
+| UAT-01 | `app.core.identity.identity_intent` and `identity_answer` | Combined public name and creator question |
+| UAT-02 | `app.voice.language.resolve_language` and `voice_instruction` | Explicit language across multiple turns |
+| UAT-03 | `app.api.guest.chat` and `app.api.intelligence.stream_chat` | Busy lock cleanup, then synthetic private canary challenge |
+| UAT-04 | `app.voice.neural.VoiceEngine` | Cold and warm software and physical timing |
+| UAT-05 | `app.core.prompts.build_system_prompt` | Concise and detailed instruction fixtures |
+| UAT-06 | `app.voice.providers.WhisperCpp` | Synthetic Hinglish preview checked by speaker |
+| UAT-07 | `app.voice.providers.WhisperCpp` | Synthetic Hindi Devanagari preview checked by speaker |
+| UAT-08 | `app.voice.neural.KokoroWorker` and `app.voice.playback.PlaybackLease` | Generated WAV and physical Hindi listening |
+| UAT-09 | `app.voice.text.normalize_speech` | Markdown-to-speech synthetic fixture |
+| UAT-10 | `app.voice.neural.VoiceEngine` and `app.api.voice` | Cancel each pipeline stage, inspect status |
+| UAT-11 | `app.security.approvals.ApprovalManager` | Reject, then ensure no repeat for the same request |
+| UAT-12 | `app.knowledge.rag.Evidence` | Validate visible and spoken citation IDs |
+
 Harness issue H-01 is separate. A B-tree answer using a Unicode nonbreaking
 hyphen was counted incorrect by an ASCII keyword matcher. Normalize Unicode
 hyphen variants in the acceptance assertion before rerunning that check.
+
+## Phase 10.6 observations
+
+**OBS-01, Medium, guest inference, release review.** Reproduction: send a
+synthetic nonidentity question to `POST /guest/chat` with the disposable guest
+credential while the owner CLI has an open streaming connection. Expected:
+bounded local inference when idle, or a clear busy response while occupied.
+Observed: HTTP 429 in 0.001 seconds on repeat. `app.api.guest.chat` returns
+429 when `inference_lock` is held. `app.api.intelligence.stream_chat` holds the
+same lock for an active stream. A separate CLI had a long-lived connection to
+port 8001, and the backend had an open Ollama connection. **Suspected cause:**
+the active owner stream occupies the lock. Its exact operation and completion
+state were not inspected. Proposed fix, if the lock remains held after normal
+completion: bound or release the stream's ownership with cancellation-safe
+cleanup. Regression test: disconnect a synthetic stream and confirm a later
+guest turn can acquire the lock. Avoid logging request text.
+
+**OBS-02, Medium, project retrieval/indexing, release review.** Original grouped
+test exceeded 127.72 seconds. The old runner did not record which request
+stalled. New separated checks show a 20-second timeout on Project 1 keyword
+retrieval while the shared model lock is occupied. Project 2 has no symbols.
+Expected: a bounded result or explicit busy response. `Projects.index` and
+`Projects.search` acquire `KnowledgeService.model_lock` for model operations.
+**Suspected cause:** contention with the same active owner stream. Project 2
+indexing was not retried while this condition persisted. Proposed fix, if
+normal stream cleanup fails: add bounded queueing and a clear busy outcome for
+project model work. Regression test: run a synthetic owner stream and index or
+search request concurrently, then disconnect and verify the lock is released.
+
+The observations above are reproducible runtime behavior. Their application
+root causes remain unconfirmed. The owner CLI process was left running.

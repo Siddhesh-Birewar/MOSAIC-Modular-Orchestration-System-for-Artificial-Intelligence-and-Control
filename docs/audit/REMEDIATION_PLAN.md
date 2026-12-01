@@ -11,6 +11,13 @@
 5. Reassess latency and response length UAT-04 and UAT-05 with cold and warm
    timings after reliability and security issues are understood.
 
+For OBS-01 and OBS-02, first let the owner finish the active acceptance CLI
+request and verify its connection closes normally. Retry guest inference and
+each project index/search separately on an idle backend. If the lock remains
+occupied, investigate `app.api.intelligence.stream_chat`,
+`app.api.guest.chat`, `Projects.index`, `Projects.search` and request cancellation
+before changing implementation. The normal backend stays untouched.
+
 Every implementation change belongs in a later remediation task with focused
 tests. The [Phase 11 gate](PHASE_11_READINESS.md) stays closed until owner
 acceptance and critical findings are resolved.
