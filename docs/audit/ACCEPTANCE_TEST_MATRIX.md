@@ -17,6 +17,7 @@ actual external side effects remain on [manual acceptance](MANUAL_ACCEPTANCE.md)
 
 The runner also checks synthetic note API isolation, malformed PDF rejection,
 real MCP fixture discovery, automation preview, and disposable SQLite backup
-integrity. It lists unfinished mandatory work explicitly. Results are recorded in
+integrity. It also checks empty and malformed RAG uploads, failed revision
+replacement and hard-link denial. It lists unfinished mandatory work explicitly. Results are recorded in
 [LIVE_ACCEPTANCE_REPORT.md](LIVE_ACCEPTANCE_REPORT.md). Passing isolated API
 checks do not resolve the owner-reported UAT defects.

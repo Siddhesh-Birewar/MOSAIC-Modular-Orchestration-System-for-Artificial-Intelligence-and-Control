@@ -12,7 +12,7 @@ memories and milestones for subsequent restart checks.
 
 The [JSON results](live_acceptance.json) and [per-check report](live_acceptance.md)
 contain the current live counts and measured HTTP timings. The opt-in run recorded
-**40 PASS, 0 FAIL, 14 REVIEW, 1 SKIP and 6 BLOCKED**. Authentication,
+**43 PASS, 0 FAIL, 13 REVIEW, 1 SKIP and 6 BLOCKED**. Authentication,
 guest denial of owner endpoints, deterministic public identity, project record
 scope, cross-project task dependency rejection and read-only Git checks were
 verified. The local-model run uses sequential requests and may report resource
@@ -35,6 +35,12 @@ synthetic private note API isolation, malformed PDF rejection, real MCP fixture
 registration and discovery, automation preview, and four source-line AST symbol
 checks. Guest inference of the private canary is still pending. The runner now
 enumerates other mandatory checks as REVIEW, with a strict release-gate mode.
+
+Additional RAG checks rejected an empty upload and an authorized-root hard
+link. A failed malformed replacement kept the original ready document and ID.
+The harness initially used duplicate malformed content, causing a
+`duplicate_document` response. Giving the synthetic replacement unique bytes
+corrected this test-harness error without changing application code.
 
 The full repository suite passed **447**, skipped **2** opt-in tests and emitted
 one existing Starlette/httpx deprecation warning. Python compilation,

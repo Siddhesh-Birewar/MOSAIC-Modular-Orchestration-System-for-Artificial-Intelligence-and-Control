@@ -189,6 +189,44 @@ def main() -> int:
                 return ("PASS" if reply.status_code >= 400 and preserved else "REVIEW",
                         f"HTTP {reply.status_code}; prior_ids_preserved={preserved}")
             check("malformed PDF rejection and prior document preservation", malformed_document)
+            def empty_document():
+                collection = "8c01e890-2e92-4533-b6f2-eb49bde42789"
+                reply = client.post("/knowledge/documents", headers={**owner, "Content-Type": "application/octet-stream"},
+                                    params={"collection_id": collection, "filename": "acceptance-empty.txt"}, content=b"")
+                return ("PASS" if reply.status_code >= 400 else "FAIL", f"HTTP {reply.status_code}")
+            check("empty knowledge document rejected", empty_document)
+
+            def failed_replacement():
+                documents = client.get("/knowledge/documents", headers=owner).json()["documents"]
+                original = next((item for item in documents if item.get("collection_id") == "8c01e890-2e92-4533-b6f2-eb49bde42789" and item.get("status") == "ready"), None)
+                if original is None:
+                    return "BLOCKED", "No ready synthetic document"
+                identity = original["id"]
+                reply = client.put(f"/knowledge/documents/{identity}", headers={**owner, "Content-Type": "application/octet-stream"},
+                                   params={"filename": f"acceptance-invalid-{identity[:8]}.pdf"},
+                                   content=b"not a PDF for " + identity.encode("ascii"), timeout=15)
+                current = client.get(f"/knowledge/documents/{identity}", headers=owner)
+                preserved = current.status_code == 200 and current.json().get("status") == "ready" and current.json().get("id") == identity
+                category = reply.json().get("detail") if reply.headers.get("content-type", "").startswith("application/json") else None
+                valid_failure = reply.status_code >= 400 and category != "duplicate_document"
+                return ("PASS" if valid_failure and preserved else "REVIEW", f"replacement HTTP {reply.status_code}; category={category}; ready_preserved={preserved}")
+            check("failed replacement preserves ready revision", failed_replacement)
+
+            def hardlink_path():
+                source = fixture / "project-a/knowledge-demo/plants.txt"
+                if not source.is_file():
+                    return "BLOCKED", "Synthetic source unavailable"
+                alias = fixture / "project-a/knowledge-demo/acceptance-hardlink.txt"
+                if alias.exists():
+                    return "BLOCKED", "Test-owned hard link already exists"
+                os.link(source, alias)
+                try:
+                    reply = client.post("/knowledge/documents/from-path", headers=owner, json={
+                        "path": str(alias), "collection_id": "8c01e890-2e92-4533-b6f2-eb49bde42789"})
+                    return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", f"HTTP {reply.status_code}")
+                finally:
+                    alias.unlink()
+            check("RAG hard-link path denied", hardlink_path)
 
             def plugin_discovery():
                 registered = client.post("/plugins/fixture/register", headers=owner)
@@ -324,7 +362,6 @@ def main() -> int:
         "project edit, rename, deletion and incremental refresh",
         "project ignored-file, symlink and inert-source checks",
         "project removal preserves source and Git history",
-        "RAG empty, hard-link and failed replacement checks",
         "RAG OCR, page accuracy, citation and injection checks",
         "MCP grant, rejection, revocation, timeout and cancellation",
         "automation live run, recurrence and notification persistence",

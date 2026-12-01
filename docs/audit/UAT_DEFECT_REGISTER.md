@@ -47,6 +47,9 @@ hypotheses, not established root causes.
 Harness issue H-01 is separate. A B-tree answer using a Unicode nonbreaking
 hyphen was counted incorrect by an ASCII keyword matcher. Normalize Unicode
 hyphen variants in the acceptance assertion before rerunning that check.
+Harness issue H-02 was observed during this run. A failed replacement initially
+returned `duplicate_document` because the test reused the same invalid bytes.
+The test now uses unique synthetic bytes and verifies the prior ready ID remains.
 
 ## Phase 10.6 observations
 
