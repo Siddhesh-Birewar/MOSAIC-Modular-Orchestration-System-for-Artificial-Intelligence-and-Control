@@ -3,7 +3,9 @@ import re
 
 
 def action_requested(message: str) -> bool:
-    return bool(re.match(r'\s*(?:please\s+)?(?:open|launch|start|resume|pause|play|stop)\b', message, re.I))
+    return bool(re.match(r'\s*(?:please\s+)?(?:(?:open|launch|start)\s+(?:the\s+)?'
+        r'(?:calculator|finder|safari|notes|visual studio code|google chrome|app(?:lication)?|music)\b|'
+        r'(?:resume|pause|play|stop)\s+(?:the\s+)?(?:music|playback|song|track)\b)', message, re.I))
 
 
 def calculator_limit(message: str, language: str) -> str:

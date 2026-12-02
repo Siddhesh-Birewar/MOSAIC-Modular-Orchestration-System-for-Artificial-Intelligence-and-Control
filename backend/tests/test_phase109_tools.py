@@ -37,6 +37,12 @@ def call(name,args=None):
     return {'function':{'name':name,'arguments':args or {}}}
 
 
+@pytest.mark.parametrize('message',['Start by explaining binary search','Play with the numbers in this example','Open questions in AI research'])
+def test_explanatory_imperatives_are_not_intercepted(message):
+    from app.tools.outcomes import action_requested
+    assert not action_requested(message)
+
+
 @pytest.mark.parametrize('name',['music_play','music_pause','music_status'])
 @pytest.mark.parametrize('approved',[False,True])
 def test_enabled_music_uses_fresh_approval_and_exact_tool(client,name,approved):
