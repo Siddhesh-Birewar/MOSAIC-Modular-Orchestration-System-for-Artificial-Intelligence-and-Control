@@ -337,6 +337,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
     async def events():
         started = time.monotonic()
         first_chunk_at: float | None = None
+        first_model_content_at: float | None = None
         answer: list[str] = []
         model = conversation.model
         turn = str(uuid4())
@@ -433,6 +434,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     try:
                         async with asyncio.timeout(orchestration_remaining):
                             async for chunk in stream:
+                                if chunk.content and first_model_content_at is None:
+                                    first_model_content_at = time.monotonic()
                                 if chunk.content:
                                     chunk.content = ''.join(release.feed(chunk.content))
                                     if evidence:chunk.content=evidence.validate(chunk.content)
@@ -637,6 +640,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     yield _sse("error", {"detail": "Maximum tool orchestration iterations reached"})
                     return
                 metrics = InferenceMetrics.from_ollama(final_metrics)
+                metrics.time_to_first_model_content_seconds = (round(first_model_content_at-started,6)
+                    if first_model_content_at is not None else None)
                 metrics.time_to_first_chunk_seconds = (
                     round(first_chunk_at - started, 6) if first_chunk_at is not None else None
                 )

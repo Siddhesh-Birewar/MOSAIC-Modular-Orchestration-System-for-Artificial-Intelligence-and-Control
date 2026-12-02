@@ -55,7 +55,7 @@ is justified by these different load and confirmation conditions.
 - A: owner evidence recorded; endpoint shutdown remains pending.
 - B: implemented, owner verification pending; evidence below.
 - C: annotation guard implemented; UAT-14 acoustic interference remains open.
-- D: controlled software timing and clock clarification pending.
+- D: software timing measured; physical onset remains separate.
 - E: command input reproduction pending.
 - F: recognition versus response vocabulary review pending.
 - G: playback native lifecycle review pending.
@@ -134,3 +134,45 @@ Alternatives for later approval (estimates, not installed or benchmarked):
 No new package, model or native architecture was installed. No manual-stop
 protocol was added without device evidence; existing bounded capture, Ctrl+C
 and preview rejection provide explicit fallback. UAT-14 remains OPEN.
+
+## D. Latency and clocks
+
+Current configured Ollama keep-alive is 5m. No Kokoro idle/admission overrides
+were found, so code defaults are 180 s idle and a 1024 MiB admission floor.
+No retention or safety threshold was changed. Model switching intentionally
+unloads only other MOSAIC-managed models; this benchmark did not unload any
+model or restart a backend. TTS trials closed only their test-owned worker.
+
+Added explicit `transcript_confirmation_seconds` and capture-to-transcript-ready
+metrics. Existing EOS-based offsets include endpoint wait and human confirmation.
+The sequential path now records the first visible answer token as well as the
+concurrent path. Backend metrics distinguish first raw model content, first
+policy-released answer, prompt processing and model generation. The legacy
+`time_to_first_chunk_seconds` remains the released-answer clock, not an upstream
+thinking token. Tool-enabled speech still waits for completed orchestration.
+First buffered audio duration is the length of a packet, not time to playback.
+
+Reproduce from repository root with `backend/.venv/bin/python
+scripts/benchmark_reliability.py --tts --repeats 3`. Three identical English
+two-sentence requests used GPT-OSS, low reasoning, tools off, 5m retention and
+fresh prompt context, with no microphone/speaker or human confirmation.
+First raw content median/range: 0.856 s / 0.769–2.384 s. First released
+sentence median/range: 2.489 s / 1.924–3.636 s. Total median/range: 3.434 s /
+3.073–4.093 s. Reported load durations 0.023627/0.000770/0.001022 s indicate
+resident-model trials, not a controlled cold LLM benchmark. A forced cold LLM
+trial was deferred to avoid unloading a model shared with owner backends.
+
+Three fresh cached-Kokoro workers (warmup disabled, same English sentence,
+af_bella, speed 1) had initialization median 0.542 s (0.512–0.700), cold
+pipeline request median 2.868 s (2.403–3.565), and immediate warm request
+median 0.155 s (0.151–0.158). These are generated-WAV timings, not heard
+audio. RSS samples were approximately 210–481 MiB and are not total unified
+GPU/model memory. Available memory at the LLM/TTS boundary was 3.17 GB; no
+claim of sustained concurrency headroom is made. Native device onset, STT and
+physical acoustic latency were not measured in these trials. No percentiles
+or historical improvement claim is made.
+
+Raw content-free data: [software benchmark](phase_10_9_benchmark.json). An initial
+benchmark invocation failed because its policy constructor omitted the empty
+public-test token argument; it was corrected before measurements. Focused
+backend, voice and playback regressions passed 73 tests.

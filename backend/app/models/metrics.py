@@ -1,11 +1,12 @@
 """Inference metrics returned by Ollama and measured by the API."""
 
 from dataclasses import dataclass
+import math
 from typing import Any
 
 
 def nanoseconds_to_seconds(value: Any) -> float | None:
-    if isinstance(value, (int, float)) and value >= 0:
+    if type(value) in (int, float) and math.isfinite(value) and value >= 0:
         return round(value / 1_000_000_000, 6)
     return None
 
@@ -13,6 +14,9 @@ def nanoseconds_to_seconds(value: Any) -> float | None:
 @dataclass
 class InferenceMetrics:
     model_load_seconds: float | None = None
+    prompt_processing_seconds: float | None = None
+    model_generation_seconds: float | None = None
+    time_to_first_model_content_seconds: float | None = None
     time_to_first_chunk_seconds: float | None = None
     total_duration_seconds: float | None = None
     input_tokens: int | None = None
@@ -29,6 +33,8 @@ class InferenceMetrics:
             rate = round(output_tokens / eval_seconds, 3)
         return cls(
             model_load_seconds=load_seconds,
+            prompt_processing_seconds=nanoseconds_to_seconds(payload.get('prompt_eval_duration')),
+            model_generation_seconds=eval_seconds,
             input_tokens=payload.get("prompt_eval_count") if isinstance(payload.get("prompt_eval_count"), int) else None,
             output_tokens=output_tokens if isinstance(output_tokens, int) else None,
             generation_tokens_per_second=rate,

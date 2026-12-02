@@ -455,3 +455,7 @@ explicit microphone selection and preview rejection remain owner-controlled
 fallbacks. AEC needs reference routing/native support; it is different from
 speech detection or denoising. Resource estimates and limits are in
 [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md). UAT-14 stays OPEN.
+
+## Phase 10.9 Package D — timing
+
+Added distinct confirmation, raw model-content and released-answer clocks. Sequential voice now records its first answer callback. Three identical resident-model software requests and three fresh Kokoro cold/warm pairs were measured without hardware, model unloads or backend restarts. Initial benchmark constructor error was corrected before recording values. Full conditions and limits are in the report.

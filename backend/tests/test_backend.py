@@ -151,6 +151,23 @@ def test_streaming_response_and_context_cleanup():
         assert len(client.get(f"/conversations/{cid}").json()["messages"]) == 2
 
 
+def test_model_content_and_released_answer_have_distinct_clocks():
+    class Partial(FakeOllama):
+        async def stream_chat(self,*args,**kwargs):
+            yield StreamEvent(content='A')
+            await asyncio.sleep(.01)
+            yield StreamEvent(content=' complete sentence. ',done=True,
+                metrics={'prompt_eval_duration':1000000,'eval_duration':2000000})
+    with TestClient(create_app(Settings(api_token='s'*40),Partial()),headers=AUTH_HEADERS) as client:
+        response=client.post('/chat/stream',json={'message':'Explain a concept','voice_mode':True,'voice_tools':False})
+        import json
+        done=next(json.loads(p.split('data: ')[1]) for p in response.text.split('\n\n') if p.startswith('event: done'))
+        metrics=done['metrics']
+        assert metrics['time_to_first_model_content_seconds'] < metrics['time_to_first_chunk_seconds']
+        assert metrics['prompt_processing_seconds']==.001
+        assert metrics['model_generation_seconds']==.002
+
+
 def test_stream_failure_emits_sanitized_error_event():
     with TestClient(create_app(Settings(api_token="s" * 40), BrokenOllama()), headers=AUTH_HEADERS) as client:
         response = client.post("/chat/stream", json={"message": "hello"})

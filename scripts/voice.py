@@ -272,6 +272,8 @@ class VoiceSession:
             audio = b""
             response.raise_for_status()
             transcript = response.json()
+            self.metrics['capture_to_transcript_ready_seconds'] = time.monotonic()-self.capture_finished
+            self.metrics['transcript_confirmation_seconds'] = 0.0
             self.metrics["transcription_seconds"] = transcript.get("transcription_seconds")
             text = transcript.get("text", "").strip()
             if not text:
@@ -286,9 +288,13 @@ class VoiceSession:
             issue = language_issue(text,self.language,transcript.get("language"))
             if issue:
                 raise VoiceError(f"Transcription rejected [{issue}]. Re-record clearly or type your message; no conversation turn was sent.")
-            if self.transcript_preview and self.cli.input("Use this transcription? [y/N] ").strip().casefold() not in {"y","yes"}:
-                self.change("idle")
-                return
+            if self.transcript_preview:
+                confirmation_started = time.monotonic()
+                confirmed = self.cli.input("Use this transcription? [y/N] ").strip().casefold() in {'y','yes'}
+                self.metrics['transcript_confirmation_seconds'] = time.monotonic()-confirmation_started
+                if not confirmed:
+                    self.change('idle')
+                    return
             # No slash-command interpretation: transcription is conversation input only.
             self.change("thinking")
             reply_started = time.monotonic()
@@ -350,11 +356,13 @@ class VoiceSession:
                 self.metrics["first_segment_seconds"] = time.monotonic()-self.eos
             put(segments, (identity,sequence,data["text"],data.get("language")))
         options = {"voice_mode":True, "voice_tools":self.tools, "voice_language":self.language, "reasoning":self.reasoning,"voice_playback":self.playback_mode}
+        def token_received(data):
+            self.metrics.setdefault('first_answer_token_seconds',time.monotonic()-self.eos)
         # Tool turns read approvals on the main thread and buffer only committed final speech.
         buffered = []
         sequential = self.tools or self.playback_mode == 'stable'
         if sequential:
-            self.cli.send_message(text, speech_sink=buffered.append, voice_options=options)
+            self.cli.send_message(text, speech_sink=buffered.append, voice_options=options, token_sink=token_received)
             if getattr(self.cli,"last_stream_failed",False):
                 raise VoiceError("Voice conversation failed; reply was not spoken")
         def produce():
@@ -365,7 +373,7 @@ class VoiceSession:
                 else:
                     self.cli.send_message(text, speech_sink=accept, voice_options=options,
                         cancelled=self.cancelled, stream_ready=lambda stream: setattr(self,"active_stream",stream),
-                        token_sink=lambda data: self.metrics.setdefault("first_answer_token_seconds",time.monotonic()-self.eos))
+                        token_sink=token_received)
                     if getattr(self.cli,"last_stream_failed",False):
                         raise VoiceError("Voice conversation stream failed")
             except Exception:

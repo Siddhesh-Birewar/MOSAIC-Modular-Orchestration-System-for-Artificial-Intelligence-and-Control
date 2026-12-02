@@ -466,3 +466,7 @@ The actual production worker entrypoint with a synthetic driver measured
 0.045602/0.042769/0.043044/0.043322/0.042591 s, median 0.043044 s.
 Module imports and simulated VAD/IPC are included; physical driver startup,
 real-time frame acquisition and audible onset are excluded.
+
+## Phase 10.9 Package D — timing
+
+Phase 10.9: resident GPT-OSS first content median 0.856 s, first sentence 2.489 s, total 3.434 s (three identical low-reasoning prompts). Three Kokoro fresh-worker initializations median 0.542 s; cold pipeline 2.868 s; immediate warm 0.155 s. Software WAV generation only. No physical/STT measurement or controlled cold LLM trial. See [raw samples](../audit/phase_10_9_benchmark.json).

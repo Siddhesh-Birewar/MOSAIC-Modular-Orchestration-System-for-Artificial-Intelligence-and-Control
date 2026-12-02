@@ -305,6 +305,22 @@ def test_successful_playback_populates_first_audio_metric_and_failed_start_does_
     assert session.metrics['time_to_first_audio_seconds'] is None
 
 
+def test_confirmation_time_is_explicit_and_included_in_voice_clock():
+    import httpx
+    def confirm(_prompt):
+        time.sleep(.01)
+        return 'yes'
+    cli=MosaicCLI('http://localhost',client=httpx.Client(transport=httpx.MockTransport(
+        lambda req:httpx.Response(200,json={'text':'Synthetic example.','language':'en'}))),
+        output_fn=lambda _:None,input_fn=confirm)
+    session=VoiceSession(cli,SimpleNamespace(record=lambda emit:WAV),language='en')
+    session.transcript_preview=True
+    session._reply=lambda *args:None
+    session.once()
+    assert session.metrics['transcript_confirmation_seconds'] >= .01
+    assert session.metrics['end_to_end_seconds'] >= session.metrics['transcript_confirmation_seconds']
+
+
 def capture(monkeypatch,blocks,**settings):
     class Input:
         def __init__(self):self.calls=0;self.closed=False
