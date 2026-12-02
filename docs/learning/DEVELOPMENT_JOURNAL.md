@@ -424,3 +424,13 @@ changed to chase latency without comparable measurements.
 **Verified:** the local native report showed 4323 samples in PortAudio/CoreAudio shutdown mutex waits. The old capture finally called abort then close on the CLI main thread. Added a per-utterance subprocess, bounded private IPC, cancellation and child-only escalation. Synthetic tests include indefinite stalls, startup Ctrl+C and repeated interrupts during reaping. Full suite: 484 passed, two optional skips. **Unconfirmed:** original trigger/circular lock dependency and physical recovery. The owner reported one clear English and one clear Hindi turn before the freeze; these are individual observations.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+## Phase 10.9 Package A — owner evidence
+
+**Owner-reported:** listening cancellation reaped its worker with no escalation,
+and subsequent captures and speech Ctrl+C recovered. The 2.563449 s value is
+capture-session duration, not cancellation latency. Endpoint-shutdown physical
+verification is still pending. English/Hindi samples and auto switching passed;
+Hinglish vocabulary representation remained imperfect. Two explicitly approved
+direct Music toggles physically paused/resumed; quiet voice resume failed with
+no observed approval and unknown cause. Compound Calculator intent produced an
+unsupported promise. See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).

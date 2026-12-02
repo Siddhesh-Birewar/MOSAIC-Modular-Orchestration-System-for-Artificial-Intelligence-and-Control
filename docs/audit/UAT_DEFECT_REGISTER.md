@@ -1,5 +1,18 @@
 # UAT defect register
 
+## Phase 10.9 owner evidence
+
+See [the reliability report](PHASE_10_9_RELIABILITY_REPORT.md) for owner-confirmed
+listening cancellation and repeated capture recovery, physical speech Ctrl+C,
+single English/Hindi success, auto language switching, action denial, direct
+Music pause/resume and the unresolved quiet voice Music failure. UAT-10 is
+OWNER_ACCEPTANCE_PENDING because endpoint-shutdown interruption is untested.
+
+**UAT-14, Medium, background audio interference, OPEN.** Music was recognized
+as a Music annotation. Energy VAD is not a speech/music classifier. Recognition
+and acoustic interference need separate acceptance; do not automatically mute
+another application or treat a speech detector as noise cancellation.
+
 ## UAT-10 native microphone freeze follow-up
 
 **IMPLEMENTED, OWNER_ACCEPTANCE_PENDING.** The owner reported a Hinglish capture
