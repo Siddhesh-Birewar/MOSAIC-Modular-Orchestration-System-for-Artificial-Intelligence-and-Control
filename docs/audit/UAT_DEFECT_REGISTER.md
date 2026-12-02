@@ -1,5 +1,18 @@
 # UAT defect register
 
+## Phase 10.8 acceptance update
+
+Live scoped checks verify UAT-01, UAT-03, UAT-05, UAT-09, UAT-11 and UAT-13.
+UAT-12 variant and invalid-ID regressions pass, with live populated references
+and metadata checked separately. UAT-02, UAT-04, UAT-08 and UAT-10 still need
+owner acceptance; UAT-06 and UAT-07 remain OPEN. All 13 findings are preserved
+with evidence limits in [Phase 10.8](PHASE_10_8_LIVE_VERIFICATION.md).
+OBS-01 controlled disconnect recovers without restart, with transient busy
+responses during cleanup; historical CLI cause remains unconfirmed. OBS-02's
+keyword lock dependency is now verified fixed live. No new application defect
+was confirmed. Two initial probes selected unsuitable collection scopes;
+their denied/empty results remain recorded as harness observations.
+
 Phase 10.7 implementation tracking is in
 [the remediation report](PHASE_10_7_REMEDIATION_REPORT.md). Code changes and
 deterministic tests for UAT-01, UAT-09, UAT-11, UAT-12 and UAT-13 are implemented;

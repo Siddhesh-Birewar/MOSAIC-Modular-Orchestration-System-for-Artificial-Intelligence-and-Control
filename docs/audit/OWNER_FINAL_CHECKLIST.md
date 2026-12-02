@@ -1,5 +1,41 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Current Phase 10.8 owner checklist
+
+PID 30143 and disposable recovery were verified against `64275f5`. Do not
+repeat the completed restart merely to clear the runner's hard-coded SKIP.
+Current results and exact evidence limits are in
+[Phase 10.8](PHASE_10_8_LIVE_VERIFICATION.md). Use only synthetic questions.
+
+1. From repository root, load the existing token privately with `set -a`,
+   `source .env`, `set +a`, then run
+   `backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001`.
+2. Enter `/tts kokoro`, `/reasoning low`, `/transcript-preview on`,
+   `/voice-tools off`, `/playback stable`, `/language en`, `/voice`.
+   Repeat with `/language hi`, `/language hinglish`, `/language auto`.
+   Reject wrong words; verify selected language persists and auto follows a
+   real conversational language change. Do not accept a wrong transcript
+   merely because its script is valid.
+3. Test `/playback fast`, then `/playback balanced`, `/prebuffer 1.0`,
+   `/buffer-segments 2`. Listen for Hindi static, echo, repeated or missing
+   words and overlaps. Use `/voice-status` after each. Measure actual heard
+   onset separately from device-stream start. Return to `/playback stable`.
+4. Press Ctrl+C during listening, generation, synthesis and playback. Confirm
+   prompt stop, accurate displayed state, no stale audio and a fresh working
+   turn. Physical status remains unverified by API cancellation tests.
+5. Set `/rag off`, `/project off`, `/voice-tools on`. Ask to launch an
+   allowlisted application and reject once. Make a fresh request and approve
+   only that prompt, then visually confirm the application. Repeat one voice
+   rejection. Test Apple Music separately with its fresh consent prompts;
+   record actual OS consent and outcome. No application or Music approval
+   was automated in Phase 10.8.
+6. Finish the remaining source exclusion/inert-file, RAG OCR/injection/page
+   checks and condition-trigger recovery in the detailed
+   [combined procedure](MANUAL_ACCEPTANCE.md). Use the existing fixture and
+   reviewed scopes; physical and consent evidence cannot be inferred from CI.
+
+The following older checklist is retained as historical context.
+
 Phase 10.7 implementation has changed request streaming, speech normalization,
 identity, citations and response-length guidance. The existing port 8001
 process may still run older imported code. Follow the supervised disposable

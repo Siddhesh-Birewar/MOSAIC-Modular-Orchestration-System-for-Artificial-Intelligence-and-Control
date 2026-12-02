@@ -162,3 +162,15 @@ is freed. Then build a tiny citation validator that accepts `[K1]` and
 Explain why a network sender must close its async producer, show the
 difference between a generated WAV and heard sound, and compare Hindi
 language hints without claiming one short test proves recognition accuracy.
+
+## Phase 10.8 verification follow-up
+
+**Current verification:** the owner restarted the disposable backend and the
+new-code live checks were executed. See [the report](../../audit/PHASE_10_8_LIVE_VERIFICATION.md)
+for process provenance, restored-table comparison, controlled contention,
+negative fixture trials, warm timing samples and the 13 finding statuses.
+The same architecture and technologies above apply; no application code changed.
+The strict suite returned 55 PASS/0 FAIL/5 REVIEW/1 SKIP. Focused regression
+passed 285 with one opt-in skip. Physical and consent gates still prevent
+completion. Exercise: explain why a restored snapshot can match current data
+without proving every field equals an unavailable pre-restart snapshot.

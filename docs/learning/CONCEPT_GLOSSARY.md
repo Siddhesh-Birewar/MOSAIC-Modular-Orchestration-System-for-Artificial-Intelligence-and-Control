@@ -197,3 +197,7 @@ long a request waits to acquire a shared lock; it does not shorten an active
 model request. **Clipped sample count** reports how many model audio values
 exceeded the PCM range before conversion. **Citation validation** checks a
 source label exists, not that the model's claim is entailed by that source.
+
+## Phase 10.8 live verification
+
+**Runtime provenance** connects a running process to a checkout using startup, working directory, unchanged source timestamps and observed behavior; it is weaker than cryptographic module attestation. **Online backup** creates a consistent SQLite snapshot while the backend stays active. **Eventual cleanup** allows a short cancellation interval before a later request obtains the resource; a completed guest response includes model generation time.

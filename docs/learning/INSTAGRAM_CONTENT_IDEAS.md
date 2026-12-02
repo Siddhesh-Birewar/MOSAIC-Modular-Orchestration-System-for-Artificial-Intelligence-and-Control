@@ -140,3 +140,7 @@ Show a fake stalled SSE client and how producer closure frees a lock. Explain
 why zero clipped WAV samples cannot prove a speaker sounded clear. Compare
 one synthetic Hindi/English Whisper transcript with two language hints,
 clearly labeling it a single sample and preserving the recognition error.
+
+## Phase 10.8 live verification
+
+Show a synthetic stream holding inference while SQL keyword search still returns scoped results. Explain why an HTTP 403 from the wrong collection is successful authorization, and why a first busy response after disconnect does not prove a leak. Demonstrate an exact SQLite backup comparison using synthetic data, without showing private records.

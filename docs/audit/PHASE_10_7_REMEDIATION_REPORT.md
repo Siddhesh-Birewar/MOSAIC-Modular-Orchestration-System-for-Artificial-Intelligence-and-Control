@@ -1,5 +1,16 @@
 # Phase 10.7 remediation record
 
+## Phase 10.8 live follow-up
+
+The owner restarted the disposable backend into `64275f5`. PID 30143,
+database binding and source/startup provenance were checked. The strict runner
+returned 55 PASS, 0 FAIL, 5 REVIEW, 1 SKIP; separate exact-table backup/restore,
+live rejection, Markdown speech, populated RAG, guest privacy and keyword
+contention checks passed. A transient post-disconnect 429 resolved without
+restart. See [the full follow-up](PHASE_10_8_LIVE_VERIFICATION.md) for all 13
+finding statuses, evidence limits and owner gates. Historical pending-process
+statements below describe the state at Phase 10.7 publication.
+
 Status: in progress on `audit/pre-phase-11-system-security` from `717f6e6`.
 Phase 11 remains NO-GO. This report distinguishes deterministic code checks from
 live owner acceptance. The running port 8001 backend may still contain older code.

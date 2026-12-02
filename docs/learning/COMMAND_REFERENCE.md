@@ -236,3 +236,7 @@ integration` at the end for existing cached-model tests. Run `backend/.venv/bin/
 -m compileall -q backend/app backend/tests scripts`, `backend/.venv/bin/python
 -m pip check` and `git diff --check`. These commands do not validate a
 previously started backend process. See [the guide](phases/PHASE_10_7_REMEDIATION.md).
+
+## Phase 10.8 live verification
+
+From repository root run `backend/.venv/bin/python scripts/acceptance/run_all.py --fixture "$mosaic_fixture" --real-model --strict-gate` only with the verified disposable fixture on port 8001. Exit 1 with REVIEW/SKIP entries preserves the gate. The [current checklist](../audit/OWNER_FINAL_CHECKLIST.md) provides CLI commands for owner audio and consent tests. Check process/database binding and source startup provenance before attributing live results to a commit.

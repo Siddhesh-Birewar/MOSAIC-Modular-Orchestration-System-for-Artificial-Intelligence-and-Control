@@ -414,3 +414,7 @@ Fast/Balanced remain optional until owner audio acceptance. Existing voice
 metrics distinguish generation, synthesis and device stream start; physical
 audible onset is unmeasured. No model residency, VAD or safety setting was
 changed to chase latency without comparable measurements.
+
+## Phase 10.8 live verification
+
+**Current verification, 2026-12-02:** Phase 10.8 tested restarted PID 30143 against application head `64275f5`. The strict gate recorded 55 PASS, 0 FAIL, 5 REVIEW and 1 SKIP. Twelve restored tables matched their live online backup, including revisions and vectors. Controlled disconnect recovered guest inference after a transient busy response. Scoped keyword search remained available during inference. Live denial ended one tool turn without a repeat, and Markdown display markers were absent from speech. Focused regressions passed 285 tests with one opt-in skip. Initial empty/managed collection probes were harness scope mistakes and remain in the raw results. No application code changed. Physical audio, consent and remaining acceptance categories remain open.

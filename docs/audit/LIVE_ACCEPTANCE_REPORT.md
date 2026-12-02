@@ -1,5 +1,11 @@
 # Live acceptance report
 
+Current Phase 10.8 results are in
+[the live verification report](PHASE_10_8_LIVE_VERIFICATION.md). The runner
+artifacts now describe restarted PID 30143 at `64275f5`, with 55 PASS,
+0 FAIL, 5 REVIEW, 1 SKIP and 0 BLOCKED. The older narrative below is retained
+as historical evidence, not the current process state.
+
 This report describes the pre-Phase-10.7 disposable backend. Do not use its
 counts as verification of the newer remediation commits. The
 [Phase 10.7 report](PHASE_10_7_REMEDIATION_REPORT.md) lists new-code

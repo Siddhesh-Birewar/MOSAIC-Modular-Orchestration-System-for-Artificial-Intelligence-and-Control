@@ -130,3 +130,7 @@ delivery and lock waiting. Existing pytest fixtures isolate concurrency.
 Installed macOS `afconvert` resampled disposable Kokoro output to 16 kHz for
 the short Whisper Small comparison. The experiment did not write owner audio
 or change application decoding defaults.
+
+## Phase 10.8 live verification
+
+Phase 10.8 reused installed httpx, SQLite online backup, psutil, pytest and the existing local model service. No dependency or model was installed. Temporary read-only MCP fixtures exercised protocol authority without launching applications.

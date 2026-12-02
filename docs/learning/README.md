@@ -99,3 +99,5 @@ independent tests, dependency checks, performance and the readiness decision.
 [Phase 10.7 remediation](phases/PHASE_10_7_REMEDIATION.md) records the current
 unreleased acceptance fixes and all 20 learning topics. Physical audio and
 owner recovery checks remain pending; Phase 11 is blocked.
+
+[Phase 10.8 live verification](../audit/PHASE_10_8_LIVE_VERIFICATION.md) adds restarted-process and recovery evidence to the Phase 10.7 study guide. Owner physical and consent acceptance remains pending.

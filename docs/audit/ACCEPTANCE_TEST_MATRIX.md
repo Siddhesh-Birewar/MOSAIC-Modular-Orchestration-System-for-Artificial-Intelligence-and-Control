@@ -1,5 +1,15 @@
 # Acceptance test matrix
 
+Phase 10.8 ran the strict suite against restarted PID 30143 and `64275f5`:
+55 PASS, 0 FAIL, 5 REVIEW, 1 SKIP, 0 BLOCKED, exit 1. Separate checks verified
+persisted pre-restart records, exact backup restoration, controlled disconnect,
+scoped keyword retrieval during inference, guest privacy, live approval denial,
+Markdown speech and reviewed MCP cancellation. See
+[Phase 10.8](PHASE_10_8_LIVE_VERIFICATION.md). The runner's unconditional
+restart SKIP is retained; owner restart evidence is recorded separately.
+Physical audio/consent and remaining condition-trigger/source/RAG categories
+keep the release gate closed.
+
 Phase 10.7 deterministic remediation is tracked in the
 [finding report](PHASE_10_7_REMEDIATION_REPORT.md). The new-code full suite
 passed 465 tests with two opt-in skips, and both cached-model integrations

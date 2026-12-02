@@ -95,3 +95,7 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 Trace process locking before SQLite startup, capability authorization before inference and live validation before provider dispatch.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.8 live verification
+
+Read [the Phase 10.8 report](../audit/PHASE_10_8_LIVE_VERIFICATION.md) after the Phase 10.7 guide. Practice distinguishing source regression evidence, live protocol behavior and physical listening acceptance. Rebuild a cancellation probe and an online backup comparison using disposable data.

@@ -1,5 +1,16 @@
 # Acceptance inference contention diagnostics
 
+## Phase 10.8 live check
+
+PID 30143 replaced PID 9048 through an owner-reported normal restart. Actual
+port/database/lock binding was checked. A controlled active owner stream made
+guest inference busy, while scoped project keyword retrieval returned in
+0.122 s. After client closure a transient 429 was followed by HTTP 200 without
+restart. The successful guest request including generation completed in
+6.041 s. This proves eventual recovery in that controlled trial, not the
+historical cause or an exact lock-release latency. See
+[Phase 10.8](PHASE_10_8_LIVE_VERIFICATION.md).
+
 Captured on 2026-12-01 against the verified disposable backend on loopback
 port 8001. This record contains process and status metadata only.
 

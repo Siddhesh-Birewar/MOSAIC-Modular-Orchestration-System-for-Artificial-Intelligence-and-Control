@@ -308,3 +308,13 @@ Whisper Small still misrecognizes the short synthetic Hinglish sample, and
 physical Hindi static, latency, cancellation status and live new-code checks
 remain open. The latest released milestone remains v0.6.0 / 50%, and the
 implemented roadmap remains 88%; Phase 11 is NO-GO.
+# Phase 10.8 verification — owner acceptance still pending
+
+The owner restarted the disposable backend; PID 30143 and revision provenance
+for `64275f5` were verified. Strict live results remain 55 PASS, 0 FAIL,
+5 REVIEW, 1 SKIP; focused regression passed 285 tests with one opt-in skip.
+Recovery, exact-table online backup restoration, guest privacy, live denial,
+Markdown speech and keyword retrieval under contention passed. Physical
+voice, Hindi/Hinglish recognition, consent and remaining acceptance categories
+keep Phase 11 NO-GO. No application code, release tag or roadmap percentage
+changed. See [Phase 10.8](audit/PHASE_10_8_LIVE_VERIFICATION.md).

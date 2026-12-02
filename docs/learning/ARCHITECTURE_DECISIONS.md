@@ -186,3 +186,7 @@ SQLite-only keyword retrieval does not need the model lock. Keep Stable
 playback as default because short generated WAV checks do not establish
 physical continuity. The negative Whisper prompt/beam trial did not justify
 a decoding change. See [Phase 10.7](phases/PHASE_10_7_REMEDIATION.md).
+
+## Phase 10.8 live verification
+
+**Verification finding:** brief busy responses can occur immediately after a TCP client closes while producer cleanup completes. Check subsequent guest inference before declaring a leak, and keep an overall deadline. Keyword SQL retrieval stayed independent of the model lock, while project-managed collections remained inaccessible to the ordinary knowledge route. No architecture changed during Phase 10.8.

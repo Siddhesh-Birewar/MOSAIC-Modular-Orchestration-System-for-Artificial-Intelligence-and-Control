@@ -1,5 +1,20 @@
 # Acceptance performance baseline
 
+## Phase 10.8 warm measurements on restarted `64275f5`
+
+Three identical short arithmetic voice-stream requests (fresh conversation,
+English, low reasoning, tools off, Stable) had first answer times
+0.972/0.729/1.019 s, median 0.972 s, and HTTP totals 0.974/0.731/1.021 s,
+median 0.974 s. No playback occurred. Project keyword retrieval measured
+0.081/0.049/0.042 s, median 0.049 s; semantic 0.143/0.140/0.159 s, median
+0.143 s. Unchanged incremental indexing took 0.075 s with zero new embeddings.
+Under confirmed owner inference contention, scoped project keyword returned
+in 0.122 s and ordinary knowledge keyword in 0.003 s. Completed guest
+inference after disconnect took 6.041 s including generation and one busy retry.
+This does not measure exact lock-release time. Raw software metrics are in
+[focused results](phase_10_8_results.json). No historical improvement,
+percentile, changed-file indexing or physical audible latency claim is made.
+
 Per-request software elapsed times appear in [live_acceptance.md](live_acceptance.md).
 They include local HTTP round trips on a warm, already running backend. The
 synthetic fixture is small and these values cannot predict general workload or

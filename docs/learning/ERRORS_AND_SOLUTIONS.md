@@ -229,3 +229,7 @@ identity and non-ASCII citation brackets missed exact patterns.
 **Unconfirmed:** the original CLI's long connection and audible Hindi static
 root causes. Small-model synthetic Hinglish recognition lost English terms;
 no safe decoder change was supported by the short comparison.
+
+## Phase 10.8 live verification
+
+**Harness observations:** an initial ordinary-knowledge probe used a managed project collection and correctly received 403. Another RAG probe used the deliberately empty isolation collection and returned insufficient evidence. Correcting the test collection returned three populated sources. An immediate post-disconnect guest 429 later cleared without restart; do not treat the first busy response alone as a persistent lock leak. No implementation fix was made during Phase 10.8.

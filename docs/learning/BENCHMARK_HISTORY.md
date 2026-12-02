@@ -451,3 +451,7 @@ the English technical terms. A generic prompt and beam size 8 did not restore
 those terms. This is a qualitative single-sample comparison, with no latency
 series, word-error rate, human microphone input or accuracy guarantee. No
 model replacement or download occurred.
+
+## Phase 10.8 live verification
+
+**Current measurement:** three identical warm short arithmetic streams (English, low reasoning, tools off, Stable, fresh conversation) had first answer 0.972/0.729/1.019 s and HTTP total 0.974/0.731/1.021 s. Medians: 0.972 and 0.974 s. Keyword project retrieval median was 0.049 s, semantic 0.143 s (three samples each). Unchanged indexing took 0.075 s with no new embedding computation. Physical audible onset, cold behavior, prompt-processing latency and historical improvement were not measured. Raw samples are in [Phase 10.8 results](../audit/phase_10_8_results.json).
