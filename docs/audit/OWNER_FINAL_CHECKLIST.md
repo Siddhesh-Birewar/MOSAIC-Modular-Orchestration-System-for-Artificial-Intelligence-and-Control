@@ -1,5 +1,60 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Current Phase 10.9 owner verification
+
+The prior listening-cancellation, repeated capture, English/Hindi sample, auto
+language switch, speech Ctrl+C and direct Music pause/resume observations are
+recorded in [the report](PHASE_10_9_RELIABILITY_REPORT.md). Endpoint-shutdown
+cancellation and the new voice Music path are still pending. Keep port 8000
+unchanged. New backend schemas/metrics require the existing supervised port
+8001 restart procedure with the same disposable environment; start a fresh CLI
+afterward. The agent did not restart either backend.
+
+From repository root, load the existing owner token privately (`set -a`,
+`source .env`, `set +a`), then run:
+
+```sh
+backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001
+```
+
+1. Enter one command per prompt. Test `/voice`, including a single-line paste.
+   Multiline/control paste must be rejected; concatenated commands must not
+   be guessed apart or executed as a batch.
+2. Set `/transcript-preview on`, `/voice-tools off`, `/playback stable`.
+   Select `/language en`, then `hi`, `hinglish`, `auto` for separate `/voice`
+   trials. Verify technical names/numbers and reject incorrect transcripts.
+   Test auto English-to-Hindi switching again. Use existing headphones and
+   `/mic` selection to compare background audio; no automatic muting occurs.
+   A whole `(Music)` annotation must not reach chat. Speech/music separation
+   itself remains unsupported.
+3. Press Ctrl+C near endpoint shutdown, then make a fresh capture. Inspect
+   `/voice-status`: worker reaped true, capture releasing false, truthful outcome.
+   Repeat speech Ctrl+C and verify no stale audio. Capture-session duration is
+   not cancellation latency. A native playback freeze needs a separate sample.
+4. Restore `/voice-tools on`, `/rag off`, `/project off`. Request Calculator
+   launch plus entering a calculation: verify fresh permission and a clear
+   unsupported-control notice. Reject once; ask again before separately approving
+   one launch. Visually check Calculator; dispatched does not mean physically open.
+5. Explicitly enable `/plugin enable music` only for this test. In quiet audio,
+   request resume/play, then pause through voice. Verify `music_play` or
+   `music_pause` and fresh consent every time. Reject one request and confirm
+   physically that no playback change occurred; a second attempt must be a new
+   user request. Optional direct `/plugin call music_play {}` and
+   `/plugin call music_pause {}` also need approval. Toggle remains direct-only.
+   Confirm OS Music consent and actual audible outcome. If failure occurs,
+   record only its safe category, not credentials or private arguments.
+   Finish with `/plugin disable music`.
+6. Optional Fast/Balanced trials must use the same prompt/model/language and
+   warm/cold conditions. Record endpoint wait, confirmation time, model load,
+   raw content, released answer, generated audio and device start separately.
+   Measure physical heard onset with an explicit clock origin. Return to
+   `/playback stable`; Stable remains the default.
+
+Do not repeat the old broad acceptance cycle merely to clear hard-coded runner
+REVIEW/SKIP entries. Automated project/RAG/condition evidence is in the current
+report. Physical acoustic/consent and endpoint cancellation gates keep Phase 11
+NO-GO.
+
 ## First: verify the UAT-10 microphone isolation fix
 
 Keep both backends running and start a fresh CLI. Follow the

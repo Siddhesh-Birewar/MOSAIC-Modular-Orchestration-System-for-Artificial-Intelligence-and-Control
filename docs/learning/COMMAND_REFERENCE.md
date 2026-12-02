@@ -246,3 +246,7 @@ From repository root run `backend/.venv/bin/python scripts/acceptance/run_all.py
 From repository root: `backend/.venv/bin/python -m pytest -c backend/pyproject.toml backend/tests/test_capture_isolation.py -q`. The full suite omits the individual test path. Start a fresh CLI with `backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001` after loading credentials privately. Keep existing backends. Use `/voice-status` for content-free capture metrics and `pgrep -fl audio_capture_worker.py` for surviving workers.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+From repository root run `backend/.venv/bin/python scripts/benchmark_reliability.py --tts --repeats 3` for synthetic local timing. It does not open devices, invoke tools or force model unload. Owner-only play/pause and restart commands are in [the checklist](../audit/OWNER_FINAL_CHECKLIST.md). Use one CLI command per prompt; wrapped multiline text is rejected.

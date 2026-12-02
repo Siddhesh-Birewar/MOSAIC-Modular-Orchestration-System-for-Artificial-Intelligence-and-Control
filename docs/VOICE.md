@@ -526,3 +526,15 @@ reap a worker stalled in native shutdown. See [the architecture, native evidence
 tests and owner procedure](VOICE_CAPTURE_RECOVERY.md). Owner physical
 cancellation verification remains pending; restart the CLI to test this code.
 This follow-up does not change historical voice milestones.
+## Phase 10.9 voice reliability follow-up
+
+See [the reliability report](audit/PHASE_10_9_RELIABILITY_REPORT.md) and
+[owner checklist](audit/OWNER_FINAL_CHECKLIST.md). Listening cancellation and
+repeated capture have owner confirmation; endpoint-shutdown cancellation is
+pending. Whole `(Music)` annotations are rejected without inventing transcript
+content. This does not remove background music. Enabled Music now exposes
+explicit play/pause/status with fresh consent; toggle stays direct-only.
+Stable stays default. New timing includes human confirmation explicitly and
+distinguishes model content from safe sentence release. Physical onset is a
+separate measurement. New schemas require a supervised disposable-backend
+restart; the agent did not restart the running backends.

@@ -1,5 +1,22 @@
 # UAT defect register
 
+## Phase 10.9 reliability disposition
+
+[Current report](PHASE_10_9_RELIABILITY_REPORT.md) preserves all UAT-01–14 and
+OBS-01/02. Music model visibility was a confirmed mismatch: direct calls were
+available, but native Music schemas were hidden. New explicit play/pause/status
+operations are advertised only with the owner-enabled plugin and remain subject
+to fresh approval. Invalid call failures are terminal and categorized. Compound
+Calculator promises and missing partial receipts have focused regressions.
+The exact historical quiet Music failure is still unconfirmed and needs owner
+retest. UAT-11 remains owner acceptance pending for the new path.
+
+UAT-10 listening recovery and speech Ctrl+C have owner evidence; endpoint
+shutdown is still pending. UAT-14 whole-annotation rejection is implemented,
+but acoustic interference remains OPEN. Hinglish response vocabulary guidance
+does not repair UAT-06/07 recognition. No broad quality finding is closed from
+three synthetic model trials. Phase 11 remains NO-GO.
+
 ## Phase 10.9 owner evidence
 
 See [the reliability report](PHASE_10_9_RELIABILITY_REPORT.md) for owner-confirmed

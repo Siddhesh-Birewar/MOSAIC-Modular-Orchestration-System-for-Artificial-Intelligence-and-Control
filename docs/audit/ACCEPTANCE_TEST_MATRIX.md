@@ -1,5 +1,14 @@
 # Acceptance test matrix
 
+Phase 10.9 adds deterministic enabled/disabled Music schemas, explicit commands,
+fresh approval/rejection, malformed calls, compound outcomes, retained receipts,
+annotation rejection, input-paste boundaries, timing clocks, inert source and
+condition-observation restart coverage. Both cached-model integrations passed.
+See [the report](PHASE_10_9_RELIABILITY_REPORT.md) for final counts and evidence
+limits. Direct local-model probes did not invoke ToolExecutor. Old strict live
+counts remain historical; new backend behavior awaits the owner-supervised
+disposable restart and physical checklist. No unattended physical action ran.
+
 UAT-10 follow-up adds supervised microphone subprocess regressions, including
 capture/shutdown hangs, startup interruption, SIGTERM refusal, reaping and
 fresh capture. Full deterministic suite: 484 passed, 2 opt-in skips.

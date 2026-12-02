@@ -207,3 +207,7 @@ source label exists, not that the model's claim is entailed by that source.
 **Native stall:** a call waiting inside compiled library code, where Python exception handling may not run. **Process supervision:** a parent owns a child, monitors its protocol/deadline and reaps it after exit. **Reaping:** waiting for the child exit status so it does not remain a zombie. **Escalation:** cooperative cancellation, then SIGTERM and finally SIGKILL with bounded waits.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+**Visibility** means a model sees a tool schema; **authorization** means a validated request is permitted; **fresh approval** binds one dispatch. **Idempotence** does not justify retrying an uncertain external effect. **Raw model content** precedes policy-released sentences. **AEC** uses an echo reference; **denoising** enhances a signal; **VAD** estimates speech activity.

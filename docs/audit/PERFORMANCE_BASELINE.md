@@ -1,5 +1,17 @@
 # Acceptance performance baseline
 
+## Phase 10.9 controlled software stages
+
+See [the report](PHASE_10_9_RELIABILITY_REPORT.md#d-latency-and-clocks) and
+[raw samples](phase_10_9_benchmark.json). Three identical resident GPT-OSS
+trials measured raw-content median/range 0.856 / 0.769–2.384 s, first sentence
+2.489 / 1.924–3.636 s, total 3.434 / 3.073–4.093 s. Three fresh Kokoro workers
+measured initialization median/range 0.542 / 0.512–0.700 s, cold pipeline
+2.868 / 2.403–3.565 s, immediate warm 0.155 / 0.151–0.158 s. No hardware
+playback, STT or controlled cold LLM trial was measured. Memory safety floors
+and retention defaults were preserved. Owner Fast/Balanced logs are individual,
+noncomparable trials with different loading and confirmation conditions.
+
 ## Phase 10.8 warm measurements on restarted `64275f5`
 
 Three identical short arithmetic voice-stream requests (fresh conversation,

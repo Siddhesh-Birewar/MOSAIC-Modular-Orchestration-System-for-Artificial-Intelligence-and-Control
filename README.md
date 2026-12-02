@@ -1,5 +1,10 @@
 # MOSAIC
 
+The unreleased [Phase 10.9 reliability follow-up](docs/audit/PHASE_10_9_RELIABILITY_REPORT.md)
+adds explicit approved Music play/pause, truthful compound-action outcomes,
+single-line paste handling and clearer voice clocks. Physical owner gates remain
+open; PR #10 stays draft and Phase 11 is blocked.
+
 The unreleased [UAT-10 microphone recovery fix](docs/VOICE_CAPTURE_RECOVERY.md)
 isolates native capture in a supervised process. Owner microphone cancellation
 verification remains pending. Restart the CLI to use it; existing backends can

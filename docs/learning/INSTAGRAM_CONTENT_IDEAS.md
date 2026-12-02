@@ -150,3 +150,7 @@ Show a synthetic stream holding inference while SQL keyword search still returns
 Demonstrate a fake native worker that ignores cancellation, then compare a thread timeout with parent-owned process termination. Explain why no early success is reported before reaping. Label synthetic timings clearly and never show private recordings or raw machine diagnostics.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Demonstrate a hidden tool versus a denied approval, with no real side effects. Show why resume and toggle differ. Compare a Music annotation guard with actual acoustic separation. Draw a timing diagram including human transcript confirmation, model loading, first safe sentence and speaker onset without conflating clocks.

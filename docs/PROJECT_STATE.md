@@ -328,3 +328,19 @@ unverified. Owner-reported English/Hindi samples were clear, but are individual
 observations. Existing backends were not restarted and roadmap percentages
 remain unchanged. See [capture recovery](VOICE_CAPTURE_RECOVERY.md).
 Phase 11 remains NO-GO.
+
+## Phase 10.9 voice and tool reliability — unreleased
+
+Starting from `b62578b`, recorded owner listening recovery, repeated captures,
+speech Ctrl+C, individual English/Hindi success, auto switching and direct
+approved Music pause/resume. Endpoint-shutdown cancellation is still pending.
+Music's model-schema visibility mismatch is corrected with explicit approved
+play/pause/status; toggle remains direct-only. Terminal categorized failures,
+truthful compound outcomes, retained receipts, non-speech tags, single-line
+paste, response vocabulary and timing clocks have focused coverage.
+Full suite: 526 passed, 2 optional skips; both cached integrations passed
+separately. Controlled software benchmarks and limits are in
+[the report](audit/PHASE_10_9_RELIABILITY_REPORT.md). Physical voice Music,
+background interference (UAT-14), broader recognition and native playback
+recovery remain pending/open. Neither running backend was restarted.
+Implemented roadmap stays 88%, released v0.6.0 / 50%. Phase 11 remains NO-GO.

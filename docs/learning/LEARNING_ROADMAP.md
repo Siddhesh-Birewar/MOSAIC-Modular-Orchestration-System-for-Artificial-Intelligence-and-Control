@@ -105,3 +105,7 @@ Read [the Phase 10.8 report](../audit/PHASE_10_8_LIVE_VERIFICATION.md) after the
 Study [native microphone recovery](phases/UAT_10_CAPTURE_RECOVERY.md) after the voice and async lifecycle chapters. Rebuild a supervised synthetic child before experimenting with real audio hardware.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Read [Phase 10.9](phases/PHASE_10_9_RELIABILITY.md) after the tool/voice/capture guides. Trace schema exposure separately from approval and execution, then reconstruct the software versus physical timing timeline.

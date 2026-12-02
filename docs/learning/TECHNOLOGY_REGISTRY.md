@@ -140,3 +140,7 @@ Phase 10.8 reused installed httpx, SQLite online backup, psutil, pytest and the 
 Reused standard-library subprocess, selectors, signal, JSON/base64 and monotonic time. Installed sounddevice is 0.5.6; PortAudio reports 19.7.0-devel, revision unknown. Neither was upgraded. Existing dependencies and models are unchanged.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+No dependency or model added. Existing GPT-OSS, Whisper Small, Kokoro, sounddevice and standard-library parsing/timing remain. Installed sounddevice exposes no CoreAudio voice-processing flag; Music scripting dictionary declares separate play/pause/toggle. Optional AEC/denoising proposals were not installed.

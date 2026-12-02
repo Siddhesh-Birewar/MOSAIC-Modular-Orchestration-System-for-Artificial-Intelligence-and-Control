@@ -239,3 +239,7 @@ no safe decoder change was supported by the short comparison.
 The verified failure is persistent native microphone shutdown, not a confirmed Whisper or inference failure. Ctrl+C cannot always unwind a CFFI/CoreAudio mutex wait. Supervision now sends cancellation, then bounded SIGTERM/SIGKILL only to its child. A result sent before worker exit is rejected if exit stalls. Do not claim the underlying driver is repaired or that playback has the same protection.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Confirmed: enabled Music was still hidden from model schemas; bracketed `/voice` could reach chat; confirmation time and sequential first-answer callbacks were missing. The exact old quiet Music failure remains unknown. A benchmark constructor mistake was corrected before measurements. Whole Music tags now stop before chat, but mixed speech/music is not separated.

@@ -484,3 +484,9 @@ focused fixture checks, full 525-test regression (two optional skips), and both
 cached-model integrations passed. Physical microphone endpoint cancellation,
 new Music voice approvals and remaining acoustic/consent gates are not implied
 by these tests. No backend restart or production mutation occurred.
+
+Final Phase 10.9 automated regression: 526 passed, two optional skips; both
+cached integrations passed separately before the final tools-off-only guard.
+No physical device/tool action was automated. Owner endpoint cancellation, new
+Music voice path and acoustic gates remain pending. Source links and the
+20-topic guide are checked during publication.

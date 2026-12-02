@@ -196,3 +196,7 @@ a decoding change. See [Phase 10.7](phases/PHASE_10_7_REMEDIATION.md).
 Choose one fresh microphone process per utterance. A blocked native thread can outlive a Python timeout; the parent can terminate/reap a process it owns. A persistent stream retains microphone resources beyond the utterance and could preserve damaged native state. Success requires clean child exit. Playback isolation remains separate because this sample concerns microphone stopping.
 
 See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Use explicit idempotent Music play/pause requests with fresh approval instead of inferring a toggle from uncertain state. Stop on a failed action and retain prior receipts. Keep narrow input normalization and no batch dispatch. Retain native playback architecture until an output stall is reproduced. Speech detection, enhancement and AEC require separate evidence.

@@ -1,5 +1,12 @@
 # Phase 11 readiness gate
 
+Phase 10.9 remains **NO-GO**. Model tool visibility, truthful outcomes, input
+parsing and software timing have focused fixes; see
+[the reliability report](PHASE_10_9_RELIABILITY_REPORT.md). Endpoint microphone
+shutdown, new voice Music consent/outcomes, background interference and broader
+language/acoustic acceptance remain open. No release/merge is authorized by
+automated regression or narrow synthetic model probes.
+
 Phase 10.7 remediation is in progress. The full deterministic suite at the
 Package E head passed 465 tests with two opt-in skips, and cached-model
 integrations passed. The old disposable backend has not yet been restarted

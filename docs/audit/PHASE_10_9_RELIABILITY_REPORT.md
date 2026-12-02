@@ -247,8 +247,8 @@ application launch or production database is involved.
 Both installed cached-model integrations passed: synthetic raster-only PDF OCR
 with real page-1 retrieval, and retained offline English/Hindi Kokoro synthesis.
 This is model/software evidence, not physical listening or consent. The final
-full automated suite passed **525 tests with 2 optional skips**; the separate
-opt-in integration run passed **2**, with 525 deselected. Compilation, pip
+full automated suite passed **526 tests with 2 optional skips**; the separate
+opt-in integration run passed **2**, with 525 deselected before the final tools-off guard (which does not change either integration). Compilation, pip
 consistency and diff checks passed. The existing Starlette/httpx warning remains.
 
 The previous strict live baseline remains 55 PASS/0 FAIL/5 REVIEW/1 SKIP and
@@ -279,5 +279,23 @@ were executed by the agent. Phase 11 remains NO-GO.
   reproduction in this task. Playback native hangs remain a documented risk.
 
 Package commits: A `a6c218b`; B `fbce496`, `8b08f4b`, `cf3ea9f`; C `4b13ecc`;
-D `72195fd`; E `b9e12df`; F/G `64018d5`. H and final documentation follow in Git.
+D `72195fd`; E `b9e12df`; F/G `64018d5`; H `5914e1d`. The final tools-off nonexecution guard is `2c4d8ef`; publication documentation follows in Git.
 No merge, release tag or Phase 11 work.
+
+## Final review and remaining gates
+
+The installed `/System/Applications/Music.app/Contents/Resources/com.apple.Music.sdef`
+declares separate pause, play and playpause commands (lines 112, 115 and 120).
+This was inspected as text without launching Music. The old direct toggle
+remains compatible. The final tools-off guard returns a deterministic notice
+for known action targets before model generation. Safe Music receipts also
+survive a later model stream error in the CLI.
+
+No physical application/Music operation, microphone or speaker was opened by
+the agent. No installed dependency, model, actual .env, production database,
+CoreAudio service or running backend was changed. Current backend listeners
+are still the owner-controlled processes; they have not imported the new
+backend schemas/metrics. The owner checklist requires supervised disposable
+restart and a new CLI for physical verification. Source exclusions and
+condition recovery are software-verified; broad acoustic/consent acceptance
+is not inferred. Phase 11 remains NO-GO; PR #10 remains draft.

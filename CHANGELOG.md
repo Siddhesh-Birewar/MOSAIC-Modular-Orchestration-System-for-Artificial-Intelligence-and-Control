@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Phase 10.9 reliability
+
+- Advertise explicit Music play/pause/status only when enabled, retaining fresh
+  approval and direct-only toggle/track controls. Preserve receipts and report
+  safe terminal failures without automatic action retries.
+- Explain unsupported Calculator controls and avoid unexecuted action promises.
+- Reject whole non-speech annotations and unsafe multiline/control paste;
+  preserve raw transcript names/numbers and refine Hinglish answer vocabulary.
+- Separate confirmation, model-content, released-answer and software-stage
+  timing. Record controlled cold/warm synthesis trials without physical claims.
+- Add inert-source and condition-restart regressions. Acoustic interference,
+  native playback resilience and remaining physical acceptance stay open.
+
 ## Unreleased — UAT-10 native microphone recovery
 
 - Isolate one microphone utterance per supervised subprocess with private,

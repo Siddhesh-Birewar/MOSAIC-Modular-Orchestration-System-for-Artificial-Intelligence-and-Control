@@ -1,0 +1,167 @@
+# Phase 10.9: voice and tool reliability
+
+This is unreleased work after `b62578b`. The owner observations are evidence
+from individual physical samples. Software tests and synthetic local-model
+trials have narrower scope. Phase 11 remains NO-GO. Read the
+[engineering report](../../audit/PHASE_10_9_RELIABILITY_REPORT.md) alongside this guide.
+
+## 1. Problem
+
+Direct Music controls worked, but a voice resume request failed without an
+approval. A compound Calculator request promised action without invoking a
+tool. Background music, paste handling, language representation and several
+timing clocks also needed investigation.
+
+## 2. Why it matters
+
+An assistant must accurately separate an intention, a permission request,
+a submitted operation and a physically confirmed result. A fluent promise
+does not prove any application opened or played audio.
+
+## 3. Prerequisites
+
+Study tool schemas, validation, authentication versus authorization, SSE,
+single-use approvals, idempotence, VAD, STT/TTS, buffering and monotonic clocks.
+The earlier voice, plugins and native-capture guides provide the foundations.
+
+## 4. Technologies
+
+Existing Python/FastAPI/Pydantic, Ollama GPT-OSS, Whisper Small, Kokoro,
+sounddevice/PortAudio, SQLite, pytest and fixed local AppleScript commands.
+No package, model, cloud API or frontend was added.
+
+## 5. Selection rationale
+
+Reuse the installed local stack so measurements apply to the owner's machine
+and private data stays local. Use deterministic mocks for physical actions
+and real cached models only for synthetic selection, generation and OCR.
+
+## 6. Alternatives and trade-offs
+
+An uncertain toggle can invert playback unexpectedly. Explicit play and pause
+request a target operation and still require approval. Guessing alternate tool
+names or replaying a failed action risks unintended effects, so failures are
+terminal. Headphones reduce speaker leakage; VAD alone does not separate music.
+AEC/native playback isolation require additional measured work before adoption.
+
+## 7. Architecture and data flow
+
+[MosaicCLI](../../../scripts/chat.py) sends a voice turn to
+[stream_chat](../../../backend/app/api/intelligence.py). Enabled plugin tools
+become structured schemas. The model proposes a call, but
+[ToolExecutor.invoke](../../../backend/app/tools/executor.py) validates it and
+requires a fresh approval before dispatch. Safe receipts/failures flow back as
+SSE. Speech eligibility still waits for completed orchestration on tool turns.
+
+## 8. Algorithms and concepts
+
+An idempotent request targets the same operation when repeated; it does not
+justify automatic retries after uncertain external effects. Exact approval
+bindings prevent changing arguments or plugin generation after consent. Energy
+VAD uses RMS and thresholds, which cannot establish whether a sound is speech.
+Benchmark medians/ranges summarize a small sample without claiming percentiles.
+
+## 9. Implementation chronology
+
+A recorded owner samples. B reproduced hidden Music schemas and added explicit
+approved operations, terminal failures, partial receipts and nonexecution notices.
+C blocked whole non-speech transcript annotations. D separated timing clocks
+and measured synthetic software stages. E reproduced bracketed paste dispatch.
+F refined response vocabulary without rewriting transcripts. G reviewed native
+playback risk. H added inert-indexing and condition-restart tests.
+
+## 10. Important files and symbols
+
+Read [MusicTool](../../../backend/app/plugins/tools.py),
+[NATIVE](../../../backend/app/plugins/manager.py),
+[action_requested and notices](../../../backend/app/tools/outcomes.py),
+[stream_chat](../../../backend/app/api/intelligence.py),
+[normalize_cli_line](../../../scripts/chat.py),
+[language_issue and voice_instruction](../../../backend/app/voice/language.py),
+[InferenceMetrics](../../../backend/app/models/metrics.py) and
+[VoiceSession.once/_reply](../../../scripts/voice.py).
+
+## 11. Component communication
+
+The CLI/backend uses authenticated loopback HTTP and SSE. The model sees only
+advertised tool schemas. Music dispatch uses a fixed `/usr/bin/osascript`
+argument list under ToolExecutor, never arbitrary model code. Capture remains
+a private supervised child process. A callback reporting success describes
+only the confirmed submission/protocol outcome, not visual or audible proof.
+
+## 12. Commands and purpose
+
+From repository root, run `backend/.venv/bin/python -m pytest -c
+backend/pyproject.toml -q`. Opt-in cached integrations use
+`MOSAIC_TEST_NEURAL=1 MOSAIC_TEST_RAG=1` before that command and `-m integration`.
+`backend/.venv/bin/python scripts/benchmark_reliability.py --tts --repeats 3`
+measures synthetic local stages with no hardware/tool dispatch or model unload.
+Owner-only commands are in the [checklist](../../audit/OWNER_FINAL_CHECKLIST.md).
+
+## 13. Errors, causes and solutions
+
+**Confirmed:** Music was hidden from model exposure even when enabled.
+Bracketed-paste-wrapped `/voice` reached chat. Sequential first-answer timing
+and human confirmation timing were missing. **Unconfirmed:** the exact old
+Music call's failure category. A first benchmark script failed on a missing
+policy constructor argument and was fixed before recording measurements.
+Negative fixture selections in earlier phases remain documented separately.
+
+## 14. Performance experiments
+
+Three identical low-reasoning resident GPT-OSS prompts had raw content median
+0.856 s, first released sentence 2.489 s and total 3.434 s. Three fresh Kokoro
+workers had initialization median 0.542 s, cold pipeline 2.868 s and immediate
+warm synthesis 0.155 s. These exclude human confirmation and physical playback.
+The owner's Fast/Balanced trials had different loading conditions and are not
+a controlled mode comparison. See [raw data](../../audit/phase_10_9_benchmark.json).
+
+## 15. Security and privacy
+
+Music is disabled by default. New play/pause/status requests need fresh approval;
+toggle/track controls stay direct-only. Unknown names and extra arguments fail
+without a side effect. Failure categories are allowlisted; raw private request
+contents are not diagnostic logs. No production DB or normal backend was changed.
+No physical action was automated. Indexed source is parsed, never executed.
+
+## 16. Testing methodology
+
+Mocked model calls exercise enabled/disabled Music, exact commands, rejection,
+wrong schemas, unsupported promises and partial success. CLI tests cover paste
+without dispatching batches. Language tests preserve transcript names/numbers.
+Disposable SQLite tests cover condition restart edges and source isolation.
+Cached-model integration verifies real scanned-page OCR and offline TTS. These
+do not replace owner endpoint cancellation, Music approval or acoustic listening.
+Final full suite: 526 passed, two optional skips. Both cached integrations
+passed separately before the final tools-off-only guard.
+
+## 17. Git and milestones
+
+Package commits are listed in the [engineering report](../../audit/PHASE_10_9_RELIABILITY_REPORT.md).
+All work remains on the audit branch and draft PR #10. No merge, tag, Phase 11
+implementation or change to released v0.6.0 / 50% is claimed.
+
+## 18. Remaining limitations
+
+The model may choose no tool or a wrong tool; failure is reported safely rather
+than silently substituted. Imperative nonexecution detection uses a narrow
+English target vocabulary, not universal intent recognition. Hinglish STT still
+misspells technical words. Whole annotation rejection does not suppress music.
+Native playback/enumeration can still stall in the parent. Cold LLM/device and
+physical onset measurements remain pending.
+
+## 19. Rebuilding exercises
+
+Create a scratch registry with play/pause and a separate toggle. Reject unknown
+names and extra arguments, then bind one approval to exact arguments. Simulate
+dispatch success followed by model failure and retain the receipt. Build a
+single-line paste parser which never splits multiline text into commands.
+Persist a condition's true observation and restart without firing it twice.
+
+## 20. Educational content
+
+Explain why tool visibility, permission and execution are different gates.
+Compare speech detection, noise suppression and echo cancellation. Draw the
+timeline from last speech through confirmation, model content, safe sentence,
+WAV generation and device start. Use synthetic content and state which clocks
+were measured instead of promising a universal response latency.
