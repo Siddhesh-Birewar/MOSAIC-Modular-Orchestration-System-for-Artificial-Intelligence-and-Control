@@ -6,6 +6,11 @@ A local-first personal AI assistant.
 
 Phase 10 local automation is implemented on a stacked draft. The voice follow-up and Phases 7–10 await combined manual acceptance. The latest release is v0.6.0 (50%), and Phase 5 remains deferred.
 
+Phase 10.7 remediation is in progress on the audit branch. Deterministic
+regressions pass, while supervised disposable-backend validation, physical
+audio checks and owner acceptance remain open. See the
+[finding report](docs/audit/PHASE_10_7_REMEDIATION_REPORT.md). Phase 11 is blocked.
+
 ## Learn the codebase
 
 The [learning documentation](docs/learning/README.md) provides a study roadmap,

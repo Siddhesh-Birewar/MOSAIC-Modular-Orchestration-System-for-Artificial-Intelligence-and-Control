@@ -1,5 +1,12 @@
 # Phase 11 readiness gate
 
+Phase 10.7 remediation is in progress. The full deterministic suite at the
+Package E head passed 465 tests with two opt-in skips, and cached-model
+integrations passed. The old disposable backend has not yet been restarted
+into this code. Whisper mixed-language accuracy, physical Hindi audio,
+supervised recovery and owner acceptance remain open. **NO-GO for Phase 11.**
+See [the remediation report](PHASE_10_7_REMEDIATION_REPORT.md).
+
 **NO-GO for Phase 11.** Phase 10.5 fixed AUD-10 for cooperating backends and added
 a separate, default-off stateless guest capability. Exact-revision approval
 decisions are rejected once a run is being cancelled or its grant is revoked.

@@ -6,6 +6,7 @@ live owner acceptance. The running port 8001 backend may still contain older cod
 Package A commit: `43f611c`. Package B commit: `706580c`.
 Package C investigation commit: `d5ac302`.
 Package D commit: `bdca32e`.
+Package E commit: `85e0371`.
 
 ## Finding checklist
 
@@ -28,8 +29,8 @@ Package D commit: `bdca32e`.
 | OBS-02 project contention | A | keyword retrieval during held model lock | IMPLEMENTED |
 
 `IMPLEMENTED` means source changed and a deterministic regression passed. It is
-not a release or owner acceptance decision. Commit hashes are filled in after
-each package commit.
+not a release or owner acceptance decision. Package commit hashes above are
+implementation checkpoints, not completion tags.
 
 ## Package A implementation and evidence
 
@@ -176,3 +177,14 @@ historical 9.272558 s guest arithmetic and owner-reported voice onset above
 LLM loading or physical onset benchmark was run against this code. The two
 Package B synthesis samples showed short generated-audio times but did not
 measure model first-token delay or speaker onset. No latency gain is claimed.
+
+## Combined automated gate after Package E
+
+At the Package E head, the full deterministic suite passed **465 tests** with
+**2 opt-in skips**. Both cached-model integrations passed separately. Backend
+and neural-worker compilation, `git diff --check` and backend `pip check`
+passed. These checks do not verify the old port 8001 process is running the
+new code. The strict acceptance runner was not repeated against that old
+process; its latest verified baseline remains 55 PASS, 0 FAIL, 5 REVIEW,
+1 SKIP, 0 BLOCKED. Supervised restart and new-code live acceptance are still
+required. Phase 11 remains NO-GO.

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Phase 10.7 remediation in progress
+
+- Bound owner inference queue waits and streaming response delivery; close
+  interrupted producers and terminate rejected tool turns.
+- Let keyword-only knowledge and project search run independently of model
+  inference while preserving scoped retrieval.
+- Validate neural PCM samples and chunk rates, count clipping, and normalize
+  orphaned Markdown speech markers.
+- Recognize combined public identity questions, normalize verified citation
+  brackets and clarify requested response length.
+- Add focused regressions and cached-model measurements. Hinglish recognition,
+  audible Hindi quality, live recovery and owner acceptance remain open.
+
 ## Unreleased — Phase 10.5 audit closure
 
 - Acquire exclusive backend ownership before opening persistent SQLite storage.

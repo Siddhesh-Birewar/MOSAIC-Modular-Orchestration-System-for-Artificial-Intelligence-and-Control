@@ -1,5 +1,12 @@
 # Acceptance test matrix
 
+Phase 10.7 deterministic remediation is tracked in the
+[finding report](PHASE_10_7_REMEDIATION_REPORT.md). The new-code full suite
+passed 465 tests with two opt-in skips, and both cached-model integrations
+passed. The strict live counts below still describe the earlier backend
+revision. Do not transfer those counts to a remediated process until the
+owner supervises the disposable restart and re-runs the fixture.
+
 The [live runner](../../scripts/acceptance/run_all.py) checks loopback access,
 owner and guest boundaries, fixture state, synthetic project records and Git
 read operations. It emits [machine-readable results](live_acceptance.json) and

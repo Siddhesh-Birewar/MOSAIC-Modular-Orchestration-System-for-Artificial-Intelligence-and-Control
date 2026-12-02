@@ -177,3 +177,12 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 A private POSIX companion inode coordinates the entire persistent backend. Guest chat uses a distinct bearer and stateless public prompt. A local-only Ollama daemon is a deployment prerequisite.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 unreleased remediation
+
+**Current decision:** bound stream delivery and close its async producer on
+interrupted send, while each task releases only its own inference lock.
+SQLite-only keyword retrieval does not need the model lock. Keep Stable
+playback as default because short generated WAV checks do not establish
+physical continuity. The negative Whisper prompt/beam trial did not justify
+a decoding change. See [Phase 10.7](phases/PHASE_10_7_REMEDIATION.md).

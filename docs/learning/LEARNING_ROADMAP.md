@@ -3,6 +3,10 @@
 Study in dependency order. The checkpoints below are study goals, not new product phases.
 Use disposable synthetic examples; never export your real database into a tutorial.
 
+For the active audit branch, read [Phase 10.7 remediation](phases/PHASE_10_7_REMEDIATION.md)
+after streaming, trust-boundary and voice basics. Rebuild the stalled-sender
+test in a scratch app before studying live acceptance. This work is unreleased.
+
 1. **Python and HTTP foundations.** Learn modules, type hints, dataclasses, exceptions,
    async/await, JSON, request/response and status codes. Read
    [Phase 1](phases/PHASE_01_FOUNDATION.md), then trace `/health` through

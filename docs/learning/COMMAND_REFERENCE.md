@@ -226,3 +226,13 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 Run the named audit pytest suite or follow the exact two-terminal guest and startup commands in combined acceptance. Use fdesetup status to check only FileVault state.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 verification commands
+
+From repository root, run `backend/.venv/bin/python -m pytest -c
+backend/pyproject.toml -q` for deterministic regressions; add
+`MOSAIC_TEST_NEURAL=1 MOSAIC_TEST_RAG=1` before that command and `-m
+integration` at the end for existing cached-model tests. Run `backend/.venv/bin/python
+-m compileall -q backend/app backend/tests scripts`, `backend/.venv/bin/python
+-m pip check` and `git diff --check`. These commands do not validate a
+previously started backend process. See [the guide](phases/PHASE_10_7_REMEDIATION.md).

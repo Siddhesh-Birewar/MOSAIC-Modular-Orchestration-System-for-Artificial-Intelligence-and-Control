@@ -217,3 +217,15 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 The focused review identified that the first database-ownership draft called a POSIX-only API before its diagnostic. Persistent startup now reports its platform requirement explicitly.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 current findings
+
+**Verified:** an interrupted ASGI send needed explicit async-generator
+closure to release its model stream and lock. A denied action needed to break
+both nested loops. Keyword retrieval unnecessarily waited for model inference.
+An incomplete Markdown pair could leave asterisks for speech. Combined public
+identity and non-ASCII citation brackets missed exact patterns.
+
+**Unconfirmed:** the original CLI's long connection and audible Hindi static
+root causes. Small-model synthetic Hinglish recognition lost English terms;
+no safe decoder change was supported by the short comparison.

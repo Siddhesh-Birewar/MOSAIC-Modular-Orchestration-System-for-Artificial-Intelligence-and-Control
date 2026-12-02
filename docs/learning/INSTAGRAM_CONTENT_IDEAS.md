@@ -133,3 +133,10 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 Illustrate why recovery runs after acquiring a lease, and compare a guest learning request to an owner request that reaches private tools.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 evidence-first ideas
+
+Show a fake stalled SSE client and how producer closure frees a lock. Explain
+why zero clipped WAV samples cannot prove a speaker sounded clear. Compare
+one synthetic Hindi/English Whisper transcript with two language hints,
+clearly labeling it a single sample and preserving the recognition error.

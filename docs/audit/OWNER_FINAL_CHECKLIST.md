@@ -1,5 +1,16 @@
 # Owner actions after automated Phase 10.6 checks
 
+Phase 10.7 implementation has changed request streaming, speech normalization,
+identity, citations and response-length guidance. The existing port 8001
+process may still run older imported code. Follow the supervised disposable
+restart below before using it to accept this revision. Check the
+[remediation finding checklist](PHASE_10_7_REMEDIATION_REPORT.md) against
+the observed behavior. Keep Phase 11 blocked until those checks pass.
+
+For the manual B-tree answer comparison, normalize Unicode hyphen variants
+before matching the word `B-tree` (H-01). The strict runner has no equivalent
+answer-text matcher. Do not treat a spelling-only mismatch as a model defect.
+
 Use the documented disposable fixture and backend on port 8001. Keep the
 normal backend on port 8000 untouched.
 

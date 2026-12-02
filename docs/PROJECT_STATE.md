@@ -298,3 +298,13 @@ The old disposable backend has not been restarted into this code. The original
 stale CLI cause remains unconfirmed. Packages B-E, live rechecks, owner audio
 acceptance and Phase 11 gates remain open. See
 [Phase 10.7 report](audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+Packages A-E now have separate commits and the full deterministic suite passes
+465 tests with two opt-in skips. Both cached-model integrations pass. Code
+changes implement safe stream closure, keyword-lock independence, terminal
+approval denial, Markdown speech normalization, PCM validation, combined
+identity answers, citation normalization and requested-length guidance.
+Whisper Small still misrecognizes the short synthetic Hinglish sample, and
+physical Hindi static, latency, cancellation status and live new-code checks
+remain open. The latest released milestone remains v0.6.0 / 50%, and the
+implemented roadmap remains 88%; Phase 11 is NO-GO.

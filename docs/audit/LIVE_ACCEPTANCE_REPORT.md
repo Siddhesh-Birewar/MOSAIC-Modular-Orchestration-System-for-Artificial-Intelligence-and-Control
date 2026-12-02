@@ -1,5 +1,10 @@
 # Live acceptance report
 
+This report describes the pre-Phase-10.7 disposable backend. Do not use its
+counts as verification of the newer remediation commits. The
+[Phase 10.7 report](PHASE_10_7_REMEDIATION_REPORT.md) lists new-code
+deterministic results and pending supervised live checks.
+
 Date: 2026-12-01, Asia/Kolkata. Branch: `audit/pre-phase-11-system-security`.
 Base commit: `f6b7309d71c4f0d40093a649c09b3d7bd3d1a128`.
 

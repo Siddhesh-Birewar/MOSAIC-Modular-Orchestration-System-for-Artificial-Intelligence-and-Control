@@ -2,7 +2,8 @@
 
 Phase 10.7 implementation tracking is in
 [the remediation report](PHASE_10_7_REMEDIATION_REPORT.md). Code changes and
-deterministic tests for UAT-11 and UAT-13 are implemented; live acceptance and
+deterministic tests for UAT-01, UAT-09, UAT-11, UAT-12 and UAT-13 are implemented;
+live acceptance and
 the original stale CLI cause remain open. Do not treat the original UAT entries
 below as closed merely because regression tests pass.
 

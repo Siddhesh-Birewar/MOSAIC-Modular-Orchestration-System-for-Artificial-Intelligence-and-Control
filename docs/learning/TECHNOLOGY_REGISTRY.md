@@ -122,3 +122,11 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 Phase 10.5 reuses Python flock, SQLite online backup and FastAPI. The audit used pip 26.3 and pytest 9.2.0 in an isolated overlay.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 reused components
+
+No new dependency or model was added. Python `asyncio.timeout` bounds stream
+delivery and lock waiting. Existing pytest fixtures isolate concurrency.
+Installed macOS `afconvert` resampled disposable Kokoro output to 16 kHz for
+the short Whisper Small comparison. The experiment did not write owner audio
+or change application decoding defaults.

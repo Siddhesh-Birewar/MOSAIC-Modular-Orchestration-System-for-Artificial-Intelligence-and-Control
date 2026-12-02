@@ -95,3 +95,7 @@ local notification delivery, recovery and benchmarks. Owner acceptance remains p
 independent tests, dependency checks, performance and the readiness decision.
 
 [Phase 10.5 audit closure](phases/PHASE_10_5_AUDIT_CLOSURE.md) follows the system audit.
+
+[Phase 10.7 remediation](phases/PHASE_10_7_REMEDIATION.md) records the current
+unreleased acceptance fixes and all 20 learning topics. Physical audio and
+owner recovery checks remain pending; Phase 11 is blocked.

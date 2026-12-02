@@ -188,3 +188,12 @@ See [the audit study guide](phases/SYSTEM_AUDIT.md).
 
 An advisory lock coordinates programs that agree to use it. A capability grants a narrow scope. A launch receipt confirms a request was submitted and requires separate visual confirmation of the app.
 See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 terms
+
+**Async producer closure** calls `aclose` on a streaming generator so its
+`finally` blocks run when sending stops. **Queue wait deadline** bounds how
+long a request waits to acquire a shared lock; it does not shorten an active
+model request. **Clipped sample count** reports how many model audio values
+exceeded the PCM range before conversion. **Citation validation** checks a
+source label exists, not that the model's claim is entailed by that source.
