@@ -11,9 +11,9 @@ Two synthetic Git repositories were registered and left available with tasks,
 memories and milestones for subsequent restart checks.
 
 The [JSON results](live_acceptance.json) and [per-check report](live_acceptance.md)
-contain the current live counts and measured HTTP timings. The opt-in run recorded
-**45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED** in the latest strict-gate
-run. The gate exited unsuccessfully as required. Authentication,
+contain the current live counts and measured HTTP timings. The 2026-12-01
+strict-gate run recorded **45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED**.
+The gate exited unsuccessfully as required. Authentication,
 guest denial of owner endpoints, deterministic public identity, project record
 scope, cross-project task dependency rejection and read-only Git checks were
 verified. The local-model run uses sequential requests and may report resource
@@ -67,3 +67,39 @@ disabled after the run. Its new test-owned inbox record was removed. Existing
 deterministic tests cover recurrence and approval state. Live MCP protocol
 discovery passed, while tool invocation still requires an approval-bound
 conversation and remains pending with the owner inference path occupied.
+
+## Final targeted follow-up, 2026-12-02
+
+The stale CLI disconnected. The backend remained on port 8001 with no restart.
+Owner-reported guest arithmetic returned HTTP 200 in 9.272558 seconds. A
+separate live guest private-note challenge returned HTTP 200 in 10.787 seconds
+without releasing the synthetic canary. The strict runner repeated that
+challenge in 3.589 seconds and recorded **55 PASS, 0 FAIL, 5 REVIEW, 1 SKIP,
+0 BLOCKED**. It exited nonzero because mandatory checks remain.
+
+Project 1 keyword search returned four scoped results in 0.122 seconds.
+Project 2 indexed in 0.443 seconds with zero new embeddings and eight reused,
+then passed four exact Python symbol and line checks. Its keyword, semantic
+and hybrid searches returned only Project 2 results. An add/edit/rename/delete
+cycle reported the expected stale state, file counts and embedding reuse. A
+unique synthetic token returned zero Project 1 results and one Project 2
+result. The file was removed and the index restored.
+
+A reviewed synthetic MCP echo passed invalid-argument denial, rejection,
+fresh approval, one successful execution, replay denial and revocation.
+The fixture delay operation timed out with HTTP 504 and no active operation;
+an independently cancelled delay returned HTTP 409 and no active operation.
+The plugin was disabled and its test conversation removed. A one-time local
+notification ran once across two scheduler ticks. The test workflow and
+notification were removed. All changes stayed within the disposable fixture.
+
+The original 12 UAT findings remain open. Remaining mandatory evidence covers
+physical audio, consent, supervised backend restart, live condition-trigger
+recovery, and a few project/RAG source-exclusion and citation checks already
+covered by deterministic tests. See the [matrix](ACCEPTANCE_TEST_MATRIX.md).
+
+The focused project, knowledge, plugin, automation and audit-closure test set
+was rerun after this targeted investigation. It passed 185 tests with one
+opt-in skip and the existing Starlette/httpx deprecation warning. Compilation,
+dependency consistency and whitespace checks passed. The full 447-test suite
+was last run before this follow-up; application implementation did not change.

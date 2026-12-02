@@ -27,3 +27,14 @@ with intact Git HEAD, and a live local notification workflow with inbox
 verification and cleanup. Model-backed Project 2 indexing, retrieval and the
 guest canary challenge remain blocked by the active CLI connection. The
 strict-gate report names these as BLOCKED and exits nonzero.
+
+The 2026-12-02 targeted follow-up cleared model contention and recorded
+**55 PASS, 0 FAIL, 5 REVIEW, 1 SKIP, 0 BLOCKED**. Live Project 1 keyword,
+Project 2 index and three retrieval modes, line-checked symbols, incremental
+refresh, unique-token isolation, guest private-note challenge, MCP echo
+approval/rejection/revocation/timeout/cancellation and one-time automation
+deduplication passed. The strict gate still exits nonzero for its five listed
+REVIEW items and supervised restart SKIP. Previous deterministic knowledge
+tests cover OCR, citation validation, unknown IDs and prompt-injection tool
+denial. Their physical or real-model aspects remain pending as stated in the
+[live report](LIVE_ACCEPTANCE_REPORT.md).

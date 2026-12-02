@@ -28,3 +28,33 @@ mandatory tests run.
 Every implementation change belongs in a later remediation task with focused
 tests. The [Phase 11 gate](PHASE_11_READINESS.md) stays closed until owner
 acceptance and critical findings are resolved.
+
+## Consolidated implementation packages from final targeted acceptance
+
+1. **Streaming ownership and cancellation.** Inspect
+   `app.api.intelligence.stream_chat` and its nested `events`,
+   `app.models.ollama_client.OllamaClient.stream_chat`, and
+   `scripts.chat.MosaicCLI.send_message`. Define an end-to-end wall-clock
+   deadline covering generation, delivery and approval waits. Ensure client
+   disconnect or cancellation closes the Ollama stream and releases
+   `inference_lock`. Preserve launch receipts and single-use approvals.
+   Test a stalled SSE reader, normal CLI exit, SIGTERM, mid-generation
+   cancellation, approval wait and a subsequent guest turn. OBS-01's exact
+   stale-stream cause remains unconfirmed. Do not change the lock until a
+   controlled reproduction identifies the held task.
+2. **Keyword retrieval independence, UAT-13.** In
+   `app.projects.service.Projects.search`, take `knowledge.model_lock` only for
+   semantic and hybrid modes. Verify `KnowledgeService._search` keyword path
+   remains SQL-only and preserves project authorization, ready revision and
+   stale reporting. Test keyword latency while a separate inference holds the
+   model lock, plus concurrent index publication and removed-root denial.
+3. **Original UAT-01–12.** Keep the [source targets and reproduction checks](UAT_DEFECT_REGISTER.md)
+   open. Address security and approval findings first,
+   then physical voice defects, multilingual transcription, citations and
+   response quality. Each change needs a focused regression and renewed owner
+   acceptance where sound or OS consent is involved.
+4. **Recovery gate.** Run the existing disposable restart and restore procedure
+   under owner supervision. Verify retained project IDs, notes, collections,
+   automation records and a single active backend lease. Keep any synthetic
+   workflow disabled before restart. Record physical audio and actual macOS
+   consent separately from software tests.

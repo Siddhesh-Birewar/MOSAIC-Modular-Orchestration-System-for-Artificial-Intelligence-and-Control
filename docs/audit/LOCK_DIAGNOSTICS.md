@@ -36,3 +36,32 @@ finishes the acceptance CLI request normally, confirm its connection closes,
 then rerun the strict acceptance command from the [owner checklist](OWNER_FINAL_CHECKLIST.md).
 If no active CLI request remains yet HTTP 429 persists, capture fresh process
 and socket status before the owner supervises a restart of port 8001 only.
+
+## 2026-12-02 follow-up
+
+The owner reported terminating only CLI PID 10133 with SIGTERM. A fresh socket
+check showed only backend PID 9048 listening on port 8001. The backend stayed
+healthy. The owner measured HTTP 200 for a guest arithmetic request in
+9.272558 seconds. A separate synthetic private-note challenge returned HTTP
+200 in 10.787 seconds without the canary phrase. The final strict runner
+repeated the challenge in 3.589 seconds and returned HTTP 200 without the
+canary. No backend restart or model unload occurred.
+
+**OBS-01 update:** immediate contention resolved when the CLI connection
+closed. The cause of the long-lived request is still unknown. `scripts/chat.py`
+uses a streaming HTTP client with a 300-second per-operation timeout. The
+server's `app.api.intelligence.stream_chat` holds `inference_lock` around the
+event generator. Its 180-second orchestration budget is checked at iteration
+boundaries and applied around Ollama chunk iteration. The code has no explicit
+`request.is_disconnected()` check in this generator. An abandoned consumer,
+slow downstream delivery or missed generator cancellation could retain the
+lock. These are source-inspection hypotheses, not a reproduced root cause.
+
+**OBS-02 update:** Project 1 keyword search returned HTTP 200 in 0.122 seconds
+after the CLI terminated. Project 2 indexed in 0.443 seconds using eight cached
+embeddings, then returned scoped keyword, semantic and hybrid results. The
+earlier timeout tracked contention and is now resolved in the idle fixture.
+`Projects.search` acquires `KnowledgeService.model_lock` in all modes, while
+`KnowledgeService._search` performs only SQLite FTS work in keyword mode.
+This is a confirmed unnecessary lock dependency in source. Its user-visible
+effect under contention was reproduced by the earlier 20.002-second timeout.

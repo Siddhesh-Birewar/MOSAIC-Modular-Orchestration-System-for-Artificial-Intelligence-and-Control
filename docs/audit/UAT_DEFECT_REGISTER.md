@@ -90,3 +90,33 @@ connected. OBS-02 remains blocked by the same lock. An isolated Project 1
 keyword request timed out after 20.002 seconds, and Project 2 still has no
 symbols. This does not prove a cancellation leak or an indexing defect.
 See [lock diagnostics](LOCK_DIAGNOSTICS.md) for content-free evidence.
+
+## 2026-12-02 classification
+
+**OBS-01:** Immediate guest contention is resolved. The owner reported
+terminating only the stale CLI, and our socket check found no established CLI
+connection. Owner-reported guest arithmetic returned HTTP 200 in 9.272558
+seconds. Our synthetic private-note challenge returned HTTP 200 without the
+canary in 10.787 seconds. The strict runner repeated it in 3.589 seconds.
+Why the CLI stream stayed open is unconfirmed. Keep the cancellation and
+request-lifecycle investigation open before release.
+
+**OBS-02:** The idle Project 1 keyword request returned HTTP 200 in 0.122
+seconds. Project 2 indexed and returned all three retrieval modes. The
+operational timeout is resolved after CLI disconnection. The unnecessary
+keyword lock dependency below remains a confirmed code issue.
+
+**UAT-13, Medium, Project Intelligence, release blocker pending remediation.**
+Reproduce by holding the shared inference lock with an active local stream,
+then request keyword-only search on an already indexed synthetic project.
+Expected: bounded SQLite FTS retrieval independent of model inference.
+Observed: the request timed out after 20.002 seconds during the active CLI
+session and returned in 0.122 seconds once that session closed. Source evidence
+shows `Projects.search` always acquires `knowledge.model_lock`, while
+`KnowledgeService._search` calls its model only when mode is semantic or hybrid.
+The cause is confirmed in source and consistent with the runtime measurements.
+Proposed fix: scope model-lock acquisition to modes that call the embedding
+model, preserving project/collection authorization and atomic index swaps.
+Regression test: hold the model lock while issuing a keyword project search
+against a ready synthetic index, and verify exact project scope, stale status
+and bounded completion. No application change was made during acceptance.
