@@ -87,6 +87,14 @@ def test_compound_calculator_without_call_cannot_promise_execution(client):
     assert 'soon' not in text
 
 
+def test_tools_off_action_request_is_truthful_without_model_or_execution(client):
+    client.app.state.ollama.stream_chat=lambda *a,**k:pytest.fail('Tools-off action must not ask the model to promise execution')
+    response=client.post('/chat/stream',headers=AUTH,json={'message':'Resume the music',
+        'voice_mode':True,'voice_tools':False,'voice_language':'en'})
+    assert 'No application or playback action was executed' in response.text
+    assert 'event: approval_required' not in response.text and 'event: done' in response.text
+
+
 def test_compound_calculator_receipt_preserves_unsupported_part(client):
     tool=client.app.state.tool_registry.get('applications_launch')
     tool.execute=AsyncMock(return_value=ObjectOutput(result={'application':'Calculator','status':'launch_requested'}))

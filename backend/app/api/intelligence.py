@@ -317,6 +317,10 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
     if local is not None:
         return ClosingStreamingResponse(_local_events(body,request,conversation,local),max_seconds=request.app.state.settings.max_orchestration_seconds,
                                         media_type='text/event-stream',headers={'Cache-Control':'no-cache'})
+    if body.voice_mode and not body.voice_tools and not (body.rag or body.project_context) and action_requested(body.message):
+        notice=unperformed_notice(body.message,resolve_language(body.message,body.voice_language))
+        return ClosingStreamingResponse(_local_events(body,request,conversation,notice),
+            max_seconds=request.app.state.settings.max_orchestration_seconds,media_type='text/event-stream',headers={'Cache-Control':'no-cache'})
     if not (body.project_context or body.rag):
         proposed = chat_proposal(body.message, request.app.state.settings.automation_timezone, request.app.state.policy)
         if proposed:
