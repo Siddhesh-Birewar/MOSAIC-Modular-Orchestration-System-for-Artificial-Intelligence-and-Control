@@ -156,6 +156,19 @@ def test_transcribe_endpoint_exposes_content_free_validation_metadata():
         assert response.headers['cache-control']=='no-store'
 
 
+def test_hinglish_policy_does_not_rewrite_transcript_names_or_numbers():
+    from app.voice.language import voice_instruction
+    instruction=voice_instruction('hinglish')
+    assert 'English technical terms in Latin script' in instruction
+    assert 'Preserve names, identifiers, numbers and quoted commands exactly' in instruction
+    original='आज CPU मॉडल X7 पर 10 + 10 समझाओ।'
+    with TestClient(create_app(Settings(api_token='r'*40))) as client:
+        client.app.state.stt=SimpleNamespace(transcribe=AsyncMock(return_value=Transcript(original,'hi')))
+        response=client.post('/voice/transcribe?language=hi',content=WAV,headers={**AUTH,'Content-Type':'audio/wav'})
+        assert response.json()['text']==original
+        assert response.json()['validation']['accepted']
+
+
 def events(response):
     return [(item.split('\n')[0][7:],json.loads(item.split('data: ')[1]))
             for item in response.text.strip().split('\n\n')]

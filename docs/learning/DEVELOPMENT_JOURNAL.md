@@ -466,3 +466,13 @@ Bracketed `/voice` reached chat before the fix, while ordinary trailing CR
 already worked. Single-line wrappers are now normalized; multiline and control
 sequences are rejected without splitting. Concatenated commands remain unknown.
 Seventeen CLI tests passed. Arbitrary multiline paste is not executed as a batch.
+
+## Phase 10.9 Packages F/G — language and playback limits
+
+Hinglish response policy preserves Latin English terms, names and numbers.
+Three synthetic local-model replies retained the requested terms; transcript
+text is not rewritten. Forty-one voice tests passed. Prior negative Whisper
+Small trials remain evidence of recognition limits. Playback still uses native
+parent-thread calls, so process-supervised output recovery is a proposed
+follow-up if a native output stall is reproduced. Owner playback Ctrl+C worked;
+no new playback architecture was justified in this task.

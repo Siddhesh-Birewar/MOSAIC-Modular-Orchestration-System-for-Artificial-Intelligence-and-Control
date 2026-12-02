@@ -57,8 +57,8 @@ is justified by these different load and confirmation conditions.
 - C: annotation guard implemented; UAT-14 acoustic interference remains open.
 - D: software timing measured; physical onset remains separate.
 - E: single-line paste normalization implemented and regression verified.
-- F: recognition versus response vocabulary review pending.
-- G: playback native lifecycle review pending.
+- F: response vocabulary guidance verified in small trials; recognition remains limited.
+- G: native risk reviewed; process isolation deferred without a playback-hang reproduction.
 - H: remaining safe acceptance coverage review pending.
 
 ## B. Tool investigation and changes
@@ -194,3 +194,39 @@ and are not guessed apart. No input is split into multiple actions. Seventeen
 CLI regressions passed. Unbracketed lines delivered as separate `input()` calls
 by a terminal cannot be distinguished from separately typed commands; paste
 one command per prompt and do not rely on output/prompt text concatenation.
+
+## F. Remaining language quality
+
+Recognition, script, intent, answer language and pronunciation are separate
+properties. The owner reports preserved Hinglish intent but misspelled English
+terms in Devanagari. Phase 10.7 already compared installed Whisper Small auto/hi
+hints, a generic prompt and beam size 8 on synthetic audio; none reliably
+restored the English terms. Those negative trials are retained rather than
+repeating them or replacing a model. No transcript word, name, number or
+command is silently transliterated or rewritten. Preview remains the owner gate.
+
+The response policy now explicitly requests Latin-script technical vocabulary
+in Hinglish and exact names, identifiers, numbers and quoted commands. Three
+local GPT-OSS low-reasoning synthetic responses contained Devanagari and both
+Latin `machine learning` and `embedding` terms, with no unsupported script.
+See [language trial](phase_10_9_language.json). This is a narrow policy trial,
+not a fluency or STT/TTS guarantee. Forty-one voice reliability tests passed,
+including raw transcript preservation and current-turn auto-switch behavior.
+
+## G. Playback native resilience review
+
+`AudioDevice.play_sequence` uses a single leased RawOutputStream for the ordered
+turn. Its start/write/stop/abort/close calls are synchronous native calls. Device
+enumeration similarly calls native query_devices on the parent. Python event
+checks cannot guarantee interruption while either is blocked in CFFI/CoreAudio.
+The microphone stall therefore identifies a plausible equivalent risk, not a
+reproduced playback deadlock. The owner reports speech Ctrl+C worked.
+
+No playback redesign was made without additional evidence. Future process
+isolation would need one child holding the existing output lease, bounded
+segment/WAV IPC with unique IDs, ordered acknowledgments, a sustained playback
+deadline, native cancellation escalation and reaping before microphone restart.
+Existing capture and ordered playback tests cover software cancellation and
+lease/ordering, but not an output native stall. If it occurs, collect a native
+sample and implement that focused architecture with synthetic hang tests.
+Stable remains default; Fast/Balanced remain explicitly selected options.
