@@ -15,8 +15,8 @@ live owner acceptance. The running port 8001 backend may still contain older cod
 | UAT-05 requested brevity | E | prompts and response tests | OPEN |
 | UAT-06 Hinglish transcript | C | Whisper.cpp and preview tests | OPEN |
 | UAT-07 Hindi transcript | C | Whisper.cpp and preview tests | OPEN |
-| UAT-08 audible Hindi distortion | B | Kokoro, PCM, playback and owner listening | OPEN |
-| UAT-09 Markdown spoken | B | `app.voice.text.normalize_speech`; text fixtures | OPEN |
+| UAT-08 audible Hindi distortion | B | Kokoro, PCM, playback and owner listening | OWNER_ACCEPTANCE_PENDING |
+| UAT-09 Markdown spoken | B | `app.voice.text.normalize_speech`; text fixtures | IMPLEMENTED |
 | UAT-10 cancellation status | A/B | `app.api.voice`, neural pipeline; cancellation tests | OPEN |
 | UAT-11 repeat approval | A | `app.api.intelligence.stream_chat`; rejection regression | IMPLEMENTED |
 | UAT-12 citation variants | D | `app.knowledge.rag.Evidence`; citation tests | OPEN |
@@ -76,3 +76,31 @@ backend, and must be repeated after a supervised restart into this code.
 - Complete Packages B through E and full regression before any readiness
   decision. Physical Hindi listening and owner cancellation/status checks
   remain mandatory. No merge or milestone tag is authorized by this record.
+
+## Package B implementation and evidence
+
+**UAT-09 source cause:** a streaming sentence could be released before its
+matching closing Markdown emphasis marker arrived. The complete-pair pattern
+then left `**` at a sentence edge. `normalize_speech` now removes only
+orphaned emphasis markers at word or sentence boundaries, while retaining
+operators and identifier underscores. The display answer is unchanged.
+Synthetic English, Hindi and mixed-script fixtures cover bold, italic,
+headings, lists, links, inline code, fenced code and streamed chunks.
+
+**UAT-08 software investigation:** the worker produces 16-bit mono PCM and
+expects 24 kHz. It now rejects nonfinite samples and an unexpected rate in
+any generated part before encoding. It reports a numeric clipped-sample
+count. This detects two possible waveform faults; it does not prove the
+historical static was caused by either. `PlaybackLease` and `AudioDevice`
+already use one device stream and report driver underruns. No filter, silence
+insertion or playback policy change was made.
+
+The existing cached-model integration passed offline. A separate single-run
+synthetic sample measurement after warmup gave English 1.950 s generated
+audio, 0.133 s synthesis, 24 kHz, RMS 0.0470, 0 clipped samples; Hindi
+2.925 s generated audio, 0.176 s synthesis, 24 kHz, RMS 0.1099, 0 clipped
+samples. These are **generated-waveform** measurements, not speaker output or
+physical audible timing. Focused voice regression: 109 passed, 1 opt-in
+skip. Physical Hindi listening and a playback-underrun capture are still
+required before UAT-08 can be verified. The intermittent static root cause
+remains unknown.

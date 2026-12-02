@@ -431,3 +431,12 @@ Phase 10.6 repeat measured a guest busy response at 0.001 seconds and a bounded 
 The 2026-12-01 strict follow-up returned a guest busy response immediately while the acceptance CLI remained connected. No new generation throughput or audible latency was measured. The earlier isolated Project 1 keyword request timed out after 20.002 seconds under the same contention. See docs/audit/PERFORMANCE_BASELINE.md.
 
 2026-12-02 verified warm software timings on the disposable fixture. Project 1 keyword retrieval 0.122 seconds; Project 2 indexing 0.443 seconds with eight reused embeddings; Project 2 keyword/semantic/hybrid retrieval 0.059/0.715/0.177 seconds; add/edit/rename/delete refresh 0.568/0.503/0.411/0.347 seconds. Owner-reported guest arithmetic took 9.272558 seconds after CLI termination. A separate private-note challenge took 10.787 seconds, with a later repeat at 3.589 seconds. No physical audible timing was measured. See docs/audit/PERFORMANCE_BASELINE.md.
+## Phase 10.7 cached Kokoro samples — 2026-12-02
+
+**Current verification, one warm sample per language:** local cached worker,
+English `af_bella` and Hindi `hf_alpha`, speed 1. English generated 1.950 s
+of 24 kHz mono audio in 0.133 s, RMS 0.0470 and 0 clipped samples. Hindi
+generated 2.925 s in 0.176 s, RMS 0.1099 and 0 clipped samples. These are
+generated-waveform measurements from synthetic short sentences. There was no
+speaker playback, physical audible timing, or percentile estimate. One sample
+per language cannot establish reliability across long turns.

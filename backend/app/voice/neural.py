@@ -222,7 +222,8 @@ class KokoroWorker:
                 raise VoiceDiagnosticError('invalid_ipc', 'metrics')
             # Never forward arbitrary worker data or error strings in diagnostics/status.
             self.metrics = {key:value for key,value in result['metrics'].items()
-                            if key in {'sample_rate','synthesis_seconds','audio_seconds','mlx_peak_bytes','mlx_active_bytes','mlx_cache_bytes'}
+                            if key in {'sample_rate','synthesis_seconds','audio_seconds','clipped_samples',
+                                       'mlx_peak_bytes','mlx_active_bytes','mlx_cache_bytes'}
                             and type(value) in (int,float) and math.isfinite(value) and value >= 0}
             self.completed_requests += 1
             self.info['error'] = None

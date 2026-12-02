@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+import numpy as np
 from backend.tests.client import TestClient
 
 from app.core.config import Settings
@@ -16,12 +17,38 @@ from app.voice.diagnostics import VoiceDiagnosticError
 from app.voice.language import language_issue, script_counts
 from app.voice.neural import VoiceEngine
 from app.voice.neural import KokoroWorker
+from app.voice.neural_worker import pcm_block
+from app.voice.text import Segmenter, normalize_speech
 from app.voice.providers import Transcript, WhisperCpp
 from scripts.chat import MosaicCLI
 from scripts.voice import AudioDevice, VoiceSession
 
 AUTH={'Authorization':'Bearer '+'r'*40}
 WAV=encode_wav(b'\0\x10'*1600)
+
+
+def test_spoken_markdown_across_sentence_and_stream_boundaries():
+    parser=Segmenter(language='en')
+    parts=[]
+    for chunk in ('**Hello. ', 'World.** ', 'Read [the guide](https://example.org) ',
+                  'and `code`.\n', '# Heading\n', '- first item\n', '```python\nprint(1)\n```'):
+        parts.extend(parser.feed(chunk))
+    parts.extend(parser.feed('',final=True))
+    assert ' '.join(parts).startswith('Hello. World. Read the guide and code.')
+    assert 'Heading' in parts and 'first item' in parts
+    assert 'Code is available in the text response.' in ' '.join(parts)
+    assert not any(marker in ' '.join(parts) for marker in ('**','```','https://'))
+    assert normalize_speech('**AI** और *सीखना*।') == 'AI और सीखना।'
+    assert normalize_speech('`file_name` means 3 * 4 = 12') == 'file_name means 3 times 4 equals 12'
+
+
+def test_neural_pcm_conversion_rejects_nonfinite_and_reports_clipping():
+    pcm, clipped = pcm_block(np.array([0.0,0.5,1.2,-1.4],dtype=np.float32),np)
+    assert len(pcm)==8 and clipped==2
+    with pytest.raises(ValueError,match='Invalid model audio'):
+        pcm_block(np.array([0.0,np.nan]),np)
+    with pytest.raises(ValueError,match='Invalid model audio'):
+        pcm_block(np.array([],dtype=np.float32),np)
 
 
 @pytest.mark.parametrize('value',[0,-1])

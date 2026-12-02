@@ -353,3 +353,19 @@ async HTTP stream context, and the orchestration explicitly calls `aclose`.
 by this synthetic test. Live validation requires owner-supervised restart of
 the disposable backend. No private transcript or raw request content was
 recorded. See [remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+## Phase 10.7 Package B — 2026-12-02
+
+**Current verification:** source inspection found 24 kHz mono PCM encoding in
+`app.voice.neural_worker.generate` and a single leased device stream in
+`scripts.voice.AudioDevice.play_sequence`. An orphaned Markdown marker could
+survive `normalize_speech` when streaming split a formatted paragraph at a
+sentence. Focused tests reproduced and fixed that text behavior. Worker PCM
+conversion now rejects nonfinite samples and mismatched chunk sample rates,
+and reports clipping without storing any audio. The cached English and Hindi
+model integration passed. Measurements and their limits are in
+[the remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+**Pending:** synthetic waveform validity does not establish audible clarity.
+The owner must listen to Hindi and capture device underruns. We have not
+confirmed the cause of historical static or echo.
