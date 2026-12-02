@@ -1,5 +1,6 @@
 import pytest
 import asyncio
+import time
 from backend.tests.client import TestClient
 from starlette.requests import Request
 
@@ -183,6 +184,55 @@ def test_stream_cancellation_releases_response_and_model_lock():
             assert "event: token" in await anext(iterator)
             await iterator.aclose()
             assert fake.closed
+            assert not app.state.inference_lock.locked()
+
+    asyncio.run(check())
+
+
+def test_stalled_stream_sender_closes_upstream_and_releases_lock():
+    class HangingStream(FakeOllama):
+        def __init__(self):
+            super().__init__()
+            self.closed = False
+
+        async def stream_chat(self, model, messages, keep_alive='5m', tools=None):
+            try:
+                yield StreamEvent(content='First sentence. ')
+                await asyncio.Event().wait()
+            finally:
+                self.closed = True
+
+    async def check():
+        fake = HangingStream()
+        app = create_app(Settings(max_orchestration_seconds=0.05), fake)
+        async with app.router.lifespan_context(app):
+            request = Request({'type':'http','app':app,'method':'POST','path':'/chat/stream','headers':[]})
+            response = await stream_chat(ChatRequest(message='Tell me something'),request)
+
+            async def stalled_send(message):
+                if message['type']=='http.response.body' and b'event: token' in message['body']:
+                    await asyncio.Event().wait()
+
+            started = time.monotonic()
+            with pytest.raises((TimeoutError, asyncio.CancelledError)):
+                await asyncio.wait_for(response.stream_response(stalled_send),1)
+            assert time.monotonic() - started < 0.5
+            assert fake.closed
+            assert not app.state.inference_lock.locked()
+
+    asyncio.run(check())
+
+
+def test_stream_model_lock_wait_is_bounded_and_does_not_release_holder():
+    async def check():
+        app = create_app(Settings(max_orchestration_seconds=0.05), FakeOllama())
+        async with app.router.lifespan_context(app):
+            request = Request({'type':'http','app':app,'method':'POST','path':'/chat/stream','headers':[]})
+            async with app.state.inference_lock:
+                response = await stream_chat(ChatRequest(message='Tell me something'),request)
+                chunks = [chunk async for chunk in response.body_iterator]
+                assert any('Local inference is busy' in chunk for chunk in chunks)
+                assert app.state.inference_lock.locked()
             assert not app.state.inference_lock.locked()
 
     asyncio.run(check())

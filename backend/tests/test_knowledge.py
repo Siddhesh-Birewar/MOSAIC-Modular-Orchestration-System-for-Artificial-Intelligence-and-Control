@@ -8,6 +8,7 @@ import json
 import os
 import sqlite3
 import struct
+import threading
 import zlib
 from pathlib import Path
 from types import SimpleNamespace
@@ -104,6 +105,29 @@ def ingest(client,cid,text=b'Plants use sunlight and chlorophyll.',filename='pla
 
 def search(client,cid,query='solar plants',mode='hybrid',**extra):
     return client.post('/knowledge/search',headers=AUTH,json={'query':query,'mode':mode,'collection_ids':[cid],**extra})
+
+
+def test_keyword_search_does_not_wait_for_model_lock(client):
+    cid=collection(client)
+    added=ingest(client,cid,b'Plants use sunlight and chlorophyll.')
+    assert added.status_code==201,added.text
+    ready=threading.Event()
+
+    async def hold_model_lock():
+        async with client.app.state.inference_lock:
+            ready.set()
+            await asyncio.Event().wait()
+
+    holder=client.portal.start_task_soon(hold_model_lock)
+    assert ready.wait(2)
+    try:
+        result=search(client,cid,query='chlorophyll',mode='keyword')
+        assert result.status_code==200,result.text
+        assert result.json()['results']
+        assert all(row['collection_id']==cid for row in result.json()['results'])
+    finally:
+        holder.cancel()
+        client.portal.call(asyncio.sleep,0)
 
 
 def events(response):

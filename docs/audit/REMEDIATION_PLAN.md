@@ -1,5 +1,9 @@
 # UAT remediation order
 
+Phase 10.7 work is now underway. See the
+[finding checklist and package evidence](PHASE_10_7_REMEDIATION_REPORT.md).
+The historical plan below remains the source of proposed acceptance checks.
+
 1. Close privacy and authorization evidence for UAT-03 and approval denial
    behavior for UAT-11 using synthetic records and fresh explicit requests.
 2. Diagnose physical audio defects UAT-08–10 with owner listening and status

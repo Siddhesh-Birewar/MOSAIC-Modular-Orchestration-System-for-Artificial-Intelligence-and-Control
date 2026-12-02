@@ -289,3 +289,12 @@ even if the model continuation fails. Runtime signature, advisory and dependency
 evidence are recorded with the owner acceptance steps. Phase 11 remains NO-GO
 pending owner verification. The implementation target is 88%, and the released
 milestone is v0.6.0 / 50%. See [Phase 10.5](audit/PHASE_10_5_CLOSURE.md).
+# Phase 10.7 remediation in progress
+
+Package A has deterministic fixes for repeated approval after denial, keyword
+retrieval while inference is busy, and interrupted stream cleanup. Focused
+regression: 169 passed, 1 opt-in skip; compilation and diff check passed.
+The old disposable backend has not been restarted into this code. The original
+stale CLI cause remains unconfirmed. Packages B-E, live rechecks, owner audio
+acceptance and Phase 11 gates remain open. See
+[Phase 10.7 report](audit/PHASE_10_7_REMEDIATION_REPORT.md).

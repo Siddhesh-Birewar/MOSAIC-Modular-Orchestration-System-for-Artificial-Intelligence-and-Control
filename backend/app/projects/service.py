@@ -166,7 +166,7 @@ class Projects:
         # Phase 7 has a 20-document filter bound; project filtering is in SQL by project ID.
         async def retrieve():return await self.knowledge.search(query,mode=mode,collections=[project['collection_id']],
                                              documents=ids if path or symbol else [],project_id=identity)
-        if model_locked:result=await retrieve()
+        if model_locked or mode=='keyword':result=await retrieve()
         else:
             async with self.knowledge.model_lock:result=await retrieve()
         for r in result['results']:

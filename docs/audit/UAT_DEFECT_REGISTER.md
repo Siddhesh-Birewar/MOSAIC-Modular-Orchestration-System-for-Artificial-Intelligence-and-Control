@@ -1,5 +1,11 @@
 # UAT defect register
 
+Phase 10.7 implementation tracking is in
+[the remediation report](PHASE_10_7_REMEDIATION_REPORT.md). Code changes and
+deterministic tests for UAT-11 and UAT-13 are implemented; live acceptance and
+the original stale CLI cause remain open. Do not treat the original UAT entries
+below as closed merely because regression tests pass.
+
 Source: owner-reported findings in the comprehensive live acceptance brief. These
 are **open**, pending reproducible confirmation or a separate remediation change.
 No raw voice transcript or private document is recorded here.

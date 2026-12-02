@@ -171,9 +171,11 @@ async def delete_document(document_id: str,request: Request):
 async def search(body: SearchInput,request: Request):
     service=request.app.state.knowledge
     async def operation():
-        async with service.model_lock:
+        async def retrieve():
             return await service.search(body.query,mode=body.mode,collections=body.collection_ids,documents=body.document_ids,
                                         top_k=body.top_k,neighbors=body.neighbors,budget=body.context_tokens)
+        if body.mode == 'keyword':return await retrieve()
+        async with service.model_lock:return await retrieve()
     return await await_job(request,operation())
 
 

@@ -330,3 +330,26 @@ Phase 10.6 follow-up inspected the port 8001 process and found an active owner C
 Follow-up acceptance found the owner CLI still attached to the disposable backend, with a backend-to-Ollama connection. No restart or process termination was performed. The strict runner reported 45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED. New independent live checks passed for task-cycle rejection, project removal with intact synthetic Git HEAD, and a local notification automation run. The cause of the long-lived CLI connection remains unconfirmed. See docs/audit/LOCK_DIAGNOSTICS.md.
 
 2026-12-02 targeted acceptance. Owner-reported SIGTERM of the stale CLI closed the port 8001 connection while the disposable backend stayed healthy. A separate private-note guest challenge returned HTTP 200 without the synthetic canary. Project 1 keyword search completed, and Project 2 indexed with cached embeddings. We verified Project 2 symbols, three retrieval modes, unique-token isolation and add/edit/rename/delete refresh. The reviewed MCP echo passed rejection, fresh approval, single-use execution and revocation; delay timeout and cancellation cleaned up. A one-time notification ran once across two ticks. These are verified live fixture results. The stale CLI lifecycle cause remains a source-inspection hypothesis. See docs/audit/LIVE_ACCEPTANCE_REPORT.md and LOCK_DIAGNOSTICS.md.
+
+## Phase 10.7 Package A — 2026-12-02
+
+**Current verification:** A controlled stalled ASGI sender held a synthetic
+stream until the response deadline. Explicit async-generator closure then
+closed the fake upstream and released the model lock. A separate bounded-wait
+test confirmed the waiting request could not release another task's lock.
+Two keyword-search tests retrieved ready, scoped SQLite results while an
+independent task held the model lock. Rejected plugin approval ended its turn
+without another tool iteration, and cancellation at approval wait revoked the
+unused grant. Focused regression was 169 passed, 1 opt-in skip.
+
+**Reconstructed explanation:** an async generator holds its lock while the
+response sender awaits network delivery. Closing the producer in a `finally`
+block is needed when that send is cancelled. The sender has a wall-clock
+deadline; the acquisition has its own shorter queue deadline. The lock is
+released only by its acquirer. `OllamaClient.stream_chat` already uses an
+async HTTP stream context, and the orchestration explicitly calls `aclose`.
+
+**Pending:** the original CLI process behavior is not reproduced or explained
+by this synthetic test. Live validation requires owner-supervised restart of
+the disposable backend. No private transcript or raw request content was
+recorded. See [remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).

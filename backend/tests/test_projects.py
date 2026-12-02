@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import threading
 import time
 from unittest.mock import AsyncMock
 import httpx
@@ -77,6 +78,30 @@ def test_registry_index_search_symbols_and_incremental(setup):
     assert not client.get('/projects/'+pid+'/symbols',headers=AUTH,params={'path':'plants.py'}).json()['symbols']
     (root/'renamed.py').unlink();index(client,pid)
     assert not client.get('/projects/'+pid+'/symbols',headers=AUTH).json()['symbols']
+
+def test_keyword_search_uses_ready_index_while_model_lock_is_held(setup):
+    client,root,_=setup
+    project=register(client,root)
+    index(client,project['id'])
+    ready=threading.Event()
+
+    async def hold_model_lock():
+        async with client.app.state.inference_lock:
+            ready.set()
+            await asyncio.Event().wait()
+
+    holder=client.portal.start_task_soon(hold_model_lock)
+    assert ready.wait(2)
+    try:
+        result=client.post('/projects/'+project['id']+'/search',headers=AUTH,
+                           json={'query':'soil moisture','mode':'keyword','path':'plants.py'})
+        assert result.status_code==200,result.text
+        assert result.json()['results']
+        assert all(row['project_id']==project['id'] and row['path']=='plants.py'
+                   for row in result.json()['results'])
+    finally:
+        holder.cancel()
+        client.portal.call(asyncio.sleep,0)
 
 def test_paths_and_exclusions(setup):
     client,root,tmp=setup
