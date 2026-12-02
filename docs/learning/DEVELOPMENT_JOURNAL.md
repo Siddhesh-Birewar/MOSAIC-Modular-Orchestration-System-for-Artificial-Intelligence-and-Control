@@ -459,3 +459,10 @@ speech detection or denoising. Resource estimates and limits are in
 ## Phase 10.9 Package D — timing
 
 Added distinct confirmation, raw model-content and released-answer clocks. Sequential voice now records its first answer callback. Three identical resident-model software requests and three fresh Kokoro cold/warm pairs were measured without hardware, model unloads or backend restarts. Initial benchmark constructor error was corrected before recording values. Full conditions and limits are in the report.
+
+## Phase 10.9 Package E — input reproduction
+
+Bracketed `/voice` reached chat before the fix, while ordinary trailing CR
+already worked. Single-line wrappers are now normalized; multiline and control
+sequences are rejected without splitting. Concatenated commands remain unknown.
+Seventeen CLI tests passed. Arbitrary multiline paste is not executed as a batch.

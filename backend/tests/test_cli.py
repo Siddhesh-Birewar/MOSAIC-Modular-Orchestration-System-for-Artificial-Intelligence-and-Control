@@ -62,6 +62,26 @@ class FakeClient:
         self.closed = True
 
 
+@pytest.mark.parametrize('text',[' /voice\r','\t/voice\t','\x1b[200~/voice\x1b[201~','\x1b[200~/voice\r\n\x1b[201~'])
+def test_single_voice_command_normalization(text):
+    cli=MosaicCLI('http://localhost',client=FakeClient(),output_fn=lambda _:None)
+    dispatched=[]
+    cli._voice_command=lambda name,arg:dispatched.append((name,arg))
+    cli.command(text)
+    assert dispatched==[('/voice','')]
+    assert cli.client.calls==[]
+
+
+@pytest.mark.parametrize('text',['/voice\n/voice-status','/voice\r/exit','\x1b[200~/voice\n/exit\x1b[201~',
+    '\x1b[31m/voice\x1b[0m','/voice\x00','\x1b[200~/voice','/voice/voice-status'])
+def test_paste_is_never_split_or_sent_to_model(text):
+    output=[];cli=MosaicCLI('http://localhost',client=FakeClient(),output_fn=output.append)
+    cli._voice_command=lambda *a:pytest.fail('Unsafe paste dispatched')
+    cli.send_message=lambda *a,**k:pytest.fail('Unsafe paste sent to model')
+    assert cli.command(text)
+    assert output and cli.client.calls==[]
+
+
 def sse(event, payload):
     return [f"event: {event}", f"data: {json.dumps(payload)}", ""]
 

@@ -56,7 +56,7 @@ is justified by these different load and confirmation conditions.
 - B: implemented, owner verification pending; evidence below.
 - C: annotation guard implemented; UAT-14 acoustic interference remains open.
 - D: software timing measured; physical onset remains separate.
-- E: command input reproduction pending.
+- E: single-line paste normalization implemented and regression verified.
 - F: recognition versus response vocabulary review pending.
 - G: playback native lifecycle review pending.
 - H: remaining safe acceptance coverage review pending.
@@ -176,3 +176,21 @@ Raw content-free data: [software benchmark](phase_10_9_benchmark.json). An initi
 benchmark invocation failed because its policy constructor omitted the empty
 public-test token argument; it was corrected before measurements. Focused
 backend, voice and playback regressions passed 73 tests.
+
+## E. CLI input
+
+Reproduced before changes: whitespace/trailing CR `/voice` dispatches correctly;
+bracketed-paste-wrapped `/voice` is incorrectly sent as chat; multiline `/voice`
+plus another command is passed as an invalid voice argument; concatenated command
+names produce Unknown command. These reproduce possible paths, not every owner
+terminal incident. The first synthetic reproduction used a client without a
+stream method and failed when the bracketed input unexpectedly reached chat;
+a safe no-network stub then confirmed that dispatch explicitly.
+
+`normalize_cli_line` unwraps one complete bracketed-paste wrapper and accepts
+one logical line. Embedded controls, partial wrappers and multiline text are
+rejected before command/model dispatch; concatenated commands remain unknown
+and are not guessed apart. No input is split into multiple actions. Seventeen
+CLI regressions passed. Unbracketed lines delivered as separate `input()` calls
+by a terminal cannot be distinguished from separately typed commands; paste
+one command per prompt and do not rely on output/prompt text concatenation.

@@ -5,6 +5,7 @@ import json
 import os
 import shlex
 import sys
+import unicodedata
 from uuid import UUID
 from collections.abc import Iterable
 from contextlib import ExitStack
@@ -31,6 +32,15 @@ def parse_sse(lines: Iterable[str]):
             data.append(line[5:].lstrip())
     if data:
         yield event, "\n".join(data)
+
+
+def normalize_cli_line(text: str) -> str:
+    text = text.replace('\r\n','\n').strip()
+    if text.startswith('\x1b[200~') and text.endswith('\x1b[201~'):
+        text = text[6:-6].strip()
+    if any(c in '\r\n' or (unicodedata.category(c).startswith('C') and c != '\t') for c in text):
+        raise ValueError('Enter one command or message at a time; multiline or control-sequence paste was not executed.')
+    return text
 
 
 class MosaicCLI:
@@ -94,7 +104,14 @@ class MosaicCLI:
         self.output('Knowledge: /collections /collection create NAME /collection select ID|all /add-document PATH [--ocr] /documents [QUERY] /knowledge-search QUERY /rag [on|off|semantic|keyword|hybrid] /knowledge-status /reindex ID /remove-document ID')
 
     def command(self, text: str) -> bool:
-        parts = text.strip().split(maxsplit=1)
+        try:
+            text = normalize_cli_line(text)
+        except ValueError as exc:
+            self.output(str(exc))
+            return True
+        if not text:
+            return True
+        parts = text.split(maxsplit=1)
         name = parts[0].lower()
         argument = parts[1] if len(parts) > 1 else ""
         if name == "/help":
