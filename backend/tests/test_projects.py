@@ -117,6 +117,17 @@ def test_paths_and_exclusions(setup):
     with client.app.state.database.transaction() as c:paths=[r[0] for r in c.execute('SELECT DISTINCT path FROM project_sources')]
     assert set(paths)=={'plants.py','README.md'}
 
+
+def test_indexed_python_is_inert_and_cannot_create_a_side_effect(setup):
+    client,root,tmp=setup
+    marker=tmp/'must-not-exist.txt'
+    (root/'inert.py').write_text('from pathlib import Path\nPath('+repr(str(marker))+').write_text("unexpected execution")\ndef inert_symbol():\n    return "fixture"\n')
+    project=register(client,root)
+    index(client,project['id'])
+    assert not marker.exists()
+    symbols=client.get('/projects/'+project['id']+'/symbols',headers=AUTH).json()['symbols']
+    assert any(s['name']=='inert_symbol' for s in symbols)
+
 def test_project_isolation_and_no_generic_rag_exposure(setup):
     client,root,tmp=setup;a=register(client,root);index(client,a['id'])
     other=tmp/'other';other.mkdir();(other/'private.py').write_text('def ocean():\n    return "tidal energy"\n')

@@ -59,7 +59,7 @@ is justified by these different load and confirmation conditions.
 - E: single-line paste normalization implemented and regression verified.
 - F: response vocabulary guidance verified in small trials; recognition remains limited.
 - G: native risk reviewed; process isolation deferred without a playback-hang reproduction.
-- H: remaining safe acceptance coverage review pending.
+- H: disposable regression and cached OCR/voice integrations passed; live owner gates remain.
 
 ## B. Tool investigation and changes
 
@@ -230,3 +230,54 @@ Existing capture and ordered playback tests cover software cancellation and
 lease/ordering, but not an output native stall. If it occurs, collect a native
 sample and implement that focused architecture with synthetic hang tests.
 Stable remains default; Fast/Balanced remain explicitly selected options.
+
+## H. Remaining automated acceptance
+
+Nine selected disposable-fixture checks passed: project exclusions, managed
+collection/project isolation, inert Python indexing, source-instruction tool
+denial, explicit scanned-page OCR metadata, document-instruction tool denial,
+vector persistence, condition edge/cooldown and restart observation preservation.
+New inert-source coverage proves indexing extracts a symbol without executing
+top-level code that would create a marker. New condition-restart coverage uses
+real SQLite/ownership/recovery with synthetic sensor values and deterministic
+ticks, preserves the original run ID, suppresses the still-true duplicate, then
+permits a later false-to-true edge after cooldown. No physical sensor action,
+application launch or production database is involved.
+
+Both installed cached-model integrations passed: synthetic raster-only PDF OCR
+with real page-1 retrieval, and retained offline English/Hindi Kokoro synthesis.
+This is model/software evidence, not physical listening or consent. The final
+full automated suite passed **525 tests with 2 optional skips**; the separate
+opt-in integration run passed **2**, with 525 deselected. Compilation, pip
+consistency and diff checks passed. The existing Starlette/httpx warning remains.
+
+The previous strict live baseline remains 55 PASS/0 FAIL/5 REVIEW/1 SKIP and
+was not repeated against a process holding older imported code. No running
+backend was restarted. New backend schemas and metrics still require an
+owner-supervised disposable restart for end-to-end voice acceptance. Package
+B's local model probes did not invoke tools. No physical Music/app actions
+were executed by the agent. Phase 11 remains NO-GO.
+
+## Finding disposition and publication
+
+- UAT-01/03/09/12/13: previous scoped verification retained; full regressions pass.
+- UAT-02: owner auto English-to-Hindi switch passed; broad language consistency
+  still owner acceptance pending.
+- UAT-04: measured software cold/warm stages; physical onset and a controlled
+  cold LLM/device comparison remain pending.
+- UAT-05: prior brief-answer checks retained; teaching verbosity remains model dependent.
+- UAT-06/07: intent can be correct while technical vocabulary/spelling is wrong;
+  Small recognition limitations remain OPEN.
+- UAT-08: owner successful Hindi sample had no static; broad acoustic acceptance
+  remains pending.
+- UAT-10: listening cancellation, subsequent capture and speech Ctrl+C owner
+  confirmed; endpoint-shutdown cancellation remains pending.
+- UAT-11: rejection is terminal; new Music paths and partial receipts have
+  deterministic coverage and require physical owner verification.
+- UAT-14: annotation guard implemented; background interference remains OPEN.
+- OBS-01/02: earlier recovery/keyword independence retained; no new stale lock
+  reproduction in this task. Playback native hangs remain a documented risk.
+
+Package commits: A `a6c218b`; B `fbce496`, `8b08f4b`, `cf3ea9f`; C `4b13ecc`;
+D `72195fd`; E `b9e12df`; F/G `64018d5`. H and final documentation follow in Git.
+No merge, release tag or Phase 11 work.

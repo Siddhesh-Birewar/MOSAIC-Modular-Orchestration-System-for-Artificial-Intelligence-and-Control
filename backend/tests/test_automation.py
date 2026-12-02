@@ -525,6 +525,31 @@ def test_pause_resume_preserves_condition_that_is_still_true(client, monkeypatch
     assert len(history(client,row))==len(inbox(client))==1
 
 
+def test_condition_restart_preserves_observation_and_does_not_duplicate_edge(tmp_path,monkeypatch):
+    from app.automation.scheduler import Scheduler
+    from unittest.mock import AsyncMock
+    # Retain real ownership/recovery, with deterministic ticks instead of wall-clock polling.
+    monkeypatch.setattr(Scheduler,'start',lambda self:self.acquire() if self.enabled else None)
+    config=Settings(api_token=TOKEN,database_path=str(tmp_path/'condition.sqlite3'))
+    with TestClient(create_app(config,LLM())) as first:
+        service,clock=clocked(first)
+        service.actions.system=AsyncMock(return_value={'percentage':10})
+        row=create(first,definition({'kind':'condition','metric':'battery','operator':'lt',
+            'threshold':15,'poll_seconds':60,'cooldown_seconds':300},permissions=['notify','condition:battery']))
+        dispatch(first,clock,60);old=wait_for(first,row,'succeeded')
+        resumed_at=clock.now
+    with TestClient(create_app(config,LLM())) as second:
+        service,clock=clocked(second);clock.now=resumed_at
+        sensor=service.actions.system=AsyncMock(return_value={'percentage':10})
+        dispatch(second,clock,120)
+        assert len(history(second,row))==len(inbox(second))==1
+        assert history(second,row)[0]['id']==old['id']
+        sensor.return_value={'percentage':30};dispatch(second,clock,60)
+        sensor.return_value={'percentage':10};dispatch(second,clock,360)
+        wait_for(second,row,'succeeded')
+        assert len(history(second,row))==len(inbox(second))==2
+
+
 def test_due_burst_records_queue_overflow_without_exceeding_capacity(client):
     _, clock = clocked(client)
     rows = [create(client,definition({'kind':'once','at':display(START+60)},name=f'Burst {index}'))

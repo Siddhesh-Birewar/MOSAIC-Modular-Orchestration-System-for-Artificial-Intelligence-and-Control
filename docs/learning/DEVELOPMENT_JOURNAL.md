@@ -476,3 +476,11 @@ Small trials remain evidence of recognition limits. Playback still uses native
 parent-thread calls, so process-supervised output recovery is a proposed
 follow-up if a native output stall is reproduced. Owner playback Ctrl+C worked;
 no new playback architecture was justified in this task.
+
+## Phase 10.9 Package H — disposable acceptance
+
+Added explicit inert-source and condition-observation restart tests. Nine
+focused fixture checks, full 525-test regression (two optional skips), and both
+cached-model integrations passed. Physical microphone endpoint cancellation,
+new Music voice approvals and remaining acoustic/consent gates are not implied
+by these tests. No backend restart or production mutation occurred.
