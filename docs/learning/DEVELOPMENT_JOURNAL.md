@@ -400,3 +400,17 @@ identity and knowledge tests: 149 passed, 1 opt-in skip.
 entailment. RAG context remains untrusted, and identity attributes remain
 protected by the application policy. See [the remediation
 report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+## Phase 10.7 Package E — 2026-12-02
+
+**Source review:** `build_system_prompt` previously favored step-by-step
+teaching even when the user explicitly requested a brief answer. It now
+instructs the model to match requested detail while retaining uncertainty
+and action outcomes. A deterministic regression checks the prompt. The
+runtime response-length effect is pending a supervised test.
+
+**Performance limit:** Stable playback waits for completed text by design.
+Fast/Balanced remain optional until owner audio acceptance. Existing voice
+metrics distinguish generation, synthesis and device stream start; physical
+audible onset is unmeasured. No model residency, VAD or safety setting was
+changed to chase latency without comparable measurements.

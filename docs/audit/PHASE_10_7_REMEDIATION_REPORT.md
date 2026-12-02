@@ -5,6 +5,7 @@ Phase 11 remains NO-GO. This report distinguishes deterministic code checks from
 live owner acceptance. The running port 8001 backend may still contain older code.
 Package A commit: `43f611c`. Package B commit: `706580c`.
 Package C investigation commit: `d5ac302`.
+Package D commit: `bdca32e`.
 
 ## Finding checklist
 
@@ -13,8 +14,8 @@ Package C investigation commit: `d5ac302`.
 | UAT-01 combined identity | D | `app.core.identity.identity_intent`; identity tests | IMPLEMENTED |
 | UAT-02 selected language | C | `app.voice.language.resolve_language`; language tests | OWNER_ACCEPTANCE_PENDING |
 | UAT-03 guest privacy/busy | A | `app.api.guest.chat`, streaming lifecycle; guest privacy replay | OWNER_ACCEPTANCE_PENDING |
-| UAT-04 voice latency | E | voice pipeline and controlled timing | OPEN |
-| UAT-05 requested brevity | E | prompts and response tests | OPEN |
+| UAT-04 voice latency | E | voice pipeline and controlled timing | OWNER_ACCEPTANCE_PENDING |
+| UAT-05 requested brevity | E | prompts and response tests | IMPLEMENTED |
 | UAT-06 Hinglish transcript | C | Whisper.cpp and preview tests | OPEN |
 | UAT-07 Hindi transcript | C | Whisper.cpp and preview tests | OPEN |
 | UAT-08 audible Hindi distortion | B | Kokoro, PCM, playback and owner listening | OWNER_ACCEPTANCE_PENDING |
@@ -156,3 +157,22 @@ B-tree answer-text assertion to repair. The owner must normalize hyphen
 variants in that manual comparison. H-02 unique synthetic replacement has
 existing regression coverage; no application code changed for either harness
 issue.
+
+## Package E response quality and performance investigation
+
+**UAT-05:** the base prompt asked for step-by-step explanation even when the
+owner requested a brief answer. It now explicitly follows the requested
+length while preserving uncertainty and action outcomes. A deterministic
+prompt regression verifies both clauses. The model's real response length
+must be checked after supervised restart; a prompt is guidance, not a
+guarantee. No hard truncation was added.
+
+**UAT-04:** Stable playback remains the safe default and waits for complete
+answer generation. Fast and Balanced remain optional pending owner audio
+checks. `scripts.voice` already separates transcript time, first answer
+token, first safe segment, generated audio and device stream start. The
+historical 9.272558 s guest arithmetic and owner-reported voice onset above
+10 s warm/40 s cold are not comparable before-and-after samples. No new
+LLM loading or physical onset benchmark was run against this code. The two
+Package B synthesis samples showed short generated-audio times but did not
+measure model first-token delay or speaker onset. No latency gain is claimed.

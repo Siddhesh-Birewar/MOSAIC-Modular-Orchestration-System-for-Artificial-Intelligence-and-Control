@@ -24,3 +24,13 @@ The owner reported guest arithmetic at 9.272558 seconds after CLI termination.
 Our separate private-note challenge took 10.787 seconds, while the final
 strict runner repeated it in 3.589 seconds. These are warm local software
 timings on a small synthetic fixture, without physical audio measurement.
+
+## Phase 10.7 interpretation
+
+The Package B short cached-Kokoro samples measured synthesis at 0.133 s
+English and 0.176 s Hindi, producing 1.950 s and 2.925 s of 24 kHz audio.
+These are single generated-waveform samples after worker warmup. No physical
+audible onset was captured. Package E made a prompt-only brevity change; no
+before-and-after LLM latency or output-length series was collected. Run the
+same prompts, model, language and playback mode on a supervised disposable
+backend using this revision before claiming a performance improvement.
