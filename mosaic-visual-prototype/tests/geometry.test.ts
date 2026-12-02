@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import { Vector3 } from 'three';
+import { createBustGeometry } from '../src/animation/BustGeometry.ts';
+import { sampleModel,seededRandom } from '../src/animation/ModelSampler.ts';
+import { defaults,validateParameters } from '../src/config/defaults.ts';
+import { frameSummary } from '../src/animation/QualityManager.ts';
+test('continuous original geometry has finite positions and unit normals',()=>{const g=createBustGeometry();const p=g.getAttribute('position'),n=g.getAttribute('normal');assert.equal(p.count,32160);for(let i=0;i<p.count;i++){assert(Number.isFinite(p.getX(i)+p.getY(i)+p.getZ(i)));const length=new Vector3().fromBufferAttribute(n,i).length();assert(Math.abs(length-1)<1e-5);}assert(g.boundingBox!.max.x-g.boundingBox!.min.x>2.4);assert.equal(g.index!.count/3,64000);g.dispose();});
+test('area sampling is deterministic and retains normalized surface normals',()=>{const g=createBustGeometry(40,40),a=sampleModel(g,5000),b=sampleModel(g,5000);assert.deepEqual(a.positions,b.positions);assert.deepEqual(a.seeds,b.seeds);for(let i=0;i<5000;i++)assert(Math.abs(Math.hypot(...a.normals.slice(i*3,i*3+3))-1)<1e-5);const head=Array.from(a.positions).filter((_,i)=>i%3===1).filter(y=>y>.3).length;assert(head>900&&head<3500);g.dispose();});
+test('seeded source is reproducible without changing global Math.random',()=>{const original=Math.random,a=seededRandom(42),b=seededRandom(42);for(let i=0;i<100;i++){const x=a();assert.equal(x,b());assert(x>=0&&x<1);}assert.equal(Math.random,original);});
+test('parameter API rejects nonfinite input and bounds unstable values atomically',()=>{assert.throws(()=>validateParameters(defaults,{damping:NaN}));assert.throws(()=>validateParameters(defaults,{stiffness:Infinity}));assert.equal(validateParameters(defaults,{stiffness:900}).stiffness,80);assert.equal(defaults.stiffness,46);});
+test('frame report uses elapsed frame time and counts slow frames',()=>{const report=frameSummary([10,10,20,40]);assert.equal(report.averageFps,50);assert.equal(report.medianMs,20);assert.equal(report.slowFrames,1);assert.equal(report.p95Ms,40);});
