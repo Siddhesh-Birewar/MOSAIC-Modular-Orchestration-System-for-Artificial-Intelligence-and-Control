@@ -385,3 +385,18 @@ in [the remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
 recover English technical vocabulary, and forcing a transcript would invent
 meaning. Optional local preview and rejection stay in place. Human microphone
 quality and owner confirmation remain pending.
+
+## Phase 10.7 Package D — 2026-12-02
+
+**Current verification:** `app.core.identity.identity_intent` now recognizes
+the observed combined name-and-creator request. A RAG-enabled regression
+confirmed `ApplicationPolicy.local_answer` returns public identity without
+retrieving document evidence or consulting the model. `app.knowledge.rag`
+normalizes two explicit citation-bracket variants, validates source IDs and
+strips labels from speech. A split-chunk stream regression passed. Focused
+identity and knowledge tests: 149 passed, 1 opt-in skip.
+
+**Security boundary:** source-ID validation does not establish factual
+entailment. RAG context remains untrusted, and identity attributes remain
+protected by the application policy. See [the remediation
+report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).

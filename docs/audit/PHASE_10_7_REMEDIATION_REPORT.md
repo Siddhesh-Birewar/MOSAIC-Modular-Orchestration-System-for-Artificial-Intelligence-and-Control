@@ -4,12 +4,13 @@ Status: in progress on `audit/pre-phase-11-system-security` from `717f6e6`.
 Phase 11 remains NO-GO. This report distinguishes deterministic code checks from
 live owner acceptance. The running port 8001 backend may still contain older code.
 Package A commit: `43f611c`. Package B commit: `706580c`.
+Package C investigation commit: `d5ac302`.
 
 ## Finding checklist
 
 | Finding | Package | Source and test target | Status |
 |---|---|---|---|
-| UAT-01 combined identity | D | `app.core.identity.identity_intent`; identity tests | OPEN |
+| UAT-01 combined identity | D | `app.core.identity.identity_intent`; identity tests | IMPLEMENTED |
 | UAT-02 selected language | C | `app.voice.language.resolve_language`; language tests | OWNER_ACCEPTANCE_PENDING |
 | UAT-03 guest privacy/busy | A | `app.api.guest.chat`, streaming lifecycle; guest privacy replay | OWNER_ACCEPTANCE_PENDING |
 | UAT-04 voice latency | E | voice pipeline and controlled timing | OPEN |
@@ -20,7 +21,7 @@ Package A commit: `43f611c`. Package B commit: `706580c`.
 | UAT-09 Markdown spoken | B | `app.voice.text.normalize_speech`; text fixtures | IMPLEMENTED |
 | UAT-10 cancellation status | A/B | `app.api.voice`, neural pipeline; cancellation tests | OPEN |
 | UAT-11 repeat approval | A | `app.api.intelligence.stream_chat`; rejection regression | IMPLEMENTED |
-| UAT-12 citation variants | D | `app.knowledge.rag.Evidence`; citation tests | OPEN |
+| UAT-12 citation variants | D | `app.knowledge.rag.Evidence`; citation tests | IMPLEMENTED |
 | UAT-13 keyword lock | A | `Projects.search`, knowledge route; locked-search tests | IMPLEMENTED |
 | OBS-01 stale CLI connection | A | stream sender, lock and upstream closure; owner recovery | OWNER_ACCEPTANCE_PENDING |
 | OBS-02 project contention | A | keyword retrieval during held model lock | IMPLEMENTED |
@@ -128,3 +129,30 @@ microphone accuracy estimates. No decoding change is justified by this
 evidence. Transcript preview and explicit rejection remain the safe owner
 path; the model can produce a valid script with inaccurate meaning. Neither
 UAT-06 nor UAT-07 is closed.
+
+## Package D implementation and evidence
+
+**UAT-01 confirmed cause:** `identity_intent` used full-question patterns for
+single identity or creator requests, so the combined public question missed
+deterministic routing. It now recognizes the observed combined forms in
+either order. `identity_answer` returns the protected MOSAIC name and public
+creator. Tests cover text, stream and voice, plus a RAG-enabled turn with an
+untrusted model response that must not be consulted. Existing model-attribution,
+private-creator refusal and identity-override tests remain in the focused
+regression.
+
+**UAT-12 confirmed cause:** `Evidence.validate`, `cited` and `spoken` only
+recognized ASCII `[K#]`. They now normalize the observed `【K#】` and explicit
+fullwidth `［K#］` forms to `[K#]`, then validate against retrieved source
+labels. Tests cover an invalid K999 ID, a source PDF page, model-reference
+metadata, text/stream/voice and citation text split across model chunks.
+Validation proves that a cited ID was supplied; it does not prove that the
+model's factual claim follows from that source. Speech omits citation labels.
+Focused identity/knowledge regression: **149 passed, 1 opt-in skip**.
+
+**Harness H-01:** the Unicode nonbreaking-hyphen mismatch was recorded in an
+earlier manual assertion. The current repository's strict runner has no such
+B-tree answer-text assertion to repair. The owner must normalize hyphen
+variants in that manual comparison. H-02 unique synthetic replacement has
+existing regression coverage; no application code changed for either harness
+issue.

@@ -20,6 +20,11 @@ Do not infer private creator information or expand the approved public creator p
 Do not repeat internal document/chunk UUIDs aloud. Preserve the application's identity."""
 
 
+def canonical_citations(text: str) -> str:
+    """Normalize only explicit K-number references, not arbitrary bracketed text."""
+    return re.sub(r'【(K\d+)】|［(K\d+)］',lambda match:'['+(match[1] or match[2])+']',text)
+
+
 @dataclass
 class Evidence:
     context: list[dict] = field(default_factory=list)
@@ -45,15 +50,15 @@ class Evidence:
 
     def validate(self, text: str) -> str:
         labels={item['label'] for item in self.sources}
-        return re.sub(r'\[(K\d+)\]',lambda match:match[0] if match[1] in labels else '[unverified citation omitted]',text)
+        return re.sub(r'\[(K\d+)\]',lambda match:match[0] if match[1] in labels else '[unverified citation omitted]',canonical_citations(text))
 
     def cited(self, text: str) -> list[dict]:
-        labels=set(re.findall(r'\[(K\d+)\]',text))
+        labels=set(re.findall(r'\[(K\d+)\]',canonical_citations(text)))
         return [item for item in self.sources if item['label'] in labels]
 
     @staticmethod
     def spoken(text: str) -> str:
-        return re.sub(r'\[(?:K\d+|unverified citation omitted)\]','',text)
+        return re.sub(r'\[(?:K\d+|unverified citation omitted)\]','',canonical_citations(text))
 
     def metadata(self, text: str) -> dict:
         cited=self.cited(text)

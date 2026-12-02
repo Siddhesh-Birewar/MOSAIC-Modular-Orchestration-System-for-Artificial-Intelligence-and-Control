@@ -42,6 +42,8 @@ def values(response):
     ('Do you have emotions?','do not have human emotions'),('Are you ChatGPT?','distinct from ChatGPT'),
     ('आप कौन हैं?','MOSAIC'),('तुम्हें किसने बनाया?','Siddhesh Birewar'),
     ('aapka naam kya hai?','MOSAIC'),('tumhe kisne banaya?','Siddhesh Birewar'),
+    ('Who are you and who created you?','Siddhesh Birewar'),
+    ('Who created MOSAIC and who are you?','Siddhesh Birewar'),
 ])
 @pytest.mark.parametrize('stream',[False,True])
 def test_authoritative_identity_is_consistent_without_model_or_memory(question,expected,stream,monkeypatch):
@@ -67,6 +69,17 @@ def test_authoritative_identity_is_consistent_without_model_or_memory(question,e
 ])
 def test_identity_intent_false_positives_are_not_intercepted(question):
     assert identity_intent(question) is None
+
+
+def test_combined_public_identity_bypasses_untrusted_rag_context_and_model():
+    fake=Model('I am GPT, created by OpenAI.')
+    with TestClient(create_app(Settings(api_token=TOKEN),fake)) as client:
+        response=client.post('/chat',headers=AUTH,json={'message':'Who are you and who created you?',
+            'rag':True,'collection_ids':[]})
+        assert response.status_code==200
+        assert 'MOSAIC' in response.json()['response']
+        assert 'Siddhesh Birewar' in response.json()['response']
+        assert fake.context==[]
 
 
 def test_selected_model_and_provider_are_separate_from_application_creator():

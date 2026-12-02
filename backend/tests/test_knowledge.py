@@ -278,6 +278,47 @@ def test_rag_citations_budget_and_voice_are_validated(client,stream):
     assert client.app.state.ollama.tools==[]
 
 
+@pytest.mark.parametrize('stream',[False,True])
+def test_rag_canonicalizes_bracket_variants_without_fabricating_sources(client,stream):
+    cid=collection(client)
+    doc=ingest(client,cid,pdf_bytes(['Plants use sunlight.']),'source.pdf').json()
+    client.app.state.ollama.answer='【K1】 Plants use sunlight. ［K999］ is invalid.'
+    response=client.post('/chat/stream' if stream else '/chat',headers=AUTH,json={
+        'message':'Describe plants','rag':True,'collection_ids':[cid],
+        'voice_mode':True,'voice_tools':False,'voice_playback':'fast'})
+    assert response.status_code==200
+    if stream:
+        data=events(response)
+        text=''.join(value['text'] for kind,value in data if kind=='token')
+        metadata=next(value for kind,value in data if kind=='done')
+        speech=' '.join(value['text'] for kind,value in data if kind=='speech_segment')
+        assert 'K1' not in speech and 'K999' not in speech
+    else:
+        payload=response.json();text=payload['response'];metadata=payload
+    assert '[K1]' in text and '【K1】' not in text
+    assert 'K999' not in text and '[unverified citation omitted]' in text
+    assert len(metadata['citations'])==1
+    assert metadata['citations'][0]['document_id']==doc['id']
+    assert metadata['citations'][0]['page']==1
+    assert metadata['citations'][0]['reference_kind']=='model_reference'
+
+
+def test_streamed_citation_variant_split_across_model_chunks(client):
+    cid=collection(client);ingest(client,cid)
+    async def split(*args,**kwargs):
+        for part in ('【K','1】 Plants use sunlight. ','［K','999］ is invalid.'):
+            yield StreamEvent(content=part)
+        yield StreamEvent(done=True)
+    client.app.state.ollama.stream_chat=split
+    response=client.post('/chat/stream',headers=AUTH,json={'message':'Describe plants',
+        'rag':True,'collection_ids':[cid],'voice_mode':True,'voice_tools':False,'voice_playback':'fast'})
+    sequence=events(response)
+    text=''.join(value['text'] for kind,value in sequence if kind=='token')
+    speech=' '.join(value['text'] for kind,value in sequence if kind=='speech_segment')
+    assert '[K1]' in text and 'K999' not in text
+    assert 'K1' not in speech and 'K999' not in speech
+
+
 def test_empty_evidence_and_identity_do_not_call_llm_or_retrieve_unnecessarily(client,monkeypatch):
     cid=collection(client)
     response=client.post('/chat/stream',headers=AUTH,json={'message':'unmatched topic','rag':True,'rag_mode':'keyword','collection_ids':[cid]})
