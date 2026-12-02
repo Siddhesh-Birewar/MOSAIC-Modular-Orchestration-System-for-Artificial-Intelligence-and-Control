@@ -136,7 +136,8 @@ class MCPTool(Tool):
         return {'provider':'mcp','tool':self.tool_id,'execution':'protocol_success','untrusted_content':safe}
 
 
-MUSIC = {'status':'get player state','play_pause':'playpause','next':'next track','previous':'previous track'}
+MUSIC = {'status':'get player state','play':'play','pause':'pause',
+         'play_pause':'playpause','next':'next track','previous':'previous track'}
 
 
 class MusicTool(Tool):
@@ -152,6 +153,9 @@ class MusicTool(Tool):
         self.action = action
         self.tool_id = 'music_'+action
         self.description = 'Fixed Apple Music playback operation: '+action
+        # Explicit idempotent operations can be model-selected after owner enablement.
+        # Toggle/track changes remain direct-only; never infer a toggle from uncertain state.
+        self.expose_to_model = action in {'status','play','pause'}
 
     async def execute(self, arguments: EmptyInput, context: ToolContext) -> ObjectOutput:
         manager = context.services['plugins']

@@ -1,0 +1,51 @@
+{
+  "model": "gpt-oss:20b",
+  "reasoning": "low",
+  "scope": "direct local model selection only, no ToolExecutor invocation",
+  "results": [
+    {
+      "condition": "historical_hidden_music",
+      "seconds": 9.798,
+      "selected_tools": [],
+      "empty_arguments": [],
+      "model_load_seconds": 5.36055675,
+      "actions_executed": 0
+    },
+    {
+      "condition": "explicit_play_0",
+      "seconds": 3.31,
+      "selected_tools": [
+        "music_play"
+      ],
+      "empty_arguments": [
+        true
+      ],
+      "model_load_seconds": 0.001467,
+      "actions_executed": 0
+    },
+    {
+      "condition": "explicit_play_1",
+      "seconds": 1.086,
+      "selected_tools": [
+        "music_play"
+      ],
+      "empty_arguments": [
+        true
+      ],
+      "model_load_seconds": 0.001129583,
+      "actions_executed": 0
+    },
+    {
+      "condition": "explicit_play_2",
+      "seconds": 1.472,
+      "selected_tools": [
+        "music_play"
+      ],
+      "empty_arguments": [
+        true
+      ],
+      "model_load_seconds": 0.001703458,
+      "actions_executed": 0
+    }
+  ]
+}

@@ -556,6 +556,10 @@ class MosaicCLI:
                             and data.get("status") == "launch_requested"):
                         launch_submitted = True
                         outcomes.callback(report_launch_if_omitted)
+                elif event == 'tool_failure':
+                    from app.tools.outcomes import SAFE_FAILURES
+                    category = data.get('category')
+                    self.output('Tool request failed [' + (category if category in SAFE_FAILURES or category == 'approval_denied' else 'execution_error') + '].')
                 elif event == "error":
                     self.output(f"Request failed: {data.get('detail', 'unknown error')}")
                 elif event == "done":

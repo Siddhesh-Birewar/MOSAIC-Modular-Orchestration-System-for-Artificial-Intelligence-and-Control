@@ -434,3 +434,13 @@ Hinglish vocabulary representation remained imperfect. Two explicitly approved
 direct Music toggles physically paused/resumed; quiet voice resume failed with
 no observed approval and unknown cause. Compound Calculator intent produced an
 unsupported promise. See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).
+## Phase 10.9 Package B — tool evidence
+
+**Verified source:** Music was hidden from model schemas even after plugin
+enablement. New explicit play/pause/status schemas remain disabled with the
+plugin and require fresh approvals when enabled. The toggle stays direct-only.
+A local selection-only model probe chose valid `music_play` in all three new
+schema trials; no actual tool executed. The exact historical failure remains
+unknown. Deterministic tool failures now terminate without retries and retain
+prior receipts; compound Calculator text states the unsupported control part.
+See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).

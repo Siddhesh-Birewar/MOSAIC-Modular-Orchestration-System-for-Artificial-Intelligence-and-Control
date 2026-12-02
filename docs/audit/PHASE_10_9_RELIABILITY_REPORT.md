@@ -53,10 +53,45 @@ is justified by these different load and confirmation conditions.
 ## Package tracking
 
 - A: owner evidence recorded; endpoint shutdown remains pending.
-- B: tool failure investigation and scoped corrections pending.
+- B: implemented, owner verification pending; evidence below.
 - C: UAT-14 background audio investigation pending.
 - D: controlled software timing and clock clarification pending.
 - E: command input reproduction pending.
 - F: recognition versus response vocabulary review pending.
 - G: playback native lifecycle review pending.
 - H: remaining safe acceptance coverage review pending.
+
+## B. Tool investigation and changes
+
+Confirmed source mismatch: all historical Music tools had `expose_to_model=False`.
+Enabling the plugin allowed direct calls but did not advertise Music to voice
+or text orchestration. A model-selected hidden operation was explicitly refused.
+The precise historical failed name/arguments are unavailable, so this is a
+reproduced failure path, not a proven reconstruction of that turn.
+
+Added fixed idempotent `music_play` and `music_pause`, and advertised them with
+`music_status` only when Music is owner-enabled. Toggle and track changes remain
+direct-only for compatibility. Every Music operation still needs fresh,
+argument- and plugin-generation-bound approval. No uncertain state is used to
+select a toggle, and no physical action was run unattended.
+
+Action failures now end the orchestration turn and emit allowlisted diagnostic
+categories without personal arguments. This prevents automatic action retries
+after an uncertain failure. Text/voice retain prior confirmed dispatch receipts
+and state unsupported Calculator control explicitly. Conservative imperative
+request handling replaces an unexecuted promise with a nonexecution notice.
+It is not a universal natural-language action detector. The base prompt also
+instructs the model to distinguish unsupported and incomplete compound parts.
+
+Deterministic fixtures cover invalid names/arguments, disabled plugin, hidden
+toggle, exact fresh approval, denial, compound no-call promises and confirmed
+partial receipts. Focused tool/plugin/neural suite initially passed 92 with
+one optional skip. Additional fixed-command tests cover play/pause dispatch.
+
+A direct local GPT-OSS selection-only probe advertised no Music tools in the
+historical condition: no call was selected (9.798 s including 5.361 s model
+load). With explicit schemas, three probes chose `music_play` with empty valid
+arguments in 3.310, 1.086 and 1.472 s. These use no ToolExecutor or real actions.
+The first condition is cold and not comparable for speed. See
+[selection evidence](phase_10_9_selection.json). Schema conversion and approval
+worked in deterministic tests; the owner must recheck the quiet voice turn.

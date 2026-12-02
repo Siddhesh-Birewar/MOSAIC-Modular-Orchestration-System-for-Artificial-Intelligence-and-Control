@@ -30,6 +30,7 @@ from app.security.approvals import ApprovalError
 from app.plugins.manager import native_owner
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
+from app.tools.outcomes import action_requested, calculator_limit, unperformed_notice, SAFE_FAILURES
 from app.api.tools import local_token_is_valid, require_local_token
 from app.api.personal_data import retrieve_memories
 from app.voice.text import Segmenter, SpeechSegment
@@ -263,6 +264,8 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
                         **({'context_window':await _rag_window(ollama,model)} if evidence else {}))
                 if evidence:answer=evidence.validate(answer)
                 answer = policy.output(answer,body.message)
+                if not evidence and action_requested(body.message):
+                    answer = unperformed_notice(body.message, resolve_language(body.message,body.voice_language))
             request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), answer,**({"project_id":body.project_id} if body.project_context else {}))
     except ConversationNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Conversation not found") from exc
@@ -404,6 +407,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 tool_speech_blocked = False
                 tool_failure_reason = None
                 application_launch_requested = False
+                music_completed = False
+                music_notice = ''
                 tool_calls_used = 0
                 tool_execution_seconds = 0.0
                 final_metrics: dict[str, Any] = {}
@@ -476,10 +481,16 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                                     else "अनुरोधित कार्य पूरा नहीं हुआ।"]
                                 if tool_failure_reason:
                                     iteration_answer.append(' '+tool_failure_reason)
-                            elif application_launch_requested:
-                                iteration_answer = ["The application launch request was sent. Check the application on your computer."
-                                                    if response_language == 'en'
-                                                    else "ऐप खोलने का अनुरोध भेजा गया है। कृपया अपने कंप्यूटर पर जाँचें।"]
+                            elif application_launch_requested or music_completed:
+                                iteration_answer = []
+                                if application_launch_requested:
+                                    iteration_answer.append(('The application launch request was sent. Check the application on your computer.'
+                                        if response_language == 'en' else 'ऐप खोलने का अनुरोध भेजा गया है। कृपया अपने कंप्यूटर पर जाँचें।')
+                                        + calculator_limit(body.message,response_language))
+                                if music_completed:
+                                    iteration_answer.append(' '+music_notice)
+                            elif action_requested(body.message):
+                                iteration_answer = [unperformed_notice(body.message,response_language)]
                             for part in iteration_answer:
                                 if first_chunk_at is None:
                                     first_chunk_at = time.monotonic()
@@ -586,18 +597,33 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             tool_speech_blocked = True
                             tool_failure_reason = ('The approval was denied or expired.' if result_data.get('status') == 'denied'
                                                    else 'The tool returned a failure.')
-                            if result_data.get('status') == 'denied':
-                                notice = ('The requested action was not completed. The approval was denied or expired.'
-                                          if response_language == 'en' else 'अनुरोधित कार्य पूरा नहीं हुआ। अनुमति अस्वीकार या समाप्त हो गई।')
-                                iteration_answer = [notice]
-                                answer.append(notice)
-                                yield _sse('token', {'text': notice})
-                                completed = True
-                                break
+                            category = result_data.get('reason')
+                            category = 'approval_denied' if result_data.get('status') == 'denied' else category if category in SAFE_FAILURES else 'execution_error'
+                            known = {tool.tool_id for tool in request.app.state.tool_registry.list()} | set(exposed)
+                            yield _sse('tool_failure', {'tool_id':tool_id if tool_id in known else 'unknown', 'category':category})
+                            notice = ('The requested action was not completed. The approval was denied or expired.'
+                                      if category == 'approval_denied' else f'The requested action was not completed [{category}].') if response_language == 'en' else 'अनुरोधित कार्य पूरा नहीं हुआ। विवरण लिखित उत्तर में देखें।'
+                            if application_launch_requested:
+                                notice = ('An earlier application launch request was sent; check that application. ' if response_language == 'en'
+                                          else 'पहले ऐप खोलने का अनुरोध भेजा गया था; उस ऐप को जाँचें। ') + notice
+                            if music_completed:
+                                notice = ('An earlier approved Music request returned success. ' if response_language == 'en'
+                                          else 'पहले अनुमोदित Music अनुरोध ने सफलता लौटाई। ') + notice
+                            notice += calculator_limit(body.message,response_language)
+                            iteration_answer = [notice]
+                            answer.append(notice)
+                            yield _sse('token', {'text': notice})
+                            completed = True
+                            break
                         elif tool_id == "applications_launch":
                             # The launcher confirms submission, not that a GUI window opened.
                             application_launch_requested = True
                             yield _sse("tool_outcome", {"tool_id": "applications_launch", "status": "launch_requested"})
+                        elif tool_id in {'music_play','music_pause','music_status'}:
+                            music_completed = True
+                            state = result_data['result'].get('result',{}).get('state')
+                            music_notice = (f'Apple Music reported state: {state}.' if tool_id == 'music_status' and state in {'playing','paused','stopped','fast forwarding','rewinding'}
+                                else 'Apple Music returned success for the approved playback request. Verify the physical playback.') if response_language == 'en' else 'Apple Music ने अनुमोदित अनुरोध की सफलता लौटाई। वास्तविक प्लेबैक जाँचें।'
                         messages.append({
                             "role": "tool",
                             "tool_name": tool_id,
@@ -619,9 +645,11 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 if body.voice_mode:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""
                     if evidence:final_speech=evidence.spoken(final_speech)
+                    # Failed action turns already contain a deterministic notice and any
+                    # prior confirmed receipt. Preserve both in speech; never retry them.
                     if body.voice_tools and tool_speech_blocked:
-                        final_speech = ("The requested action was not completed. Details are available in the text response."
-                            if response_language == 'en' else "अनुरोधित कार्य पूरा नहीं हुआ। विवरण लिखित उत्तर में उपलब्ध है।")
+                        final_speech = final_speech.replace(f' [{category}]','') + (' Details are available in the text response.'
+                            if response_language == 'en' else ' विवरण लिखित उत्तर में उपलब्ध है।')
                     safety = 'completed_orchestration' if body.voice_tools else 'tool_free'
                     for event in speech_events(speech.feed_segments(final_speech,final=True),safety):
                         yield event

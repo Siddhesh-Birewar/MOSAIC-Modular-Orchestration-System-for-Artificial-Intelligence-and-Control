@@ -380,7 +380,8 @@ def test_cli_fixture_workflow(client):
 
 
 @pytest.mark.parametrize('denied',[False,True])
-def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied):
+@pytest.mark.parametrize('action',['status','play','pause'])
+def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied,action):
     from app.plugins import tools
     calls = []
     class Process:
@@ -395,14 +396,14 @@ def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied)
     original = tools.Path.exists
     monkeypatch.setattr(tools.Path,'exists',lambda self: str(self)=='/System/Applications/Music.app' or original(self))
     client.put('/plugins/music/enable',headers=AUTH)
-    body = prepare(client,'music_status',{})
+    body = prepare(client,'music_'+action,{})
     assert invoke(client,{**body,'arguments':{'script':'not an input'}}).status_code==422
     pending = approve(client,body)
     assert not calls
     result = invoke(client,pending)
-    assert calls==[('/usr/bin/osascript','-e','tell application id "com.apple.Music" to get player state')]
+    assert calls==[('/usr/bin/osascript','-e','tell application id "com.apple.Music" to '+tools.MUSIC[action])]
     assert result.status_code==(502 if denied else 200)
-    if not denied:
+    if not denied and action=='status':
         assert result.json()['result']['result']['state']=='playing'
 
 
