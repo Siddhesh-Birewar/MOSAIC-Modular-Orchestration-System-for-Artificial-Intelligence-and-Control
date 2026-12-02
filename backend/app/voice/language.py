@@ -33,6 +33,10 @@ def resolve_language(text: str, preference: str = "auto") -> str:
 
 
 def language_issue(text: str, language: str, detected: str | None = None) -> str | None:
+    # Reject whole non-speech annotations only. Do not remove words from a real
+    # mixed utterance or turn background audio into a tool request.
+    if re.fullmatch(r'\s*(?:\((?:music|silence|noise|applause)\)|\[(?:music|silence|noise|applause|blank_audio)\])\s*[.!]?\s*', text, re.I):
+        return 'non_speech_audio'
     counts = script_counts(text)
     if counts["unsupported"]:
         return "unsupported_script"

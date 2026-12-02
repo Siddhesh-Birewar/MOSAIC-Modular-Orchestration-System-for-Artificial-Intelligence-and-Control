@@ -136,6 +136,17 @@ def test_wrong_hindi_transcript_never_creates_chat_turn_or_extra_logs(text):
     assert outputs==[]
 
 
+@pytest.mark.parametrize('text',['(Music)','[MUSIC]','[BLANK_AUDIO]','(silence)'])
+def test_non_speech_annotation_never_reaches_chat(text):
+    import httpx
+    cli=MosaicCLI('http://localhost',client=httpx.Client(transport=httpx.MockTransport(
+        lambda req:httpx.Response(200,json={'text':text,'language':'en'}))),output_fn=lambda _:None)
+    cli.send_message=lambda *a,**k:pytest.fail('Non-speech annotation reached chat')
+    session=VoiceSession(cli,SimpleNamespace(record=lambda emit:WAV),language='auto')
+    with pytest.raises(VoiceError,match='non_speech_audio'):session.once()
+    assert language_issue('Please pause the music','en','en') is None
+
+
 def test_transcribe_endpoint_exposes_content_free_validation_metadata():
     with TestClient(create_app(Settings(api_token='r'*40))) as client:
         client.app.state.stt=SimpleNamespace(transcribe=AsyncMock(return_value=Transcript('یہ کیا ہے','ur')))

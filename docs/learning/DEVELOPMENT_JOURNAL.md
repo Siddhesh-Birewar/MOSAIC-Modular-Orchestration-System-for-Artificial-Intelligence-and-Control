@@ -444,3 +444,14 @@ schema trials; no actual tool executed. The exact historical failure remains
 unknown. Deterministic tool failures now terminate without retries and retain
 prior receipts; compound Calculator text states the unsupported control part.
 See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).
+
+## Phase 10.9 Package C — acoustic boundary
+
+**Verified:** only sounddevice was found among installed backend audio/VAD
+candidates, and its CoreAudioSettings has no voice-processing option. Whole
+non-speech annotations now fail transcript validation; words inside real speech
+are preserved. The energy VAD cannot separate background music. Headphones,
+explicit microphone selection and preview rejection remain owner-controlled
+fallbacks. AEC needs reference routing/native support; it is different from
+speech detection or denoising. Resource estimates and limits are in
+[the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md). UAT-14 stays OPEN.

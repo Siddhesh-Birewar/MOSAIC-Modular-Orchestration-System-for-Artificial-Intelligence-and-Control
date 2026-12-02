@@ -54,7 +54,7 @@ is justified by these different load and confirmation conditions.
 
 - A: owner evidence recorded; endpoint shutdown remains pending.
 - B: implemented, owner verification pending; evidence below.
-- C: UAT-14 background audio investigation pending.
+- C: annotation guard implemented; UAT-14 acoustic interference remains open.
 - D: controlled software timing and clock clarification pending.
 - E: command input reproduction pending.
 - F: recognition versus response vocabulary review pending.
@@ -95,3 +95,42 @@ arguments in 3.310, 1.086 and 1.472 s. These use no ToolExecutor or real actions
 The first condition is cold and not comparable for speed. See
 [selection evidence](phase_10_9_selection.json). Schema conversion and approval
 worked in deterministic tests; the owner must recheck the quiet voice turn.
+
+## C. Background audio (UAT-14)
+
+Installed backend audio candidates: sounddevice 0.5.6 only; PortAudio 19.7.0-devel.
+The inspected CoreAudioSettings signature has no voice-processing option.
+Device selection remains the existing explicit `/mic INDEX`; no microphone was
+opened or enumerated during unattended testing. A selected device can affect
+acoustic exposure, but changing its index cannot remove music. Existing energy
+VAD settings and microphone process isolation are preserved.
+
+Whole recognized non-speech annotations `(Music)`, `[MUSIC]`, silence/noise and
+blank-audio tags now fail validation before chat. Normal speech mentioning music
+is unaffected. Four synthetic regression cases pass. This prevents an annotation
+from reaching tools; it does not solve overlapping speech/music recognition.
+The focused language/tool suite passed 55 tests.
+
+Owner-controlled fallback: use existing headphones to reduce speaker leakage,
+select the intended microphone with `/mic`, keep transcript preview on and reject
+wrong words. Stop/re-record with Ctrl+C. If desired, pause Music through its
+explicit approved control before capture. No application is muted automatically.
+
+Alternatives for later approval (estimates, not installed or benchmarked):
+
+- Existing headphones/quiet capture: no new software CPU/RAM; no change to VAD.
+- A local speech VAD: extra dependency/model depending on choice; small-frame
+  CPU processing is expected, but actual CPU/RAM is unmeasured. It detects likely
+  speech and cannot separate speech from music already in the same signal.
+- Noise suppression: a separate enhancement stage may distort pronunciation;
+  requires quality and latency trials, and no installed suppressor was found.
+- Native macOS voice processing/AEC: needs a new native binding or audio backend
+  with access to playback reference and device routing. At 16 kHz mono 16-bit,
+  each raw channel is 32 KB/s; one second of two-channel reference/input buffers
+  is 64 KB before algorithm overhead. Compute, real buffering latency and
+  framework memory are unmeasured. AEC targets correlated speaker echo, not
+  arbitrary external music. It must retain process-supervised native recovery.
+
+No new package, model or native architecture was installed. No manual-stop
+protocol was added without device evidence; existing bounded capture, Ctrl+C
+and preview rejection provide explicit fallback. UAT-14 remains OPEN.
