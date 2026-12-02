@@ -3,13 +3,14 @@
 Status: in progress on `audit/pre-phase-11-system-security` from `717f6e6`.
 Phase 11 remains NO-GO. This report distinguishes deterministic code checks from
 live owner acceptance. The running port 8001 backend may still contain older code.
+Package A commit: `43f611c`. Package B commit: `706580c`.
 
 ## Finding checklist
 
 | Finding | Package | Source and test target | Status |
 |---|---|---|---|
 | UAT-01 combined identity | D | `app.core.identity.identity_intent`; identity tests | OPEN |
-| UAT-02 selected language | C | `app.voice.language.resolve_language`; language tests | OPEN |
+| UAT-02 selected language | C | `app.voice.language.resolve_language`; language tests | OWNER_ACCEPTANCE_PENDING |
 | UAT-03 guest privacy/busy | A | `app.api.guest.chat`, streaming lifecycle; guest privacy replay | OWNER_ACCEPTANCE_PENDING |
 | UAT-04 voice latency | E | voice pipeline and controlled timing | OPEN |
 | UAT-05 requested brevity | E | prompts and response tests | OPEN |
@@ -104,3 +105,26 @@ physical audible timing. Focused voice regression: 109 passed, 1 opt-in
 skip. Physical Hindi listening and a playback-underrun capture are still
 required before UAT-08 can be verified. The intermittent static root cause
 remains unknown.
+
+## Package C investigation and evidence
+
+**UAT-02:** the existing CLI retains `/language` on its `VoiceSession` until
+the owner changes it, and maps Hinglish to Whisper's Hindi hint. The API passes
+the selected hint as `whisper-cli -l`. A new regression checks an explicit
+Hindi turn after English text and auto-mode switching Hindi to English in the
+same conversation. The current turn's voice instruction wins over older
+history in this deterministic test. Manual multilingual dialogue still needs
+owner acceptance.
+
+**UAT-06 and UAT-07, measured limitation:** the installed multilingual Small
+model was compared on two synthetic Kokoro sentences converted from 24 to
+16 kHz with macOS `afconvert`. The Hindi sentence produced the same imperfect
+Devanagari transcript with `-l auto` and `-l hi` (machine-learning spelling
+was wrong). The mixed Hindi/English sentence produced a Devanagari transcript
+that lost English technical vocabulary with both hints. A generic initial
+prompt improved one spelling but did not restore the English terms; beam size
+8 also failed to restore them. These are single synthetic samples, not human
+microphone accuracy estimates. No decoding change is justified by this
+evidence. Transcript preview and explicit rejection remain the safe owner
+path; the model can produce a valid script with inaccurate meaning. Neither
+UAT-06 nor UAT-07 is closed.

@@ -15,6 +15,7 @@ from app.models.ollama_client import StreamEvent
 from app.voice.audio import VoiceError, VoiceInputError, decode_wav, encode_wav
 from app.voice.diagnostics import VoiceDiagnosticError
 from app.voice.language import language_issue, script_counts
+from app.voice.language import resolve_language
 from app.voice.neural import VoiceEngine
 from app.voice.neural import KokoroWorker
 from app.voice.neural_worker import pcm_block
@@ -66,6 +67,30 @@ def test_nonpositive_memory_floor_cannot_disable_admission(monkeypatch,value):
 ])
 def test_transcript_language_script_checks(language,script,detected,issue):
     assert language_issue(script,language,detected)==issue
+
+
+def test_auto_language_uses_current_utterance_and_explicit_selection_persists():
+    assert resolve_language('नमस्ते, समझाइए', 'auto') == 'hi'
+    assert resolve_language('Explain this in English', 'auto') == 'en'
+    assert resolve_language('Explain this in English', 'hi') == 'hi'
+    assert resolve_language('समझाइए', 'en') == 'en'
+
+    prompts=[]
+    class Model(LanguageModel):
+        async def stream_chat(self,model,messages,keep_alive,tools=None):
+            prompts.append(messages[0]['content'])
+            yield StreamEvent(content='यह एक उत्तर है।' if 'Devanagari script' in prompts[-1] else 'This is an answer.')
+            yield StreamEvent(done=True)
+
+    with TestClient(create_app(Settings(api_token='r'*40),Model())) as client:
+        cid=client.post('/conversations',headers=AUTH,json={}).json()['id']
+        for message,selected in [('Explain this','hi'),('समझाइए','auto'),('Explain this','auto')]:
+            result=client.post('/chat/stream',headers=AUTH,json={'conversation_id':cid,'message':message,
+                'voice_mode':True,'voice_tools':False,'voice_language':selected})
+            assert result.status_code==200 and 'event: done' in result.text
+    assert 'Devanagari script' in prompts[0]
+    assert 'Devanagari script' in prompts[1]
+    assert 'natural English using Latin script' in prompts[2]
 
 
 @pytest.mark.parametrize('language',['auto','en','hi'])

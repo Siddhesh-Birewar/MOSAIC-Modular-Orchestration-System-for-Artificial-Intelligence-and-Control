@@ -369,3 +369,19 @@ model integration passed. Measurements and their limits are in
 **Pending:** synthetic waveform validity does not establish audible clarity.
 The owner must listen to Hindi and capture device underruns. We have not
 confirmed the cause of historical static or echo.
+
+## Phase 10.7 Package C — 2026-12-02
+
+**Current verification:** `scripts.voice.VoiceSession.once` sends Hindi or
+Hinglish to the local transcription endpoint using `language=hi`; the
+endpoint passes it to `WhisperCpp.transcribe` as `-l hi`. Auto mode sends
+`-l auto`. A new multi-turn test verifies explicit selection and a change
+from Hindi to English in auto mode. Four short synthetic Whisper Small
+transcriptions compared auto and Hindi hints; two more compared a generic
+initial prompt and beam size 8 for one mixed-language sentence. Results are
+in [the remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+**Decision:** no Whisper decoding change. The tested alternatives did not
+recover English technical vocabulary, and forcing a transcript would invent
+meaning. Optional local preview and rejection stay in place. Human microphone
+quality and owner confirmation remain pending.

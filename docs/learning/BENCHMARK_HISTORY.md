@@ -440,3 +440,14 @@ generated 2.925 s in 0.176 s, RMS 0.1099 and 0 clipped samples. These are
 generated-waveform measurements from synthetic short sentences. There was no
 speaker playback, physical audible timing, or percentile estimate. One sample
 per language cannot establish reliability across long turns.
+
+## Phase 10.7 Whisper Small synthetic comparison — 2026-12-02
+
+**Current verification:** two short cached-Kokoro Hindi and mixed-language
+sentences were resampled with macOS `afconvert` to 16 kHz. Existing Whisper
+Small recognized Hindi in Devanagari with `-l auto` and `-l hi`, but misspelled
+the machine-learning phrase. For the mixed-language sample, both hints lost
+the English technical terms. A generic prompt and beam size 8 did not restore
+those terms. This is a qualitative single-sample comparison, with no latency
+series, word-error rate, human microphone input or accuracy guarantee. No
+model replacement or download occurred.
