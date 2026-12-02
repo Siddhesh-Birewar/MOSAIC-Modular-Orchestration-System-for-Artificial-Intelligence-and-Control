@@ -190,3 +190,9 @@ a decoding change. See [Phase 10.7](phases/PHASE_10_7_REMEDIATION.md).
 ## Phase 10.8 live verification
 
 **Verification finding:** brief busy responses can occur immediately after a TCP client closes while producer cleanup completes. Check subsequent guest inference before declaring a leak, and keep an overall deadline. Keyword SQL retrieval stayed independent of the model lock, while project-managed collections remained inaccessible to the ordinary knowledge route. No architecture changed during Phase 10.8.
+
+## UAT-10 native microphone recovery
+
+Choose one fresh microphone process per utterance. A blocked native thread can outlive a Python timeout; the parent can terminate/reap a process it owns. A persistent stream retains microphone resources beyond the utterance and could preserve damaged native state. Success requires clean child exit. Playback isolation remains separate because this sample concerns microphone stopping.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

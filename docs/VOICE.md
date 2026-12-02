@@ -518,3 +518,11 @@ RAG is explicitly selectable in the same CLI; sources print separately and citat
 ## Phase 8 implementation — acceptance pending
 
 Project selection is explicit per request/CLI session; source citations print separately and labels are stripped before speech. Project turns never execute tools even with voice-tools on. Restore project/RAG off for separate approved actions. Stable remains default. All physical/multilingual/playback checks from PR #5/#6 are preserved in [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md).
+# Unreleased microphone recovery follow-up
+
+Native microphone capture now runs in one supervised subprocess per utterance.
+Its VAD and language behavior remain the same, while the CLI can cancel and
+reap a worker stalled in native shutdown. See [the architecture, native evidence,
+tests and owner procedure](VOICE_CAPTURE_RECOVERY.md). Owner physical
+cancellation verification remains pending; restart the CLI to test this code.
+This follow-up does not change historical voice milestones.

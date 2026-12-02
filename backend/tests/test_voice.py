@@ -180,12 +180,12 @@ def test_capture_vad_closes_stream_and_permission_failure_is_safe(monkeypatch):
         def close(self): self.closed = True
     stream = Input()
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=lambda **kw: stream)))
-    data = AudioDevice(silence_seconds=0.2).record(lambda *a, **kw: None)
+    data = AudioDevice(silence_seconds=0.2)._record_native(lambda *a, **kw: None)
     assert stream.closed and decode_wav(data, microphone=True).duration < 1
     def denied(**kw): raise PermissionError("private hardware information")
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=denied)))
     with pytest.raises(VoiceError, match="allow Terminal microphone access"):
-        AudioDevice().record(lambda *a, **kw: None)
+        AudioDevice()._record_native(lambda *a, **kw: None)
 
 
 def test_playback_interrupt_aborts_and_closes(monkeypatch):
@@ -268,7 +268,7 @@ def test_no_speech_capture_releases_microphone(monkeypatch):
     source = Input()
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=lambda **kw: source)))
     with pytest.raises(VoiceError, match="No speech detected"):
-        AudioDevice().record(lambda *args, **kwargs: None)
+        AudioDevice()._record_native(lambda *args, **kwargs: None)
     assert source.closed
 
 

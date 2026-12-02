@@ -313,7 +313,7 @@ def capture(monkeypatch,blocks,**settings):
 def test_vad_keeps_quiet_speech_and_natural_pause_then_trims_endpoint_wait(monkeypatch):
     # 400/32768 RMS exceeds new .010 threshold but was below the old .015.
     stream,device=capture(monkeypatch,[0]*20+[400]*10+[0]*60+[400]*10+[0]*100)
-    result=decode_wav(device.record(lambda *a,**k:None),microphone=True)
+    result=decode_wav(device._record_native(lambda *a,**k:None),microphone=True)
     assert stream.calls==200 and stream.closed
     assert result.duration==pytest.approx(1.96)  # Includes onset pre-roll; excludes 1.8s endpoint wait.
     assert device.last_speech_end_at is not None
@@ -321,11 +321,11 @@ def test_vad_keeps_quiet_speech_and_natural_pause_then_trims_endpoint_wait(monke
 
 def test_vad_ignores_noise_spikes_and_initial_silence_is_bounded(monkeypatch):
     stream,device=capture(monkeypatch,[0,0,600,0]*125)
-    with pytest.raises(VoiceError,match='No speech detected'):device.record(lambda *a,**k:None)
+    with pytest.raises(VoiceError,match='No speech detected'):device._record_native(lambda *a,**k:None)
     assert stream.calls==500 and stream.closed
 
 
 def test_vad_continuous_background_is_still_hard_capped(monkeypatch):
     stream,device=capture(monkeypatch,[500]*1500)
-    result=decode_wav(device.record(lambda *a,**k:None),microphone=True)
+    result=decode_wav(device._record_native(lambda *a,**k:None),microphone=True)
     assert stream.calls==1500 and result.duration==30 and stream.closed

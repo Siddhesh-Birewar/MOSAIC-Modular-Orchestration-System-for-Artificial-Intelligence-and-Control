@@ -482,6 +482,10 @@ class MosaicCLI:
                         "transcript_preview":session.transcript_preview,
                         "playback_mode":session.playback_mode,"prebuffer_seconds":session.prebuffer_seconds,"prebuffer_segments":session.prebuffer_segments,
                         "metrics":session.metrics,"transport_releasing":any(t.is_alive() for t in session.pending_threads)}))
+                    capture = getattr(session.device, 'capture', None)
+                    if capture is not None:
+                        self.output(json.dumps({'capture_worker':capture.metrics,
+                            'capture_releasing':capture.process is not None}))
             elif argument == "off":
                 session.continuous = False
                 self.output("Voice off.")

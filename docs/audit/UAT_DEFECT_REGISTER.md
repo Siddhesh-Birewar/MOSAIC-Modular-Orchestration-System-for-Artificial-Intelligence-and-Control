@@ -1,5 +1,21 @@
 # UAT defect register
 
+## UAT-10 native microphone freeze follow-up
+
+**IMPLEMENTED, OWNER_ACCEPTANCE_PENDING.** The owner reported a Hinglish capture
+freezing at listening; a macOS sample showed 4323 samples of native shutdown
+mutex waits through PortAudio/CoreAudio. The Python shutdown path invokes
+`abort` and `close`; the precise triggering condition and circular dependency
+remain unproven. The fix isolates capture in a supervised, disposable worker.
+The full regression suite passes 484 with two opt-in skips. See
+[sanitized evidence and owner verification](../VOICE_CAPTURE_RECOVERY.md).
+
+The owner's preceding English and Hindi turns had correct recognition and
+responses, clear audio and no static/repetition, with approximate audible
+latency of 6–8 s and 4–5 s respectively. These single samples add evidence for
+UAT-02/04/07/08 but do not close their broader quality/consistency acceptance.
+Hinglish recovery and physical cancellation must be repeated. Phase 11 is NO-GO.
+
 ## Phase 10.8 acceptance update
 
 Live scoped checks verify UAT-01, UAT-03, UAT-05, UAT-09, UAT-11 and UAT-13.

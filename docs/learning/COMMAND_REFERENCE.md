@@ -240,3 +240,9 @@ previously started backend process. See [the guide](phases/PHASE_10_7_REMEDIATIO
 ## Phase 10.8 live verification
 
 From repository root run `backend/.venv/bin/python scripts/acceptance/run_all.py --fixture "$mosaic_fixture" --real-model --strict-gate` only with the verified disposable fixture on port 8001. Exit 1 with REVIEW/SKIP entries preserves the gate. The [current checklist](../audit/OWNER_FINAL_CHECKLIST.md) provides CLI commands for owner audio and consent tests. Check process/database binding and source startup provenance before attributing live results to a commit.
+
+## UAT-10 native microphone recovery
+
+From repository root: `backend/.venv/bin/python -m pytest -c backend/pyproject.toml backend/tests/test_capture_isolation.py -q`. The full suite omits the individual test path. Start a fresh CLI with `backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001` after loading credentials privately. Keep existing backends. Use `/voice-status` for content-free capture metrics and `pgrep -fl audio_capture_worker.py` for surviving workers.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

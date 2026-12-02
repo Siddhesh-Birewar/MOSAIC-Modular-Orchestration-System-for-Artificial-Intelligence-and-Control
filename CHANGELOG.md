@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — UAT-10 native microphone recovery
+
+- Isolate one microphone utterance per supervised subprocess with private,
+  bounded IPC, cancellation, shutdown deadlines and child-only escalation.
+- Return capture success only after worker exit; preserve error status and
+  block recapture if cleanup cannot reap the worker.
+- Preserve VAD, language, local transcript preview and Stable playback defaults.
+- Add synthetic native-hang, interruption and process-cleanup regressions.
+  Physical owner cancellation acceptance remains pending.
+
 ## Unreleased — Phase 10.7 remediation in progress
 
 - Bound owner inference queue waits and streaming response delivery; close

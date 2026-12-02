@@ -318,3 +318,13 @@ Markdown speech and keyword retrieval under contention passed. Physical
 voice, Hindi/Hinglish recognition, consent and remaining acceptance categories
 keep Phase 11 NO-GO. No application code, release tag or roadmap percentage
 changed. See [Phase 10.8](audit/PHASE_10_8_LIVE_VERIFICATION.md).
+# UAT-10 microphone native freeze — implemented, owner acceptance pending
+
+After `b57c158`, a native sample confirmed a persistent PortAudio/CoreAudio
+microphone stopping stall. Capture now runs in a fresh supervised subprocess,
+with bounded cancellation/shutdown and reaping before success. The full suite
+passes 484 tests with two opt-in skips. Physical microphone recovery remains
+unverified. Owner-reported English/Hindi samples were clear, but are individual
+observations. Existing backends were not restarted and roadmap percentages
+remain unchanged. See [capture recovery](VOICE_CAPTURE_RECOVERY.md).
+Phase 11 remains NO-GO.

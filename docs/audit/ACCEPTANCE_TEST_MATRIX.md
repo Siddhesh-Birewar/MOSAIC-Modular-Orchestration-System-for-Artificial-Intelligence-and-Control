@@ -1,5 +1,11 @@
 # Acceptance test matrix
 
+UAT-10 follow-up adds supervised microphone subprocess regressions, including
+capture/shutdown hangs, startup interruption, SIGTERM refusal, reaping and
+fresh capture. Full deterministic suite: 484 passed, 2 opt-in skips.
+[Physical microphone acceptance](../VOICE_CAPTURE_RECOVERY.md) is pending.
+Earlier live HTTP counts do not verify this new CLI/audio path.
+
 Phase 10.8 ran the strict suite against restarted PID 30143 and `64275f5`:
 55 PASS, 0 FAIL, 5 REVIEW, 1 SKIP, 0 BLOCKED, exit 1. Separate checks verified
 persisted pre-restart records, exact backup restoration, controlled disconnect,

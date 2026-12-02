@@ -1,5 +1,10 @@
 # MOSAIC
 
+The unreleased [UAT-10 microphone recovery fix](docs/VOICE_CAPTURE_RECOVERY.md)
+isolates native capture in a supervised process. Owner microphone cancellation
+verification remains pending. Restart the CLI to use it; existing backends can
+remain running. Phase 11 remains blocked.
+
 Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.

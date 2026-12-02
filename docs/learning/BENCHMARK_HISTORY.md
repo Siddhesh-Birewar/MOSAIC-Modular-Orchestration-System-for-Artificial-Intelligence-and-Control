@@ -455,3 +455,14 @@ model replacement or download occurred.
 ## Phase 10.8 live verification
 
 **Current measurement:** three identical warm short arithmetic streams (English, low reasoning, tools off, Stable, fresh conversation) had first answer 0.972/0.729/1.019 s and HTTP total 0.974/0.731/1.021 s. Medians: 0.972 and 0.974 s. Keyword project retrieval median was 0.049 s, semantic 0.143 s (three samples each). Unchanged indexing took 0.075 s with no new embedding computation. Physical audible onset, cold behavior, prompt-processing latency and historical improvement were not measured. Raw samples are in [Phase 10.8 results](../audit/phase_10_8_results.json).
+
+## UAT-10 native microphone recovery
+
+Five minimal synthetic process/IPC launches: 0.021166/0.022699/0.033626/0.033336/0.020245 s, median 0.022699. A synthetic child ignoring SIGTERM was killed/reaped in 0.406012 s with shortened test deadlines. These exclude physical capture initialization and audible onset. Owner-reported pre-fix English 6–8 s and Hindi 4–5 s are one audible observation each, not comparable software clocks.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+The actual production worker entrypoint with a synthetic driver measured
+0.045602/0.042769/0.043044/0.043322/0.042591 s, median 0.043044 s.
+Module imports and simulated VAD/IPC are included; physical driver startup,
+real-time frame acquisition and audible onset are excluded.

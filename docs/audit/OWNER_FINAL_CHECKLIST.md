@@ -1,5 +1,14 @@
 # Owner actions after automated Phase 10.6 checks
 
+## First: verify the UAT-10 microphone isolation fix
+
+Keep both backends running and start a fresh CLI. Follow the
+[four-step microphone procedure](../VOICE_CAPTURE_RECOVERY.md#owner-verification--restart-the-cli-only)
+for English/Hindi/Hinglish, Ctrl+C at listening and endpoint shutdown, repeated
+capture and no surviving worker. Inspect `/voice-status` for `worker_reaped`
+and `capture_releasing`. Do not treat the synthetic hang tests as physical
+verification. A playback freeze still needs its own native diagnostic.
+
 ## Current Phase 10.8 owner checklist
 
 PID 30143 and disposable recovery were verified against `64275f5`. Do not

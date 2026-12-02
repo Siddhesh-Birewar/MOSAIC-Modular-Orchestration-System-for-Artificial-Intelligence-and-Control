@@ -144,3 +144,9 @@ clearly labeling it a single sample and preserving the recognition error.
 ## Phase 10.8 live verification
 
 Show a synthetic stream holding inference while SQL keyword search still returns scoped results. Explain why an HTTP 403 from the wrong collection is successful authorization, and why a first busy response after disconnect does not prove a leak. Demonstrate an exact SQLite backup comparison using synthetic data, without showing private records.
+
+## UAT-10 native microphone recovery
+
+Demonstrate a fake native worker that ignores cancellation, then compare a thread timeout with parent-owned process termination. Explain why no early success is reported before reaping. Label synthetic timings clearly and never show private recordings or raw machine diagnostics.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

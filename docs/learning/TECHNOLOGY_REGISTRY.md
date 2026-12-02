@@ -134,3 +134,9 @@ or change application decoding defaults.
 ## Phase 10.8 live verification
 
 Phase 10.8 reused installed httpx, SQLite online backup, psutil, pytest and the existing local model service. No dependency or model was installed. Temporary read-only MCP fixtures exercised protocol authority without launching applications.
+
+## UAT-10 native microphone recovery
+
+Reused standard-library subprocess, selectors, signal, JSON/base64 and monotonic time. Installed sounddevice is 0.5.6; PortAudio reports 19.7.0-devel, revision unknown. Neither was upgraded. Existing dependencies and models are unchanged.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

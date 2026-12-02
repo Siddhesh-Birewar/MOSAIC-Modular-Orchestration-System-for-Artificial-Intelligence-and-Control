@@ -233,3 +233,9 @@ no safe decoder change was supported by the short comparison.
 ## Phase 10.8 live verification
 
 **Harness observations:** an initial ordinary-knowledge probe used a managed project collection and correctly received 403. Another RAG probe used the deliberately empty isolation collection and returned insufficient evidence. Correcting the test collection returned three populated sources. An immediate post-disconnect guest 429 later cleared without restart; do not treat the first busy response alone as a persistent lock leak. No implementation fix was made during Phase 10.8.
+
+## UAT-10 native microphone recovery
+
+The verified failure is persistent native microphone shutdown, not a confirmed Whisper or inference failure. Ctrl+C cannot always unwind a CFFI/CoreAudio mutex wait. Supervision now sends cancellation, then bounded SIGTERM/SIGKILL only to its child. A result sent before worker exit is rejected if exit stalls. Do not claim the underlying driver is repaired or that playback has the same protection.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

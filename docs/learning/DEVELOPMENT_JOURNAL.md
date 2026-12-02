@@ -418,3 +418,9 @@ changed to chase latency without comparable measurements.
 ## Phase 10.8 live verification
 
 **Current verification, 2026-12-02:** Phase 10.8 tested restarted PID 30143 against application head `64275f5`. The strict gate recorded 55 PASS, 0 FAIL, 5 REVIEW and 1 SKIP. Twelve restored tables matched their live online backup, including revisions and vectors. Controlled disconnect recovered guest inference after a transient busy response. Scoped keyword search remained available during inference. Live denial ended one tool turn without a repeat, and Markdown display markers were absent from speech. Focused regressions passed 285 tests with one opt-in skip. Initial empty/managed collection probes were harness scope mistakes and remain in the raw results. No application code changed. Physical audio, consent and remaining acceptance categories remain open.
+
+## UAT-10 native microphone recovery
+
+**Verified:** the local native report showed 4323 samples in PortAudio/CoreAudio shutdown mutex waits. The old capture finally called abort then close on the CLI main thread. Added a per-utterance subprocess, bounded private IPC, cancellation and child-only escalation. Synthetic tests include indefinite stalls, startup Ctrl+C and repeated interrupts during reaping. Full suite: 484 passed, two optional skips. **Unconfirmed:** original trigger/circular lock dependency and physical recovery. The owner reported one clear English and one clear Hindi turn before the freeze; these are individual observations.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

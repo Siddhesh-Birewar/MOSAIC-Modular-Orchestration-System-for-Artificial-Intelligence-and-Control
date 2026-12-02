@@ -101,3 +101,5 @@ unreleased acceptance fixes and all 20 learning topics. Physical audio and
 owner recovery checks remain pending; Phase 11 is blocked.
 
 [Phase 10.8 live verification](../audit/PHASE_10_8_LIVE_VERIFICATION.md) adds restarted-process and recovery evidence to the Phase 10.7 study guide. Owner physical and consent acceptance remains pending.
+
+[UAT-10 native microphone recovery](phases/UAT_10_CAPTURE_RECOVERY.md) explains the verified native stall, per-utterance process supervision, synthetic recovery tests and pending physical acceptance.

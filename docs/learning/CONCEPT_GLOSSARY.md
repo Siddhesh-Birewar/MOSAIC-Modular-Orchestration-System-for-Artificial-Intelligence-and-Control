@@ -201,3 +201,9 @@ source label exists, not that the model's claim is entailed by that source.
 ## Phase 10.8 live verification
 
 **Runtime provenance** connects a running process to a checkout using startup, working directory, unchanged source timestamps and observed behavior; it is weaker than cryptographic module attestation. **Online backup** creates a consistent SQLite snapshot while the backend stays active. **Eventual cleanup** allows a short cancellation interval before a later request obtains the resource; a completed guest response includes model generation time.
+
+## UAT-10 native microphone recovery
+
+**Native stall:** a call waiting inside compiled library code, where Python exception handling may not run. **Process supervision:** a parent owns a child, monitors its protocol/deadline and reaps it after exit. **Reaping:** waiting for the child exit status so it does not remain a zombie. **Escalation:** cooperative cancellation, then SIGTERM and finally SIGKILL with bounded waits.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.

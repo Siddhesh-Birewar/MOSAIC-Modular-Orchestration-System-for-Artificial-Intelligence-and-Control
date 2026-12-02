@@ -69,7 +69,17 @@ class AudioDevice:
             raise VoiceError("Cannot enumerate microphones; check macOS audio permissions") from exc
 
     def record(self, emit: Callable[..., None]) -> bytes:
-        """Energy VAD with bounded pre-roll, silence hangover and 30 second hard cap."""
+        from app.voice.capture import CaptureSupervisor
+        if not hasattr(self, 'capture'):
+            self.capture = CaptureSupervisor()
+        try:
+            return self.capture.record({'microphone':self.microphone, 'threshold':self.threshold,
+                                        'silence_seconds':self.silence_seconds}, emit)
+        finally:
+            self.last_speech_end_at = self.capture.last_speech_end_at
+
+    def _record_native(self, emit: Callable[..., None]) -> bytes:
+        """Worker-only VAD; its frame cap cannot bound a stalled native call."""
         stream = None
         try:
             stream = self._driver().RawInputStream(samplerate=16000, channels=1, dtype="int16",
@@ -120,9 +130,12 @@ class AudioDevice:
         finally:
             if stream is not None:
                 try:
-                    stream.abort()
+                    emit('capture_stopping')
                 finally:
-                    stream.close()
+                    try:
+                        stream.abort()
+                    finally:
+                        stream.close()
 
     def play(self, audio: Audio, emit: Callable[..., None]) -> None:
         self.play_sequence([PlaybackPacket('single:1',1,audio)],emit)
@@ -211,6 +224,8 @@ class VoiceSession:
         self.prebuffer_segments = 2
 
     def emit(self, kind: str, **values) -> None:
+        if kind == 'capture_cancelling':
+            self.change('cancelling')
         if kind == 'playback_underrun':
             self.metrics['device_underruns'] = self.metrics.get('device_underruns',0)+1
         if kind == "playback_amplitude" and self.cancelled.is_set():
@@ -238,7 +253,12 @@ class VoiceSession:
                         "total_response_seconds": None}
         try:
             self.change("listening")
-            audio = self.device.record(self.emit)
+            try:
+                audio = self.device.record(self.emit)
+            finally:
+                capture = getattr(self.device, 'capture', None)
+                if capture is not None:
+                    self.metrics['capture_worker'] = dict(capture.metrics)
             decode_wav(audio, microphone=True)
             self.capture_finished = time.monotonic()
             self.eos = getattr(self.device,"last_speech_end_at",None) or self.capture_finished
@@ -500,4 +520,5 @@ class VoiceSession:
             self.cli.output(f"Voice request failed: {type(exc).__name__}. Use /voice-status.")
         finally:
             self.continuous = False
-            self.change("idle")
+            capture = getattr(self.device, 'capture', None)
+            self.change('error' if capture is not None and capture.process is not None else 'idle')
