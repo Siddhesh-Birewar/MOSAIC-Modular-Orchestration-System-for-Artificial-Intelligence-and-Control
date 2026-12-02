@@ -91,6 +91,16 @@ def test_parse_sse_events():
     assert entries == [("token", '{"text": "hi"}'), ("done", '{"tool_calls": 0}')]
 
 
+def test_music_execution_receipt_survives_later_stream_error():
+    output=[]
+    client=FakeClient([*sse('tool_outcome',{'tool_id':'music_play','status':'apple_event_returned_success'}),
+                       *sse('error',{'detail':'Ollama unavailable'})])
+    cli=MosaicCLI('http://localhost',client=client,output_fn=output.append)
+    assert cli.send_message('Resume music')==''
+    assert any('Apple Music returned success' in line for line in output)
+    assert cli.last_stream_failed
+
+
 def test_cli_commands_and_conversation_lifecycle():
     client = FakeClient()
     output = []

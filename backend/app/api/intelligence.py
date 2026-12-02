@@ -624,6 +624,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                             yield _sse("tool_outcome", {"tool_id": "applications_launch", "status": "launch_requested"})
                         elif tool_id in {'music_play','music_pause','music_status'}:
                             music_completed = True
+                            yield _sse('tool_outcome',{'tool_id':tool_id,'status':'apple_event_returned_success'})
                             state = result_data['result'].get('result',{}).get('state')
                             music_notice = (f'Apple Music reported state: {state}.' if tool_id == 'music_status' and state in {'playing','paused','stopped','fast forwarding','rewinding'}
                                 else 'Apple Music returned success for the approved playback request. Verify the physical playback.') if response_language == 'en' else 'Apple Music ने अनुमोदित अनुरोध की सफलता लौटाई। वास्तविक प्लेबैक जाँचें।'

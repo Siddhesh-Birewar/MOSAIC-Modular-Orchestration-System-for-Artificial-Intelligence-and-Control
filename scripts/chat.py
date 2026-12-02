@@ -537,6 +537,10 @@ class MosaicCLI:
                 self.output("MOSAIC submitted a launch request. Check the application on your computer.")
 
         launch_submitted = False
+        music_receipt = False
+        def report_music_if_omitted() -> None:
+            if not any(notice in ''.join(answer) for notice in ('Apple Music returned success','Apple Music reported state','Apple Music ने')):
+                self.output('Apple Music returned success for an approved request. Verify physical playback if applicable.')
         with response as stream, ExitStack() as outcomes:
             stream.raise_for_status()
             if stream_ready:
@@ -573,6 +577,10 @@ class MosaicCLI:
                             and data.get("status") == "launch_requested"):
                         launch_submitted = True
                         outcomes.callback(report_launch_if_omitted)
+                    elif (not music_receipt and data.get('tool_id') in {'music_play','music_pause','music_status'}
+                            and data.get('status')=='apple_event_returned_success'):
+                        music_receipt = True
+                        outcomes.callback(report_music_if_omitted)
                 elif event == 'tool_failure':
                     from app.tools.outcomes import SAFE_FAILURES
                     category = data.get('category')
