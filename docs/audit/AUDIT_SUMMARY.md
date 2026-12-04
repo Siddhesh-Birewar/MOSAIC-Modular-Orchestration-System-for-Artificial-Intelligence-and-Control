@@ -1,5 +1,15 @@
 # Comprehensive MOSAIC audit
 
+## Current OCR gate — Phase 10.9.2, 2026-12-04
+
+**NO-GO.** A synthetic standalone request proves the installed GLM-OCR artifact
+fails the Ollama 0.24.0 GLM4 tensor loader before inference. MOSAIC reproduces a
+safe 503 and publishes no partial source. No application change is justified by
+this upstream failure. Focused tests: 91 passed / 1 optional skip. Existing
+RAG acceptance is preserved, not repeated. See the
+[targeted diagnosis](PHASE_10_9_2_OCR_INVESTIGATION.md) and owner compatibility gate.
+Historical suite/model successes below apply only to their named runs.
+
 **Phase 11 readiness: NO-GO.** The audit restored missing layers of credential,
 filesystem, transport and approval-result protection. The required owner checks and
 several deployment assumptions still need evidence before authority expands.

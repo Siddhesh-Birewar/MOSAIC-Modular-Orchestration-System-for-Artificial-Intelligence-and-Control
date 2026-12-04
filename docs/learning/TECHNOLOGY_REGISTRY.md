@@ -168,3 +168,13 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Verified environment:** Ollama API version 0.24.0; installed glm-ocr:latest is a
+split model/projector GGUF with `general.architecture=glm4`. Tag-level vision
+capability succeeds, but the GLM4 loader rejects its attention tensor. Local
+blob hashes match the manifest. No dependency/model was installed. httpx mock
+transport exercises the existing request contract without inference.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

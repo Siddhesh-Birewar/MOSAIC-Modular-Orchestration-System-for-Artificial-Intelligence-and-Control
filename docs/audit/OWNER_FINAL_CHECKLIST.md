@@ -1,5 +1,19 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Phase 10.9.2 OCR gate — still pending
+
+- [ ] Review/authorize a compatible runtime/artifact pair before installation or
+  replacement. The current pair fails tensor loading; no timeout increase helps.
+- [ ] After supervised compatibility work, verify a standalone synthetic image
+  and disposable port 8001 raster-PDF ingestion, expected page-1 text, scoped
+  keyword/semantic/hybrid retrieval and factually supported page-1 citation.
+- [ ] Record cold and genuinely resident warm timings separately and remove only
+  new synthetic records. Preserve normal backend/daemon coordination.
+
+[Exact diagnosis, reproduction and exit criteria](PHASE_10_9_2_OCR_INVESTIGATION.md).
+Phase 10.9.1 RAG checks are already verified. Existing audio, language, Music
+consent/outcome and microphone cancellation gates are not bypassed.
+
 ## Current Phase 10.9 owner verification
 
 The prior listening-cancellation, repeated capture, English/Hindi sample, auto

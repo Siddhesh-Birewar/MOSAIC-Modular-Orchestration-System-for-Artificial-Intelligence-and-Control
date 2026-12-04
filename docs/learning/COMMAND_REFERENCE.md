@@ -274,3 +274,14 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+From repository root: `cd backend`, then
+`.venv/bin/python -m pytest -q tests/test_ocr_contract.py tests/test_knowledge.py tests/test_rag_compatibility.py`.
+This runs synthetic regressions; the real OCR opt-in stays skipped. Use the
+linked report's exact standalone Python command for a single installed-model
+probe only when no legitimate inference is active. It prints fixed categories
+and times, never arbitrary upstream content. No pull/restart command is implied.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

@@ -279,3 +279,14 @@ No production policy or application code changed. Focused tool regression:
 17 passed. The prior local full suite remains 540 passed/two optional skips;
 new Linux CI must independently verify this fixture correction. OCR remains
 open and physical release gates remain unchanged.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Confirmed current failure:** runner `check_tensor_dims`, expected 1536 × 1536,
+actual 2048 × 1536. Ollama HTTP 500 becomes safe `knowledge_model_unavailable`
+503. The artifact uses 16 heads × 128 values = 2048; its runner expects the
+1536 embedding width instead. No application workaround was applied. A compatible
+upstream runtime/artifact remains pending owner review. Earlier 504/28.178 s
+errors lack raw upstream evidence and are not retroactively attributed.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

@@ -1,5 +1,19 @@
 # Project state
 
+## Current targeted OCR investigation — 2026-12-04
+
+Phase 10.9.2 confirmed an upstream model/runtime incompatibility: installed
+GLM-OCR (`glm4`) fails Ollama 0.24.0 tensor loading, expecting 1536 × 1536
+instead of the artifact's 2048 × 1536 attention tensor. Standalone HTTP 500
+maps safely to MOSAIC 503. Two failed cold attempts took 1.283 / 2.630 s;
+no successful warm inference or OCR accuracy is claimed. Model/projector
+checksums match local manifests. Existing fixture indexes are unchanged.
+No application implementation, model, timeout or backend was changed.
+Focused regressions: 91 passed, 1 optional skip. See the
+[diagnosis and owner actions](audit/PHASE_10_9_2_OCR_INVESTIGATION.md).
+Phase 10.9.1 RAG remains verified; OCR and physical gates keep Phase 11 NO-GO.
+Draft PR #10 remains unmerged; no release tag or next-phase work.
+
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with

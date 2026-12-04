@@ -52,3 +52,13 @@
   disconnect observation is covered by a regression that receives a launch
   receipt before a synthetic read error. The CLI now reports the receipt during
   stream cleanup.
+
+## Phase 10.9.2 — 2026-12-04
+
+Traced ingestion/rendering/model selection/request/error/publication boundaries.
+Confirmed upstream tensor incompatibility with one standalone and one mediated
+synthetic cold request. Verified blob integrity, exact image equivalence,
+failed-source isolation, cleanup and healthy backend. No production change;
+added six deterministic OCR contract cases. Focused combined result: 91 passed,
+1 optional skip. No merge/tag/Phase 11. See
+[diagnosis](PHASE_10_9_2_OCR_INVESTIGATION.md).

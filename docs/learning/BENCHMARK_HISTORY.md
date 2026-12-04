@@ -494,3 +494,13 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Actual failed cold samples:** direct 1.283 s (HTTP 500), mediated 2.630 s
+(HTTP 503). Both began with no resident models. The PNG bytes were identical;
+no successful load/prompt/eval durations or warm inference exists for these
+trials. Do not compare the two elapsed numbers as an optimization result.
+Available RAM snapshots are not peak-memory measurements or OOM proof.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

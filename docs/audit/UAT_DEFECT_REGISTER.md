@@ -222,3 +222,18 @@ Separate OCR diagnostic remains FAIL: tags/show succeed, OCR chat fails after
 28.178 s with knowledge_model_unavailable (503 mapping). Prior timeout 504 is
 also retained. Exact upstream cause remains unconfirmed; see the targeted report.
 No full release or physical acceptance is implied by the twelve live RAG passes.
+
+## OCR-01 — confirmed upstream compatibility blocker (Phase 10.9.2)
+
+**Medium, OPEN, release blocker; distinct from UAT-01–UAT-12 and OBS-01/02.**
+The installed GLM-OCR `glm4` artifact advertises vision but Ollama 0.24.0 rejects
+its attention-output weight: expected 1536 × 1536, actual 2048 × 1536. Local
+model/projector blob checksums match manifest digests. Standalone synthetic OCR
+returned 500 in 1.283 s; identical image via raster-PDF ingestion returned safe
+503 in 2.630 s. Failed revision 0 was unsearchable; cleanup preserved existing
+index snapshots. No application defect or OOM was established. Earlier 504 and
+28.178 s failures retain their original uncertainty; their upstream bodies
+were not captured. Owner-authorized runtime/artifact compatibility work and
+successful OCR page/retrieval/citation verification remain required. See
+[full evidence, source explanation and regression tests](PHASE_10_9_2_OCR_INVESTIGATION.md).
+All original findings and physical owner gates remain preserved.

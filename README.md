@@ -237,3 +237,8 @@ and the Mac awake to execute on time. See [automation](docs/AUTOMATION.md) and
 
 The [pre-Phase-11 audit](docs/audit/AUDIT_SUMMARY.md) records security fixes,
 independent verification and the outstanding owner acceptance gate.
+
+The [targeted OCR investigation](docs/audit/PHASE_10_9_2_OCR_INVESTIGATION.md)
+records an installed GLM-OCR/Ollama tensor-load incompatibility. OCR acceptance
+is blocked pending a separately authorized compatible runtime/artifact pair;
+verified Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added.

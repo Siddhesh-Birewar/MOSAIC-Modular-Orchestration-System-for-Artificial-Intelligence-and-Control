@@ -532,3 +532,16 @@ No production policy or application code changed. Focused tool regression:
 17 passed. The prior local full suite remains 540 passed/two optional skips;
 new Linux CI must independently verify this fixture correction. OCR remains
 open and physical release gates remain unchanged.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Verified chronology:** read the OCR boundaries; observed an empty model list;
+sent one cropped synthetic image directly; received HTTP 500 tensor mismatch;
+compared installed metadata with the version-pinned upstream loader; checked
+model/projector hashes; uploaded an equivalent raster-only PDF to port 8001;
+received safe 503 and verified failed-source isolation/cleanup. Added six OCR
+contract cases; combined focused run passed 91 with one optional skip. No
+application fix, replacement or broad acceptance repeat was made. Base eeb6a60,
+audit branch, draft PR #10; this follow-up is unreleased.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

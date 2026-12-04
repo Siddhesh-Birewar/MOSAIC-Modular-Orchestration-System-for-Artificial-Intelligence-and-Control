@@ -224,3 +224,13 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Current decision:** retain the existing OCR architecture and safe public error
+categories. The runner rejects a static tensor shape before inference, so a
+larger timeout, unrelated model eviction or different segmentation is not a
+justified fix. Prefer owner-reviewed upstream runtime/artifact compatibility
+work. Do not relabel the model architecture or edit weights to bypass loading.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

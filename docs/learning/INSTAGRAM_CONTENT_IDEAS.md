@@ -178,3 +178,13 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+Show a synthetic "model discovered, model cannot load" debugging story. Draw
+16 heads × 128 values flowing into a 2048 × 1536 output weight, then show the
+loader's incorrect 1536 × 1536 expectation for this artifact. Contrast upstream
+500 with safe application 503 and no partial index. Label the demo a confirmed
+compatibility failure, not an OCR accuracy/speed success; redact local paths.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

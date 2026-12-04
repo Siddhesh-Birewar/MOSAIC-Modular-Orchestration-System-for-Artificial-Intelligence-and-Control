@@ -1,5 +1,15 @@
 # Acceptance test matrix
 
+## Phase 10.9.2 targeted OCR result
+
+Standalone synthetic OCR: **FAIL**, upstream HTTP 500 tensor load mismatch.
+Disposable port 8001 ingestion: **FAIL**, safe HTTP 503; no partial searchable
+source, cleanup verified. Extraction accuracy, page accuracy, subsequent OCR
+retrieval/citation and warm latency: **BLOCKED**, not PASS. Focused deterministic
+OCR/knowledge/RAG regressions: 91 passed / 1 optional skip. No broad runner rerun.
+[Evidence and owner exit gate](PHASE_10_9_2_OCR_INVESTIGATION.md).
+Earlier successful cached integrations below are historical, not current OCR proof.
+
 Phase 10.9 adds deterministic enabled/disabled Music schemas, explicit commands,
 fresh approval/rejection, malformed calls, compound outcomes, retained receipts,
 annotation rejection, input-paste boundaries, timing clocks, inert source and

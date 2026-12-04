@@ -1,5 +1,14 @@
 # Phase 11 readiness gate
 
+## Current OCR blocker — Phase 10.9.2
+
+**NO-GO.** Installed GLM-OCR cannot load in Ollama 0.24.0 due to a confirmed
+attention tensor shape mismatch. No application fix or model/runtime replacement
+was attempted. Successful OCR extraction, page-accurate retrieval and citations
+remain blocked until an owner-authorized compatible runtime/artifact is verified.
+See [current evidence and exit gate](PHASE_10_9_2_OCR_INVESTIGATION.md).
+Existing physical release gates remain mandatory.
+
 Phase 10.9 remains **NO-GO**. Model tool visibility, truthful outcomes, input
 parsing and software timing have focused fixes; see
 [the reliability report](PHASE_10_9_RELIABILITY_REPORT.md). Endpoint microphone

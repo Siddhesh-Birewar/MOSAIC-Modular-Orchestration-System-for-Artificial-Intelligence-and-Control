@@ -197,3 +197,42 @@ See the targeted report for 60.951/11.975 s individual RAG timings and the
 failed 28.178 s OCR trial. These are software observations, not physical
 benchmarks. No new source code or dependency was needed in this follow-up.
 The original modified runner reports remain untouched.
+
+### Phase 10.9.2 — OCR compatibility investigation (verified 2026-12-04)
+
+Problem: discovery passed but OCR failed. Necessity: unreadable scans must not
+be published as trustworthy knowledge. Prerequisites: tensor dimensions, GGUF,
+base64, HTTP errors, async locks, atomic transactions and cold/warm timing.
+The existing Python/httpx/PDF renderer/Ollama architecture is retained; no new
+algorithm, library, model or production implementation was introduced.
+
+Chronology and all observed failures are in the
+[targeted evidence report](../../audit/PHASE_10_9_2_OCR_INVESTIGATION.md).
+Installed `glm4` weights require an attention width 16 × 128 = 2048, but the
+Ollama 0.24.0 GLM4 loader expects embedding width 1536. Matching model/projector
+checksums and identical image bytes across direct/ingestion paths narrow the
+cause to this runtime/artifact pair. Earlier failures remain independently
+unconfirmed. Increasing timeouts and weakening resource checks were rejected
+as unrelated remedies. Compatible runtime/artifact selection needs owner review.
+
+Study `LocalKnowledgeModels.ocr/request`, `KnowledgeService.ingest`,
+`knowledge.extraction.render_page`, API `await_job` and
+[test_ocr_contract.py](../../../backend/tests/test_ocr_contract.py). Follow the
+image HTTP request and exception mapping before atomic page/vector publication.
+Authentication, locks, memory admission and local-only capability checks remain.
+Only a new synthetic fixture collection was added/deleted; existing index
+snapshots matched afterward. Six new wire/privacy/capability cases join the
+focused run: 91 passed, one optional real-model integration skipped.
+
+Direct/mediated failed cold attempts took 1.283/2.630 s. No successful warm,
+page accuracy, OCR retrieval or citation accuracy is claimed. No production
+change/full-suite rerun was necessary. Base eeb6a60, existing audit branch and
+draft PR #10; no merge/tag or Phase 11. Physical acceptance is still required.
+
+Rebuild exercise: implement a mock OCR HTTP server returning a tensor error;
+verify the client exposes a safe category, sends the exact base64 unchanged,
+does not retry and never publishes partial source rows. Then calculate why
+attention width may differ from embedding width. Educational content: contrast
+a capability check with an execution check, using only synthetic images and
+fixed diagnostic categories. Consult the report for exact commands, source
+links, alternatives, measurement provenance and remaining owner actions.

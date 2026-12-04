@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 10.9.2 OCR investigation
+
+- Reproduce the installed GLM-OCR/Ollama tensor-shape load incompatibility with
+  a standalone synthetic image and the disposable ingestion endpoint.
+- Add OCR payload, privacy/error-mapping and local-capability regression tests.
+- Record failed cold timings and blocked OCR accuracy/retrieval/citation gates;
+  no production code, model replacement, timeout increase or release.
+
 ## Unreleased — Phase 10.9 reliability
 
 - Advertise explicit Music play/pause/status only when enabled, retaining fresh

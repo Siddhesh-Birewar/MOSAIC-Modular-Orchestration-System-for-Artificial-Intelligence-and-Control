@@ -235,3 +235,14 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Tensor shape:** the dimensions a weight loader must agree on before multiplying
+arrays. Here attention width is 16 × 128 = 2048, different from embedding width
+1536; a loader assuming equality rejects the weight. **Capability vs
+compatibility:** metadata can advertise vision even when the selected runner
+cannot load that artifact. **Cold failure vs warm inference:** a failed load
+has no successful resident inference time to benchmark.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.

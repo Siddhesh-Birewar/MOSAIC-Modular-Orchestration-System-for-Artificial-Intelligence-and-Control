@@ -1,5 +1,15 @@
 # Acceptance performance baseline
 
+## Phase 10.9.2 failed OCR load observations — 2026-12-04
+
+Standalone HTTP 500: 1.283 s. Disposable MOSAIC ingestion HTTP 503: 2.630 s.
+Both started without resident models; neither reached successful inference.
+Ollama returned no load/prompt/eval timing fields. These are failed cold attempts,
+not a latency comparison, warm benchmark or successful OCR throughput result.
+The synthetic PNG was byte-identical across paths. Available memory before/after
+the mediated request was 10,793,975,808 / 10,738,843,648 bytes, not peak usage.
+[Raw evidence and limits](PHASE_10_9_2_OCR_INVESTIGATION.md).
+
 ## Phase 10.9 controlled software stages
 
 See [the report](PHASE_10_9_RELIABILITY_REPORT.md#d-latency-and-clocks) and

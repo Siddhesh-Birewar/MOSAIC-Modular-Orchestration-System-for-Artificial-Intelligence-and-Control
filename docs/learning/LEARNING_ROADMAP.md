@@ -133,3 +133,12 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+Study `KnowledgeService.ingest`, `LocalKnowledgeModels.ocr/request` and the new
+`test_ocr_contract.py`. Follow a synthetic page through render, base64, HTTP,
+runner load and atomic index publication. Explain why a capability label does
+not establish runtime compatibility. OCR accuracy/warm timing remain blocked.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
