@@ -437,3 +437,18 @@ Exercise: explain why correct reply text cannot rescue failed STT, identify the
 model header and design a held-out decoding comparison without leaking its answer.
 Content idea: separate recognition, response and playback evidence with synthetic
 speech. English functional PASS remains; PR #10 draft, Phase 11 NO-GO.
+
+### Continued independent physical cases — Hinglish PENDING
+
+The owner authorized finishing evidence collection before consolidated remediation.
+The manual procedure lists language selections separately. A fresh-conversation,
+tools-off Hinglish case can proceed while Hindi accuracy remains OPEN, with no
+weakened acceptance. Study [the case](../../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish)
+and [VoiceSession.once](../../../scripts/voice.py): Hinglish maps to hi for STT,
+but selected response instructions request Hindi/English technical vocabulary.
+A shared recognizer does not make the case an independent ASR algorithm. Its
+success cannot close a failed Hindi recognition or outstanding Hindi acoustic
+case. No new result or benchmark is claimed. Continue auto switching, cancellation,
+playback and fresh approvals one case at a time after owner results; retain
+unmeasured human timing and consolidate confirmed defects before fixes. PR #10
+draft; Phase 11 NO-GO. No implementation or configuration change here.

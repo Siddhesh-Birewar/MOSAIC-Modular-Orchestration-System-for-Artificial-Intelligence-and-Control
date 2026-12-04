@@ -1,5 +1,22 @@
 # Project state
 
+## Physical evidence collection continues — Hinglish next, no remediation yet
+
+The owner authorized continuing independent physical cases one at a time before
+a consolidated remediation cycle. Existing manual voice acceptance lists Hindi,
+Hinglish and auto separately; a tools-off Hinglish case may proceed without
+claiming the failed Hindi case passed. Next is one fresh-conversation Hinglish
+attempt; result PENDING. UAT-07 Hindi recognition and OBS-03 display remain OPEN;
+Hindi acoustic-quality verification and independent human heard onset remain
+outstanding. English functional PASS is preserved.
+[Exact next case](audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+Automatic switching, cancellation/endpoint recovery, playback quality and fresh
+native tool approvals retain separate mandatory cases, presented only after the
+preceding result. Do not repeat passed cases without a regression reason. Keep
+Small, decoder/endpoint settings, Stable and current backend configuration;
+resource optimization and implementation changes stay deferred. PR #10 draft,
+Phase 11 NO-GO. No new physical result or test run is claimed in this planning update.
+
 ## Hindi physical case — partial; STT accuracy OPEN
 
 The owner accepted an imperfect Hindi preview; recognition does not pass.

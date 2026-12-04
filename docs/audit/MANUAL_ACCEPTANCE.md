@@ -1,6 +1,56 @@
 # Combined owner acceptance for PRs #5–#10
 
-## Current stop point — Hindi recognition unresolved
+## Next single physical test: Hinglish
+
+**Owner-authorized, PENDING; no result yet.** Section 3 below treats selected
+languages as separate physical cases. The owner now authorizes continued evidence
+collection despite open Hindi recognition; this supersedes only the preceding
+investigation's pause, not any release gate. Keep the existing port 8001 backend
+and CLI. Use a fresh conversation to isolate this case; preserve Kokoro, Stable,
+preview on, low reasoning, tools off, RAG/project off. Enter separately:
+
+```text
+/new
+/language hinglish
+/voice
+```
+
+Press Enter at the recording prompt and say:
+**“CPU और RAM का difference आसान भाषा में समझाओ।”**
+
+Preview must preserve the request, CPU/RAM identities and meaning, with Hindi
+words in Devanagari and identifiable English technical terms. Do not accept
+wrong words/meaning, Roman Hindi or Urdu-script text. Note technical-term spelling
+or transliteration differences as observations rather than silently correcting
+or hiding them. Enter y only if accurate; otherwise n if prompted and stop. If
+validation rejects first, stop; do not send a compensating typed message.
+
+If recognition succeeds, expect a short natural Hinglish explanation: Hindi in
+Devanagari with English technical vocabulary such as CPU/RAM, CPU processing
+instructions versus RAM working memory; no language drift, static, distortion,
+echo, overlap, repeats or missing words, then clean idle. No approval/application
+action should occur. Afterward /voice-status may be used for safe metrics. Report
+the actual preview, whether accepted/rejected, response if reached, audible quality,
+idle/release state and any independent y-to-first-heard-sound time. Unmeasured
+heard onset stays unmeasured, separate from software clocks.
+
+Stop after this one attempt. If STT fails, response/playback are NOT REACHED;
+do not claim their pass or treat generated text as recognition success. Hinglish
+uses the same Small recognizer with -l hi; it is a separate test case, not an
+independent ASR engine. Its outcome cannot close UAT-07 or the separate Hindi
+acoustic-quality gate. Keep UAT-06 OPEN while this case awaits evidence, OBS-03 open,
+PR #10 draft and Phase 11 NO-GO. No model/decoder/endpoint changes or remediation.
+
+### Remaining case sequence — reference, not a batch
+
+After reviewing this one result, guide automatic language switching, cancellation
+including endpoint-shutdown recovery, outstanding playback/acoustic quality and
+native approvals/outcomes separately. Preserve the Hindi acoustic-quality case,
+independent audible timing and every existing mandatory gate. Do not automatically
+approve native actions, substitute a mock for owner evidence, repeat successful
+OCR/RAG/project tests, or begin a fix cycle before consolidating confirmed defects.
+
+## Prior investigation stop point — Hindi recognition unresolved (historical)
 
 The Hindi case produced an inaccurate transcript that the owner accepted. That
 acceptance permits continuing a turn, not recording STT accuracy as PASS. UAT-07

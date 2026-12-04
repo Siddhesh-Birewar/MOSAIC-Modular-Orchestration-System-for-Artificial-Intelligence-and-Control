@@ -646,3 +646,17 @@ visible markers with one status dispatch, zero chats. No model inference, suite,
 new implementation, configuration change, download or restart was performed.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — continued physical evidence plan, Hinglish next
+
+**Owner-authorized plan, not a result:** inspect the existing manual language
+procedure and proceed with one independent tools-off Hinglish case, in a fresh
+conversation. The shared recognizer still uses -l hi; this is a separate case,
+not a different model. No microphone, inference, suite or implementation was run
+by the agent for this planning update. Reject inaccurate previews; an unreached
+response/playback stage stays untested. Keep Hindi STT UAT-07, Hindi acoustic
+quality, OBS-03 and independent heard onset open. Auto switching, cancellation,
+playback and native approvals follow separately after results. Gather defects
+before consolidated remediation; no model/decoder/endpoint/resource change.
+[Exact case](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+PR #10 draft, Phase 11 NO-GO.

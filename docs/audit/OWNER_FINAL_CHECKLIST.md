@@ -1,5 +1,19 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Current continuation — independent Hinglish case, PENDING
+
+English functional Test 1 passed. Hindi STT UAT-07 and visible-marker OBS-03 stay
+OPEN; Hindi acoustic quality and independent human heard onset stay outstanding.
+The owner authorized collecting remaining physical evidence before consolidated
+remediation. The language cases in manual acceptance are separate, so one tools-off,
+fresh-conversation Hinglish attempt can proceed while those findings remain open.
+[Present only this case now](MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish),
+then wait for its result. Do not infer any pass from this plan.
+Later auto switching, cancellation/endpoint recovery, playback and native approval
+cases remain mandatory and must be presented one at a time. Preserve Small,
+decoder/endpoint settings and Stable; resource optimization stays deferred.
+Use the current port 8001 configuration. PR #10 draft; Phase 11 NO-GO.
+
 ## Guided execution — one test at a time
 
 The owner acknowledged OCR acceptance; stop OCR development. Present only one

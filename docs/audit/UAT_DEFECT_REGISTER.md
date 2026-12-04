@@ -1,5 +1,16 @@
 # UAT defect register
 
+## Continued physical collection — no new result yet
+
+The owner authorized one independent Hinglish case next under the existing manual
+language procedure. UAT-06 remains OPEN; this case awaits evidence. UAT-07 stays OPEN, OBS-03 stays
+OPEN, Hindi acoustic quality and independent heard onset remain outstanding.
+English functional PASS is retained. Later automatic switching, cancellation,
+playback and native approvals each need separate owner evidence. Accumulate
+confirmed defects for consolidated remediation; do not apply model/decoder/
+endpoint changes or infer gate closure from this plan. [Next case](MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+PR #10 draft; Phase 11 NO-GO.
+
 ## Current Hindi recognition and terminal display observations
 
 **UAT-07 remains OPEN; this Hindi accuracy case FAILS.** The owner accepted an

@@ -354,3 +354,13 @@ command, package install, download, endpoint change or new physical retry is nee
 to record the observation. Preserve the existing fixture terminal environment.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — one independent Hinglish case (owner action pending)
+
+In the existing port 8001 acceptance CLI, enter /new, then /language hinglish,
+then /voice as separate submissions. This creates a fresh conversation without
+restarting a service or changing model/decoder/endpoint configuration. Keep all
+existing tools-off/Stable/preview-on settings. The Hindi part is rendered in
+Devanagari; technical vocabulary belongs in English. Preview acceptance checks
+meaning, not just script. [Spoken prompt, stop conditions and expected result](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+Do not run later cases as a batch or approve a native action automatically.
