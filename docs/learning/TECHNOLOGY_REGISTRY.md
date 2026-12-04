@@ -144,3 +144,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 No dependency or model added. Existing GPT-OSS, Whisper Small, Kokoro, sounddevice and standard-library parsing/timing remain. Installed sounddevice exposes no CoreAudio voice-processing flag; Music scripting dictionary declares separate play/pause/toggle. Optional AEC/denoising proposals were not installed.
+
+## Phase 10.9.1 RAG compatibility
+
+No new dependencies/models. Existing Ollama /api/show provides general.architecture and architecture.context_length. Original RoPE context is a different metadata property and cannot establish supported capacity.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

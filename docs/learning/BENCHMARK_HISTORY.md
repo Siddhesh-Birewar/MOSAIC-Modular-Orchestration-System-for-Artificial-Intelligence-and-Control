@@ -470,3 +470,9 @@ real-time frame acquisition and audible onset are excluded.
 ## Phase 10.9 Package D — timing
 
 Phase 10.9: resident GPT-OSS first content median 0.856 s, first sentence 2.489 s, total 3.434 s (three identical low-reasoning prompts). Three Kokoro fresh-worker initializations median 0.542 s; cold pipeline 2.868 s; immediate warm 0.155 s. Software WAV generation only. No physical/STT measurement or controlled cold LLM trial. See [raw samples](../audit/phase_10_9_benchmark.json).
+
+## Phase 10.9.1 RAG compatibility
+
+Metadata-only GPT-OSS probe: capacity 131072, bounded RAG 8192. This is not an inference latency or citation accuracy benchmark. Existing owner migration evidence remains owner-reported; new-code live acceptance requires supervised restart.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

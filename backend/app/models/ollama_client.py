@@ -94,6 +94,20 @@ class OllamaClient:
         values = metadata.get("values", []) if isinstance(metadata, dict) else []
         return [value for value in values if isinstance(value, str)] if isinstance(values,list) else []
 
+    async def context_capacity(self, model: str) -> int | None:
+        # No cache: switches or replacement digests must re-read current metadata.
+        payload = await self._request('POST','/api/show',json={'model':model})
+        info = payload.get('model_info')
+        if not isinstance(info,dict) or payload.get('remote_host') or payload.get('remote_model'):
+            return None
+        architecture = info.get('general.architecture')
+        if not isinstance(architecture,str) or not architecture or any(c not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-' for c in architecture):
+            return None
+        key = architecture+'.context_length'
+        candidates = [k for k in info if k.endswith('.context_length')]
+        value = info.get(key)
+        return value if candidates == [key] and type(value) is int and value > 0 else None
+
     async def list_models(self) -> list[dict[str, Any]]:
         payload = await self._request("GET", "/api/tags")
         models = payload.get("models")
@@ -135,7 +149,7 @@ class OllamaClient:
         }
         if tools:
             body["tools"] = tools
-        if context_window is not None:body['options']={'num_ctx':context_window}
+        if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
         payload = await self._request("POST", "/api/chat", json=body)
         response = payload.get("message")
         content = response.get("content") if isinstance(response, dict) else None
@@ -166,7 +180,7 @@ class OllamaClient:
                 }
                 if think is not None:
                     body["think"] = think
-                if context_window is not None:body['options']={'num_ctx':context_window}
+                if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
                 if tools:
                     body["tools"] = tools
                 async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:

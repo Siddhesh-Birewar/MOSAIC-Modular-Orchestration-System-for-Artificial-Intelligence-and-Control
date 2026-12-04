@@ -21,7 +21,7 @@ class ProjectReadTool(Tool):
         from app.knowledge.types import KnowledgeError
         from app.tools.executor import ToolExecutionError
         try:return await self._read(arguments,context)
-        except KnowledgeError as exc:raise ToolExecutionError('Project capability unavailable',exc.code) from exc
+        except KnowledgeError as exc:raise ToolExecutionError('Project capability unavailable',exc.code,exc.status) from exc
 
     async def _read(self,arguments: ProjectRead,context: ToolContext) -> ObjectOutput:
         service=context.services['projects'];project=service.get(arguments.project_id)

@@ -165,3 +165,23 @@ Compare speech detection, noise suppression and echo cancellation. Draw the
 timeline from last speech through confirmation, model content, safe sentence,
 WAV generation and device start. Use synthetic content and state which clocks
 were measured instead of promising a universal response latency.
+
+## Phase 10.9.1 compatibility addendum
+
+**Current source verification:** /api/tags omitted the context length expected
+by RAG; /api/show architecture metadata supplies supported capacity. Uncached
+verification fails closed and requests only 8192 tokens, not maximum capacity.
+`OllamaClient.context_capacity`, `_rag_window`, `KnowledgeService.compatibility`,
+`ProjectReadTool.execute` and `knowledge.errors.cli_error` are the study targets.
+The existing flow and libraries above are retained; no new dependency, inference
+status work or automatic mutation was added.
+
+The regression module `backend/tests/test_rag_compatibility.py` covers GPT-OSS,
+Qwen, missing/ambiguous metadata, refresh recovery, status and safe messages.
+Full suite: 540 passed, two optional skips. Owner-reported migration preserved
+IDs/hashes and incremented revisions; new-code live verification is pending.
+No timing gain is claimed. Exercise: replace a synthetic embedding digest while
+leaving source unchanged, then explain why keyword works and semantic must
+request explicit refresh. Content idea: show source freshness versus vector
+compatibility as two independent properties. Full decisions, commands, security
+and remaining limits: [targeted report](../../audit/PHASE_10_9_1_RAG_REMEDIATION.md).

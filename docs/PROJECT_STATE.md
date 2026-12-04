@@ -344,3 +344,22 @@ separately. Controlled software benchmarks and limits are in
 background interference (UAT-14), broader recognition and native playback
 recovery remain pending/open. Neither running backend was restarted.
 Implemented roadmap stays 88%, released v0.6.0 / 50%. Phase 11 remains NO-GO.
+
+## Phase 10.9.1 RAG compatibility
+
+Source fixes now read architecture-specific /api/show context metadata, preserve
+project HTTP status, expose embedding compatibility separately from source
+freshness and provide allowlisted actionable CLI/runner categories. RAG stays
+bounded to 8192 with a 6000 estimated prompt / 2048 output budget. Full suite
+passed 540 tests with two optional skips. No new-code live result is claimed
+until the owner supervises port 8001 restart. Existing modified generated reports
+(51 PASS, 9 REVIEW) remain untouched. Owner's successful vector/document migration
+evidence is recorded without rewriting indexing. See [the targeted report](audit/PHASE_10_9_1_RAG_REMEDIATION.md)
+for exact restart, distinct runner output and research.pdf page-1 citation check.
+Phase 11 remains NO-GO; all physical owner gates remain in force.
+
+Cached Phase 10.9.1 integrations returned one pass (Kokoro) and one failure
+(OCR HTTP 504 knowledge_model_timeout). The first reported restart still
+served old PID 61360 without compatibility fields; new-code live verification
+requires the requested second supervised restart. Neither gate is treated as
+a pass. See the targeted report for provenance and exact remaining checks.

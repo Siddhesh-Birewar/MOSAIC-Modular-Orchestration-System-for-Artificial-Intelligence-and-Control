@@ -131,3 +131,22 @@ normal backend on port 8000 untouched.
 Physical playback, microphone capture, consent, live side effects and supervised
 process control require the owner. All other pending checks remain in the
 [test matrix](ACCEPTANCE_TEST_MATRIX.md) for automation.
+
+## Current RAG verification prerequisite
+
+Source fixes now read architecture-specific /api/show context metadata, preserve
+project HTTP status, expose embedding compatibility separately from source
+freshness and provide allowlisted actionable CLI/runner categories. RAG stays
+bounded to 8192 with a 6000 estimated prompt / 2048 output budget. Full suite
+passed 540 tests with two optional skips. No new-code live result is claimed
+until the owner supervises port 8001 restart. Existing modified generated reports
+(51 PASS, 9 REVIEW) remain untouched. Owner's successful vector/document migration
+evidence is recorded without rewriting indexing. See [the targeted report](PHASE_10_9_1_RAG_REMEDIATION.md)
+for exact restart, distinct runner output and research.pdf page-1 citation check.
+Phase 11 remains NO-GO; all physical owner gates remain in force.
+
+Cached Phase 10.9.1 integrations returned one pass (Kokoro) and one failure
+(OCR HTTP 504 knowledge_model_timeout). The first reported restart still
+served old PID 61360 without compatibility fields; new-code live verification
+requires the requested second supervised restart. Neither gate is treated as
+a pass. See the targeted report for provenance and exact remaining checks.

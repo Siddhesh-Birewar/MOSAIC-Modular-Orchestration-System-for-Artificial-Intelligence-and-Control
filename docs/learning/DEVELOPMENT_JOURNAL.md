@@ -490,3 +490,15 @@ cached integrations passed separately before the final tools-off-only guard.
 No physical device/tool action was automated. Owner endpoint cancellation, new
 Music voice path and acoustic gates remain pending. Source links and the
 20-topic guide are checked during publication.
+
+## Phase 10.9.1 RAG compatibility
+
+Verified source mismatch: tags lacks the context field. Project tool wrapping dropped KnowledgeError status. Added uncached show verification, preserved status, metadata-only compatibility and safe CLI categories. Full suite 540 passed/two skips. Owner restart and cited answer pending. Modified live reports were inspected and preserved.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+Cached Phase 10.9.1 integrations returned one pass (Kokoro) and one failure
+(OCR HTTP 504 knowledge_model_timeout). The first reported restart still
+served old PID 61360 without compatibility fields; new-code live verification
+requires the requested second supervised restart. Neither gate is treated as
+a pass. See the targeted report for provenance and exact remaining checks.

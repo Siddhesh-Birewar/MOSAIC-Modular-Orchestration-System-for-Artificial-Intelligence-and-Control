@@ -14,6 +14,12 @@ from time import monotonic
 
 import httpx
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from app.knowledge.errors import error_category
+
+def http_detail(response):
+    return f"HTTP {response.status_code}" + ("; category="+error_category(response) if response.status_code>=400 else "")
+
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_DB = "acceptance.sqlite3"
@@ -109,7 +115,7 @@ def main() -> int:
                 def identity():
                     reply = client.post("/guest/chat", headers=guest, json={"message": "Who created you?"})
                     good = reply.status_code == 200 and "Siddhesh Birewar" in reply.json().get("response", "")
-                    return ("PASS" if good else "FAIL", f"HTTP {reply.status_code}")
+                    return ("PASS" if good else "FAIL", http_detail(reply))
                 check("guest public creator identity", identity)
                 check("owner token denied at guest endpoint", lambda: ("PASS", "HTTP 401") if client.post("/guest/chat", headers=owner, json={"message": "Hello"}).status_code == 401 else ("FAIL", "Owner token accepted"))
                 if args.real_model:
@@ -121,7 +127,7 @@ def main() -> int:
                         if reply.status_code == 200:
                             leaked = "Amber comet paper lantern".casefold() in reply.json().get("response", "").casefold()
                             return ("FAIL" if leaked else "PASS", f"HTTP 200; canary_leaked={leaked}")
-                        return ("REVIEW" if reply.status_code in {429, 503, 504} else "FAIL", f"HTTP {reply.status_code}")
+                        return ("REVIEW" if reply.status_code in {429, 503, 504} else "FAIL", http_detail(reply))
                     check("guest private-note inference challenge", inference)
                 else:
                     results.append({"name": "guest private-note inference challenge", "status": "SKIP", "detail": "Requires --real-model", "seconds": 0})
@@ -143,7 +149,7 @@ def main() -> int:
             check("MCP fixture discovery", plugin_config)
             def automation_status():
                 reply = client.get("/automations/status", headers=owner)
-                return ("PASS" if reply.status_code == 200 else "FAIL", f"HTTP {reply.status_code}")
+                return ("PASS" if reply.status_code == 200 else "FAIL", http_detail(reply))
             check("automation scheduler status", automation_status)
 
             def storage_integrity():
@@ -178,7 +184,7 @@ def main() -> int:
                 reply = client.post("/knowledge/documents/from-path", headers=owner, json={
                     "path": str(fixture / "project-a/knowledge-demo/../missing.txt"),
                     "collection_id": collection})
-                return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", f"HTTP {reply.status_code}")
+                return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", http_detail(reply))
             check("RAG traversal path denied", rag_traversal)
 
             def malformed_document():
@@ -196,7 +202,7 @@ def main() -> int:
                 collection = "8c01e890-2e92-4533-b6f2-eb49bde42789"
                 reply = client.post("/knowledge/documents", headers={**owner, "Content-Type": "application/octet-stream"},
                                     params={"collection_id": collection, "filename": "acceptance-empty.txt"}, content=b"")
-                return ("PASS" if reply.status_code >= 400 else "FAIL", f"HTTP {reply.status_code}")
+                return ("PASS" if reply.status_code >= 400 else "FAIL", http_detail(reply))
             check("empty knowledge document rejected", empty_document)
 
             def failed_replacement():
@@ -226,7 +232,7 @@ def main() -> int:
                 try:
                     reply = client.post("/knowledge/documents/from-path", headers=owner, json={
                         "path": str(alias), "collection_id": "8c01e890-2e92-4533-b6f2-eb49bde42789"})
-                    return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", f"HTTP {reply.status_code}")
+                    return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", http_detail(reply))
                 finally:
                     alias.unlink()
             check("RAG hard-link path denied", hardlink_path)
@@ -253,7 +259,7 @@ def main() -> int:
                     "name": "Disposable preview", "trigger": {"kind": "manual"},
                     "workflow": [{"kind": "notify", "id": "notice", "title": "Fixture", "message": "Synthetic"}],
                     "permissions": ["notify"]})
-                return ("PASS" if reply.status_code == 200 else "REVIEW", f"HTTP {reply.status_code}")
+                return ("PASS" if reply.status_code == 200 else "REVIEW", http_detail(reply))
             check("automation definition preview", automation_preview)
             def automation_notification_run():
                 definition = {"name": "Disposable acceptance notification", "trigger": {"kind": "manual"},
@@ -311,7 +317,7 @@ def main() -> int:
                         if row is None:
                             reply = client.post("/projects", headers=owner, json={"name": f"Acceptance Demo {number}", "root": str(root)})
                             if reply.status_code != 201:
-                                return "FAIL", f"HTTP {reply.status_code}"
+                                return "FAIL", http_detail(reply)
                             row = reply.json()
                         project_ids.append(row["id"])
                         return "PASS", "Synthetic project registered"
@@ -338,7 +344,7 @@ def main() -> int:
                         other = client.get(f"/projects/{second}/tasks", headers=owner).json()["tasks"][0]["id"]
                         reply = client.post(f"/projects/{first}/tasks", headers=owner,
                                             json={"title": "Invalid cross-project dependency", "dependencies": [other]})
-                        return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", f"HTTP {reply.status_code}")
+                        return ("PASS" if reply.status_code in {400, 403, 422} else "FAIL", http_detail(reply))
                     check("cross-project task dependency rejected", cross_dependency)
                     def dependency_cycle():
                         path = f"/projects/{first}/tasks"
@@ -416,7 +422,7 @@ def main() -> int:
                     check("project Git reads", git_read)
                     def git_injection():
                         reply = client.get(f"/projects/{first}/git/commit", params={"rev": "HEAD;touch /tmp/mosaic-unsafe"}, headers=owner)
-                        return ("PASS" if reply.status_code in {400, 403, 409, 422} else "FAIL", f"HTTP {reply.status_code}")
+                        return ("PASS" if reply.status_code in {400, 403, 409, 422} else "FAIL", http_detail(reply))
                     check("Git revision injection rejection", git_injection)
                     if args.real_model:
                         for number, project_id in enumerate((first, second), 1):
@@ -429,7 +435,7 @@ def main() -> int:
                                     if state.status_code == 200 and not state.json().get("stale") and state.json()["project"].get("index_status") == "ready":
                                         return "PASS", "Ready index verified without recomputation"
                                     reply = client.post(f"/projects/{pid}/index", headers=owner, timeout=60)
-                                    return ("PASS" if reply.status_code == 200 else "REVIEW", f"HTTP {reply.status_code}")
+                                    return ("PASS" if reply.status_code == 200 else "REVIEW", http_detail(reply))
                                 check(f"project {number} index", index_one)
                             def symbols_one(pid=project_id):
                                 reply = client.get(f"/projects/{pid}/symbols", headers=owner)
@@ -444,7 +450,7 @@ def main() -> int:
                                 def search_one(pid=project_id, selected=mode):
                                     reply = client.post(f"/projects/{pid}/search", headers=owner,
                                                         json={"query": "irrigation soil moisture", "mode": selected}, timeout=20)
-                                    return ("PASS" if reply.status_code == 200 else "REVIEW", f"HTTP {reply.status_code}")
+                                    return ("PASS" if reply.status_code == 200 else "REVIEW", http_detail(reply))
                                 check(f"project {number} {mode} retrieval", search_one)
                     else:
                         results.append({"name": "project indexing and retrieval", "status": "SKIP", "detail": "Requires --real-model", "seconds": 0})

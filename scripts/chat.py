@@ -354,7 +354,8 @@ class MosaicCLI:
         else:
             response=self.client.get(base+('/collections' if name=='/collections' else '/status'),headers=self._auth_headers())
         if response.status_code>=400:
-            self.output(f'Knowledge request failed ({response.status_code}). Check document status and configured roots; no original file was changed.')
+            from app.knowledge.errors import cli_error
+            self.output(cli_error(response))
             return
         self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Removed from the index; original file preserved.')
 
@@ -402,7 +403,9 @@ class MosaicCLI:
                     for key in ['id','project_id','created_at','updated_at']:current.pop(key,None)
                     current.update(json.loads(argument.split(' ',2)[2]));response=self.client.put(url+'/'+rid,headers=headers,json=current)
                 else:self.output('Records: add TITLE (memory: JSON) | update ID JSON | delete ID');return
-            if response.status_code>=400:self.output(f'Project request failed ({response.status_code}); check permissions/status.');return
+            if response.status_code>=400:
+                from app.knowledge.errors import cli_error
+                self.output(cli_error(response));return
             self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Registration/index record removed; original files preserved.')
         except (ValueError,KeyError,StopIteration):self.output('Invalid project command. Use documented syntax and JSON.')
 
@@ -586,7 +589,9 @@ class MosaicCLI:
                     category = data.get('category')
                     self.output('Tool request failed [' + (category if category in SAFE_FAILURES or category == 'approval_denied' else 'execution_error') + '].')
                 elif event == "error":
-                    self.output(f"Request failed: {data.get('detail', 'unknown error')}")
+                    from app.knowledge.errors import MESSAGES
+                    detail=data.get('detail')
+                    self.output('Request failed: '+MESSAGES.get(detail, 'Local request failed; check service status.') if isinstance(detail,str) else 'Request failed.')
                 elif event == "done":
                     completed = True
                     if proposal := data.get('automation_proposal'):

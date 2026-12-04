@@ -74,6 +74,7 @@ class LLM:
     def __init__(self,answer='Plants use solar energy [K1]. Extra [K999].'):
         self.answer=answer;self.calls=0;self.messages=[];self.tools=[]
     async def list_models(self):return [{'name':'gpt-oss:20b','details':{'context_length':8192}}]
+    async def context_capacity(self,model):return 8192
     async def running_models(self):return []
     async def thinking_levels(self,model):return ['low']
     async def chat(self,model,messages,keep_alive,**kwargs):
@@ -258,6 +259,20 @@ def test_model_change_requires_reindex_and_does_not_mix_vectors(client):
     assert client.post('/knowledge/documents/'+doc['id']+'/reindex',headers=AUTH).status_code==200
     assert search(client,cid).status_code==200
     assert len(client.get('/knowledge/status',headers=AUTH).json()['models'])==1
+
+
+def test_reindex_preserves_identity_hash_and_clears_previous_failure(client):
+    cid=collection(client);doc=ingest(client,cid).json()
+    client.app.state.knowledge.models.spec=replace(client.app.state.knowledge.models.spec,digest='new-compatible-digest')
+    failed=client.put('/knowledge/documents/'+doc['id'],headers={**AUTH,'Content-Type':'application/octet-stream'},
+        params={'filename':'broken.pdf'},content=b'unique malformed replacement')
+    assert failed.status_code>=400
+    response=client.post('/knowledge/documents/'+doc['id']+'/reindex',headers=AUTH)
+    assert response.status_code==200
+    after=client.get('/knowledge/documents/'+doc['id'],headers=AUTH).json()
+    assert after['id']==doc['id'] and after['content_hash']==doc['content_hash']
+    assert after['revision']==doc['revision']+1 and after['error_code'] is None
+    assert search(client,cid).status_code==200
 
 
 @pytest.mark.parametrize('stream',[False,True])
@@ -475,7 +490,7 @@ def test_omitted_inline_citations_are_labeled_supplied_context(client):
 @pytest.mark.parametrize('stream',[False,True])
 def test_unverified_llm_context_window_is_rejected(client,stream):
     cid=collection(client);ingest(client,cid)
-    client.app.state.ollama.list_models=AsyncMock(return_value=[{'name':'gpt-oss:20b','details':{'context_length':1024}}])
+    client.app.state.ollama.context_capacity=AsyncMock(return_value=1024)
     response=client.post('/chat/stream' if stream else '/chat',headers=AUTH,json={'message':'Describe plants','rag':True,'collection_ids':[cid]})
     assert 'rag_model_context_unverified' in response.text
     assert client.app.state.ollama.calls==0

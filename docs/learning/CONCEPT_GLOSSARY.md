@@ -211,3 +211,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 **Visibility** means a model sees a tool schema; **authorization** means a validated request is permitted; **fresh approval** binds one dispatch. **Idempotence** does not justify retrying an uncertain external effect. **Raw model content** precedes policy-released sentences. **AEC** uses an echo reference; **denoising** enhances a signal; **VAD** estimates speech activity.
+
+## Phase 10.9.1 RAG compatibility
+
+Source freshness compares files/Git; embedding compatibility compares current name/digest/dimension/prefix key against stored vectors. Compatible is not the same as fresh. Unknown metadata fails semantic availability closed while keyword evidence can remain available.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

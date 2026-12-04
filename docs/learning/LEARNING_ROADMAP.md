@@ -109,3 +109,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 Read [Phase 10.9](phases/PHASE_10_9_RELIABILITY.md) after the tool/voice/capture guides. Trace schema exposure separately from approval and execution, then reconstruct the software versus physical timing timeline.
+
+## Phase 10.9.1 RAG compatibility
+
+Trace metadata verification, prompt budgeting, embedding version identity and source freshness separately. Study the new regression module with the RAG service open.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

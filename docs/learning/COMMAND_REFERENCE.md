@@ -250,3 +250,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 From repository root run `backend/.venv/bin/python scripts/benchmark_reliability.py --tts --repeats 3` for synthetic local timing. It does not open devices, invoke tools or force model unload. Owner-only play/pause and restart commands are in [the checklist](../audit/OWNER_FINAL_CHECKLIST.md). Use one CLI command per prompt; wrapped multiline text is rejected.
+
+## Phase 10.9.1 RAG compatibility
+
+The exact port 8001 supervised startup and strict runner command with a distinct output path are in the targeted report. Use /project refresh or /reindex ID only on explicit owner request; status never silently reindexes.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

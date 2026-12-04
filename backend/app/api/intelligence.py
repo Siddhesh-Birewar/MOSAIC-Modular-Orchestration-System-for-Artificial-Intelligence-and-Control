@@ -39,6 +39,7 @@ from app.voice.response import repair_response
 from app.security.policy import OutputBuffer
 from app.knowledge.rag import Evidence, insufficient_notice
 from app.knowledge.types import KnowledgeError
+from app.knowledge.types import estimated_tokens
 
 async def _evidence(body: ChatRequest,request: Request) -> Evidence | None:
     if body.project_context:
@@ -135,9 +136,7 @@ async def _prepare_model(ollama: OllamaClient, model: str, managed_models: tuple
 
 
 async def _rag_window(ollama: OllamaClient, model: str) -> int:
-    installed=await ollama.list_models()
-    item=next((item for item in installed if _model_name(item)==model),{})
-    context=item.get('details',{}).get('context_length')
+    context=await ollama.context_capacity(model)
     if type(context) is not int or context<8192:
         raise KnowledgeError('rag_model_context_unverified',422)
     return 8192
@@ -371,6 +370,8 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     if not body.voice_tools:
                         messages[0]["content"] += " Tools are disabled for this turn. You cannot perform actions; never claim an action was performed."
                 response_language = resolve_language(body.message,body.voice_language)
+                if evidence and sum(estimated_tokens(item['content']) for item in messages)>6000:
+                    raise KnowledgeError('rag_prompt_budget')
                 speech = Segmenter(language=response_language)
                 speech_sequence = 0
                 spoken_chars = 0

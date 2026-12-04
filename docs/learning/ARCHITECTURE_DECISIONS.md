@@ -200,3 +200,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 Use explicit idempotent Music play/pause requests with fresh approval instead of inferring a toggle from uncertain state. Stop on a failed action and retain prior receipts. Keep narrow input normalization and no batch dispatch. Retain native playback architecture until an output stall is reproduced. Speech detection, enhancement and AEC require separate evidence.
+
+## Phase 10.9.1 RAG compatibility
+
+Use architecture-specific show metadata and no cache so model switches/replacement cannot retain stale verification. Preserve the 8192 window; reserve 2048 output and bound the assembled prompt. Metadata-only status does not run embeddings or mutate sources.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

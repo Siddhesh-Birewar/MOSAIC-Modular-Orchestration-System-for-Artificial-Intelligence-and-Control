@@ -243,3 +243,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 Confirmed: enabled Music was still hidden from model schemas; bracketed `/voice` could reach chat; confirmation time and sequential first-answer callbacks were missing. The exact old quiet Music failure remains unknown. A benchmark constructor mistake was corrected before measurements. Whole Music tags now stop before chat, but mixed speech/music is not separated.
+
+## Phase 10.9.1 RAG compatibility
+
+rag_model_context_unverified was caused by reading /api/tags for absent context length. reindex_required became 422 because project exception wrapping dropped its 409. Both source causes now have deterministic tests. Unknown error bodies are never printed.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

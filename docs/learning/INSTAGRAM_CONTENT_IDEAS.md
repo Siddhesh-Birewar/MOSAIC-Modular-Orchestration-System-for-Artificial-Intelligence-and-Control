@@ -154,3 +154,9 @@ See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acce
 ## Phase 10.9 reliability
 
 Demonstrate a hidden tool versus a denied approval, with no real side effects. Show why resume and toggle differ. Compare a Music annotation guard with actual acoustic separation. Draw a timing diagram including human transcript confirmation, model loading, first safe sentence and speaker onset without conflating clocks.
+
+## Phase 10.9.1 RAG compatibility
+
+Demonstrate why a ready source index may have incompatible vectors. Compare a model capacity field with an original RoPE field. Show why preserving HTTP 409 makes a safe refresh instruction possible, using synthetic data.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.

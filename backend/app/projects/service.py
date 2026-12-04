@@ -151,10 +151,12 @@ class Projects:
                 if isinstance(exc,asyncio.CancelledError):raise
                 raise exc if isinstance(exc,KnowledgeError) else KnowledgeError('project_index_failed') from exc
 
-    async def status(self,identity: str) -> dict:
+    async def status(self,identity: str, *, verify_embeddings: bool = True) -> dict:
         project=self.get(identity);scan=await asyncio.to_thread(self.scan,project)
         facts=await self.facts(project)
-        return {'project':project,'stale':scan['manifest']!=project['manifest'] or (facts.get('revision') or 'no_git')!=(project['indexed_revision'] or '').split(':')[0], 'checked_at':stamp(),'git':facts}
+        compatibility=await self.knowledge.compatibility(collections=[project['collection_id']],project_id=identity) if project['collection_id'] and verify_embeddings else {
+            'embedding_compatibility':'unknown','keyword_available':False,'semantic_available':False,'hybrid_available':False}
+        return {'project':project,'stale':scan['manifest']!=project['manifest'] or (facts.get('revision') or 'no_git')!=(project['indexed_revision'] or '').split(':')[0], 'checked_at':stamp(),'git':facts,**compatibility}
 
     async def search(self,identity: str,query: str,mode: str='hybrid',path: str | None=None,symbol: str | None=None,model_locked: bool=False) -> dict:
         project=self.get(identity)
@@ -173,7 +175,7 @@ class Projects:
             with self.database.transaction() as conn:source=conn.execute('SELECT * FROM project_sources WHERE chunk_id=?',(r['id'],)).fetchone()
             r.update(dict(source))
         result['project_id']=identity
-        result['stale']=(await self.status(identity))['stale']
+        result['stale']=(await self.status(identity,verify_embeddings=False))['stale']
         return result
 
     async def context(self,body) -> Evidence:
