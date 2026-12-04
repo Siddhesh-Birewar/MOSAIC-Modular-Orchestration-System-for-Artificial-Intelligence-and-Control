@@ -520,3 +520,15 @@ new model, timeout increase, backend restart or broad acceptance repeat was
 performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
 content-free JSON evidence to distinguish model metadata, execution and
 citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## CI fixture correction after targeted verification
+
+GitHub run 47313273479 at `9f16a34` failed two Calculator receipt fixtures
+(538 passed, two failed). Execution was mocked but application availability
+still depended on the host: Linux correctly denied absent Calculator before
+approval. The two success-path fixtures now explicitly mock availability for
+Calculator only while retaining real permission evaluation and fresh approval.
+No production policy or application code changed. Focused tool regression:
+17 passed. The prior local full suite remains 540 passed/two optional skips;
+new Linux CI must independently verify this fixture correction. OCR remains
+open and physical release gates remain unchanged.

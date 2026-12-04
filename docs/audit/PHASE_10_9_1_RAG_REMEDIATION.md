@@ -179,3 +179,15 @@ the knowledge client boundary before the next owner-controlled OCR trial.
 Then distinguish service rejection, response format, model execution and
 resource pressure before changing runtime policy. OCR acceptance remains OPEN.
 No physical release gate is bypassed by the successful targeted RAG checks.
+
+## CI fixture correction after targeted verification
+
+GitHub run 47313273479 at `9f16a34` failed two Calculator receipt fixtures
+(538 passed, two failed). Execution was mocked but application availability
+still depended on the host: Linux correctly denied absent Calculator before
+approval. The two success-path fixtures now explicitly mock availability for
+Calculator only while retaining real permission evaluation and fresh approval.
+No production policy or application code changed. Focused tool regression:
+17 passed. The prior local full suite remains 540 passed/two optional skips;
+new Linux CI must independently verify this fixture correction. OCR remains
+open and physical release gates remain unchanged.

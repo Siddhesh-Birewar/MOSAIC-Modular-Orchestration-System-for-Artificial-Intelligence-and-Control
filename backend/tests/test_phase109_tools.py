@@ -95,7 +95,8 @@ def test_tools_off_action_request_is_truthful_without_model_or_execution(client)
     assert 'event: approval_required' not in response.text and 'event: done' in response.text
 
 
-def test_compound_calculator_receipt_preserves_unsupported_part(client):
+def test_compound_calculator_receipt_preserves_unsupported_part(client,monkeypatch):
+    monkeypatch.setattr(client.app.state.permission_manager,'application_available',lambda name:name=='Calculator')
     tool=client.app.state.tool_registry.get('applications_launch')
     tool.execute=AsyncMock(return_value=ObjectOutput(result={'application':'Calculator','status':'launch_requested'}))
     packets,_=run_turn(client,[call('applications_launch',{'application':'Calculator'})],approved=True,
@@ -105,7 +106,8 @@ def test_compound_calculator_receipt_preserves_unsupported_part(client):
     tool.execute.assert_awaited_once()
 
 
-def test_prior_launch_receipt_survives_later_failure_in_speech(client):
+def test_prior_launch_receipt_survives_later_failure_in_speech(client,monkeypatch):
+    monkeypatch.setattr(client.app.state.permission_manager,'application_available',lambda name:name=='Calculator')
     tool=client.app.state.tool_registry.get('applications_launch')
     tool.execute=AsyncMock(return_value=ObjectOutput(result={'application':'Calculator','status':'launch_requested'}))
     packets,_=run_turn(client,[call('applications_launch',{'application':'Calculator'}),call('music_resume')],approved=True,
