@@ -314,3 +314,16 @@ local. From repository root full deterministic verification is
 Do not mix root-relative Python paths with a backend working directory.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+From the repository root, the focused command is recorded in the investigation's
+verification section. It selects voice/CLI/Ollama/capture/playback/tool regressions
+with `-m 'not integration'`; it does not rerun live OCR/RAG or physical tests.
+Compile with `backend/.venv/bin/python -m compileall -q backend/app scripts backend/tests`.
+Check installed dependencies with `backend/.venv/bin/python -m pip check` and diff
+whitespace with `git diff --check`. None loads new code into an already-running
+backend. Do not restart PID 99535 during this task. Load credentials privately;
+never paste .env or diagnostic output as a chat message.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

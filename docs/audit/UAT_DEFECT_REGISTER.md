@@ -1,5 +1,25 @@
 # UAT defect register
 
+## Physical Test 1 follow-up — additional confirmed defects
+
+Original UAT-01–14 and OBS-01/02 are preserved. See
+[reproduction and limits](PHYSICAL_TEST_1_VOICE_HTTP.md).
+
+**UAT-15, High, legacy voice reasoning validation: IMPLEMENTED, DEPLOYMENT AND
+OWNER_ACCEPTANCE_PENDING.** Native GPT-OSS on Ollama 0.24 lacks the newer
+thinking.values metadata. Explicit low voice requests receive 422 before inference;
+ordinary text and explicitly selected default voice succeed. Corrected metadata
+validation and safe HTTP diagnostics have focused regressions. Backend restart
+was forbidden and was not performed; live low-mode verification remains pending.
+No RAM, Kokoro or upstream inference defect is inferred from this rejection.
+
+**UAT-16, Medium, terminal multiline paste: IMPLEMENTED, PTY_VERIFIED.** Actual
+input() boundaries split pasted diagnostic lines into chats before whole-string
+validation. Fake-client PTY reproduction confirms dispatches; the corrected TTY
+reader rejects the complete submission, including confirmations, while preserving
+fresh input and cancellation. Slow unbracketed input and pipes retain documented
+line semantics. The original introduction revision is unknown.
+
 ## Phase 10.9 reliability disposition
 
 [Current report](PHASE_10_9_RELIABILITY_REPORT.md) preserves all UAT-01–14 and

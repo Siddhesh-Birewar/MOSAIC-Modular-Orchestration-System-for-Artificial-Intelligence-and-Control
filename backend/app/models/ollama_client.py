@@ -90,9 +90,21 @@ class OllamaClient:
 
     async def thinking_levels(self, model: str) -> list[str]:
         payload = await self._request("POST", "/api/show", json={"model":model})
-        metadata = payload.get("thinking")
-        values = metadata.get("values", []) if isinstance(metadata, dict) else []
-        return [value for value in values if isinstance(value, str)] if isinstance(values,list) else []
+        if payload.get("remote_host") or payload.get("remote_model"):
+            return []
+        if "thinking" in payload:
+            metadata = payload["thinking"]
+            values = metadata.get("values", []) if isinstance(metadata, dict) else []
+            return [value for value in values if value in ("low", "medium", "high")] if isinstance(values, list) else []
+        # Ollama 0.24 advertises the capability, but its ShowResponse has no
+        # thinking.values field. GPT-OSS documents these three string levels.
+        # Require native architecture + capability; a model tag alone is not proof.
+        info = payload.get("model_info")
+        capabilities = payload.get("capabilities")
+        if (isinstance(info, dict) and info.get("general.architecture") == "gpt-oss"
+                and isinstance(capabilities, list) and "thinking" in capabilities):
+            return ["low", "medium", "high"]
+        return []
 
     async def context_capacity(self, model: str) -> int | None:
         # No cache: switches or replacement digests must re-read current metadata.

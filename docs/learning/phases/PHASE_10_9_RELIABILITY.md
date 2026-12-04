@@ -352,3 +352,36 @@ Cancellation, Stable acoustic/latency, Music consent and native application
 cases follow only after the preceding result is reviewed. Preserve all UAT gates.
 The 88.792 s cited-RAG sample is deferred to future resource management; no
 benchmark repetition or new feature implementation is authorized here.
+
+### Physical Test 1 follow-up — HTTP and terminal input, 2026-12-04
+
+**Owner-reported failure:** confirmed English transcription then thinking error;
+this does not pass Stable acoustics. **Verified source diagnosis:** a 422 rejects
+explicit low because old model metadata lacks thinking.values. Text and explicit
+default voice succeeded in synthetic comparisons. See
+[full diagnosis, evidence and exact tests](../../audit/PHYSICAL_TEST_1_VOICE_HTTP.md).
+Study [thinking_levels](../../../backend/app/models/ollama_client.py),
+[stream_chat](../../../backend/app/api/intelligence.py),
+[CLIHTTPError](../../../backend/app/knowledge/errors.py),
+[terminal_input](../../../scripts/terminal_input.py),
+[HTTP regressions](../../../backend/tests/test_voice_http_compatibility.py) and
+[real PTY regressions](../../../backend/tests/test_terminal_input.py).
+
+The chronological experiment record and alternatives are in the journal: metadata
+comparison, synthetic HTTP comparison, actual paste reproduction, failed
+readline-only experiment, narrow fixes, regression and terminal bookkeeping
+correction. The architecture remains CLI → authenticated SSE → model gate →
+inference → speech → existing bounded playback. No new audio algorithms or models
+were added. Terminal memory and error-body bounds are 64 KiB and 8 KiB; unbracketed
+burst assembly waits 50 ms for quiet, not a guarantee about slow paste streams.
+The current backend was not restarted into the correction. Low-mode live/physical
+acceptance remains pending; original UAT-01–14 and OBS-01/02 persist, UAT-15/16 are
+additional records. Stable default, fresh tool approvals and privacy are unchanged.
+
+Rebuild exercises: fake absent/explicit/malformed/remote model metadata and prove
+that the exact requested level reaches the wire once; reject 401 before inference;
+use a PTY to paste three diagnostic lines and assert zero model dispatches; cancel
+an unfinished paste and compare restored terminal editing/signal attributes.
+Content idea: demonstrate why testing the right input boundary matters, using
+synthetic strings and no model action. Base e2d2e36, PR #10 draft; no release or
+roadmap completion claim. Physical acceptance and Phase 11 NO-GO persist.

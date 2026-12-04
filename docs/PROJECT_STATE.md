@@ -1,5 +1,19 @@
 # Project state
 
+## Physical Test 1 follow-up — confirmed HTTP 422, deployment pending
+
+The owner confirmed capture/transcription, but English Test 1 failed before TTS.
+Synthetic port 8001 requests isolate a legacy GPT-OSS reasoning-metadata mismatch:
+voice low=422, ordinary text=200, explicit voice default=200. A minimal compatibility
+fix and safe CLI status/category reporting are implemented, with real-PTY paste
+protection after reproducing diagnostic lines dispatching as separate chats.
+See the [targeted voice HTTP investigation](audit/PHYSICAL_TEST_1_VOICE_HTTP.md). No backend restart was performed; PID 99535
+still runs the old backend method. New low-mode live/physical success is not claimed.
+Focused regressions: 243 passed, 1 opt-in integration deselected; compile, pip and
+whitespace checks pass. Original UAT-01–14 and OBS-01/02 persist; UAT-15/16 track
+these additional defects.
+PR #10 remains draft, Phase 11 NO-GO. No OCR change or broad acceptance repetition.
+
 ## Current activity — one physical owner test at a time
 
 The owner acknowledged Stage 3 OCR acceptance and explicitly stopped OCR work.

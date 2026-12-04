@@ -275,3 +275,17 @@ verify the actual claim against original source pixels/text on that exact page.
 storage safe for TestClient; explicitly override it to disposable memory.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Capability versus option metadata:** a model may advertise that it thinks while
+an older runtime omits the field listing allowed levels. Versioned contracts can
+justify a narrowly checked compatibility path. **Pre-SSE HTTP failure:** a request
+can fail validation before streaming starts; token parsers and TTS never see data.
+**Bracketed paste:** a terminal marks a paste's start/end so embedded newlines stay
+one submission. **Canonical terminal mode:** the kernel edits a line; temporarily
+draining queued paste bytes requires restoring terminal flags on cancellation.
+**PTY:** a pseudo-terminal tests real input boundaries that injected string tests
+bypass. macOS PENDIN is pending-input bookkeeping, separate from editing/signal flags.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

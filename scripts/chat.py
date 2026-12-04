@@ -17,6 +17,9 @@ if __package__ in {None, ""}:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.knowledge.errors import CLIHTTPError
+from scripts.terminal_input import terminal_input
+
 
 def parse_sse(lines: Iterable[str]):
     event = "message"
@@ -50,7 +53,7 @@ class MosaicCLI:
         *,
         token: str = "",
         client: Any | None = None,
-        input_fn: Callable[[str], str] = input,
+        input_fn: Callable[[str], str] | None = None,
         output_fn: Callable[[str], None] = print,
         write_fn: Callable[[str], None] | None = None,
     ) -> None:
@@ -60,7 +63,7 @@ class MosaicCLI:
         self.backend_url = backend_url.rstrip("/")
         self.token = token
         self.client = client or httpx.Client(timeout=300, trust_env=False)
-        self.input = input_fn
+        self.input = input_fn if input_fn is not None else self._terminal_input
         self.output = output_fn
         self.write = write_fn or self._write_stdout
         self.conversation_id: str | None = None
@@ -79,6 +82,13 @@ class MosaicCLI:
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
+
+    def _terminal_input(self, prompt: str) -> str:
+        while True:
+            try:
+                return normalize_cli_line(terminal_input(prompt))
+            except ValueError:
+                self.output('Enter one command or message at a time; unsafe paste was not executed.')
 
     @staticmethod
     def _write_stdout(text: str) -> None:
@@ -545,6 +555,8 @@ class MosaicCLI:
             if not any(notice in ''.join(answer) for notice in ('Apple Music returned success','Apple Music reported state','Apple Music ने')):
                 self.output('Apple Music returned success for an approved request. Verify physical playback if applicable.')
         with response as stream, ExitStack() as outcomes:
+            if stream.status_code >= 400:
+                raise CLIHTTPError.from_stream(stream)
             stream.raise_for_status()
             if stream_ready:
                 stream_ready(stream)
@@ -640,6 +652,8 @@ class MosaicCLI:
                     break
         except KeyboardInterrupt:
             self.output("\nCancelled; closing the stream and exiting.")
+        except CLIHTTPError as exc:
+            self.output(str(exc))
         except httpx.HTTPError as exc:
             self.output(f"Backend connection error: {type(exc).__name__}")
         finally:

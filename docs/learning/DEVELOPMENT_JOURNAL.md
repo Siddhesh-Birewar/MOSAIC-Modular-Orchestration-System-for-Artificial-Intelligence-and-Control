@@ -593,3 +593,18 @@ record adaptive resources, lightweight idle, model lifecycle, extended English
 Capture, transcript-complete structured notes and native reminders/tasks/
 notifications as planning only. None is implemented during acceptance.
 All mandatory gates, draft PR #10 and Phase 11 NO-GO remain.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Owner-reported:** capture/confirmed transcript succeeded, then thinking failed;
+STT 0.827947 s, warmed Kokoro with zero completed requests. **Verified chronology:**
+reproduced low voice 422 versus text/default voice 200; inspected installed
+architecture/capability and version-pinned Ollama contract; reproduced terminal
+paste dispatch with a fake client; rejected an import-only readline fix; added
+legacy metadata compatibility, bounded safe HTTP diagnostics and terminal input
+assembly; added focused HTTP/API/PTY tests. Initial PTY cancellation tests compared
+macOS PENDIN exactly and failed; inspection identified kernel bookkeeping and the
+assertion now masks only that flag while checking other attributes. No service,
+model, dependency or OCR change was made. Backend deployment/physical retest pending.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

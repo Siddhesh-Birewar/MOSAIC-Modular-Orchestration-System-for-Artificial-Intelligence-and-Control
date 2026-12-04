@@ -1,5 +1,15 @@
 # Performance and reliability samples
 
+## Physical Test 1 diagnostic samples — 2026-12-04
+
+Owner-reported Whisper 0.827947 s preceded a rejected chat request and is not
+an audible latency. Synthetic low-mode 422 took 0.030528 s; successful ordinary
+text took 4.455965 s, explicit default-reasoning voice chat 15.254302 s. No audio
+was synthesized or played in these diagnostic comparisons. These single software
+samples have no controlled cold/warm classification. The earlier 88.791964 s RAG
+sample stays a future resource-management observation, not a reopened OCR issue.
+[Full evidence](PHYSICAL_TEST_1_VOICE_HTTP.md).
+
 All runs used synthetic fixtures on the development M4/24 GiB Mac. Existing cached
 models were used only where stated. Sampled process RSS excludes the GPU and other
 processes. None of the silent voice measurements verifies acoustics or audible timing.

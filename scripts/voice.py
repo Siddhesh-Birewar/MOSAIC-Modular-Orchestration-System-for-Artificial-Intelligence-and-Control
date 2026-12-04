@@ -12,6 +12,10 @@ import time
 import unicodedata
 from typing import TYPE_CHECKING, Literal, Any
 
+import httpx
+
+from app.knowledge.errors import CLIHTTPError, cli_error, error_category
+
 if TYPE_CHECKING:
     from scripts.chat import MosaicCLI
 
@@ -376,6 +380,10 @@ class VoiceSession:
                         token_sink=token_received)
                     if getattr(self.cli,"last_stream_failed",False):
                         raise VoiceError("Voice conversation stream failed")
+            except CLIHTTPError as exc:
+                self.metrics['http_error'] = {'status': exc.status_code, 'category': exc.category}
+                failures.append('Voice ' + str(exc))
+                self.cancelled.set()
             except Exception:
                 failures.append("Voice generation failed; no further audio will play")
                 self.cancelled.set()
@@ -522,6 +530,15 @@ class VoiceSession:
         except VoiceError as exc:
             self.change("error")
             self.cli.output(str(exc))
+        except CLIHTTPError as exc:
+            self.change("error")
+            self.metrics['http_error'] = {'status': exc.status_code, 'category': exc.category}
+            self.cli.output('Voice ' + str(exc))
+        except httpx.HTTPStatusError as exc:
+            self.change("error")
+            self.metrics['http_error'] = {'status': exc.response.status_code,
+                                          'category': error_category(exc.response)}
+            self.cli.output('Voice ' + cli_error(exc.response))
         except Exception as exc:
             self.change("error")
             # Do not echo request objects, bearer tokens, audio or transcript content.

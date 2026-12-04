@@ -1,0 +1,138 @@
+{
+  "base_commit": "e2d2e368ca437789a1ca8898f545ee99934848e8",
+  "synthetic": true,
+  "trials": [
+    {
+      "name": "voice_low",
+      "http": 422,
+      "seconds": 0.030528,
+      "auth_header_present": true,
+      "rag": false,
+      "project_context": false,
+      "options": {
+        "voice_mode": true,
+        "voice_tools": false,
+        "voice_language": "en",
+        "voice_playback": "stable",
+        "reasoning": "low"
+      },
+      "safe_category": "reasoning_mode_unsupported",
+      "safe_fixed_detail": "Selected reasoning mode is not advertised by the installed model"
+    },
+    {
+      "name": "ordinary_stream",
+      "http": 200,
+      "seconds": 4.455965,
+      "auth_header_present": true,
+      "rag": false,
+      "project_context": false,
+      "options": {},
+      "events": [
+        "start",
+        "token",
+        "done"
+      ],
+      "answer_has_notebook_and_23": true,
+      "speech_segments": 0,
+      "done": true,
+      "error_categories": []
+    },
+    {
+      "name": "voice_default",
+      "http": 200,
+      "seconds": 15.254302,
+      "auth_header_present": true,
+      "rag": false,
+      "project_context": false,
+      "options": {
+        "voice_mode": true,
+        "voice_tools": false,
+        "voice_language": "en",
+        "voice_playback": "stable",
+        "reasoning": "default"
+      },
+      "events": [
+        "start",
+        "token",
+        "speech_segment",
+        "done"
+      ],
+      "answer_has_notebook_and_23": true,
+      "speech_segments": 1,
+      "done": true,
+      "error_categories": []
+    }
+  ],
+  "date": "2026-12-04",
+  "scope": "targeted_voice_http_and_terminal_only",
+  "original_paste_probe": {
+    "unbracketed_atomic_paste": {
+      "dispatches": 3,
+      "rejections": 0
+    },
+    "bracketed_atomic_paste": {
+      "dispatches": 2,
+      "rejections": 2
+    }
+  },
+  "readline_only_experiment": {
+    "unbracketed_atomic_paste": {
+      "dispatches": 3,
+      "rejections": 0
+    },
+    "bracketed_atomic_paste": {
+      "dispatches": 4,
+      "rejections": 0
+    }
+  },
+  "corrected_cli_old_backend": {
+    "live_old_backend": true,
+    "synthetic": true,
+    "http_error": {
+      "status": 422,
+      "category": "reasoning_mode_unsupported"
+    },
+    "safe_diagnostic_visible": true,
+    "final_state": "idle",
+    "no_physical_capture_or_playback": true,
+    "synthetic_conversation_delete_http": 204
+  },
+  "installed_metadata": {
+    "architecture": "gpt-oss",
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "thinking_field_present": false,
+    "remote": false
+  },
+  "corrected_installed_metadata_levels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "service_restarts": 0,
+  "backend_pid_8001": 99535,
+  "backend_fix_loaded_live": false,
+  "physical_acceptance": "failed_before_synthesis_pending_retest",
+  "phase_11": "NO-GO",
+  "pr_10": "draft",
+  "verification": {
+    "focused_passed": 243,
+    "integration_deselected": 1,
+    "seconds": 11.04,
+    "new_regressions": 34,
+    "compileall": "pass",
+    "pip_check": "pass",
+    "git_diff_check": "pass",
+    "live_low_after_backend_deployment": "pending",
+    "pty_fixed_pasted_dispatches": 0,
+    "no_broad_acceptance_repeat": true,
+    "repository_security_triage": "pass",
+    "indexed_names_checked": 228,
+    "historical_blobs_checked": 1079,
+    "known_local_credential_comparison": "pass",
+    "added_local_links_verified": 34
+  }
+}

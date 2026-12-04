@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — physical voice HTTP and terminal reliability
+
+- Recognize native GPT-OSS reasoning levels on legacy Ollama metadata, preserving
+  explicit selection and fail-closed checks for unknown/remote models.
+- Report safe HTTP status/category for failed voice chat before synthesis.
+- Reject whole multiline terminal pastes before dispatch, including confirmations;
+  add actual PTY regressions rather than only whole-string command tests.
+- Record the owner's failed physical English checkpoint. Backend deployment and
+  physical verification remain pending; no restart, merge, release or OCR change.
+
 ## Unreleased — Phase 10.9.3 configurable OCR integration
 
 - Add validated, startup-only MOSAIC_OCR_MODEL with glm-ocr:latest unchanged as

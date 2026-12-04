@@ -1,5 +1,13 @@
 # Phase 11 readiness gate
 
+## Physical Test 1 follow-up
+
+**NO-GO.** A confirmed pre-synthesis HTTP 422 is fixed in code through legacy
+GPT-OSS metadata compatibility; running-backend deployment and physical success
+remain pending. Terminal paste dispatch was independently reproduced and has PTY
+regressions. [UAT-15/16 and evidence](PHYSICAL_TEST_1_VOICE_HTTP.md). No inference
+memory, Kokoro failure or service restart is assumed. PR #10 remains draft.
+
 ## Current gate after Phase 10.9.3 Stage 3
 
 Configured native OCR integration passed targeted two-page text/page/retrieval

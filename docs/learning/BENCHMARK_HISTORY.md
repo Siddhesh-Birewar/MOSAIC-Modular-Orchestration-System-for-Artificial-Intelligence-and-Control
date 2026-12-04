@@ -534,3 +534,16 @@ standalone results were not rerun; long RAG timing is retained without a new
 optimization cycle.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Actual synthetic HTTP samples, unchanged port 8001:** low voice 422 in 0.030528 s;
+ordinary text 200 in 4.455965 s; explicit default voice 200 in 15.254302 s with one
+speech segment. No synthesized/device/audible timing and no controlled cold/warm
+classification. Owner STT 0.827947 s is separately user-reported. These establish a
+validation difference, not a throughput improvement. Fake-client PTY before fix:
+3 unbracketed chat dispatches, 2 bracketed dispatches plus 2 rejected fragments;
+readline-only experiment: 3 and 4 dispatches. New PTY regressions require zero
+pasted dispatches. Earlier 88.791964 s RAG remains future resource-management work.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

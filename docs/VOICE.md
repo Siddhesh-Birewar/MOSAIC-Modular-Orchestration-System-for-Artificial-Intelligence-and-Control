@@ -1,5 +1,25 @@
 # Phase 6 — Voice intelligence (v0.6.0)
 
+## Physical Test 1 — safe HTTP diagnostics and legacy reasoning
+
+Confirmed 422/category `reasoning_mode_unsupported` occurs before Kokoro when
+Ollama 0.24 omits `thinking.values` for native GPT-OSS. The compatibility path
+uses architecture and capability, not tag spelling; explicit metadata takes
+precedence. `/reasoning default` is an explicit operator workaround, never a
+silent retry or automatic model switch. New CLI HTTP errors retain status and
+safe category in output and `/voice-status` metrics without echoing response data.
+
+Real terminal multiline paste is now rejected before individual lines can be
+sent as messages or confirmations. Bracketed paste is assembled through its end
+marker; unbracketed queued bursts use a 50 ms quiet boundary. Separate slow inputs
+and non-TTY pipes retain the documented limitations. Do not paste terminal output
+as conversation text. Type or paste one command at a time.
+
+[Root cause, exact source paths, tests and deployment limits](audit/PHYSICAL_TEST_1_VOICE_HTTP.md).
+No backend restart or physical retest occurred in this follow-up. Stable remains
+default. New-code backend deployment must be owner-controlled with the existing
+fixture/OCR environment; the still-running old backend continues to reject low.
+
 For a beginner-friendly implementation walkthrough, source/function map, rebuilding
 exercises and evidence labels, see the [Phase 6 learning guide](learning/phases/PHASE_06_VOICE.md).
 The shared [benchmark history](learning/BENCHMARK_HISTORY.md) separates owner-reported

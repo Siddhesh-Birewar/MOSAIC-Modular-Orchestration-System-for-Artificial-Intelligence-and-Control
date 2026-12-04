@@ -216,3 +216,14 @@ integration PASS from still-pending physical voice acceptance. Do not show
 credentials, private documents or raw personal speech.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+Use a fictional notebook sentence and fake clients: (1) “The voice worker is ready,
+so why did speech fail?” trace a pre-inference HTTP 422; (2) show an older metadata
+contract and a narrow compatibility test, without blaming the model; (3) contrast a
+passing whole-string test with a failing real-terminal paste, then show zero
+pasted dispatches; (4) explain why HTTP 200 plus a speech segment is not proof that
+anyone heard sound. Show no real prompts, tokens, .env, owner data or terminal history.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

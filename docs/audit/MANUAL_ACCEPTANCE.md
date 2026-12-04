@@ -1,5 +1,20 @@
 # Combined owner acceptance for PRs #5–#10
 
+## Current stop point — physical Test 1 failed before synthesis
+
+The owner confirmed microphone capture and transcription but received a generic
+HTTPStatusError at thinking. Synthetic probes isolate HTTP 422 from legacy
+GPT-OSS reasoning metadata; code fixes and terminal-paste regressions are recorded
+[in the focused report](PHYSICAL_TEST_1_VOICE_HTTP.md). No backend restart or new
+physical test is requested during this investigation. Its backend correction is
+not loaded into existing PID 99535. Preserve fixture environment/OCR configuration
+when deployment is separately authorized. Then resume exactly one physical case
+at a time; do not repeat previously verified OCR/RAG/project checks.
+
+Recognition confirmation alone does not close Stable audible quality/latency,
+Hindi/Hinglish quality, endpoint cancellation, Music consent/outcomes or native
+application control. PR #10 stays draft and Phase 11 NO-GO.
+
 Pending. Use synthetic names and disposable records. Automated evidence covers
 protocol boundaries, persistence, cancellation and test-clock schedules. Your
 listening, microphone, actual macOS consent, personal provider permissions and

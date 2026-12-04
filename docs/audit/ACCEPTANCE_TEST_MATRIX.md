@@ -1,5 +1,15 @@
 # Acceptance test matrix
 
+## Physical Test 1 follow-up — 2026-12-04
+
+Owner physical English case: FAIL after confirmed transcript, before synthesis.
+Targeted synthetic comparison: low voice 422; ordinary chat/default voice 200.
+Fixed-client safe diagnostics against old backend: PASS. Legacy metadata API and
+real-PTY multiline regressions: PASS. Corrected-backend live low-mode and physical
+playback: PENDING; no service restart was permitted or performed. UAT-15/16 are
+additional findings; all original findings/gates remain.
+[Evidence and exact commands](PHYSICAL_TEST_1_VOICE_HTTP.md). No broad rerun.
+
 ## Phase 10.9.2 targeted OCR result
 
 Standalone synthetic OCR: **FAIL**, upstream HTTP 500 tensor load mismatch.

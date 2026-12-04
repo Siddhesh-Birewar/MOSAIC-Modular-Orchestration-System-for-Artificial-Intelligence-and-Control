@@ -321,3 +321,17 @@ before cleanup; the corrected directory context succeeded. No OCR implementation
 failure occurred during the targeted live trial.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Confirmed UAT-15:** 422 `reasoning_mode_unsupported` was hidden as HTTPStatusError.
+Ollama 0.24 omits the newer thinking.values field even for native GPT-OSS with
+thinking capability. Add a narrow metadata compatibility path and preserve numeric
+status/allowlisted category in the CLI; do not blame RAM or Kokoro or retry actions.
+**Confirmed UAT-16:** input() split a pasted three-line diagnostic before validation;
+whole-string tests missed this. Real PTY assembly rejects the whole paste, including
+confirmation prompts. Import-only readline did not fix it. The initial PTY flag
+comparison failure was a test-harness macOS PENDIN mismatch, not evidence of audio
+failure. Both application fixes still require appropriate owner acceptance.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

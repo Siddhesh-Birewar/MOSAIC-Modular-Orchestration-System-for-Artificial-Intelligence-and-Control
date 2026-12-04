@@ -261,3 +261,17 @@ locks, timeouts and output bounds stay intact. Names are not normalized or
 silently replaced. Broader orchestration changes were unnecessary.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Implemented decision:** explicit model metadata wins; only absent metadata may
+use native GPT-OSS architecture plus advertised thinking capability to recover its
+documented low/medium/high contract. A tag-name heuristic, silent fallback and
+removing validation were rejected. HTTP failure bodies are read within their
+stream context and bounded to 8 KiB, then reduced to safe categories. Terminal
+submission assembly precedes normalization; otherwise input() has already split
+pastes. Use existing standard-library termios/select, preserving canonical editing
+and signals instead of adding a full editor or dependency. A 50 ms unbracketed
+quiet boundary is conservative and cannot classify arbitrarily slow input.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

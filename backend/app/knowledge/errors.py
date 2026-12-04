@@ -1,5 +1,8 @@
 """Safe error categories for CLI and fixture reports; never echo arbitrary detail."""
+import httpx
+
 MESSAGES = {
+ 'reasoning_mode_unsupported':'Use /reasoning default explicitly, or verify the installed model supports the selected level.',
  'project_collection_scope':'Project-managed evidence requires its authorized project context.',
  'collection_mismatch':'Document is outside the selected collection scope.',
  'document_missing':'Document unavailable. Check /documents and its ID.',
@@ -28,6 +31,8 @@ MESSAGES = {
 def error_category(response) -> str:
     try:
         detail=response.json().get('detail')
+        if detail == 'Selected reasoning mode is not advertised by the installed model':
+            return 'reasoning_mode_unsupported'
         if isinstance(detail,str) and detail in MESSAGES:return detail
     except (ValueError,AttributeError):pass
     return {401:'authentication_required',403:'scope_denied',404:'resource_unavailable',
@@ -37,3 +42,24 @@ def error_category(response) -> str:
 def cli_error(response) -> str:
     category=error_category(response)
     return f'Request failed ({response.status_code}) [{category}]. '+MESSAGES.get(category,'Check authentication, selected scope and local service status.')
+
+
+class CLIHTTPError(Exception):
+    """Content-free diagnostics captured before a streaming response closes."""
+
+    def __init__(self, response: httpx.Response) -> None:
+        self.status_code = response.status_code
+        self.category = error_category(response)
+        super().__init__(cli_error(response))
+
+    @classmethod
+    def from_stream(cls, response: httpx.Response) -> 'CLIHTTPError':
+        # Error responses are not SSE. Bound the body and release the transport;
+        # never retain arbitrary upstream detail, request objects or credentials.
+        body = bytearray()
+        for chunk in response.iter_bytes(chunk_size=1024):
+            if len(body) + len(chunk) > 8192:
+                body.clear()
+                break
+            body.extend(chunk)
+        return cls(httpx.Response(response.status_code, content=bytes(body)))

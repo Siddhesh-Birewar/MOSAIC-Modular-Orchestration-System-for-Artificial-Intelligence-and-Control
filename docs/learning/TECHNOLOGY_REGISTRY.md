@@ -204,3 +204,17 @@ Nomic vectors, FTS5/hybrid retrieval and RAG output policy passed actual scoped
 integration. No download, dependency, frontend or extra service was introduced.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Existing technologies reused:** httpx streaming responses (`CLIHTTPError` in
+[errors.py](../../backend/app/knowledge/errors.py)); Ollama versioned architecture
+and capability metadata (`thinking_levels` in
+[ollama_client.py](../../backend/app/models/ollama_client.py)); Python POSIX
+termios/select/os.read and bracketed-paste terminal markers
+([terminal_input.py](../../scripts/terminal_input.py)). pytest subprocess PTYs
+verify terminal behavior without models, microphones or application actions.
+macOS uses editline for readline; importing it alone failed the paste experiment.
+No dependency was installed or upgraded.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.

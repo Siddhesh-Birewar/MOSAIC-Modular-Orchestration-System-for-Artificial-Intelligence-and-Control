@@ -166,3 +166,13 @@ with exact installed lookup and runtime vision/remote checks. Next learning
 work is physical voice acceptance, not another OCR benchmark.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Study exercise:** trace the same synthetic sentence from confirmed transcription
+through `VoiceSession._reply`, `MosaicCLI.send_message`, backend `stream_chat` and
+`OllamaClient.thinking_levels`. Explain why authentication can succeed while
+model-option validation fails with 422 before inference. Then compare a direct
+multiline function test with a real PTY test; the input boundary changes the result.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
