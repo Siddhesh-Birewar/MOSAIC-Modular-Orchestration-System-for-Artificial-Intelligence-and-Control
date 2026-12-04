@@ -227,3 +227,14 @@ pasted dispatches; (4) explain why HTTP 200 plus a speech segment is not proof t
 anyone heard sound. Show no real prompts, tokens, .env, owner data or terminal history.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Use the fictional Hindi book sentence to explain why “I accepted the preview”
+and “the response looks right” do not prove recognition accuracy. Show Devanagari
+script validation versus meaning. Separately show a fake-client paste-marker
+reproduction where visible artifacts and correct one-command dispatch coexist.
+Explain model identity using a small binary-header read, not a filename guess.
+Never show real microphone recordings, .env, credentials or private conversations.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

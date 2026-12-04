@@ -218,3 +218,15 @@ macOS uses editline for readline; importing it alone failed the paste experiment
 No dependency was installed or upgraded.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Current startup configuration and the local GGML header identify **Whisper Small
+multilingual**, ggml-small.bin, 487,601,967 bytes, ftype 1; audio layers 12/state
+768/heads 12/vocab 51,865/mels 80. Installed whisper-cli reports 1.9.6. The adapter
+pins -l hi without translation and leaves decoder defaults untouched. Larger
+multilingual candidates are untested future options requiring approval/resource
+budget; no model or runtime was changed. Canonical terminal echo explains the
+reproduced visible-marker display while the normalized status command dispatches.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

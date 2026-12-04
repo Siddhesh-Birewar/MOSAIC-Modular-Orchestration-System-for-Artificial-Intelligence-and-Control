@@ -1,5 +1,15 @@
 # Acceptance test matrix
 
+## Hindi physical case — owner-reported partial result
+
+STT accuracy: FAIL for this case, UAT-07 OPEN, despite owner confirmation of the
+imperfect preview. Hindi response content/script: appropriate; pipeline diagnostics:
+completed/released without reported fallback/clipping/order/underrun faults.
+Acoustic clarity is not independently inferred from counters. Human-measured
+heard onset: NOT MEASURED. Visible marker display: reproduced in one isolated
+fake-client PTY probe (status once, chat zero); OBS-03 OPEN. No suite/inference
+rerun or tuning. [Evidence](PHYSICAL_HINDI_STT_OBSERVATION.md). Phase 11 NO-GO.
+
 ## Physical English Test 1 — owner-confirmed functional PASS
 
 PID 21700: correct transcription/reply, clear natural sound, no observed acoustic

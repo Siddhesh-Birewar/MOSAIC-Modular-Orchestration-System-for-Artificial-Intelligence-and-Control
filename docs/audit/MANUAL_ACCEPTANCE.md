@@ -1,8 +1,25 @@
 # Combined owner acceptance for PRs #5–#10
 
-## Next single physical test: Hindi
+## Current stop point — Hindi recognition unresolved
 
-English Test 1 functional acceptance passed on PID 21700. Keep the same backend
+The Hindi case produced an inaccurate transcript that the owner accepted. That
+acceptance permits continuing a turn, not recording STT accuracy as PASS. UAT-07
+stays OPEN; the Hindi reply and successful pipeline counters do not repair the
+recognition evidence. [Current report and proposed options](PHYSICAL_HINDI_STT_OBSERVATION.md).
+No new physical case or retry is requested in this investigation. Model downloads,
+replacement and decoder changes were not performed. Defer endpoint/loading/worker
+startup optimization to resource management. Human heard onset remains unmeasured;
+keep timing clocks separate. OBS-03 tracks visible paste markers with successful
+command execution. PR #10 draft; Phase 11 NO-GO. Earlier procedures below are history.
+
+<a id="next-single-physical-test-hindi"></a>
+
+## Hindi attempt — completed partial result (reference)
+
+The owner completed this Hindi attempt with an accepted but inaccurate preview.
+UAT-07 remains OPEN; do not repeat automatically or mark STT passed. The following
+procedure is retained for reference. English functional PASS is retained.
+Keep the same backend
 and CLI; preserve Kokoro, Stable, transcript preview on, low reasoning, tools off,
 RAG/project off. No restart or another English run is needed. Enter separately:
 

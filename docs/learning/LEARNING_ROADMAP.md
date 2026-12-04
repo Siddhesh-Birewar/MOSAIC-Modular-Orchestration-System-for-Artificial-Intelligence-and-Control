@@ -176,3 +176,13 @@ model-option validation fails with 422 before inference. Then compare a direct
 multiline function test with a real PTY test; the input boundary changes the result.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Study the difference between script validity, recognized meaning and an LLM's
+response. A Devanagari typo is still a recognition error. Then identify a GGML
+model by header dimensions, not filename alone, and compare startup-file
+configuration with exec-time process environment. Reproduce one terminal display
+issue with a fake client rather than a microphone or real model.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

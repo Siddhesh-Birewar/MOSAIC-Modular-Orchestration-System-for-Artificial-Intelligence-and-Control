@@ -574,3 +574,17 @@ latency. These single diagnostics do not establish memory pressure as a cause or
 a controlled cold/warm benchmark. Optimization deferred to resource management.
 
 [Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Owner-reported Hindi sample, not an agent rerun:** Whisper 1.092086 s; endpoint
+wait 2.123498 s; capture-to-transcript 1.149063 s; LLM total/load 13.985421/7.608684 s;
+worker init 4.809649 s; actual Kokoro synthesis 0.300180 s; complete synthesis
+pipeline 5.159329 s; audio 3.0 s; software start/end-to-end 27.863693/31.076063 s.
+No fallback/clipping/order/underrun faults; reaped capture and released transports.
+Human heard onset unmeasured. These clocks are not independent audible timing or
+a controlled cold/warm benchmark. Recognition accuracy failed this case. Perceived
+transcription delay is retained; endpoint/loading/startup optimization is deferred.
+A single fake-client marker probe produced one status dispatch/zero chats.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

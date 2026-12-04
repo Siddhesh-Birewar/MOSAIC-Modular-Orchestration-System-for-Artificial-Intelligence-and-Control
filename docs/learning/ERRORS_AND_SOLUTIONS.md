@@ -356,3 +356,15 @@ not an independent measure of sound reaching a listener; retain that evidence
 limit and defer latency optimization rather than reopening unrelated OCR work.
 
 [Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**UAT-07 OPEN:** the Hindi synthetic reference was not accurately transcribed.
+Owner confirmation and a correct Hindi reply do not resolve it. Exact acoustic or
+model-decoding cause is not established without the discarded input audio.
+**OBS-03 OPEN:** ^[[200~/^[[201~ markers appear visibly during pasted /voice-status.
+A fake-client PTY confirmed the display but one correct command/zero chat dispatches.
+Canonical echo occurs before normalization. No display fix was implemented; retain
+whole-paste/approval/cancellation protections in any later scoped correction.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

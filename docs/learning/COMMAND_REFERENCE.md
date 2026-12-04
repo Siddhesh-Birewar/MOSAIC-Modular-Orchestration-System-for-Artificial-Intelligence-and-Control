@@ -341,3 +341,16 @@ loads the token privately and enters each CLI command separately. Never paste
 multiline diagnostic output into the conversation.
 
 [Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Read-only inspection resolves the existing executable/model from the backend's
+startup --env-file plus inherited overrides; never print the file or credentials.
+The resolved whisper executable was invoked with **--help** and **--version** only;
+no model or audio arguments were supplied. A separate 48-byte binary header read
+verified architecture. The installed CLI advertises beam-size 5, best-of 5,
+temperature 0 and fallback enabled; the adapter does not override them. No decoding
+command, package install, download, endpoint change or new physical retry is needed
+to record the observation. Preserve the existing fixture terminal environment.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

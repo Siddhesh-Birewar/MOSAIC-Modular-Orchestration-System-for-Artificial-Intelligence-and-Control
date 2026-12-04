@@ -1,5 +1,14 @@
 # Phase 11 readiness gate
 
+## Hindi accuracy gate remains OPEN
+
+**NO-GO.** The owner accepted an inaccurate Hindi transcript; this is not a
+recognition PASS. Correct Hindi reply text does not close UAT-07. Visible paste
+markers are separately tracked as OBS-03, with correct status-command dispatch.
+English functional PASS is retained. Human heard-onset evidence and other
+mandatory gates remain open; performance optimization is deferred to resource
+management. [Current report](PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft.
+
 ## Physical Test 1 follow-up
 
 **NO-GO.** The pre-synthesis HTTP 422 metadata correction is deployed on

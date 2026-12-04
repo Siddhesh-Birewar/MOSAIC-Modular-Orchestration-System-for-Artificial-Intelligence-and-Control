@@ -1,5 +1,17 @@
 # Phase 6 — Voice intelligence (v0.6.0)
 
+## Hindi recognition and visible paste markers — current observation
+
+Hindi STT accuracy remains OPEN despite an accepted imperfect preview and correct
+Hindi response. Current startup configuration/header identifies Whisper Small
+multilingual ggml-small.bin (487,601,967 bytes), whisper-cli 1.9.6; -l hi is already
+used without translation. Decoder experiments and larger artifacts are proposals,
+not applied fixes. No model downloads, replacement or endpoint changes occurred.
+[Provenance, metrics, options and OBS-03](audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+Visible bracket markers were reproduced as terminal echo with one correct status
+dispatch/zero chats; no input-handling change was made. Performance work stays in
+the resource-management milestone. Independent heard onset is unmeasured.
+
 ## Physical Test 1 — safe HTTP diagnostics and legacy reasoning
 
 Confirmed 422/category `reasoning_mode_unsupported` occurs before Kokoro when

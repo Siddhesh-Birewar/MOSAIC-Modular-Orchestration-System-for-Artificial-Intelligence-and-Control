@@ -1,5 +1,19 @@
 # UAT defect register
 
+## Current Hindi recognition and terminal display observations
+
+**UAT-07 remains OPEN; this Hindi accuracy case FAILS.** The owner accepted an
+imperfect transcript. Correct Hindi response content and script do not validate
+recognition. Physical acoustic quality and human-measured onset were not explicitly
+confirmed in this report. Preserve English functional PASS and all original gates.
+
+**OBS-03, Low, visible bracketed-paste echo, CONFIRMED OPEN.** Marker literals were
+visible during /voice-status, which executed correctly. One fake-client PTY probe
+reproduced the display, one status dispatch and zero chat dispatches. Canonical
+echo precedes command normalization; UAT-16's multiline guard remains intact.
+No display fix or model/endpoint tuning was applied. [Evidence and options](PHYSICAL_HINDI_STT_OBSERVATION.md).
+Optimization stays deferred; PR #10 draft, Phase 11 NO-GO.
+
 ## Owner-confirmed English functional result
 
 Physical English Test 1 on PID 21700 is PASS for the observed recognition,

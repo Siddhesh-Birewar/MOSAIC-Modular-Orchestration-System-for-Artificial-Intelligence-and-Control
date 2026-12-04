@@ -632,3 +632,17 @@ was not recorded. Next case is Hindi only; no implementation/restart/tests are
 needed to record the result. Optimization stays in the future resource milestone.
 
 [Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Owner evidence:** Hindi recognition was inaccurate; the owner nevertheless
+accepted it, and the model replied correctly in Hindi. This is not STT acceptance.
+**Executed inspection:** process environ initially exposed no Whisper keys (it
+predates dotenv loading on this host). Followed actual --env-file, checked file
+mtime before process start, read 48 model-header bytes and installed --help/--version:
+Small multilingual/F16-format, 487,601,967 bytes, whisper.cpp 1.9.6. Reviewed official
+sources; decoder experiments remain proposals. One fake-client PTY reproduced
+visible markers with one status dispatch, zero chats. No model inference, suite,
+new implementation, configuration change, download or restart was performed.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

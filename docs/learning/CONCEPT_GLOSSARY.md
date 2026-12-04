@@ -289,3 +289,17 @@ draining queued paste bytes requires restoring terminal flags on cancellation.
 bypass. macOS PENDIN is pending-input bookkeeping, separate from editing/signal flags.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Recognition versus script:** text can use Devanagari correctly yet contain
+wrong words or numbers. **Reference leakage:** feeding the expected sentence into
+a decoding prompt can make an accuracy test appear to pass without genuine
+recognition. **Beam search:** explores competing token sequences; increasing its
+width can cost compute and does not guarantee accuracy. **Terminal echo:** the
+kernel can display incoming control markers before the app strips them from the
+submitted command. **Configuration provenance:** a process's exec-time environment
+may omit variables subsequently loaded from dotenv; inspect startup sources and
+label reconstructed effective configuration rather than claiming memory inspection.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

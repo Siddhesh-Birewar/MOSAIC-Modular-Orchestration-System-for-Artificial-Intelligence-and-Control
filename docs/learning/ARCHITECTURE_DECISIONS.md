@@ -275,3 +275,14 @@ and signals instead of adding a full editor or dependency. A 50 ms unbracketed
 quiet boundary is conservative and cannot classify arbitrarily slow input.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Retained boundary:** accepting preview text authorizes a turn; it does not
+certify STT accuracy. Script validation must not be advertised as semantic
+validation. Never silently replace recognition with an LLM repair to claim a pass.
+Recognition options and terminal marker rendering are separate issues; no new
+implementation was chosen here. Keep language pinning, preview rejection, privacy
+and whole-paste safety intact while planning later bounded comparisons.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

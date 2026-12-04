@@ -416,3 +416,24 @@ and other mandatory gates remain. Next is Hindi only, with no new implementation
 restart or test cycle. Exercise/content idea: explain how acoustic confirmation,
 software diagnostics and a separately measured heard-onset clock answer different
 questions. Optimization stays deferred. PR #10 draft; Phase 11 NO-GO.
+
+### Hindi physical partial result and terminal display observation
+
+**Owner-reported:** the synthetic Hindi preview was inaccurate but accepted;
+subsequent Hindi reply content was appropriate. UAT-07 stays OPEN. Script and
+response checks cannot certify STT. Exact recognition cause is unconfirmed.
+Local startup/header/help/version inspection identifies Small multilingual/F16
+weights (487,601,967 bytes) and whisper-cli 1.9.6; -l hi already reaches the adapter.
+No model was loaded, changed or downloaded. Existing decoder defaults are not a
+new tuning proposal; wider search/generic context/larger models need controlled,
+held-out evaluation and approval where required, without answer leakage.
+
+One fake-client PTY reproduced visible bracketed-paste marker echo while dispatching
+status once and no chats. OBS-03 remains a separate display issue; do not remove
+paste protection or alter approvals to hide it. No implementation or suite rerun
+was needed. Endpoint/loading/worker-start optimization is deferred; human heard
+onset remains unmeasured. [Evidence and primary sources](../../audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+Exercise: explain why correct reply text cannot rescue failed STT, identify the
+model header and design a held-out decoding comparison without leaking its answer.
+Content idea: separate recognition, response and playback evidence with synthetic
+speech. English functional PASS remains; PR #10 draft, Phase 11 NO-GO.

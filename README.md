@@ -1,5 +1,11 @@
 # MOSAIC
 
+Hindi physical acceptance remains partial: recognition was inaccurate despite an
+accepted preview and appropriate Hindi reply. Configured STT is Whisper Small
+multilingual; no model/configuration changes were made. Visible paste-marker echo
+is tracked separately. [Evidence and options](docs/audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+English functional PASS is retained; PR #10 draft, Phase 11 NO-GO.
+
 Physical Test 1 follow-up: legacy GPT-OSS reasoning compatibility, safe HTTP
 errors and terminal-paste protection are deployed. Owner-restarted port 8001
 (PID 21700) passed synthetic low-reasoning generation and actual Kokoro synthesis.

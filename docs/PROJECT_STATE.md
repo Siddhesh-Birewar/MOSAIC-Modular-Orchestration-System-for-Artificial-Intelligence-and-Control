@@ -1,5 +1,19 @@
 # Project state
 
+## Hindi physical case — partial; STT accuracy OPEN
+
+The owner accepted an imperfect Hindi preview; recognition does not pass.
+Hindi response content/script were appropriate, with successful reported pipeline
+completion and no fallback/order/underrun faults, but that cannot validate STT.
+UAT-07 remains OPEN. Configured Whisper is Small multilingual ggml-small.bin
+(487,601,967 bytes), whisper-cli 1.9.6; explicit -l hi is already used. No model,
+decoder, endpoint or implementation change was made. OBS-03 separately tracks
+visible paste-marker echo, reproduced with one fake-client status dispatch and
+zero chat dispatches. [Findings and proposed options](audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+Human-measured heard onset remains unmeasured; endpoint/loading/worker-startup
+optimization is deferred to resource management. English functional PASS persists.
+No new physical retry is requested. PR #10 draft, Phase 11 NO-GO.
+
 ## Physical English Test 1 — owner-confirmed functional PASS
 
 On PID 21700, the owner confirmed correct English transcription and reply, clear
