@@ -13,6 +13,9 @@ chat/embedding/OCR/Kokoro admission; opt-in owned-model retention/idle unloading
 prepublication indexing deferral and optional condition-poll deferral. Defaults off;
 shared retention/eviction is not enabled. 360 focused checks pass (2 explicit real
 model integrations deselected); final deterministic results are in the learning guide.
+The initial local full suite passed 657 tests. A fresh-install CI logger API mismatch
+was reproduced and fixed by disabling native FastAPI request telemetry; 76 focused
+follow-up checks pass. Fresh CI status is in PR #11. No package/service change.
 Real workload/coexistence and enabled-policy acceptance remain pending. No release
 or live resource/memory improvement is claimed. Existing milestones/version unchanged.
 

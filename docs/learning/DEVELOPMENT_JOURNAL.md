@@ -709,3 +709,15 @@ integrations deselected); compile/diff/privacy checks accompany the commit.
 Only a read-only host sampler microcheck ran outside mocks; no services/models or
 acceptance data were modified. [Implementation/evidence](phases/MVP_RESOURCE_FOUNDATION.md).
 Dedicated daemon/live coexistence remain pending; defaults off, PR #11 draft.
+
+
+## Fresh-install CI compatibility follow-up
+
+**Current verification:** CI for `2c6cd5a` installed FastAPI 0.165.1 and OpenTelemetry
+API 1.46.0. 280 tests failed / 377 passed: native FastAPI telemetry called the logger
+with positional arguments rejected by the new keyword-only API. Local existing
+versions were 0.165.0 / 1.45.2. A synthetic configured-provider regression reproduced
+the TypeError before correction. Disabled native tracing/metrics/logging/auto-export
+explicitly at app construction; existing tool audit and private resource API remain.
+76 focused follow-up tests pass (1.41 s). No dependency installation/service restart;
+CI rerun evidence lives in PR #11 checks. This is not a new broad acceptance cycle.

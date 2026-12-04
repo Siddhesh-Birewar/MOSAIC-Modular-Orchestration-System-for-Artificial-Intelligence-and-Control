@@ -95,13 +95,21 @@ Unknown pressure/residency fails closed with safe categories. Cold budgets can
 reject work even with some free memory because other workloads need headroom.
 Do not solve rejection by disabling safeguards. Native pressure interpretation
 was verified against Apple XNU; generic process errors never establish OOM.
-No new live failure/root cause is claimed. Existing Hindi/Hinglish and playback
+Fresh CI installed FastAPI 0.165.1 / OpenTelemetry API 1.46.0 and failed in
+FastAPI native telemetry: positional logger arguments conflict with a keyword-only
+API. A synthetic provider regression reproduced the same TypeError before fixing
+application construction to disable native tracing/logging/metrics and auto-export.
+This also prevents ambient providers from activating request telemetry. No package
+installation or running-service change. Existing Hindi/Hinglish and playback
 findings remain open; this implementation does not claim to fix them.
 
 ## 14. Performance experiments and results
 
 **Current verification:** 360 affected checks passed (17.85 s); final deterministic
-suite **657 passed, 2 explicit model integrations deselected, 36.46 s**. One existing
+suite at `2c6cd5a` **657 passed, 2 explicit model integrations deselected, 36.46 s**.
+Fresh CI failed 280 tests (377 passed) due to the upstream logger-call mismatch,
+not resource admission. Follow-up synthetic/API checks: **76 passed in 1.41 s**;
+newest fresh-install results appear in PR #11 checks. One existing
 Starlette/httpx deprecation warning; no dependency changes. Sampler microcheck:
 10 nonblocking reads after priming, median 0.030 ms / maximum 0.060 ms, native
 pressure normal and requested fields available. This isolated interpreter check
@@ -129,7 +137,7 @@ Physical evidence cannot be supplied by these tests.
 
 ## 17. Git milestones
 
-Baseline `5a2f88c`; telemetry commit `682f4f4`; integration follows on
+Baseline `5a2f88c`; telemetry commit `682f4f4`; integration `2c6cd5a`; native-telemetry compatibility follow-up remains on
 `codex/mvp-resource-foundation`. [Draft PR #11](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/11)
 targets the audit branch. Use `git log --oneline 5a2f88c..HEAD` for final integration
 commit. No merge, tag or milestone-percentage increase.

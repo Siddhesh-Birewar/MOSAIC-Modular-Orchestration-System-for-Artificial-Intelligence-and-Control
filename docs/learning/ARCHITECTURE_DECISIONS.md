@@ -321,3 +321,13 @@ retention unchanged and never adopt preexisting models. Exclusive flag is an
 operator assertion requiring dedicated-runtime verification before activation.
 Return safe deferral codes before index publication; retry optional condition
 polls without replaying actions. [Rationale/limits](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Explicitly disable ambient native request telemetry
+
+Confirmed CI logger-call incompatibility exposed implicit FastAPI instrumentation.
+Use application-level `telemetry` configuration to disable native tracing, metrics,
+logs, operation spans and automatic exporter setup. Do not pin/downgrade the owner's
+packages or enable cloud instrumentation to fix it. MOSAIC's authenticated resource
+API and sanitized tool audit are separate. Synthetic ambient-provider regression
+ensures health/auth requests do not reach the incompatible request-logger path.

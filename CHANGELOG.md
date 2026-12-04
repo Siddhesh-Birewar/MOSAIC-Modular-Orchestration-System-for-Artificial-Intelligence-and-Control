@@ -9,6 +9,8 @@
   retention and request idle/pressure unloading on a dedicated daemon only.
 - Defer indexing before publication and optional condition polls under pressure;
   preserve due notifications, approvals, cancellation and existing memory floors.
+- Disable native FastAPI request telemetry/auto-export to preserve local privacy
+  and avoid the confirmed fresh-install OpenTelemetry logger API incompatibility.
 - Synthetic safety verification passes; policy/live coexistence remain unverified.
   Defaults off, dependent draft PR #11; no release or Phase 11 GO.
 

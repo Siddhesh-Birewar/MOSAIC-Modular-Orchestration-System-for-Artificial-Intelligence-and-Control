@@ -192,3 +192,22 @@ def test_condition_poll_defers_then_recovers_without_delaying_or_replaying_due_n
         policy.monitor.sample=replace(SAMPLE,cpu_percent=20)
         dispatch(client,clock);wait_for(client,condition,'succeeded')
         assert len(history(client,condition))==1 and len(history(client,once))==1
+
+
+def test_native_request_telemetry_cannot_activate_from_ambient_providers(monkeypatch):
+    """No native request logging/export even if the host configures OTel globally."""
+    pytest.importorskip('fastapi.telemetry',reason='Older framework has no native telemetry')
+    from opentelemetry import _logs
+    from backend.tests.client import TestClient
+    from app.main import create_app
+    from backend.tests.test_knowledge import LLM
+    monkeypatch.setenv('FASTAPI_OTEL_AUTO_CONFIGURE','true')
+    monkeypatch.setattr(_logs,'get_logger_provider',lambda:object())
+    def incompatible_logger(name,*,version=None,logger_provider=None,schema_url=None):
+        raise AssertionError('Native request telemetry must remain disabled')
+    monkeypatch.setattr(_logs,'get_logger',incompatible_logger)
+    config=Settings(api_token='t'*40,database_path=':memory:',neural_warmup=False,
+                    automation_enabled=False)
+    with TestClient(create_app(config,LLM())) as client:
+        assert client.get('/health').json()=={'status':'ok'}
+        assert client.get('/resources').status_code==401

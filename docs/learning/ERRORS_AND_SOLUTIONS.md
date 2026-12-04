@@ -391,3 +391,15 @@ Unknown measurements are not interpreted as healthy. Explicit retry follows
 recovery; no automatic alternate model, download or sensitive-action retry.
 Native sysctl flags are 1/2/4 (verified in XNU), not sequential enum values.
 No new live OOM claim or language fix. [Tests/limitations](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Confirmed fresh-install native telemetry incompatibility
+
+CI resolved FastAPI 0.165.1 + opentelemetry-api 1.46.0; request dispatch raised
+`TypeError: get_logger() takes 1 positional argument` inside FastAPI before MOSAIC
+handlers. Existing local 0.165.0 / 1.45.2 had passed. Simulating the new logger
+signature and a configured ambient provider reproduced the failure before fixing.
+Explicit native telemetry disablement prevents that path and ambient request
+instrumentation/export; 76 focused checks then pass. No package pin/downgrade or
+install. [CI failure evidence](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/actions/runs/47405260315).
+[Primary call site](https://github.com/fastapi/fastapi/blob/0.165.1/fastapi/telemetry/_asgi.py).

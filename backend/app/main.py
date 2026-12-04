@@ -141,7 +141,11 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.automation.start()
             yield
 
-    app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
+    # MOSAIC exposes only explicit, authenticated local diagnostics. Ambient OTel
+    # providers/exporter variables must not activate request logging or tracing.
+    app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan,
+        telemetry={'tracing':False, 'metrics':False, 'logs':False,
+                   'operation_spans':False, 'auto_configure':False})
     app.add_middleware(LocalHTTPBoundary)
 
     @app.exception_handler(KnowledgeError)

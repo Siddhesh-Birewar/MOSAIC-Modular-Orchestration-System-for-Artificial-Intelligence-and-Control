@@ -618,3 +618,13 @@ model memory, pressure recovery, enabled eviction or audible onset. Default mode
 budgets are planning assumptions. The prior 88.792 s RAG observation is retained
 for later performance work, not a new OCR investigation.
 [Conditions and source](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Fresh-install failure and focused compatibility recovery
+
+Resource commit `2c6cd5a`: remote deterministic job failed **280 / 377 passed / 2
+deselected**, 39.16 s, before advisory stage. Traceback shows upstream native logger
+signature incompatibility, not a resource/performance result. Synthetic reproduction
+failed once before correction; post-correction focused selection **76 passed**,
+1.41 s, with existing deprecation warning. Native FastAPI telemetry explicitly off;
+no installed package changes. Latest CI result is linked from PR #11 checks.

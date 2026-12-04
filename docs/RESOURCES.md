@@ -76,6 +76,9 @@ metadata may leave last-known rows marked unavailable with age. `policy`,
 `active_model_requests`, `reserved_bytes`, `counters` and `last_reason` explain
 admission/defer decisions. Counters are process-local decisions, not unique jobs.
 No transcripts, audio, process lists, source paths or environment values are exposed.
+FastAPI native request tracing/logging/metrics and automatic exporter configuration
+are explicitly disabled; ambient OpenTelemetry providers cannot activate them.
+This private resource API and existing sanitized tool audit remain independent.
 
 ## Verification and remaining owner evidence
 
@@ -84,7 +87,12 @@ New tests use synthetic transports/in-memory databases and temporary project fil
 They cover auth/permission denial, unavailable pressure/CPU/residency, budgets,
 cancellation cleanup, shared-model protection, original neural floor, OCR retention,
 unchanged ready indexes and deferred condition polling without replaying notifications.
-Final deterministic suite: **657 passed, 2 integration cases deselected** (36.46 s).
+Local deterministic suite at `2c6cd5a`: **657 passed, 2 integration cases deselected**
+(36.46 s). Fresh CI then exposed FastAPI 0.165.1 / OpenTelemetry API 1.46.0
+logger-signature incompatibility (280 failed / 377 passed). A synthetic ambient
+provider regression reproduced the TypeError before correction. Explicitly disabling
+native request telemetry fixed it without package changes: **76 focused checks
+passed** (1.41 s). Fresh-install verification is tracked in draft PR #11 checks.
 See the [learning guide](learning/phases/MVP_RESOURCE_FOUNDATION.md) for remaining gates.
 
 A read-only sampler microcheck in an isolated interpreter (10 calls after priming)
