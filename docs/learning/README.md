@@ -46,7 +46,7 @@ Benchmark numbers are samples with conditions, not promises.
 - Phase 5 dashboard/humanoid — deferred; no completion claimed.
 - [Phase 6: voice](phases/PHASE_06_VOICE.md) — complete for accepted practical use, v0.6.0 / 50%; see [closeout](../VOICE_CLOSEOUT.md).
 
-Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phase 7 implementation has not started.
+Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phases 7–10 have implementation drafts awaiting combined manual acceptance; they are not released milestones.
 
 ## Required phase coverage and review
 

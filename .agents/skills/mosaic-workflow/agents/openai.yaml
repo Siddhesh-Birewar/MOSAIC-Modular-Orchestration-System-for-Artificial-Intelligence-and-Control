@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mosaic Workflow"
+  short_description: "Continue MOSAIC within the current approved scope"
