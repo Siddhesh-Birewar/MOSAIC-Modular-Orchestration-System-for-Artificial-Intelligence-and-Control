@@ -673,3 +673,17 @@ no inference replay or regression suite. Added source targets and proposed check
 to consolidated findings, without implementing changes or adding measurements.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Owner follow-up, recorded once despite duplicate message text:** Hinglish 2
+completed 10 played segments and returned idle; capture reaped, releasing flags
+false. Latest owner confirmation says spoken Hindi, not Hinglish: language
+compliance fails, while acoustic quality/heard onset stay unverified. Recorded
+all supplied diagnostics without adding overlapping clocks or rerunning inference.
+The owner requested a shorter MVP-first strategy assessment, not implementation:
+reviewed existing gates, separated shared-path safety blockers from usability,
+production requirements and cosmetic work, and proposed a dependent MVP branch.
+No new branch, service operation, model comparison or test cycle was started.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

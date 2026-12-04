@@ -1,5 +1,17 @@
 # Acceptance test matrix
 
+## Attempt 2 completion and MVP priority proposal
+
+Owner confirmed Hinglish attempt 2 completed speaking/idle; capture reaped and
+release flags false. STT FAIL remains; final spoken language is Hindi, not Hinglish; acoustic
+quality remains UNVERIFIED. Repair attempts=1, repair=20.032484 s, audio=93.375 s,
+segments=10, device underruns=4; no fallback/clipping/duplicates/order errors.
+Software start=64.910059 s is not independently measured heard onset.
+[Updated evidence](PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+All remaining gate groups are [prioritized](../ROADMAP.md#proposed-mvp-development-sequence--planning-only),
+not waived/reclassified as passes. No tests or implementation in this strategy
+assessment; PR #10 draft, Phase 11 NO-GO.
+
 ## Hinglish owner attempts — separate failed recognition cases
 
 Attempt 1: STT/technical terminology FAIL; owner rejected; idle confirmed;

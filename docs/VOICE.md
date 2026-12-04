@@ -1,15 +1,16 @@
 # Phase 6 — Voice intelligence (v0.6.0)
 
-## Hinglish physical evidence — recognition FAIL, attempt 2 final state unverified
+## Hinglish physical evidence — recognition/language FAIL, playback completed
 
 Two previews failed CPU/RAM/technical-term preservation and Hindi spelling.
-Attempt 1 rejected/idle; attempt 2 accepted despite errors, with a lengthy Hindi-heavy
-answer and recovery warning. A warning precedes rewrite completion and does not
-certify final language/audio or idle. STT mapping is hi but LLM language stays
-hinglish; causal effect on terminology is an unconfirmed hypothesis.
-[Evidence and consolidated source targets](audit/PHYSICAL_HINGLISH_ATTEMPTS.md).
-No model/decoder/endpoint/service changes or remediation. Hindi acoustics and
-other mandatory cases remain outstanding; PR #10 draft, Phase 11 NO-GO.
+Attempt 1 rejected/idle; attempt 2 completed 10 segments and returned idle, capture
+reaped and transports released. The owner confirmed spoken Hindi, not Hinglish.
+Acoustic quality and independent heard onset remain unverified. Repair took
+20.032484 s; 93.375 s audio and 4 underruns remain usability findings. STT hi
+mapping is verified; its causal role remains a hypothesis.
+[Evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md). [MVP priorities](ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+are planning only: no code, model/decoder/endpoint/service change. Hindi acoustics
+and other mandatory gates remain; PR #10 draft, Phase 11 NO-GO.
 
 ## Hindi recognition and visible paste markers — current observation
 

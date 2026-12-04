@@ -29,11 +29,41 @@
         "composition": "predominantly Hindi"
       },
       "cli_warning_owner_reported": "Voice language mismatch: response-only correction attempted; tools are not repeated.",
-      "final_response_correction_outcome": "UNVERIFIED",
-      "final_hinglish_compliance": "UNVERIFIED",
+      "final_response_correction_outcome": "Hinglish target not achieved in owner-heard result; exact repair return/fallback mechanism unknown",
+      "final_hinglish_compliance": "FAIL_OWNER_CONFIRMED",
       "audible_quality": "UNVERIFIED",
-      "idle_recovery": "UNVERIFIED",
-      "transport_release": "UNVERIFIED"
+      "idle_recovery": "OWNER_CONFIRMED_AFTER_SPEAKING",
+      "transport_release": "OWNER_DIAGNOSTICS_CAPTURE_AND_TRANSPORT_RELEASING_FALSE",
+      "playback_completed": "OWNER_CONFIRMED",
+      "completion_followup": {
+        "provenance": "one owner completion update; duplicated text in the request counted once, not another attempt",
+        "transcription_seconds": 0.915719,
+        "endpoint_wait_seconds": 2.132874,
+        "software_playback_start_seconds": 64.910059,
+        "total_response_seconds": 153.06137,
+        "reported_end_to_end_seconds": 159.064868,
+        "first_answer_token_seconds": 20.20964,
+        "first_safe_token_seconds": 55.597169,
+        "language_repair_attempts": 1,
+        "language_repair_seconds": 20.032484,
+        "llm_total_seconds": 49.547881,
+        "model_load_seconds": 8.06994,
+        "output_tokens": 388,
+        "kokoro_initialization_seconds": 7.789479,
+        "synthesis_pipeline_seconds": 21.287211,
+        "generated_audio_seconds": 93.375,
+        "played_segments": 10,
+        "device_underruns": 4,
+        "fallback": false,
+        "clipped_samples": 0,
+        "duplicate_segments": 0,
+        "sequence_errors": 0,
+        "capture_worker_reaped": true,
+        "capture_releasing": false,
+        "transport_releasing": false
+      },
+      "spoken_language_owner_confirmed": "Hindi, not Hinglish",
+      "independent_audible_onset": "UNVERIFIED"
     }
   ],
   "source_verified": {
@@ -64,7 +94,7 @@
     "status": "UNCONFIRMED",
     "same_audio_comparison_performed": false
   },
-  "new_latency_or_runtime_metrics": "NOT_PROVIDED",
+  "new_latency_or_runtime_metrics": "OWNER_COMPLETION_FOLLOWUP_RECORDED_ONCE",
   "human_measured_audible_onset": "UNMEASURED",
   "implementation_or_setting_changes": false,
   "service_restart": false,
@@ -80,7 +110,8 @@
     "Hindi acoustic quality",
     "remaining mandatory physical gates"
   ],
-  "consolidated_remediation": "FINDINGS_ONLY_NOT_STARTED",
+  "consolidated_remediation": "FINDINGS_REPRIORITIZED_ONLY_NOT_STARTED",
   "pr_10": "draft",
-  "phase_11": "NO-GO"
+  "phase_11": "NO-GO",
+  "strategy_assessment": "MVP-first roadmap proposal only; no implementation or new cycle"
 }

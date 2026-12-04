@@ -475,3 +475,17 @@ Exercise/content idea: contrast a rejected attempt, an accepted-but-inaccurate
 preview and a rewrite-start warning using synthetic text; explain which facts
 remain unknown. Hindi STT/acoustics, OBS-03 and timing requirements stay open.
 PR #10 draft; Phase 11 NO-GO. No restart, model/decoder/endpoint change or remediation.
+
+### Completion follow-up and MVP-first sequence proposal
+
+Owner confirmed Hinglish 2 completed 10 segments/idle with capture reaped and
+release flags false, but the spoken result was Hindi, not Hinglish. Keep STT and
+language failures; acoustic/heard-onset evidence remains absent. One reported
+repair took 20.032484 s, speech 93.375 s, with 4 device underruns. No new inference
+or performance experiment was run. [All diagnostics/provenance](../../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+The owner's new MVP-first priorities separate independent engineering from final
+acceptance. [Sequence and dependency boundaries](../../ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+retain safety, privacy, integrity, consent and all mandatory language/acoustic
+requirements. No new code/branch/restart/model/tuning or audit cycle. Exercise:
+explain why a lower work priority does not mean a failed release test passed.
+PR #10 draft; Phase 11 NO-GO.

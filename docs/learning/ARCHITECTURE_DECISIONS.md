@@ -298,3 +298,16 @@ identifier normalization or repair redesign was chosen here; proposed changes
 belong to a later owner-authorized consolidated remediation task.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Proposed work boundary, not an implemented redesign:** independent resource/
+English MVP modules may be developed on a dependent WIP branch with disposable
+data after scope is established. Relevant security/privacy/integrity/crash proof
+must precede affected integration; unverified privileged paths remain disabled.
+The branch does not waive Phase 10/11 or production gates. Keep main/PR #10/release
+tags unchanged. Resource scope overlaps Phase 11 and needs explicit scoped MVP
+authorization, not a semantic bypass by renaming a branch. Reuse verified evidence
+and focused checks; do not restart broad audits for documentation updates.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

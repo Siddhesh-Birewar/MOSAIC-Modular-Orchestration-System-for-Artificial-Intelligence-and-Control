@@ -1,5 +1,23 @@
 # UAT remediation order
 
+## Revised sequencing proposal — assess before implementation
+
+The owner now prioritizes usable English MVP progress over finishing every
+language-quality issue first. [Priority groups, scope and branch proposal](../ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+preserve all release gates. No remediation begins in this assessment. Relevant
+P0 reliability/security/integrity checks precede affected-path integration; then
+resources/English speed, Capture, notes/reminders/tasks, desktop/avatar, language
+quality and final production acceptance. Independent WIP branches do not mark
+Phase 11 GO or allow merging unfinished PR #10 to main.
+
+Hinglish attempt 2 completed speaking/idle with released transports; final spoken
+language is confirmed Hindi rather than Hinglish; acoustic quality remains unverified. Add P1 excessive speech (388 tokens,
+93.375 s), repair latency (20.032484 s) and 4 device underruns. Investigate later
+within bounded voice/resource work; no assumed cause from these counters. Reuse
+completed English/scoped security/RAG/OCR/project/recovery checks, and run focused
+checks for new changes or specific remaining evidence only. Model comparisons,
+decoder/endpoint tuning and resource changes are not authorized by this record.
+
 ## Current physical voice findings — consolidation only
 
 **Findings/proposed future checks, NOT implementation authorization.** Two owner

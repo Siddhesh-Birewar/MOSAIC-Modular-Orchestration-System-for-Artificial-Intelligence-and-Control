@@ -1,6 +1,21 @@
 # UAT defect register
 
-## Hinglish attempts — confirmed recognition failures, unresolved response recovery
+## Hinglish attempt 2 completion — retained failures, added P1 findings
+
+One owner follow-up (duplicated text counted once) confirms speaking finished,
+idle recovery, reaped capture and release flags false. UAT-06 STT stays FAIL/OPEN;
+spoken Hindi rather than Hinglish is confirmed; UAT-02 Hinglish response
+consistency remains OPEN. Physical acoustic quality remains unverified.
+Additional consolidated P1 findings: **388 output tokens/93.375 s generated audio**,
+**20.032484 s language repair**, **4 device underruns**. Response/end-to-end
+153.061370/159.064868 s and software playback-start 64.910059 s are owner metrics,
+not independently measured heard onset. No fallback/clipping/duplicate/order errors.
+[Full diagnostics and provenance](PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+The [MVP priority proposal](../ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+changes work order only, not status or mandatory gates. UAT-07, Hindi acoustics,
+OBS-03 and all remaining checks persist. No implementation; PR #10 draft, Phase 11 NO-GO.
+
+## Initial Hinglish findings — superseded by completion evidence above
 
 **UAT-06 OPEN:** attempt 1 inaccurate/rejected/idle confirmed; attempt 2 inaccurate
 but accepted. CPU/RAM, English technical vocabulary and Hindi spelling failed

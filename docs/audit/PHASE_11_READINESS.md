@@ -1,6 +1,24 @@
 # Phase 11 readiness gate
 
-## Hinglish recognition gate — FAIL in both owner attempts
+## Separate work priority from release readiness
+
+**Phase 11 remains NO-GO; PR #10 stays draft.** The owner requested an English-first
+MVP strategy assessment, not a gate waiver or implementation. The
+[priority/branch proposal](../ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+classifies remaining gates by critical safety, MVP usability, production release
+and noncritical impact. All mandatory checks retain their
+status and release requirement. Relevant P0 safety/crash/integrity defects or
+missing shared-path evidence block that integration/use; independent isolated
+work can proceed after its scope is established without claiming release GO.
+Existing source/auth/guest/project/OCR/persistence passes are not reopened just
+because a runner has unconditional REVIEW/SKIP entries. Outstanding native consent,
+endpoint recovery, timing, language/acoustic and deployment requirements remain.
+Attempt 2 now completed speaking/idle with released transports, but 4 device
+underruns and excessive speech/repair delay remain P1 findings. Spoken Hindi
+rather than Hinglish is confirmed; acoustic quality remains unverified. No
+implementation or application test run here.
+
+## Initial Hinglish report — recognition FAIL, later completion recorded above
 
 **NO-GO.** Both attempts had inaccurate recognition and technical terminology.
 First rejected/idle confirmed; second accepted with a lengthy Hindi-heavy answer

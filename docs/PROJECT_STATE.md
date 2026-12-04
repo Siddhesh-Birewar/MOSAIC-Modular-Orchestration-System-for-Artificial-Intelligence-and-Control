@@ -1,6 +1,28 @@
 # Project state
 
-## Hinglish recognition — two failed attempts; repair outcome unverified
+## MVP-first sequence proposed — no implementation started
+
+[Short dependency roadmap and gate classification](ROADMAP.md#proposed-mvp-development-sequence--planning-only):
+resources → faster English voice → long-form Capture → structured notes/reminders/
+tasks → functional desktop → avatar → Hindi/Hinglish improvements. Relevant P0
+safety/recovery proof precedes affected integration; isolated independent work
+need not wait for every language/cosmetic gate. Proposed branch `codex/mvp-resource-foundation` with a dependent draft PR;
+not created. PR #10 draft, Phase 11 NO-GO,
+no main merge or release. No mandatory gate waived; no implementation/model change,
+restart or new audit/regression cycle. Prior all-physical-first scheduling is
+superseded only as work order, not acceptance requirements.
+
+Owner confirmed attempt 2 completed **10 segments** and returned idle, capture
+reaped and releasing flags false. Spoken output was **Hindi, not Hinglish**;
+Hinglish STT and final language compliance fail. Acoustic quality and independent
+heard onset remain unverified. 93.375 s audio, 20.032484 s repair and 4 device
+underruns remain consolidated usability findings; diagnostics were recorded once.
+[Updated owner evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+No separate physical case is launched during this sequence assessment. The next
+safety-evidence priority is existing endpoint-shutdown cancellation/recovery,
+not another language repeat; remaining native consent/approval and other gates stay.
+
+## Hinglish initial report — two failed attempts (superseded by completion evidence)
 
 The owner reported two inaccurate Hinglish previews, both failing CPU/RAM and
 technical-vocabulary preservation, with Hindi spelling errors. Attempt 1 was

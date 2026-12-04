@@ -588,3 +588,19 @@ transcription delay is retained; endpoint/loading/startup optimization is deferr
 A single fake-client marker probe produced one status dispatch/zero chats.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Owner-reported Hinglish attempt 2 completion:** transcription 0.915719 s;
+endpoint 2.132874 s; software playback start 64.910059 s; response 153.061370 s;
+reported end-to-end 159.064868 s. First answer/safe token 20.209640/55.597169 s;
+one repair 20.032484 s; LLM total/load 49.547881/8.069940 s, 388 output tokens;
+Kokoro initialization 7.789479 s, synthesis pipeline 21.287211 s; audio 93.375 s,
+10 segments, **4 device underruns**. No fallback, clipped samples, duplicates or
+sequence errors; capture reaped and both release flags false. Speaking/idle
+completed; owner heard Hindi rather than Hinglish. Acoustic quality and independent
+heard onset remain unverified. Counters neither prove a cause nor audible severity;
+these overlapping clocks are not summed or called a controlled model comparison.
+The duplicated report is one update, not another trial.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

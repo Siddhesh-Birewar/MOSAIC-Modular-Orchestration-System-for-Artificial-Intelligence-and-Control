@@ -1,6 +1,20 @@
 # Owner actions after automated Phase 10.6 checks
 
-## Latest owner evidence — Hinglish attempts recorded separately
+## Strategy review checkpoint — completion known, gates unchanged
+
+The owner confirmed attempt 2 speaking finished and returned idle, with reaped
+capture and release flags false. Do not repeat it to establish completion. STT
+remains failed; spoken language is Hindi rather than Hinglish; acoustic quality is unverified, with 4
+reported underruns. [Completion evidence](PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+The latest request establishes an MVP-oriented sequence before implementation;
+see [the proposal](../ROADMAP.md#proposed-mvp-development-sequence--planning-only).
+No new physical case is launched in this assessment. Proposed next safety evidence
+is the existing outstanding endpoint-shutdown recovery case, not previously
+completed basic listening tests. Later language/acoustic/consent/automation and
+other mandatory cases remain; lower priority does not waive them. No restart,
+new model, decoding/endpoint change or broad cycle. PR #10 draft; Phase 11 NO-GO.
+
+## Initial Hinglish owner report — superseded by completion evidence
 
 Both recognition attempts failed terminology and Hindi spelling. Attempt 1 was
 rejected and returned idle; attempt 2 was accepted despite errors. Its technically
