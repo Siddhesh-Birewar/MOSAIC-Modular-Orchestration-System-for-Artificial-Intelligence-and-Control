@@ -1,5 +1,11 @@
 # MOSAIC
 
+Latest Hinglish owner evidence: both recognition attempts failed technical
+terminology/spelling. First rejected/idle; second accepted with a lengthy Hindi-heavy
+answer and repair warning, whose final outcome/audio/recovery remain unverified.
+[Separate attempts and hypothesis limits](docs/audit/PHYSICAL_HINGLISH_ATTEMPTS.md).
+No remediation or runtime/model setting change. PR #10 draft; Phase 11 NO-GO.
+
 Hindi physical acceptance remains partial: recognition was inaccurate despite an
 accepted preview and appropriate Hindi reply. Configured STT is Whisper Small
 multilingual; no model/configuration changes were made. Visible paste-marker echo

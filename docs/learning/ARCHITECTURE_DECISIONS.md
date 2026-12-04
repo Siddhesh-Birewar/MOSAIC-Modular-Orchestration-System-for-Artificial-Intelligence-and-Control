@@ -286,3 +286,15 @@ implementation was chosen here. Keep language pinning, preview rejection, privac
 and whole-paste safety intact while planning later bounded comparisons.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Retained distinction:** STT language mapping and LLM response language are
+different controls. Existing hi mapping preserves the latter's hinglish selection;
+its recognition effect remains a hypothesis. Response repair is bounded/tool-free
+and does not replace original conversation history. Its warning is emitted before
+completion, so outcome/played-audio evidence must be tracked separately. No policy,
+identifier normalization or repair redesign was chosen here; proposed changes
+belong to a later owner-authorized consolidated remediation task.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

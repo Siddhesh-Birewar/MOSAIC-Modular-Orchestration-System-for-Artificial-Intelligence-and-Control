@@ -364,3 +364,16 @@ existing tools-off/Stable/preview-on settings. The Hindi part is rendered in
 Devanagari; technical vocabulary belongs in English. Preview acceptance checks
 meaning, not just script. [Spoken prompt, stop conditions and expected result](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
 Do not run later cases as a batch or approve a native action automatically.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+No new microphone/LLM command was run for this update. Source inspection traced
+VoiceSession.once → /voice/transcribe → WhisperCpp -l hi, while _reply still sends
+voice_language=hinglish. Three direct language_issue/resolve_language calls on
+fictional Hindi-only, Latin-technical and mixed text inspected predicate scope
+without a test suite or inference. Do not replay failed speech or switch language/
+decoding/model settings to fill unknown outcomes. Existing final attempt-2 output
+and safe /voice-status metrics, if available later, can add completion evidence
+without starting another turn.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

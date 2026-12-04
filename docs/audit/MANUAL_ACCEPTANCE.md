@@ -1,8 +1,26 @@
 # Combined owner acceptance for PRs #5–#10
 
-## Next single physical test: Hinglish
+## Current evidence stop point — Hinglish attempt 2 final state unknown
 
-**Owner-authorized, PENDING; no result yet.** Section 3 below treats selected
+Both Hinglish recognition attempts failed. Attempt 1 rejection/idle is confirmed;
+attempt 2 was accepted despite errors and produced a lengthy Hindi-heavy answer
+with a correction warning. Final correction, audible quality and idle/release
+remain UNVERIFIED. [Separate evidence](PHYSICAL_HINGLISH_ATTEMPTS.md).
+Do not infer completion from the warning or repeat recognition automatically.
+Existing final output/status can add evidence later without starting another
+inference; no new physical case is requested in this recording task. Keep later
+switching/cancellation/playback/approval cases pending and establish the active
+turn's completed/released state before another case. Preserve UAT-06/07, Hindi
+acoustics, OBS-03 and independent heard-onset timing. No decoder/endpoint/model
+change or remediation; PR #10 draft, Phase 11 NO-GO.
+
+<a id="next-single-physical-test-hinglish"></a>
+
+## Hinglish case procedure — completed failed recognition attempts (reference)
+
+**Historical procedure:** two owner attempts are now recorded as recognition
+failures. Attempt 2 final correction/audio/idle is unverified. Do not repeat this
+case automatically or claim it passed. Section 3 below treats selected
 languages as separate physical cases. The owner now authorizes continued evidence
 collection despite open Hindi recognition; this supersedes only the preceding
 investigation's pause, not any release gate. Keep the existing port 8001 backend

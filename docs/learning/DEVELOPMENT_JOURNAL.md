@@ -660,3 +660,16 @@ playback and native approvals follow separately after results. Gather defects
 before consolidated remediation; no model/decoder/endpoint/resource change.
 [Exact case](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
 PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Owner-reported, separate attempts:** Hinglish 1 inaccurate/rejected/returned
+idle, downstream speech not reached. Hinglish 2 inaccurate but accepted; technically
+correct, lengthy Hindi-heavy answer with a repair warning. Final rewrite, audio,
+idle and release remain unverified. **Source inspection:** STT hi mapping is real,
+LLM preference remains hinglish; causality unconfirmed. Warning precedes rewrite
+completion. Three pure script-predicate observations used no models/network/audio;
+no inference replay or regression suite. Added source targets and proposed checks
+to consolidated findings, without implementing changes or adding measurements.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

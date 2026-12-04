@@ -1,5 +1,16 @@
 # Acceptance test matrix
 
+## Hinglish owner attempts — separate failed recognition cases
+
+Attempt 1: STT/technical terminology FAIL; owner rejected; idle confirmed;
+response/correction/audio NOT REACHED. Attempt 2: STT/terminology FAIL; owner
+accepted despite errors; technical answer correct but lengthy/Hindi-heavy per
+owner. Repair warning observed, final correction/compliance/audio/idle release
+UNVERIFIED. No new latency data supplied. Do not transfer attempt 1 recovery to
+attempt 2 or treat the warning as correction success. [Evidence](PHYSICAL_HINGLISH_ATTEMPTS.md).
+Consolidate UAT-06, terminology, UAT-02 consistency and UAT-05 brevity before fixes.
+UAT-07/OBS-03/Hindi acoustics remain open. PR #10 draft, Phase 11 NO-GO.
+
 ## Hindi physical case — owner-reported partial result
 
 STT accuracy: FAIL for this case, UAT-07 OPEN, despite owner confirmation of the

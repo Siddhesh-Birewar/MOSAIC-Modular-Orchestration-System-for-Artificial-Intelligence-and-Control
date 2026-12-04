@@ -1,5 +1,18 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Latest owner evidence — Hinglish attempts recorded separately
+
+Both recognition attempts failed terminology and Hindi spelling. Attempt 1 was
+rejected and returned idle; attempt 2 was accepted despite errors. Its technically
+correct but lengthy/Hindi-heavy answer triggered a correction warning; final
+repair/audio/idle release remain unverified. [Evidence](PHYSICAL_HINGLISH_ATTEMPTS.md).
+No fresh capture is requested here. Establish completion/release from existing
+output/status before guiding another physical case; do not infer a PASS from
+recovery entry. Auto switching, cancellation/endpoint recovery, remaining acoustic
+and native approval cases stay pending. Hindi STT/acoustics, OBS-03 and independent
+heard-onset requirements persist. Consolidate findings before fixes. PR #10 draft,
+Phase 11 NO-GO; no service/model/decoder/endpoint changes.
+
 ## Current continuation — independent Hinglish case, PENDING
 
 English functional Test 1 passed. Hindi STT UAT-07 and visible-marker OBS-03 stay

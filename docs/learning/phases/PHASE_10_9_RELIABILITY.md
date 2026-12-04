@@ -452,3 +452,26 @@ case. No new result or benchmark is claimed. Continue auto switching, cancellati
 playback and fresh approvals one case at a time after owner results; retain
 unmeasured human timing and consolidate confirmed defects before fixes. PR #10
 draft; Phase 11 NO-GO. No implementation or configuration change here.
+
+### Hinglish attempts — failed STT, unresolved second repair
+
+**Owner evidence:** attempt 1 inaccurate/rejected/idle; speech not reached.
+Attempt 2 inaccurate/accepted, technically correct but lengthy/Hindi-heavy answer,
+then a correction warning. Final correction/audio/idle are unverified. The owner
+provided no new timing or full answer length; do not invent them. UAT-06 remains
+OPEN. [The record](../../audit/PHYSICAL_HINGLISH_ATTEMPTS.md) preserves each preview.
+
+Trace once/_reply and providers: STT hi mapping is separate from LLM hinglish.
+A mapping-induced vocabulary problem is only a hypothesis without matched audio
+comparison. Trace speech_events → voice_warning → repair_response → done and the
+CLI: warning precedes outcome; original history may differ from repaired speech.
+Three pure predicate observations show representation checks do not certify
+terminology, semantic accuracy, natural code-switching or brevity. No model/network/
+hardware or suite was used. Future checks/changes are proposed in
+[consolidated findings](../../audit/REMEDIATION_PLAN.md#current-physical-voice-findings--consolidation-only),
+not implemented. Preserve tools=[] repair, no action replay, factual receipts,
+ordered segments, rejected-preview isolation and mandatory physical gates.
+Exercise/content idea: contrast a rejected attempt, an accepted-but-inaccurate
+preview and a rewrite-start warning using synthetic text; explain which facts
+remain unknown. Hindi STT/acoustics, OBS-03 and timing requirements stay open.
+PR #10 draft; Phase 11 NO-GO. No restart, model/decoder/endpoint change or remediation.

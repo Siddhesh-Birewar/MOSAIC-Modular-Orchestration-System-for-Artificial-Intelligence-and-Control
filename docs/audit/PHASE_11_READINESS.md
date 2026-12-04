@@ -1,5 +1,15 @@
 # Phase 11 readiness gate
 
+## Hinglish recognition gate — FAIL in both owner attempts
+
+**NO-GO.** Both attempts had inaccurate recognition and technical terminology.
+First rejected/idle confirmed; second accepted with a lengthy Hindi-heavy answer
+and correction warning. Final repair, audio and recovery for attempt 2 remain
+unverified. Source confirms hi mapping for STT, not its causality. Consolidated
+findings include Hinglish STT, term preservation, response consistency and voice
+brevity, with implementation deferred. [Evidence](PHYSICAL_HINGLISH_ATTEMPTS.md).
+UAT-07, Hindi acoustic quality, OBS-03 and other mandatory gates persist. PR #10 draft.
+
 ## Hindi accuracy gate remains OPEN
 
 **NO-GO.** The owner accepted an inaccurate Hindi transcript; this is not a

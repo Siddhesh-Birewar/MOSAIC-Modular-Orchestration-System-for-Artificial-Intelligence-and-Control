@@ -1,5 +1,23 @@
 # UAT defect register
 
+## Hinglish attempts — confirmed recognition failures, unresolved response recovery
+
+**UAT-06 OPEN:** attempt 1 inaccurate/rejected/idle confirmed; attempt 2 inaccurate
+but accepted. CPU/RAM, English technical vocabulary and Hindi spelling failed
+in both. No recognition PASS follows from model comprehension or accepting text.
+
+**UAT-02 OPEN for response consistency:** attempt 2 was reported predominantly
+Hindi and entered response-only recovery. Final correction/compliance, audible
+quality and idle/transport recovery are UNVERIFIED, not PASS or confirmed failure.
+**UAT-05 voice-brevity concern:** technically correct but lengthy answer, qualitative
+owner observation; no word-count threshold or measurement is invented.
+
+Hinglish→hi is verified plumbing; its causal role is UNCONFIRMED. Existing script
+checks do not certify terminology/meaning/brevity. Keep UAT-07, Hindi acoustic
+verification, OBS-03 and all remaining gates open. Findings are queued for
+consolidated remediation, not implemented. [Attempt evidence](PHYSICAL_HINGLISH_ATTEMPTS.md).
+PR #10 draft; Phase 11 NO-GO.
+
 ## Continued physical collection — no new result yet
 
 The owner authorized one independent Hinglish case next under the existing manual

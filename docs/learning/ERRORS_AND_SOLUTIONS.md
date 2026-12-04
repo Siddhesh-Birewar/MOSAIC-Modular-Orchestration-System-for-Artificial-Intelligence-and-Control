@@ -368,3 +368,16 @@ Canonical echo occurs before normalization. No display fix was implemented; reta
 whole-paste/approval/cancellation protections in any later scoped correction.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**UAT-06 remains OPEN in both Hinglish attempts.** Owner acceptance and model
+comprehension do not repair inaccurate acronyms/spelling. Attempt 1 idle is verified,
+attempt 2 recovery is not. Hinglish→hi may affect English-term preservation but
+is not a confirmed root cause; response selection remains hinglish. A CLI warning
+announces recovery entry, not final success. Current script predicates accept
+Hindi-only text and do not certify technical vocabulary or brevity. Consolidate
+UAT-02 consistency and UAT-05 voice-brevity concerns before fixes; do not repeat
+or infer a completed second attempt. No model/configuration/service changes.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

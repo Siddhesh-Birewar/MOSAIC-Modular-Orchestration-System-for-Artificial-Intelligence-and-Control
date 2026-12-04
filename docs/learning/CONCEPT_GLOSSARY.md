@@ -303,3 +303,14 @@ may omit variables subsequently loaded from dotenv; inspect startup sources and
 label reconstructed effective configuration rather than claiming memory inspection.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Recovery entry versus outcome:** a warning can be emitted before a rewrite
+runs or returns; it is not a success receipt. **Mapping versus causality:** code
+proves that hinglish is sent as hi to STT, not that it caused a particular acoustic
+recognition error. **Downstream comprehension:** an LLM can understand inaccurate
+text while STT still fails. **Terminology/style versus script:** allowed character
+scripts do not prove acronym retention, natural Hinglish or concise output.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

@@ -1,5 +1,20 @@
 # Project state
 
+## Hinglish recognition — two failed attempts; repair outcome unverified
+
+The owner reported two inaccurate Hinglish previews, both failing CPU/RAM and
+technical-vocabulary preservation, with Hindi spelling errors. Attempt 1 was
+rejected and returned idle. Attempt 2 was accepted despite inaccuracies; the
+answer was technically correct but lengthy and predominantly Hindi, followed
+by a repair warning. Final correction, audible quality, idle/release state for
+attempt 2 remain UNVERIFIED. [Separate attempt records](audit/PHYSICAL_HINGLISH_ATTEMPTS.md).
+Source confirms Hinglish STT maps to hi, while LLM selection remains hinglish.
+Its effect on recognition is a hypothesis, not a confirmed root cause. The warning
+precedes rewrite completion and does not prove success. Add STT/terminology,
+response consistency and voice brevity to consolidated findings; no remediation
+started. Keep UAT-06/07, OBS-03, Hindi acoustics and remaining gates open. English
+functional PASS is preserved; resource work deferred. PR #10 draft, Phase 11 NO-GO.
+
 ## Physical evidence collection continues — Hinglish next, no remediation yet
 
 The owner authorized continuing independent physical cases one at a time before
