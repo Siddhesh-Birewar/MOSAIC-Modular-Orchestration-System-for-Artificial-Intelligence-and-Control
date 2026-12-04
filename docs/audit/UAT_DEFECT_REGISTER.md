@@ -272,3 +272,13 @@ Original UAT entries/physical acceptance states remain unchanged. A new startup
 test isolation mistake created only a fresh schema-only default DB, was corrected
 to in-memory storage and cleaned up before the passing full run; no existing
 production DB was opened or changed.
+
+## Deferred performance observation — 88.792 s cited RAG request
+
+**Outstanding; assigned by the owner to the future resource-management milestone
+after backend reliability closure.** Original Stage 3 measurement was 88.791964 s
+with correct citations. No cause or regression has been established; functional
+OCR acceptance remains acknowledged. Do not reopen OCR or repeat successful
+retrieval checks solely to investigate this sample. See
+[provenance and classification](PERFORMANCE_BASELINE.md). Original UAT findings
+and mandatory physical acceptance gates are retained.

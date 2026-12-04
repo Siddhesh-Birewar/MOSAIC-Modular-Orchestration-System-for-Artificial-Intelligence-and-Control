@@ -340,3 +340,15 @@ OCR development stops. The old default artifact's upstream incompatibility
 is a documented opt-in configuration limitation. Remaining work is owner
 physical language/audio/endpoint cancellation/Music approval and outcome checks.
 Do not mark those gates PASS from these software results. No merge/tag/Phase 11.
+
+### Owner physical acceptance sequence
+
+Owner acknowledged Stage 3 OCR and ended OCR development. Guide one physical
+case at a time and record owner observations separately from automated evidence.
+First case is English recognition using a fictional notebook sentence with a
+number; preview must preserve meaning before confirmation. Its result is still
+pending. Do not infer general English/Hindi/Hinglish quality from one turn.
+Cancellation, Stable acoustic/latency, Music consent and native application
+cases follow only after the preceding result is reviewed. Preserve all UAT gates.
+The 88.792 s cited-RAG sample is deferred to future resource management; no
+benchmark repetition or new feature implementation is authorized here.

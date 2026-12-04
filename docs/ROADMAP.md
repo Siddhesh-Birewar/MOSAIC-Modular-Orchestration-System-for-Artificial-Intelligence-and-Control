@@ -27,3 +27,21 @@ Phase 8 is implemented for combined testing on the Phase 7/PR #5 stack. Released
 Phase 9 is implemented for testing on the PR #5/#6/#7 stack. Target implementation progress is 80%. Released progress is 50%. [Combined checklist](PLUGINS_ACCEPTANCE.md).
 
 Phase 10 extends PRs #5–#8. Latest released milestone is v0.6.0 / 50%. Phase 5 remains deferred. See [combined acceptance](AUTOMATION_ACCEPTANCE.md).
+
+## Owner priorities after backend reliability closure — 2026-12-04
+
+Planning only; **do not implement during physical acceptance**. Retain the
+existing milestone gates, draft PR #10 and Phase 11 NO-GO. The next development
+priorities are:
+
+1. Adaptive memory, CPU, GPU and storage management.
+2. Lightweight idle operation.
+3. Resource-aware model selection and unloading.
+4. MOSAIC Capture for extended English speech-to-text.
+5. Comprehensive structured notes with transcript coverage verification.
+6. Native MOSAIC reminders, tasks and notifications.
+
+The successful but slow 88.792 s Stage 3 RAG request is an outstanding observation
+for this future resource-management work, not an OCR investigation. Existing
+notes/automation functionality is not evidence that these future priorities
+have been implemented. Backend reliability/physical acceptance comes first.

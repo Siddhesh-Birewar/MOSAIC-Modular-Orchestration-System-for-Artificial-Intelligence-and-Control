@@ -1,5 +1,17 @@
 # Acceptance performance baseline
 
+## Outstanding RAG performance observation — deferred resource-management work
+
+The verified Stage 3 RAG request took **88.791964 s (88.792 s rounded)**.
+It returned correct, source-supported page citations. The owner classified this
+as an outstanding performance observation for the future resource-management
+milestone after backend reliability closure, **not another OCR investigation**.
+Root cause and controlled attribution remain unconfirmed. Do not repeat the
+successful RAG/OCR/project tests without a specific regression reason.
+[Original measured evidence](phase_10_9_3_integration_results.json).
+No optimization, model change or new feature is authorized during physical
+acceptance; existing mandatory release gates remain unchanged.
+
 ## Phase 10.9.2 failed OCR load observations — 2026-12-04
 
 Standalone HTTP 500: 1.283 s. Disposable MOSAIC ingestion HTTP 503: 2.630 s.

@@ -1,5 +1,17 @@
 # Owner actions after automated Phase 10.6 checks
 
+## Guided execution — one test at a time
+
+The owner acknowledged OCR acceptance; stop OCR development. Present only one
+physical case and wait for its result before the next. Start with English
+recognition, then Hindi/Hinglish. Follow with microphone cancellation/endpoint
+recovery, Stable playback and physical latency, voice Music approval/outcomes,
+Calculator/native application control and remaining mandatory UAT closure.
+Do not expose the full checklist as a simultaneous batch, auto-approve actions,
+or rerun successful retrieval/OCR checks without a regression reason. Use the
+existing port 8001 backend/configuration. The detailed checklist below remains
+reference material; it is not an instruction to run all cases together.
+
 ## Next owner step — physical acceptance after OCR PASS
 
 Configured OCR is verified on restarted PID 99535; no further OCR cycle is

@@ -1,5 +1,18 @@
 # Project state
 
+## Current activity — one physical owner test at a time
+
+The owner acknowledged Stage 3 OCR acceptance and explicitly stopped OCR work.
+Continue on the existing port 8001 backend with its verified OCR selector;
+no restart or repeated successful RAG/OCR/project test is needed without a
+specific regression. Guide one test, wait for its owner result, then advance.
+English recognition is the first pending physical checkpoint; no new physical
+PASS is claimed. Physical language, microphone cancellation/recovery, Stable
+playback/audible latency, voice Music approvals/outcomes and native application
+checks retain their mandatory gates. PR #10 stays draft; Phase 11 NO-GO.
+The 88.792 s RAG sample is deferred performance work; future implementation
+priorities are recorded in [the roadmap](ROADMAP.md).
+
 ## Phase 10.9.3 Stage 3 — configured OCR integration PASS
 
 Startup-only MOSAIC_OCR_MODEL is implemented with default glm-ocr:latest intact.

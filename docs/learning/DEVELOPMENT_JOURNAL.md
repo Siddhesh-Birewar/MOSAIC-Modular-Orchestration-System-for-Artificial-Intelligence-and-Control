@@ -578,3 +578,18 @@ pages, six retrievals and supported page citations passed. Cleanup preserved
 17 logical tables and 45 project files. OCR development now stops.
 
 [Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Owner-directed physical acceptance handoff — 2026-12-04
+
+**Owner-confirmed:** Stage 3 OCR acceptance acknowledged; stop OCR development.
+The owner requests one physical test at a time, starting with English/Hindi/
+Hinglish recognition before cancellation, playback/latency and application
+approval cases. No new physical result is claimed yet. The existing port 8001
+backend/configuration is retained and prior successful retrieval is not rerun.
+
+The 88.791964 s RAG sample is explicitly an outstanding future resource-management
+observation, not a separate OCR investigation. [Roadmap priorities](../ROADMAP.md)
+record adaptive resources, lightweight idle, model lifecycle, extended English
+Capture, transcript-complete structured notes and native reminders/tasks/
+notifications as planning only. None is implemented during acceptance.
+All mandatory gates, draft PR #10 and Phase 11 NO-GO remain.
