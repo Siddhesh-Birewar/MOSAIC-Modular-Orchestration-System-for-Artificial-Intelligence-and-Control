@@ -385,3 +385,19 @@ an unfinished paste and compare restored terminal editing/signal attributes.
 Content idea: demonstrate why testing the right input boundary matters, using
 synthetic strings and no model action. Base e2d2e36, PR #10 draft; no release or
 roadmap completion claim. Physical acceptance and Phase 11 NO-GO persist.
+
+### Owner-supervised voice deployment — PID 21700
+
+**Verified current fact:** low reasoning now completes real SSE and Kokoro synthesis
+(no fallback) after owner restart. Generated 2.9 s of valid audio in a single
+19.227860 s post-confirmation software trial; no microphone/speaker driver was
+opened. One conversation turn, safe rejected-request diagnostics, 8 PTY tests and
+restored 31 table fingerprints separate protocol correctness from physical sound.
+The null physical-start metric is expected with a sink that never emits an actual
+device event. No new implementation, model or broad suite was needed. Study the
+[exact evidence and source links](../../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification),
+then perform only the next owner English case. Exercise: explain why a valid WAV
+cannot close an acoustic gate, and identify the different clocks in this sample.
+Content idea: demonstrate a pre-TTS 422, its deployment correction and the remaining
+physical proof without showing any real private transcript. Original UAT/OBS
+findings persist. PR #10 draft; Phase 11 NO-GO.

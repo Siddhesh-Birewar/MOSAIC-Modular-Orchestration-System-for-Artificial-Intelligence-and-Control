@@ -2,11 +2,12 @@
 
 ## Physical Test 1 follow-up
 
-**NO-GO.** A confirmed pre-synthesis HTTP 422 is fixed in code through legacy
-GPT-OSS metadata compatibility; running-backend deployment and physical success
-remain pending. Terminal paste dispatch was independently reproduced and has PTY
-regressions. [UAT-15/16 and evidence](PHYSICAL_TEST_1_VOICE_HTTP.md). No inference
-memory, Kokoro failure or service restart is assumed. PR #10 remains draft.
+**NO-GO.** The pre-synthesis HTTP 422 metadata correction is deployed on
+owner-restarted PID 21700. Targeted synthetic low generation and actual Kokoro
+synthesis pass, alongside safe HTTP diagnostics and real-PTY paste checks.
+[UAT-15/16 and evidence](PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
+Physical English and all other mandatory owner gates remain pending. Software
+PCM generation cannot close audible acceptance. PR #10 remains draft.
 
 ## Current gate after Phase 10.9.3 Stage 3
 

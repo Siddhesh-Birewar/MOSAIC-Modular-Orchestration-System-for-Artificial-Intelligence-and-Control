@@ -1,5 +1,10 @@
 # Physical Test 1 — voice HTTP rejection and terminal paste
 
+**Current result:** owner-supervised deployment to PID **21700** passed the
+[targeted synthetic verification](#owner-supervised-targeted-live-verification).
+The predeployment failure and measurements below are retained as history.
+Physical English/audio acceptance is still pending; PR #10 draft, Phase 11 NO-GO.
+
 2026-12-04; base `e2d2e368ca437789a1ca8898f545ee99934848e8`,
 `audit/pre-phase-11-system-security`, draft PR #10. Phase 11 remains **NO-GO**.
 Physical Test 1 is **FAIL after confirmed transcription**, not a playback PASS.
@@ -101,7 +106,7 @@ Source study links: [reasoning metadata](../../backend/app/models/ollama_client.
 [safe errors](../../backend/app/knowledge/errors.py) (`CLIHTTPError`),
 [terminal reader](../../scripts/terminal_input.py) (`terminal_input`).
 
-## Verification and deployment limit
+## Predeployment verification and deployment limit (historical)
 
 Regression checks and exact commands are recorded below and in the
 [content-free evidence](physical_test_1_voice_http.json). API tests use an
@@ -153,3 +158,74 @@ including private comparison with known local credential values; no findings.
 34 newly added local documentation links resolve. No credentials, .env, database,
 model/audio artifacts or unrelated work are included in the staged change.
 The live backend remains PID 99535 on 127.0.0.1:8001; PR #10 was verified open/draft.
+
+## Owner-supervised targeted live verification
+
+2026-12-04; application fix 923242c, checkout 06a26f5 (the intervening change
+contains the workflow skill/learning README only). The owner exited the CLI
+and normally restarted only disposable port 8001, replacing PID 99535 with
+**21700**. Independent listener/process/configuration checks confirm the new PID,
+backend working directory, owner authentication, health 200 and CLI closure.
+Fixture environment fingerprints, existing database device/inode and MCP file
+hash match the pre-restart baseline. The configured OCR selector is still
+mosaic-glm-ocr:native-bf16-10-9-3; no OCR test was repeated. No agent restart,
+Ollama daemon/configuration change or port 8000 operation was performed.
+
+### Actual synthetic generation and synthesis
+
+A fresh disposable conversation injected the synthetic notebook transcription
+at the post-confirmation boundary of `VoiceSession._reply`. The real CLI sent
+voice_mode=true, reasoning=low, language=en, Stable, tools=false, with RAG/project
+off. This did not capture audio or mock the model/TTS. The real SSE generation
+completed with the expected sentence and exactly one stored user/assistant turn.
+Actual `/voice/synthesize` returned **HTTP 200, provider kokoro, fallback false**:
+one valid, non-silent mono PCM segment, **24,000 Hz, 2.9 seconds**. Worker completed
+requests went **0 → 1**, ready remained true and no worker error was reported.
+All transport threads released; zero duplicate segments or sequence errors.
+
+Measured from synthetic post-confirmation dispatch: first answer token
+**13.470385 s**, first speech segment **13.477796 s**, first generated audio
+**19.221869 s**, total through generated-audio consumption **19.227860 s**.
+The server synthesis header was **5.629344 s**; client synthesis including transport
+and decode **5.743954 s**, generated-audio RTF **1.980674**. This is one first
+synthesis after backend restart, including possible initialization; it is not a
+controlled cold/warm comparison or a performance improvement claim. Post-request
+worker RSS **405,749,760 bytes** excludes other processes and dedicated GPU accounting.
+
+The sink checked audio and sequence without calling any microphone or playback
+driver. `time_to_first_audio_seconds` correctly remains null because no device
+playback-start event occurred. These results prove generation/synthesis, **not**
+physical audible quality, device continuity or actual audible latency.
+
+### Error handling, paste boundary and preservation
+
+Real rejected requests verified safe `401 authentication_required` without a
+bearer token and `422 invalid_request` for an invalid reasoning enum. Both were
+caught as CLIHTTPError with numeric status and allowlisted category/instruction,
+without echoing credentials or arbitrary response bodies. These failures did not
+repeat inference or synthesize audio. The earlier exact unsupported-reasoning
+mapping remains covered by prior regressions and its predeployment live probe.
+
+All **8 actual-PTY paste tests passed in 1.86 s** during deployment preparation:
+whole multiline rejection, fragmented markers, fresh follow-up, normal editing,
+confirmation prompts, oversize, Ctrl+C and EOF. Application source has not changed
+since those checks. The previous 243 focused/611 CI regressions are reused evidence;
+no full suite or unrelated acceptance/audit was repeated.
+
+The new synthetic conversation was deleted with **204**. All **31 logical table
+hashes** matched the baseline afterward and foreign-key errors were zero. No
+existing fixture rows or configuration were replaced. The [content-free result](physical_test_1_voice_deployment.json)
+contains measured fields without transcript, WAV or credentials. The one-off
+local harness was `/tmp/mosaic_verify_voice_deploy.py` with
+`PYTHONPATH=backend:. backend/.venv/bin/python /tmp/mosaic_verify_voice_deploy.py`;
+it requires the independently captured fixture baseline and performs no hardware
+playback. Durable HTTP and PTY regression sources are linked above.
+
+### Next gate
+
+UAT-15 is deployed and targeted-live verified; UAT-16 is PTY verified. Physical
+acceptance remains pending. Resume only one English recognition/Stable playback
+case using the [current owner instructions](MANUAL_ACCEPTANCE.md#next-single-physical-test-english).
+Do not repeat completed OCR/RAG/project checks. Original UAT-01–14 and OBS-01/02
+are preserved. The 88.792 s RAG sample stays deferred resource-management work.
+PR #10 remains draft; no merge/tag or Phase 11 work.

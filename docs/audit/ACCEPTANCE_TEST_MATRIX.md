@@ -1,5 +1,15 @@
 # Acceptance test matrix
 
+## Targeted voice deployment — PID 21700
+
+PASS: new PID, health, preserved fixture/OCR selector and closed CLI; actual
+synthetic low-reasoning SSE generation; real Kokoro HTTP 200/no fallback/valid
+2.9 s PCM; safe live 401/422 diagnostics; 8 actual-PTY paste checks; one stored
+turn and cleanup restoring 31 table hashes/FK=0. No physical capture/playback
+occurred. English audible acceptance remains PENDING, not PASS.
+[Evidence](PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
+No OCR, full-suite or unrelated acceptance rerun. PR #10 draft; Phase 11 NO-GO.
+
 ## Physical Test 1 follow-up — 2026-12-04
 
 Owner physical English case: FAIL after confirmed transcript, before synthesis.

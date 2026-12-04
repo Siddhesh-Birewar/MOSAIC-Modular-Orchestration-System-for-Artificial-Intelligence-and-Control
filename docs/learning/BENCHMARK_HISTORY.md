@@ -547,3 +547,16 @@ readline-only experiment: 3 and 4 dispatches. New PTY regressions require zero
 pasted dispatches. Earlier 88.791964 s RAG remains future resource-management work.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**Actual single post-restart sample:** first answer token 13.470385 s; first speech
+segment 13.477796 s; first generated audio 19.221869 s; total 19.227860 s from
+synthetic reply dispatch. Kokoro generated 2.9 s/24 kHz PCM, server synthesis
+5.629344 s, client synthesis 5.743954 s, RTF 1.980674. Includes possible startup;
+not a controlled cold/warm comparison. Worker completed 0→1; sampled ending RSS
+405,749,760 bytes excludes other processes/GPU accounting. No speaker/microphone
+was opened; time_to_first_audio_seconds is correctly null. Physical audible
+latency and quality remain unmeasured.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.

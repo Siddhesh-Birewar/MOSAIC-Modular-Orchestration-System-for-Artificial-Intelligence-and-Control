@@ -1,6 +1,21 @@
 # Project state
 
-## Physical Test 1 follow-up — confirmed HTTP 422, deployment pending
+## Targeted voice deployment PASS — physical English pending
+
+Owner-supervised restart replaced PID 99535 with **21700** on port 8001.
+Independent health/configuration/CLI-closure checks pass. One synthetic confirmed
+transcription completed actual low-reasoning generation and Kokoro synthesis:
+2.9 s of 24 kHz non-silent PCM, no fallback, one user/assistant turn, released
+transports. Total through generated audio: 19.227860 s; no physical playback.
+Safe live 401/422 CLI diagnostics and 8 real-PTY checks pass. Cleanup restored
+all 31 logical table hashes with zero FK errors. Existing fixture/OCR selector
+preserved; no port 8000/Ollama restart or repeated OCR/full suite/audit.
+[Evidence and measurements](audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
+Next is one owner English microphone/Stable audible test. UAT-15 deployed/live
+verified, physical acceptance pending; original findings remain. PR #10 draft,
+Phase 11 NO-GO. The predeployment checkpoint below is historical.
+
+## Physical Test 1 follow-up — confirmed HTTP 422, deployment pending (historical)
 
 The owner confirmed capture/transcription, but English Test 1 failed before TTS.
 Synthetic port 8001 requests isolate a legacy GPT-OSS reasoning-metadata mismatch:

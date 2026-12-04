@@ -608,3 +608,15 @@ assertion now masks only that flag while checking other attributes. No service,
 model, dependency or OCR change was made. Backend deployment/physical retest pending.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**Owner action:** exited CLI and normally restarted only disposable port 8001 to
+PID 21700 with existing environment. **Verified:** process/configuration/health,
+synthetic confirmed transcription → actual low-reasoning generation → real Kokoro
+(no fallback), one stored turn, safe real 401/422 errors, and cleanup restoring all
+31 table fingerprints/FK=0. Eight actual-PTY checks passed during preparation.
+No application change or repeated broad suite. Physical English remains next,
+and no hardware playback was simulated as an audible PASS.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.

@@ -327,3 +327,17 @@ backend. Do not restart PID 99535 during this task. Load credentials privately;
 never paste .env or diagnostic output as a chat message.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+The one authorized restart used the existing fixture terminal with startup-only
+MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 and uvicorn --env-file ../.env
+on 127.0.0.1:8001; no daemon or port 8000 restart. The one-off local synthetic
+harness invocation was PYTHONPATH=backend:. backend/.venv/bin/python
+/tmp/mosaic_verify_voice_deploy.py, requiring its pre-captured fixture baseline.
+Durable regressions are test_voice_http_compatibility.py and test_terminal_input.py.
+The [single physical English procedure](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-english)
+loads the token privately and enters each CLI command separately. Never paste
+multiline diagnostic output into the conversation.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.

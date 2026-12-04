@@ -16,9 +16,10 @@ and non-TTY pipes retain the documented limitations. Do not paste terminal outpu
 as conversation text. Type or paste one command at a time.
 
 [Root cause, exact source paths, tests and deployment limits](audit/PHYSICAL_TEST_1_VOICE_HTTP.md).
-No backend restart or physical retest occurred in this follow-up. Stable remains
-default. New-code backend deployment must be owner-controlled with the existing
-fixture/OCR environment; the still-running old backend continues to reject low.
+The owner subsequently restarted only disposable port 8001 to PID 21700 with
+the existing fixture/OCR environment. Targeted low-reasoning generation and real
+Kokoro synthesis passed; no microphone or playback hardware was opened. The next
+single English physical case remains pending. Stable remains the default.
 
 For a beginner-friendly implementation walkthrough, source/function map, rebuilding
 exercises and evidence labels, see the [Phase 6 learning guide](learning/phases/PHASE_06_VOICE.md).

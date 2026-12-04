@@ -335,3 +335,13 @@ comparison failure was a test-harness macOS PENDIN mismatch, not evidence of aud
 failure. Both application fixes still require appropriate owner acceptance.
 
 [Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**UAT-15 deployed/live verified:** PID 21700 accepted explicit low and completed
+actual generation/Kokoro synthesis. The old 422 cause was the metadata parser,
+not an established RAM or neural-worker failure. Separate deliberate 401 and
+invalid-enum 422 requests now produced safe typed CLI errors. Physical acceptance
+still matters; valid PCM bytes cannot prove that sound reached a listener.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.

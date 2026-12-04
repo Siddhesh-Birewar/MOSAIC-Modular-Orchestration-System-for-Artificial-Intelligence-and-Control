@@ -1,0 +1,85 @@
+{
+  "synthetic": true,
+  "scope": "post_confirmation_low_reasoning_and_real_kokoro_no_hardware",
+  "physical_audio_verified": false,
+  "microphone_used": false,
+  "broad_acceptance_repeated": false,
+  "backend_pid": 21700,
+  "previous_backend_pid": 99535,
+  "acceptance_cli_closed": true,
+  "fixture_configuration_preserved": true,
+  "ocr_selector_preserved": true,
+  "database_identity_preserved": true,
+  "health_http": 200,
+  "voice_turn": {
+    "status": "PASS",
+    "reasoning": "low",
+    "language": "en",
+    "playback": "stable",
+    "tools": false,
+    "chat_stream_complete": true,
+    "synthetic_answer_correct": true,
+    "persisted_roles": [
+      "user",
+      "assistant"
+    ],
+    "total_seconds": 19.22786,
+    "generated_audio_seconds": 2.9,
+    "audio_segments": 1,
+    "synthesis_requests": [
+      {
+        "http": 200,
+        "provider": "kokoro",
+        "fallback": "false",
+        "server_synthesis_seconds": "5.629344",
+        "audio_seconds": "2.9",
+        "sample_rate": "24000"
+      }
+    ],
+    "transport_released": true,
+    "worker_completed_before": 0,
+    "worker_completed_after": 1,
+    "worker_ready_after": true,
+    "worker_error_absent": true,
+    "worker_rss_bytes_after": 405749760,
+    "metrics": {
+      "first_answer_token_seconds": 13.470385166991036,
+      "first_segment_seconds": 13.477795666956808,
+      "first_generated_audio_seconds": 19.221869458968285,
+      "synthesis_seconds": 5.743953500001226,
+      "real_time_factor": 1.980673620690078,
+      "duplicate_segments": 0,
+      "sequence_errors": 0,
+      "time_to_first_audio_seconds": null
+    }
+  },
+  "safe_http_errors": [
+    {
+      "http": 401,
+      "category": "authentication_required",
+      "safe_actionable_diagnostic": true
+    },
+    {
+      "http": 422,
+      "category": "invalid_request",
+      "safe_actionable_diagnostic": true
+    }
+  ],
+  "status": "PASS",
+  "synthetic_conversation_delete_http": 204,
+  "logical_tables_checked": 31,
+  "existing_fixture_rows_preserved": true,
+  "foreign_key_errors": 0,
+  "application_fix_commit": "923242c41e044ccc75ed2b040f65be565dcec33e",
+  "checkout_commit": "06a26f5e857098fb00ff2ea98979db074280ddd2",
+  "date": "2026-12-04",
+  "terminal_paste_verification": {
+    "passed": 8,
+    "seconds": 1.86,
+    "command": "backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_terminal_input.py",
+    "application_source_unchanged_since": "923242c41e044ccc75ed2b040f65be565dcec33e"
+  },
+  "physical_english": "PENDING",
+  "phase_11": "NO-GO",
+  "pr_10": "draft"
+}

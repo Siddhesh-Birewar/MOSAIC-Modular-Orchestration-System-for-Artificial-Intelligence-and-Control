@@ -5,12 +5,14 @@
 Original UAT-01–14 and OBS-01/02 are preserved. See
 [reproduction and limits](PHYSICAL_TEST_1_VOICE_HTTP.md).
 
-**UAT-15, High, legacy voice reasoning validation: IMPLEMENTED, DEPLOYMENT AND
+**UAT-15, High, legacy voice reasoning validation: DEPLOYED, TARGETED_LIVE_PASS,
 OWNER_ACCEPTANCE_PENDING.** Native GPT-OSS on Ollama 0.24 lacks the newer
-thinking.values metadata. Explicit low voice requests receive 422 before inference;
-ordinary text and explicitly selected default voice succeed. Corrected metadata
-validation and safe HTTP diagnostics have focused regressions. Backend restart
-was forbidden and was not performed; live low-mode verification remains pending.
+thinking.values metadata. Before correction, explicit low voice requests received
+422 before inference; ordinary text and explicit default voice succeeded. Corrected metadata
+validation and safe HTTP diagnostics have focused regressions. Predeployment restart
+was initially forbidden. After owner authorization, PID 21700 passed actual low
+voice generation and Kokoro synthesis without fallback; physical acceptance is
+still pending. See the targeted deployment section in the report.
 No RAM, Kokoro or upstream inference defect is inferred from this rejection.
 
 **UAT-16, Medium, terminal multiline paste: IMPLEMENTED, PTY_VERIFIED.** Actual

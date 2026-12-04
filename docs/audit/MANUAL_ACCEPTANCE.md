@@ -1,6 +1,49 @@
 # Combined owner acceptance for PRs #5–#10
 
-## Current stop point — physical Test 1 failed before synthesis
+## Next single physical test: English
+
+Targeted low-reasoning/Kokoro software verification passed on PID 21700;
+physical recognition and audible playback remain pending. Use only this case.
+From the repository root, in a separate terminal:
+
+```sh
+cd /Users/siddheshbirewar/Projects/MOSAIC
+set -a
+source .env
+set +a
+backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001
+```
+
+At You>, enter each command separately; do not paste the multiline block:
+
+```text
+/rag off
+/project off
+/tts kokoro
+/voice-tools off
+/playback stable
+/transcript-preview on
+/language en
+/reasoning low
+/voice
+```
+
+Press Enter at the recording prompt. Say: **“Please repeat: The blue notebook
+has twenty-three pages.”** Confirm with y only if the preview preserves those
+words, meaning and number (23 or twenty-three). If wrong, enter n and stop.
+Expected after confirmation: one clear English reply preserving the sentence,
+without HTTP error, static, echo, repeats or overlap; then idle. No tool approval
+or application action should occur. Do not run Hindi/Hinglish or another case yet.
+
+After the reply, enter /voice-status. Report preview correctness, audible reply
+correctness/quality, approximate seconds from pressing y to first sound, and
+whether metrics.time_to_first_audio_seconds is populated. That manual y-to-sound
+clock differs from metrics measured from speech endpoint/confirmation time.
+Do not paste diagnostics into You> as messages. Share only relevant safe metrics;
+never share .env or tokens. Stop on error and report it rather than repeatedly
+retrying. PR #10 remains draft; mandatory gates and Phase 11 NO-GO persist.
+
+## Predeployment stop point — physical Test 1 failed before synthesis (historical)
 
 The owner confirmed microphone capture and transcription but received a generic
 HTTPStatusError at thinking. Synthetic probes isolate HTTP 422 from legacy
