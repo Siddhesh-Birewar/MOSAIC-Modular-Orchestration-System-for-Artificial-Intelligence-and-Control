@@ -250,3 +250,14 @@ This supersedes the initial shared-alias promotion idea. No selection API,
 proxy, new service or application change was implemented.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Implemented:** frozen owner startup setting with glm-ocr:latest default.
+Selection is not writable through chat/memory/API and does not rewrite a shared
+alias. A small shared local_model_name validator runs in Settings and the
+knowledge-client boundary. Exact installed-name lookup, vision/local metadata,
+locks, timeouts and output bounds stay intact. Names are not normalized or
+silently replaced. Broader orchestration changes were unnecessary.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

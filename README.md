@@ -239,15 +239,37 @@ The [pre-Phase-11 audit](docs/audit/AUDIT_SUMMARY.md) records security fixes,
 independent verification and the outstanding owner acceptance gate.
 
 The [targeted OCR investigation](docs/audit/PHASE_10_9_2_OCR_INVESTIGATION.md)
-records an installed GLM-OCR/Ollama tensor-load incompatibility. OCR acceptance
-is blocked pending a separately authorized compatible runtime/artifact pair;
-verified Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added.
+records the original default GLM-OCR/Ollama tensor-load incompatibility. The
+configured native recovery described below now passes targeted integration;
+Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added.
 
 The [Phase 10.9.3 recovery proposal](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
 retains Ollama 0.24.0 and proposes a pinned native OCR artifact under a separate
-tag. It awaits owner authorization; no recovered OCR success is claimed.
+tag. It records the now-completed isolated and configured integration checks.
 
 The owner-approved native candidate now passes isolated cold/warm OCR and
 GPT-OSS/Nomic smoke checks. [Stage 2 results](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
-recommend a startup-only OCR selector for separate approval. The application
-still uses its unchanged default; MOSAIC OCR integration remains pending.
+are followed by successful Stage 3 integration using a startup-only selector.
+The legacy default remains unchanged; native selection is an explicit owner choice.
+
+## Startup-only OCR selection
+
+`MOSAIC_OCR_MODEL` selects an already installed local vision model. The default
+is `glm-ocr:latest`. Use the exact installed name/tag; the selector never adds a
+default tag, pulls a model or falls back. Names are bounded to 128 ASCII
+characters, with one optional local namespace and tag. URI/host/path/traversal,
+whitespace/control and cloud-token selectors are rejected; runtime metadata must
+also report local vision capability. Chat, memories and API requests cannot
+change this owner startup setting. Embeddings and other safeguards are unchanged.
+
+For the existing disposable acceptance fixture, preserve its current environment,
+stop only its old Uvicorn normally, and run from the `backend` directory:
+
+```sh
+MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001
+```
+
+The inline selector affects this process only. Keep the actual `.env`, Ollama,
+original tags and port 8000 unchanged. [Targeted Stage 3 verification](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+passed; the old default artifact still has the documented runtime incompatibility.
+No more OCR development is planned in this acceptance task.

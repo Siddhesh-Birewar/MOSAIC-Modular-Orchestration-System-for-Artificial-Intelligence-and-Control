@@ -1,6 +1,17 @@
 # Phase 11 readiness gate
 
-## Current OCR blocker — Phase 10.9.2
+## Current gate after Phase 10.9.3 Stage 3
+
+Configured native OCR integration passed targeted two-page text/page/retrieval
+and factual citation checks. [OCR stop point and owner handoff](PHASE_10_9_3_OCR_RECOVERY.md).
+This closes the targeted OCR recovery gate for explicit candidate selection;
+it does not make the unchanged old default artifact compatible. Do not start
+more OCR work to clear historical runner entries. **Phase 11 remains NO-GO**
+pending mandatory physical voice/language/audio/cancellation/Music consent and
+outcome acceptance, alongside existing documented deployment requirements.
+No merge/tag or automatic approval follows from these software results.
+
+## Historical OCR blocker — Phase 10.9.2 (configured recovery verified in Stage 3)
 
 **NO-GO.** Installed GLM-OCR cannot load in Ollama 0.24.0 due to a confirmed
 attention tensor shape mismatch. No application fix or model/runtime replacement

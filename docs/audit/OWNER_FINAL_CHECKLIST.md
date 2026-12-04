@@ -1,18 +1,34 @@
 # Owner actions after automated Phase 10.6 checks
 
-## Phase 10.9.2 OCR gate — still pending
+## Next owner step — physical acceptance after OCR PASS
 
-- [ ] Review/authorize a compatible runtime/artifact pair before installation or
+Configured OCR is verified on restarted PID 99535; no further OCR cycle is
+needed. [Stage 3 evidence](PHASE_10_9_3_OCR_RECOVERY.md) records exact pages,
+retrieval, genuine supported citations and unchanged existing indexes/sources.
+Continue the existing numbered voice/Music/cancellation checks below in the
+owner terminal. Keep Stable, use synthetic speech and inspect transcript preview;
+reject inaccurate recognition. Confirm Hindi/Hinglish/auto consistency, audible
+quality, endpoint-shutdown Ctrl+C recovery and fresh voice Music approvals,
+macOS consent and actual outcomes. Record measured physical onset separately
+from software timing. Never auto-approve sensitive actions or save private audio.
+PR #10 stays draft; Phase 11 remains NO-GO until mandatory gates pass.
+
+## Historical OCR checklist — verified for the configured native candidate
+
+- [x] Review/authorize a compatible runtime/artifact pair before installation or
   replacement. The current pair fails tensor loading; no timeout increase helps.
-- [ ] After supervised compatibility work, verify a standalone synthetic image
+- [x] After supervised compatibility work, verify a standalone synthetic image
   and disposable port 8001 raster-PDF ingestion, expected page-1 text, scoped
   keyword/semantic/hybrid retrieval and factually supported page-1 citation.
-- [ ] Record cold and genuinely resident warm timings separately and remove only
+- [x] Record cold and genuinely resident warm timings separately and remove only
   new synthetic records. Preserve normal backend/daemon coordination.
 
 [Exact diagnosis, reproduction and exit criteria](PHASE_10_9_2_OCR_INVESTIGATION.md).
 Phase 10.9.1 RAG checks are already verified. Existing audio, language, Music
 consent/outcome and microphone cancellation gates are not bypassed.
+
+Completed by Phase 10.9.3 Stages 2–3 for explicit native selection only.
+[Actual verification and limits](PHASE_10_9_3_OCR_RECOVERY.md).
 
 ## Current Phase 10.9 owner verification
 

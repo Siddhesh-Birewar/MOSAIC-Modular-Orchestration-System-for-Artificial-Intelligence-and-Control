@@ -157,3 +157,12 @@ is a proposed startup-only selector through Settings → create_app → models;
 that implementation remains unapproved.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Study the implemented startup path: Settings.from_env/Settings.__post_init__ →
+create_app → LocalKnowledgeModels.ocr. Contrast local name syntax validation
+with exact installed lookup and runtime vision/remote checks. Next learning
+work is physical voice acceptance, not another OCR benchmark.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

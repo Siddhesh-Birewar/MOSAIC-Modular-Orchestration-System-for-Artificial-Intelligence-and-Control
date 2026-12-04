@@ -299,3 +299,44 @@ old default and local/vision/timeout/locking checks. No shared-alias promotion,
 code implementation or Stage 3 ingestion/retrieval/citation test is authorized
 yet. Study the linked source and proposed regression list before rebuilding it.
 Git base 67c49b1, draft PR #10; no merge/tag/Phase 11. All physical gates remain.
+
+### Phase 10.9.3 Stage 3 — startup configuration and actual PDF acceptance
+
+**Verified implementation:** Settings.ocr_model defaults to glm-ocr:latest and
+loads owner startup MOSAIC_OCR_MODEL. local_model_name validates bounded local
+names at both settings and client boundaries. create_app injects it into
+LocalKnowledgeModels.ocr for exact installed discovery/show/chat selection.
+Cloud/remote/nonvision/missing choices fail without pulls or fallback. No API
+selection surface, global alias change, new service, dependency or frontend.
+Existing permission, resource, locking, timeout and privacy checks remain.
+
+Chronology: implement the small setting/wiring change; correct a startup test's
+accidental default storage to explicit memory and remove only its fresh empty
+DB/lock; complete regressions; obtain owner restart; verify source/selector and
+fixture lock; ingest two raster-only pages; check text/numbers/page mapping;
+exercise three retrieval modes; inspect actual cited claims; clean up and
+compare old logical data/source hashes. The interrupted test had 97 passes,
+corrected focused 119/1 skip, final OCR 37 and full deterministic 577/2 deselected.
+
+New private synthetic collection and conversation were deleted with 204/204.
+17 checked table hashes and 45 project file hashes matched afterward, with zero
+FK errors and unchanged model identities/runtime. Page 1 Violet 23 percent [K1]
+and page 2 Amber 57 units [K2] were genuinely supported by original raster pages.
+Ingestion took 11.129837 s; one cited RAG answer took 88.791964 s. Individual
+software samples are not physical onset, statistical performance or general
+OCR accuracy claims. No prior standalone benchmark or broad cycle was repeated.
+
+Study [the report and exact commands](../../audit/PHASE_10_9_3_OCR_RECOVERY.md),
+[local_model_name](../../../backend/app/security/local_service.py),
+[Settings](../../../backend/app/core/config.py), [wiring](../../../backend/app/main.py)
+and [OCR tests](../../../backend/tests/test_ocr_contract.py). Rebuild exercise:
+keep an old default while injecting an explicit local candidate; prove that
+remote metadata and missing tags cannot dispatch images or download anything.
+Then inspect actual source pages before trusting citation formatting. Content
+idea: show the entire two-page evidence path with only synthetic text.
+
+Base 72024d3, owner PID 99535, draft PR #10. OCR integration is verified and
+OCR development stops. The old default artifact's upstream incompatibility
+is a documented opt-in configuration limitation. Remaining work is owner
+physical language/audio/endpoint cancellation/Music approval and outcome checks.
+Do not mark those gates PASS from these software results. No merge/tag/Phase 11.

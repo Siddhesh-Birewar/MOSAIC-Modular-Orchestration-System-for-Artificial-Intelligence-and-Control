@@ -112,3 +112,15 @@ no forced unload/restart or repeated OCR/GPT. Metadata showed normal expiry,
 then Nomic-only continuation passed. Application ingestion, page accuracy,
 scoped retrieval/citations remain NOT EXECUTED, separate approval pending.
 [Stage 2 evidence](PHASE_10_9_3_OCR_RECOVERY.md). No broad runner repeat.
+
+## Phase 10.9.3 Stage 3 — targeted PASS, OCR stop point
+
+PASS: startup-only candidate selection/provenance; unauthorized upload 401;
+raster-only two-page ingestion 201; exact OCR text/numbers and pages 1/2;
+keyword/semantic/hybrid top-page retrieval for both pages; actual cited RAG
+claims supported by original page text. Cleanup 204/204, 17 logical-table hashes
+and 45 source-file hashes unchanged, zero foreign-key errors, model/runtime
+preserved. Deterministic suite: 577 passed / 2 optional integrations deselected.
+No broad runner or standalone benchmark repetition. [Raw results and scope](PHASE_10_9_3_OCR_RECOVERY.md).
+Remaining physical gates stay unverified; no UAT REVIEW/SKIP was relabeled merely
+to clear the gate. Stop OCR work and continue owner physical verification.

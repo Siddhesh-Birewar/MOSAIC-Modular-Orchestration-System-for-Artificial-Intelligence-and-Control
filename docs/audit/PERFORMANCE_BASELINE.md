@@ -90,3 +90,13 @@ RSS 2,987,638,784 bytes; minimum available RAM 7,670,317,056 bytes. OCR swap
 unchanged. Samples are not statistical performance or general quality claims.
 GPT-OSS wall 27.411657 s; Nomic wall 0.790334 s. GPT sampling observed increased
 system swap, distinct from the OCR trials. [Stage fields and measurement limits](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## Phase 10.9.3 Stage 3 — targeted ingestion/RAG samples
+
+Two-page raster ingestion 11.129837 s, including OCR 9.713175 s and embedding
+0.755805 s (two new vectors). Keyword page-1/page-2 retrieval 0.003794/0.001778 s;
+semantic 0.135446/0.164952 s; hybrid 0.151264/0.143872 s. One successful cited
+RAG request took 88.791964 s. These individual software samples are not a
+controlled performance comparison or physical voice benchmark. No repeated
+standalone cold/warm trial. [Provenance and measurement limits](PHASE_10_9_3_OCR_RECOVERY.md).
+OCR development stops; latency/physical acceptance remains under existing gates.

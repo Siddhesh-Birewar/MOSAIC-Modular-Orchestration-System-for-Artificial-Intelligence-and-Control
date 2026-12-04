@@ -522,3 +522,15 @@ constant. GPT/Nomic smoke walls were 27.411657/0.790334 s. See raw stage fields;
 no statistical, physical-audio or broad OCR-quality result is claimed.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Actual integration samples:** two-page raster ingestion 11.129837 s, OCR
+stage 9.713175 s, embedding 0.755805 s. Page-1/page-2 retrieval: keyword
+0.003794/0.001778 s, semantic 0.135446/0.164952 s, hybrid 0.151264/0.143872 s.
+One accurate cited RAG answer took 88.791964 s. These are individual software
+samples, not repeated cold/warm or physical voice measurements. Earlier
+standalone results were not rerun; long RAG timing is retained without a new
+optimization cycle.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

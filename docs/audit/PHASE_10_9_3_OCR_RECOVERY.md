@@ -1,12 +1,11 @@
 # Phase 10.9.3 — OCR compatibility recovery: proposal and isolated trial
 
 2026-12-04; base `ea381735cb717bdb96d79a2bbd8da4a71b2fd802` on
-`audit/pre-phase-11-system-security`, draft PR #10. **Historical Stage 1
-proposal** below records research before
-owner authorization. Stage 2 was subsequently authorized from `67c49b1` and
-passed the isolated candidate tests. Current results and the superseding
-configuration proposal are at the end of this report. Stage 3 integration
-still requires separate approval. Phase 11 remains **NO-GO**.
+`audit/pre-phase-11-system-security`, draft PR #10. Historical research and
+isolated trials are preserved below. **Owner-authorized Stage 3 configured OCR
+integration passed** on disposable PID 99535. The latest section records the
+implementation, targeted two-page evidence and OCR stop point. Remaining
+physical owner gates keep Phase 11 **NO-GO**; no merge or release is authorized.
 
 ## Recommended candidate
 
@@ -153,7 +152,7 @@ blobs or prune the store globally. This rollback was not needed for OCR, which
 passed. The candidate was unloaded and retained. Any future service restart
 or application integration remains a separate approved action.
 
-## Stage 3 acceptance plan — not executed
+## Historical acceptance plan — subsequently executed in Stage 3
 
 After the approved correction, create one disposable raster-only two-page PDF:
 page 1 `Violet threshold 23 percent.`, page 2 `Amber budget 57 units.` Verify
@@ -293,10 +292,10 @@ Pre-existing modified live_acceptance reports and untracked cd remain excluded.
 per-request metrics, correctness checks, residency, the harness observation and
 preservation methods. Generated image bytes and model weights are not committed.
 
-## Preferred integration option — separate approval required
+## Historical Stage 2 integration proposal — implemented after Stage 3 approval
 
-The owner preference supersedes the earlier shared-alias idea. Recommend a
-small startup configuration change, **not implemented in this task**:
+The owner preference superseded the shared-alias idea. The following small
+startup configuration proposal was separately approved and implemented in Stage 3:
 
 1. Add frozen `Settings.ocr_model`, read from owner-controlled
    `MOSAIC_OCR_MODEL`, defaulting to **`glm-ocr:latest`**. Document it only in
@@ -339,3 +338,148 @@ repeated. Local document references, JSON syntax and whitespace passed. Staged
 credential/artifact triage checked 222 indexed names with known local credentials
 and no findings. Previous full
 CI evidence applies to its named revisions, not these standalone model timings.
+
+## Stage 3 — configurable integration and targeted acceptance PASS
+
+Owner authorization continued from `72024d3`. Implemented
+`Settings.ocr_model` / `MOSAIC_OCR_MODEL` with unchanged `glm-ocr:latest` default.
+`Settings.__post_init__` and the independent knowledge-client constructor both
+use `security.local_service.local_model_name`. The startup setting is passed
+through `create_app` into `LocalKnowledgeModels`; discovery, show and chat use
+that same configured identifier. No request/conversation/memory editing surface
+was added. `.env.example` documents it; the actual `.env` was not modified.
+
+The local grammar is bounded to 128 ASCII characters with at most one namespace
+and one tag. Dotted registry namespaces, URIs, port/host paths, traversal,
+control/whitespace and delimiter-separated cloud selectors are rejected with a
+constant error that does not echo the supplied value. Operators should use the
+exact installed tag: no automatic tag normalization or fallback is performed.
+The existing show check still requires vision and rejects remote-host metadata;
+it now also rejects a remote-model marker. No pull endpoint is called.
+Authentication, local origin validation, resource admission, model/job locks,
+60 s model timeout, 2048 output bound and request-only keep_alive=0 are preserved.
+Embedding configuration is unchanged. No dependency or service was introduced.
+
+### Automated checks and corrected test isolation
+
+Focused knowledge/RAG/OCR run: **119 passed, 1 optional integration skipped**,
+13.65 s. After adding selected-model privacy variants, final OCR module:
+**37 passed**, 1.14 s. One complete deterministic suite after implementation:
+**577 passed, 2 optional integrations deselected**, 52.48 s. Compilation,
+dependency consistency and whitespace passed. Existing Starlette/httpx
+warning remains; no dependency reinstall or benchmark rerun was attempted.
+
+The initial new startup-wiring test mistakenly let Settings.from_env choose its
+default DB path before entering TestClient. That created a new schema-only
+standard-location DB; it did not open a pre-existing production DB. The partial
+run was interrupted after 97 passing tests. Read-only checks confirmed empty
+personal/domain tables and only the five native plugin definitions/FTS internal
+rows. Creation times identified the new artifact; exclusive ownership/no active
+owner were checked before deleting only that new DB and lock. The test now
+explicitly uses :memory:, no MCP config, disabled scheduling and no neural warmup.
+The accidental default DB remained absent after the corrected focused/full runs.
+This harness mistake is preserved as evidence; no production data or schema was
+altered. A wrapper command initially used a root-relative Python path from the
+backend directory and failed before cleanup; the corrected root command removed
+only the verified test artifact. Follow the directory context on commands.
+
+### Exact supervised startup and provenance
+
+In the **existing fixture terminal**, retain its DB, allowed roots, guest token,
+MCP config and all other environment variables. Close the acceptance CLI and
+stop only the old port 8001 Uvicorn normally. From the repository’s
+`backend` directory:
+
+```sh
+MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001
+```
+
+The owner reported old PID 78419 → new PID **99535**, loopback listener and
+health ok. Independent inspection confirmed the effective process selector
+before ingestion, repository backend working directory, existing acceptance DB
+and ownership lock, no established CLI connection, and source files older than
+startup. The relevant source hashes are in the evidence JSON; there is no
+runtime commit-attestation endpoint. The inline variable is process-local and
+is not overwritten by --env-file. No agent restart or Ollama restart occurred.
+Port 8000 received no request or mutation.
+
+### Targeted two-page acceptance
+
+Created a new private synthetic raster-only PDF: page 1 `Violet threshold 23
+percent.`, page 2 `Amber budget 57 units.` Both source PNGs were visually inspected.
+PDF text extraction was independently empty on both pages before ingestion;
+this verifies that text did not bypass OCR. A new disposable collection was
+used rather than replacing or reindexing any existing document.
+
+Unauthenticated upload returned **401**. Authenticated upload returned **201**
+in **11.129837 s**, ready revision 1, two pages and two chunks; stored content
+hash matched the uploaded raster PDF. Stored OCR page text matched both original
+sentences/numbers exactly after whitespace normalization, with method glm_ocr.
+Application OCR stage took 9.713175 s and embedding stage 0.755805 s with two new
+vectors. These are ingestion stage samples, not repeated cold/warm benchmarks.
+
+All **six retrieval requests passed**, scoped to the new collection/document,
+with neighbors disabled and correct text/page/method as the top result:
+
+- Keyword pages 1/2: **0.003794 / 0.001778 s**.
+- Semantic pages 1/2: **0.135446 / 0.164952 s**.
+- Hybrid pages 1/2: **0.151264 / 0.143872 s**.
+
+One actual end-to-end RAG request returned **200** in **88.791964 s**. Its answer
+stated Violet 23 percent on page 1 [K1] and Amber 57 units on page 2 [K2]. Both
+returned labels were actual model_reference citations to this document's correct
+OCR page. The answer and label/page mapping were independently reviewed against
+the two original rendered pages; this checks factual support, not merely citation
+syntax. No raw answer/prompt/private conversation was committed. The long single
+RAG elapsed time remains a performance observation, not a controlled warm/cold
+benchmark, physical voice timing or a new optimization cycle.
+
+Temporary conversation/collection cleanup both returned **204**. Read-only
+before/after hashes matched across **17 logical tables**, including existing
+knowledge/vector/page/FTS/project and conversation/note/memory records checked.
+All **45 existing project file hashes** matched. Foreign-key check returned
+**zero errors**. Original malformed/failed records were preserved. No existing
+source, index, model tag or weight was replaced; model identities, Ollama 0.24.0
+and daemon PID were unchanged. Health remained 200. No standalone OCR benchmark,
+model download, migration, project refresh or broad live acceptance cycle ran.
+
+[Content-free Stage 3 evidence](phase_10_9_3_integration_results.json) records
+provenance, new synthetic IDs, exact-text hashes, retrieval checks, verified
+claim/citation mapping, cleanup, test results and preservation scope. This is
+**TARGETED_PASS** for the configured native candidate. The retained default
+artifact remains incompatible on 0.24.0; selecting the verified candidate is
+an explicit owner startup choice, not silent fallback.
+
+## OCR stop point and physical owner handoff
+
+OCR integration passed; stop OCR development here. No new OCR/runtime/model
+change or broad acceptance rerun is needed for this task. Keep PR #10 draft,
+all original UAT findings and Phase 11 NO-GO until mandatory remaining gates pass.
+The following require owner hardware/consent evidence, not more synthetic OCR:
+
+1. Stable English/Hindi/Hinglish/auto voice turns: verify transcript meaning,
+   numbers and technical names, selected-language consistency and clean physical
+   Hindi speech without static, echo, overlap, repetition or missing segments.
+2. Ctrl+C during listening, near endpoint shutdown and during speech; verify a
+   reaped worker, releasing=false, no stale audio, and a successful fresh turn.
+3. Fresh approval/rejection and macOS consent for the new voice Music play/pause
+   path; physically verify truthful audible outcomes. Never auto-approve actions.
+4. Quiet versus owner-controlled background audio, and measured physical heard
+   onset with an explicit clock origin. Energy VAD is not a music classifier.
+   Separate confirmation/endpoint/model/device/physical delays. Keep Stable the
+   default; Fast/Balanced need their existing owner listening acceptance.
+
+Use the exact commands and result criteria in the
+[owner checklist](OWNER_FINAL_CHECKLIST.md) and
+[manual acceptance](MANUAL_ACCEPTANCE.md). Record content-free outcomes and
+safe failure categories; do not save private transcripts/audio or treat automated
+checks as physical acceptance. No merge, release tag or Phase 11 implementation.
+
+### Publication validation
+
+Local targets in changed documentation were checked (366 links), JSON parsed,
+and staged implementation hashes matched the tested working sources. Indexed
+credential/artifact triage checked 223 names with known local values and no
+findings. Model weights, actual environment files, private audio/transcripts
+and local databases are outside the commit. The owner's two modified generated
+live_acceptance files and untracked cd remain untouched and unstaged.

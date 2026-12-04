@@ -257,3 +257,18 @@ confirmed. An immediate-unload assertion aborted the temporary harness after
 a successful GPT call; automatic expiry was observed and only Nomic resumed.
 No passing expensive trial was repeated. [Evidence and proposed selector](PHASE_10_9_3_OCR_RECOVERY.md).
 All original UAT entries and physical gates remain in force.
+
+## OCR-01 — configured integration VERIFIED (Stage 3)
+
+With explicit MOSAIC_OCR_MODEL native candidate selection, port 8001 PID 99535
+passed two-page raster-only ingestion, exact text/numbers/page attribution,
+six scoped keyword/semantic/hybrid top-page checks and independently supported
+page-1/page-2 RAG citations. Cleanup preserved 17 logical-table and 45 project
+file hashes; foreign-key errors zero. Full deterministic suite: 577 passed,
+2 optional integrations deselected. This resolves the targeted configured OCR
+gate; the unchanged default glm4 artifact remains a documented incompatibility.
+[Evidence and limits](PHASE_10_9_3_OCR_RECOVERY.md). OCR development stops here.
+Original UAT entries/physical acceptance states remain unchanged. A new startup
+test isolation mistake created only a fresh schema-only default DB, was corrected
+to in-memory storage and cleaned up before the passing full run; no existing
+production DB was opened or changed.

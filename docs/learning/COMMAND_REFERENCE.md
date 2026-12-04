@@ -302,3 +302,15 @@ metadata convergence rather than asserting immediate absence or forcing a stop.
 MOSAIC's application default and retention policy were not changed.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+After owner approval, from the existing fixture terminal's backend directory:
+`MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001`.
+Preserve all other fixture variables, stop only its old Uvicorn normally and keep
+the owner CLI closed during automated inference. The inline selector is process
+local. From repository root full deterministic verification is
+`backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml -m 'not integration'`.
+Do not mix root-relative Python paths with a backend working directory.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 10.9.3 configurable OCR integration
+
+- Add validated, startup-only MOSAIC_OCR_MODEL with glm-ocr:latest unchanged as
+  default. Require exact installed local vision selection; reject remote/cloud
+  selectors without downloads or fallback.
+- Verify native two-page raster ingestion, exact text/numbers/page attribution,
+  keyword/semantic/hybrid retrieval and accurate cited RAG on port 8001.
+- Preserve existing indexes/sources, original tags/runtime and port 8000. Stop
+  OCR work after targeted PASS; physical acceptance and Phase 11 NO-GO remain.
+
 ## Unreleased — Phase 10.9.3 isolated candidate verification
 
 - Verify and import the owner-approved native BF16 blob under a separate tag;

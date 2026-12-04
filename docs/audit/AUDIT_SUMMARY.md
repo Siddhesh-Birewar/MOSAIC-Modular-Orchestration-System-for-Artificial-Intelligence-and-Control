@@ -1,5 +1,15 @@
 # Comprehensive MOSAIC audit
 
+## Current Phase 10.9.3 Stage 3 result
+
+Configured native OCR integration is **TARGETED_PASS**: exact two-page raster
+text/numbers, page attribution, all retrieval modes and factually supported
+page-1/page-2 RAG citations. Existing source/index hashes and models were
+preserved; no Ollama or port 8000 change. Full deterministic suite 577 passed,
+2 optional integrations deselected. [Results and remaining physical gates](PHASE_10_9_3_OCR_RECOVERY.md).
+OCR development is stopped. The old default artifact is still incompatible;
+startup selection remains explicit. PR #10 draft and Phase 11 NO-GO persist.
+
 ## Current OCR gate — Phase 10.9.2, 2026-12-04
 
 **NO-GO.** A synthetic standalone request proves the installed GLM-OCR artifact

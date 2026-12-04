@@ -194,3 +194,13 @@ Existing GPT-OSS and Nomic still execute with unchanged identities. No runtime,
 additional model or dependency was installed.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Only Python standard-library re and the existing settings/client interfaces
+were needed. MOSAIC_OCR_MODEL is documented in .env.example, not written to .env.
+The local native candidate and Ollama 0.24.0 are unchanged. Existing PDF renderer,
+Nomic vectors, FTS5/hybrid retrieval and RAG output policy passed actual scoped
+integration. No download, dependency, frontend or extra service was introduced.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

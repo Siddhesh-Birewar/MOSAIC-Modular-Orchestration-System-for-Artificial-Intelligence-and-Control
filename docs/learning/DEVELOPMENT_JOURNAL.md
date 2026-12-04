@@ -564,3 +564,17 @@ SHA, original manifest hashes/blob stats and fixture stats. No application,
 alias, backend or daemon change; candidate retained for separate integration.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Verified chronology:** implemented owner-controlled OCR selection/default
+preservation; added invalid-name/cloud, startup capture, selected wire, no-fallback
+and privacy regressions. Corrected the initial startup test from default DB
+storage to explicit in-memory storage; its new schema-only artifact/lock were
+verified empty of personal/domain data and removed. Interrupted run had 97 passes.
+Focused 119 passed/1 skip; final OCR 37 passed; full deterministic 577 passed/
+2 deselected. Owner restarted PID 78419 → 99535 with the selector. Actual raster
+pages, six retrievals and supported page citations passed. Cleanup preserved
+17 logical tables and 45 project files. OCR development now stops.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

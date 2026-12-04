@@ -8,7 +8,7 @@ import httpx
 import numpy as np
 
 from app.knowledge.types import KnowledgeError
-from app.security.local_service import local_http_url
+from app.security.local_service import local_http_url, local_model_name
 
 
 @dataclass(frozen=True)
@@ -37,8 +37,10 @@ def vector(values: object, dimension: int) -> np.ndarray:
 
 
 class LocalKnowledgeModels:
-    def __init__(self, url: str, model: str = 'nomic-embed-text:latest', timeout: float = 60) -> None:
+    def __init__(self, url: str, model: str = 'nomic-embed-text:latest', timeout: float = 60,
+                 *, ocr_model: str = 'glm-ocr:latest') -> None:
         self.url, self.model, self.timeout = local_http_url(url), model, timeout
+        self.ocr_model = local_model_name(ocr_model)
 
     async def request(self, path: str, body: dict | None = None) -> dict:
         try:
@@ -82,11 +84,11 @@ class LocalKnowledgeModels:
 
     async def ocr(self, image: str) -> str:
         tags=(await self.request('/api/tags')).get('models',[])
-        if not any(t.get('name')=='glm-ocr:latest' for t in tags): raise KnowledgeError('ocr_model_missing',503)
-        show=await self.request('/api/show',{'model':'glm-ocr:latest'})
-        if 'vision' not in show.get('capabilities',[]) or show.get('remote_host'):
+        if not any(t.get('name')==self.ocr_model for t in tags): raise KnowledgeError('ocr_model_missing',503)
+        show=await self.request('/api/show',{'model':self.ocr_model})
+        if 'vision' not in show.get('capabilities',[]) or show.get('remote_host') or show.get('remote_model'):
             raise KnowledgeError('ocr_unsupported',503)
-        result=await self.request('/api/chat',{'model':'glm-ocr:latest','stream':False,'keep_alive':0,
+        result=await self.request('/api/chat',{'model':self.ocr_model,'stream':False,'keep_alive':0,
             'messages':[{'role':'user','content':'Text Recognition:','images':[image]}],
             'options':{'temperature':0,'num_predict':2048}})
         message=result.get('message',{})

@@ -205,3 +205,14 @@ and sampled-memory limitations. Do not present standalone success as cited-RAG
 or release acceptance.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Build a synthetic two-page demo showing image-only PDF → native OCR → exact
+page text → keyword/vector/hybrid retrieval → supported K1/K2 citations. Explain
+why an explicit startup selector is safer than silently replacing a shared
+alias. Include the corrected in-memory test lesson and distinguish a real
+integration PASS from still-pending physical voice acceptance. Do not show
+credentials, private documents or raw personal speech.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

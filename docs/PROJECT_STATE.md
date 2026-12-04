@@ -1,5 +1,23 @@
 # Project state
 
+## Phase 10.9.3 Stage 3 — configured OCR integration PASS
+
+Startup-only MOSAIC_OCR_MODEL is implemented with default glm-ocr:latest intact.
+The owner restarted only disposable port 8001 as PID 99535; process selector,
+fixture lock and source/startup provenance were independently verified. Native
+candidate ingestion returned 201; both raster-only pages matched exact text and
+numbers. Six scoped keyword/semantic/hybrid checks and an actual page-1/page-2
+cited RAG answer passed. Cleanup restored all 17 checked logical table hashes
+and 45 existing project-file hashes; no foreign-key errors or model identity
+changes. Ollama remains 0.24.0 without restart; port 8000 was untouched.
+
+Final OCR module: 37 passed. Full deterministic suite: 577 passed, 2 optional
+integrations deselected. [Report, limits and remaining physical checks](audit/PHASE_10_9_3_OCR_RECOVERY.md).
+OCR development is stopped. Default old artifact incompatibility remains a
+known limitation when the operator does not select the verified candidate.
+PR #10 stays draft; no merge/tag. Phase 11 remains NO-GO pending mandatory
+physical owner acceptance and the other existing release gates.
+
 ## Phase 10.9.3 Stage 2 — isolated candidate verified, integration pending
 
 Owner-authorized native BF16 download matched the pinned 2,219,298,752 bytes

@@ -79,3 +79,14 @@ Temporary harness's immediate-unload assertion aborted after GPT; automatic
 expiry was observed, then only Nomic was run. Candidate retained/unloaded;
 all original manifest hashes/blob stats and fixture stats matched. No app
 implementation or alias changed. [Results and separate configuration proposal](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## Phase 10.9.3 Stage 3
+
+Added startup-only local OCR selection with unchanged default, exact installed
+lookup and preserved safety boundaries. Corrected a new startup test to explicit
+in-memory storage after it created a fresh schema-only default DB; removed only
+that new artifact and lock. Final OCR module 37 passed; full deterministic 577
+passed / 2 deselected. Owner restarted port 8001 with process-local selector.
+Targeted raster/PDF text/page/retrieval/cited RAG passed; cleanup verified source,
+logical-index and model preservation. [Full record](PHASE_10_9_3_OCR_RECOVERY.md).
+Stop OCR development and hand off remaining physical checks; Phase 11 NO-GO.

@@ -87,7 +87,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.tts = app.state.voice_engine if config.tts_provider == "kokoro" else MacOSTTS()
             app.state.file_access = FileAccess(config.allowed_roots)
             app.state.knowledge = KnowledgeService(app.state.database,
-                LocalKnowledgeModels(config.ollama_url,config.embedding_model),app.state.policy,app.state.inference_lock,
+                LocalKnowledgeModels(config.ollama_url,config.embedding_model,ocr_model=config.ocr_model),app.state.policy,app.state.inference_lock,
                 Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
                        batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
             app.state.projects=Projects(app.state.knowledge,app.state.file_access,config.github_enabled,config.github_token)

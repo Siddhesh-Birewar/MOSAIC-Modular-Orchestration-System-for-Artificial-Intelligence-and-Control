@@ -263,3 +263,15 @@ and process resident pages overlap on unified RAM; adding them double counts.
 words/numbers, stop completion and no duplication or tool calls.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Startup-only configuration:** an owner process captures one setting at
+creation; later environment edits or conversation text cannot change it.
+**Fail closed:** unknown/remote/nonvision selection errors without pulling or
+falling back. **Factual page citation:** correct label syntax is insufficient;
+verify the actual claim against original source pixels/text on that exact page.
+**Test isolation:** parsing environment settings does not make the resulting
+storage safe for TestClient; explicitly override it to disposable memory.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

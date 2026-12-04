@@ -307,3 +307,17 @@ the earlier application default incompatibility persists until an approved
 selector integration. Do not confuse that harness error with candidate failure.
 
 [Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**New harness mistake, corrected:** startup-wiring tests originally used the
+environment's default database path. A new schema-only default DB/lock was
+created, with no personal/domain rows and no pre-existing DB modified. The run
+was stopped after 97 passes, artifact ownership/creation and empty domain data
+were verified, and only that new DB/lock were removed. TestClient now forces
+:memory: with background features disabled. The corrected full run passed.
+A root-relative Python command was once attempted from backend and failed
+before cleanup; the corrected directory context succeeded. No OCR implementation
+failure occurred during the targeted live trial.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
