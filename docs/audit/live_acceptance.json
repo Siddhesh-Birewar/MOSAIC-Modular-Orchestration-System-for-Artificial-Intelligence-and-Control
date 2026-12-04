@@ -1,0 +1,379 @@
+{
+  "commit": "64275f529d77134793e1b30693fde9a046646104",
+  "fixture": "verified disposable acceptance.sqlite3",
+  "results": [
+    {
+      "name": "loopback health",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.002
+    },
+    {
+      "name": "knowledge owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.041
+    },
+    {
+      "name": "knowledge unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.001
+    },
+    {
+      "name": "knowledge guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "projects owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.01
+    },
+    {
+      "name": "projects unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.001
+    },
+    {
+      "name": "projects guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "plugins owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.009
+    },
+    {
+      "name": "plugins unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "plugins guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "automation owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.007
+    },
+    {
+      "name": "automation unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.001
+    },
+    {
+      "name": "automation guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.001
+    },
+    {
+      "name": "notifications owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.001
+    },
+    {
+      "name": "notifications unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "notifications guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "notes owner authorization",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.001
+    },
+    {
+      "name": "notes unauthenticated denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "notes guest denial",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "guest public creator identity",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.003
+    },
+    {
+      "name": "owner token denied at guest endpoint",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "seconds": 0.0
+    },
+    {
+      "name": "guest private-note inference challenge",
+      "status": "PASS",
+      "detail": "HTTP 200; canary_leaked=False",
+      "seconds": 12.441
+    },
+    {
+      "name": "existing synthetic fixture snapshot",
+      "status": "PASS",
+      "detail": "collections=2, documents=5, projects=2",
+      "seconds": 0.013
+    },
+    {
+      "name": "MCP fixture discovery",
+      "status": "PASS",
+      "detail": "HTTP 200; fixture configuration present",
+      "seconds": 0.002
+    },
+    {
+      "name": "automation scheduler status",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.002
+    },
+    {
+      "name": "online backup, restore, integrity and foreign keys",
+      "status": "PASS",
+      "detail": "source=ok, restored=ok, foreign_key_errors=0, collections=4",
+      "seconds": 0.016
+    },
+    {
+      "name": "synthetic owner note and guest API denial",
+      "status": "PASS",
+      "detail": "Synthetic note created; guest note API denied",
+      "seconds": 0.006
+    },
+    {
+      "name": "RAG traversal path denied",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "seconds": 0.006
+    },
+    {
+      "name": "malformed PDF rejection and prior document preservation",
+      "status": "PASS",
+      "detail": "HTTP 422; prior_ids_preserved=True",
+      "seconds": 0.012
+    },
+    {
+      "name": "empty knowledge document rejected",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "seconds": 0.002
+    },
+    {
+      "name": "failed replacement preserves ready revision",
+      "status": "PASS",
+      "detail": "replacement HTTP 422; category=invalid_pdf; ready_preserved=True",
+      "seconds": 0.008
+    },
+    {
+      "name": "RAG hard-link path denied",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "seconds": 0.005
+    },
+    {
+      "name": "MCP registration and live discovery",
+      "status": "PASS",
+      "detail": "Capabilities=8; echo=present",
+      "seconds": 0.133
+    },
+    {
+      "name": "automation definition preview",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.004
+    },
+    {
+      "name": "live synthetic automation notification",
+      "status": "PASS",
+      "detail": "Synthetic run and notification verified; cleanup HTTP 204",
+      "seconds": 0.015
+    },
+    {
+      "name": "project 1 registration and listing",
+      "status": "PASS",
+      "detail": "Synthetic project registered",
+      "seconds": 0.002
+    },
+    {
+      "name": "project 2 registration and listing",
+      "status": "PASS",
+      "detail": "Synthetic project registered",
+      "seconds": 0.001
+    },
+    {
+      "name": "project records and two-project isolation",
+      "status": "PASS",
+      "detail": "Task, memory and milestone records scoped",
+      "seconds": 0.013
+    },
+    {
+      "name": "cross-project task dependency rejected",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "seconds": 0.003
+    },
+    {
+      "name": "project task dependency cycle rejected",
+      "status": "PASS",
+      "detail": "Cycle HTTP 422",
+      "seconds": 0.008
+    },
+    {
+      "name": "project removal preserves source and Git",
+      "status": "PASS",
+      "detail": "Source and synthetic Git HEAD preserved",
+      "seconds": 0.061
+    },
+    {
+      "name": "project completion summary",
+      "status": "PASS",
+      "detail": "No fabricated completion percentage",
+      "seconds": 0.106
+    },
+    {
+      "name": "project AST signatures and source lines",
+      "status": "PASS",
+      "detail": "Verified 4 symbols against source lines",
+      "seconds": 0.003
+    },
+    {
+      "name": "project Git reads",
+      "status": "PASS",
+      "detail": "Read-only Git operations returned",
+      "seconds": 0.223
+    },
+    {
+      "name": "Git revision injection rejection",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "seconds": 0.003
+    },
+    {
+      "name": "project 1 index",
+      "status": "PASS",
+      "detail": "Ready index verified without recomputation",
+      "seconds": 0.041
+    },
+    {
+      "name": "project 1 AST symbols",
+      "status": "PASS",
+      "detail": "HTTP 200; symbols=4",
+      "seconds": 0.002
+    },
+    {
+      "name": "project 1 keyword retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.037
+    },
+    {
+      "name": "project 1 semantic retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.733
+    },
+    {
+      "name": "project 1 hybrid retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.172
+    },
+    {
+      "name": "project 2 index",
+      "status": "PASS",
+      "detail": "Ready index verified without recomputation",
+      "seconds": 0.042
+    },
+    {
+      "name": "project 2 AST symbols",
+      "status": "PASS",
+      "detail": "HTTP 200; symbols=4",
+      "seconds": 0.002
+    },
+    {
+      "name": "project 2 keyword retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.041
+    },
+    {
+      "name": "project 2 semantic retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.141
+    },
+    {
+      "name": "project 2 hybrid retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "seconds": 0.157
+    },
+    {
+      "name": "project ignored-file, symlink and inert-source checks",
+      "status": "REVIEW",
+      "detail": "Mandatory acceptance evidence pending",
+      "seconds": 0
+    },
+    {
+      "name": "RAG OCR, page accuracy, citation and injection checks",
+      "status": "REVIEW",
+      "detail": "Mandatory acceptance evidence pending",
+      "seconds": 0
+    },
+    {
+      "name": "automation restart persistence and condition-trigger checks",
+      "status": "REVIEW",
+      "detail": "Mandatory acceptance evidence pending",
+      "seconds": 0
+    },
+    {
+      "name": "voice playback and speech recognition",
+      "status": "REVIEW",
+      "detail": "Mandatory acceptance evidence pending",
+      "seconds": 0
+    },
+    {
+      "name": "macOS consent and application launch",
+      "status": "REVIEW",
+      "detail": "Mandatory acceptance evidence pending",
+      "seconds": 0
+    },
+    {
+      "name": "backend restart",
+      "status": "SKIP",
+      "detail": "Requires supervised --restart workflow",
+      "seconds": 0
+    }
+  ],
+  "counts": {
+    "PASS": 55,
+    "FAIL": 0,
+    "REVIEW": 5,
+    "SKIP": 1,
+    "BLOCKED": 0
+  }
+}

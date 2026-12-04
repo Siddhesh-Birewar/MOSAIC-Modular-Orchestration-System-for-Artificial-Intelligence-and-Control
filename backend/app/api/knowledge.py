@@ -171,9 +171,11 @@ async def delete_document(document_id: str,request: Request):
 async def search(body: SearchInput,request: Request):
     service=request.app.state.knowledge
     async def operation():
-        async with service.model_lock:
+        async def retrieve():
             return await service.search(body.query,mode=body.mode,collections=body.collection_ids,documents=body.document_ids,
                                         top_k=body.top_k,neighbors=body.neighbors,budget=body.context_tokens)
+        if body.mode == 'keyword':return await retrieve()
+        async with service.model_lock:return await retrieve()
     return await await_job(request,operation())
 
 
@@ -185,5 +187,5 @@ async def status(request: Request):
         counts['vector_bytes']=conn.execute('SELECT coalesce(sum(length(vector)),0) FROM knowledge_embeddings').fetchone()[0]
         counts['database_allocated_bytes']=conn.execute('PRAGMA page_count').fetchone()[0]*conn.execute('PRAGMA page_size').fetchone()[0]
         models=[dict(row) for row in conn.execute('SELECT DISTINCT model_name,model_digest,dimension,model_key FROM knowledge_embeddings')]
-    return {**counts,'models':models,'fts5':True,'original_files_retained':False,'encrypted_at_rest':False,
+    return {**counts,**(await request.app.state.knowledge.compatibility()),'models':models,'fts5':True,'original_files_retained':False,'encrypted_at_rest':False,
             'indexing_active':request.app.state.knowledge.jobs.locked(),'manual_acceptance':'pending'}

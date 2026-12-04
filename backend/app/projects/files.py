@@ -1,6 +1,7 @@
 """Descriptor-authorized bounded discovery. Never runs discovered files."""
 import fnmatch
 import hashlib
+from itertools import islice
 import os
 from pathlib import PurePosixPath
 import stat
@@ -29,7 +30,7 @@ def read_at(directory: int,name: str,limit: int) -> bytes:
     fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
     try:
         info=os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_size>limit:raise KnowledgeError('project_file_limit')
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size>limit:raise KnowledgeError('project_file_limit')
         data=bytearray()
         while len(data)<=limit:
             part=os.read(fd,min(64000,limit+1-len(data)))
@@ -53,7 +54,11 @@ def discover(access: FileAccess,root: str,identity: tuple[int,int]) -> dict:
         except FileNotFoundError:pass
         except (UnicodeError,OSError):raise KnowledgeError('unsafe_ignore_file')
         with os.scandir(directory) as entries:
-            for entry in sorted(entries,key=lambda e:e.name):
+            allowance = 5000 - visited
+            bounded = list(islice(entries, allowance + 1))
+            if len(bounded) > allowance:
+                raise KnowledgeError('project_entry_limit')
+            for entry in sorted(bounded,key=lambda e:e.name):
                 visited+=1
                 if visited>5000:raise KnowledgeError('project_entry_limit')
                 if excluded(entry.name):skipped+=1;continue
@@ -65,7 +70,9 @@ def discover(access: FileAccess,root: str,identity: tuple[int,int]) -> dict:
                     if fnmatch.fnmatchcase(candidate,pattern) or '/' not in pattern and any(fnmatch.fnmatchcase(p,pattern) for p in candidate.split('/')):ignored=True;break
                 if ignored:skipped+=1;continue
                 info=os.stat(entry.name,dir_fd=directory,follow_symlinks=False)
-                if stat.S_ISLNK(info.st_mode):skipped+=1;continue
+                if stat.S_ISLNK(info.st_mode) or stat.S_ISREG(info.st_mode) and info.st_nlink != 1:
+                    skipped+=1
+                    continue
                 if stat.S_ISDIR(info.st_mode):
                     child=os.open(entry.name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=directory)
                     try:walk(child,path,depth+1,local)

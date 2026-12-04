@@ -1,10 +1,44 @@
 # MOSAIC
 
+Latest Hinglish evidence: STT failed; attempt 2 completed 10 segments and returned
+idle, but the owner heard Hindi rather than Hinglish. Acoustic quality and human
+heard onset remain unverified; 4 device underruns and long speech/repair are tracked.
+[Evidence](docs/audit/PHYSICAL_HINGLISH_ATTEMPTS.md). An [MVP-first roadmap](docs/ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+is proposed without implementation or waived gates. PR #10 draft; Phase 11 NO-GO.
+
+Hindi physical acceptance remains partial: recognition was inaccurate despite an
+accepted preview and appropriate Hindi reply. Configured STT is Whisper Small
+multilingual; no model/configuration changes were made. Visible paste-marker echo
+is tracked separately. [Evidence and options](docs/audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+English functional PASS is retained; PR #10 draft, Phase 11 NO-GO.
+
+Physical Test 1 follow-up: legacy GPT-OSS reasoning compatibility, safe HTTP
+errors and terminal-paste protection are deployed. Owner-restarted port 8001
+(PID 21700) passed synthetic low-reasoning generation and actual Kokoro synthesis.
+[Evidence and physical limits](docs/audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
+Owner-confirmed English functional acceptance passed; independent audible-onset
+timing and remaining physical gates are pending. Phase 11 NO-GO, PR #10 draft.
+
+The unreleased [Phase 10.9 reliability follow-up](docs/audit/PHASE_10_9_RELIABILITY_REPORT.md)
+adds explicit approved Music play/pause, truthful compound-action outcomes,
+single-line paste handling and clearer voice clocks. Physical owner gates remain
+open; PR #10 stays draft and Phase 11 is blocked.
+
+The unreleased [UAT-10 microphone recovery fix](docs/VOICE_CAPTURE_RECOVERY.md)
+isolates native capture in a supervised process. Owner microphone cancellation
+verification remains pending. Restart the CLI to use it; existing backends can
+remain running. Phase 11 remains blocked.
+
 Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.
 
 Phase 10 local automation is implemented on a stacked draft. The voice follow-up and Phases 7–10 await combined manual acceptance. The latest release is v0.6.0 (50%), and Phase 5 remains deferred.
+
+Phase 10.7 remediation is in progress on the audit branch. Deterministic
+regressions pass, while supervised disposable-backend validation, physical
+audio checks and owner acceptance remain open. See the
+[finding report](docs/audit/PHASE_10_7_REMEDIATION_REPORT.md). Phase 11 is blocked.
 
 ## Learn the codebase
 
@@ -44,10 +78,14 @@ endpoints; those routes require bearer authentication.
 Phase 4 stores conversations, notes, learning records, and curated memories in SQLite.
 `MOSAIC_DB_PATH` optionally selects the database file. The default is outside the
 repository: `~/Library/Application Support/MOSAIC/mosaic.sqlite3` on macOS,
-`~/.local/share/MOSAIC/mosaic.sqlite3` on Linux, and `%LOCALAPPDATA%/MOSAIC/mosaic.sqlite3`
-on Windows. The database directory and file use restrictive permissions where supported;
-SQLite foreign keys and transactional versioned migrations are enabled. `.gitignore`
-excludes database files and SQLite sidecars.
+and `~/.local/share/MOSAIC/mosaic.sqlite3` on Linux. Persistent startup requires POSIX
+file ownership and a local filesystem. The backend takes an exclusive database lease
+before migrations. Use an owner-controlled path and leave its lock files in place.
+See [Phase 10.5 storage ownership](docs/audit/PHASE_10_5_CLOSURE.md#persistent-ownership).
+
+Optional stateless educational chat uses `POST /guest/chat` and a distinct
+`MOSAIC_GUEST_API_TOKEN` in ignored local configuration. It starts disabled.
+See [guest authorization](docs/audit/PHASE_10_5_CLOSURE.md#guest-authorization).
 
 Back up the database only while MOSAIC is stopped, or use SQLite's online backup API; do
 not copy a live database file without accounting for journal state. The database contains
@@ -215,3 +253,42 @@ to enable the reviewed revision and `/notifications` to check the local inbox.
 Sensitive plugin invocations still need fresh approval. The backend must be running
 and the Mac awake to execute on time. See [automation](docs/AUTOMATION.md) and
 [combined acceptance](docs/AUTOMATION_ACCEPTANCE.md).
+
+The [pre-Phase-11 audit](docs/audit/AUDIT_SUMMARY.md) records security fixes,
+independent verification and the outstanding owner acceptance gate.
+
+The [targeted OCR investigation](docs/audit/PHASE_10_9_2_OCR_INVESTIGATION.md)
+records the original default GLM-OCR/Ollama tensor-load incompatibility. The
+configured native recovery described below now passes targeted integration;
+Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added.
+
+The [Phase 10.9.3 recovery proposal](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+retains Ollama 0.24.0 and proposes a pinned native OCR artifact under a separate
+tag. It records the now-completed isolated and configured integration checks.
+
+The owner-approved native candidate now passes isolated cold/warm OCR and
+GPT-OSS/Nomic smoke checks. [Stage 2 results](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+are followed by successful Stage 3 integration using a startup-only selector.
+The legacy default remains unchanged; native selection is an explicit owner choice.
+
+## Startup-only OCR selection
+
+`MOSAIC_OCR_MODEL` selects an already installed local vision model. The default
+is `glm-ocr:latest`. Use the exact installed name/tag; the selector never adds a
+default tag, pulls a model or falls back. Names are bounded to 128 ASCII
+characters, with one optional local namespace and tag. URI/host/path/traversal,
+whitespace/control and cloud-token selectors are rejected; runtime metadata must
+also report local vision capability. Chat, memories and API requests cannot
+change this owner startup setting. Embeddings and other safeguards are unchanged.
+
+For the existing disposable acceptance fixture, preserve its current environment,
+stop only its old Uvicorn normally, and run from the `backend` directory:
+
+```sh
+MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001
+```
+
+The inline selector affects this process only. Keep the actual `.env`, Ollama,
+original tags and port 8000 unchanged. [Targeted Stage 3 verification](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+passed; the old default artifact still has the documented runtime incompatibility.
+No more OCR development is planned in this acceptance task.

@@ -62,6 +62,26 @@ class FakeClient:
         self.closed = True
 
 
+@pytest.mark.parametrize('text',[' /voice\r','\t/voice\t','\x1b[200~/voice\x1b[201~','\x1b[200~/voice\r\n\x1b[201~'])
+def test_single_voice_command_normalization(text):
+    cli=MosaicCLI('http://localhost',client=FakeClient(),output_fn=lambda _:None)
+    dispatched=[]
+    cli._voice_command=lambda name,arg:dispatched.append((name,arg))
+    cli.command(text)
+    assert dispatched==[('/voice','')]
+    assert cli.client.calls==[]
+
+
+@pytest.mark.parametrize('text',['/voice\n/voice-status','/voice\r/exit','\x1b[200~/voice\n/exit\x1b[201~',
+    '\x1b[31m/voice\x1b[0m','/voice\x00','\x1b[200~/voice','/voice/voice-status'])
+def test_paste_is_never_split_or_sent_to_model(text):
+    output=[];cli=MosaicCLI('http://localhost',client=FakeClient(),output_fn=output.append)
+    cli._voice_command=lambda *a:pytest.fail('Unsafe paste dispatched')
+    cli.send_message=lambda *a,**k:pytest.fail('Unsafe paste sent to model')
+    assert cli.command(text)
+    assert output and cli.client.calls==[]
+
+
 def sse(event, payload):
     return [f"event: {event}", f"data: {json.dumps(payload)}", ""]
 
@@ -69,6 +89,16 @@ def sse(event, payload):
 def test_parse_sse_events():
     entries = list(parse_sse([*sse("token", {"text": "hi"}), *sse("done", {"tool_calls": 0})]))
     assert entries == [("token", '{"text": "hi"}'), ("done", '{"tool_calls": 0}')]
+
+
+def test_music_execution_receipt_survives_later_stream_error():
+    output=[]
+    client=FakeClient([*sse('tool_outcome',{'tool_id':'music_play','status':'apple_event_returned_success'}),
+                       *sse('error',{'detail':'Ollama unavailable'})])
+    cli=MosaicCLI('http://localhost',client=client,output_fn=output.append)
+    assert cli.send_message('Resume music')==''
+    assert any('Apple Music returned success' in line for line in output)
+    assert cli.last_stream_failed
 
 
 def test_cli_commands_and_conversation_lifecycle():
@@ -137,3 +167,19 @@ def test_cli_reports_network_errors_and_closes_client():
     cli.run()
     assert any("Backend connection error" in line for line in output)
     assert client.closed
+
+
+def test_cli_reports_submitted_launch_after_transport_disconnect():
+    class Disconnected(Response):
+        def iter_lines(self):
+            yield from sse("tool_outcome", {"tool_id":"applications_launch","status":"launch_requested"})
+            raise httpx.ReadError("synthetic disconnect")
+
+    client = FakeClient()
+    client.stream_response = Disconnected()
+    output = []
+    cli = MosaicCLI("http://localhost:8000", client=client, output_fn=output.append)
+    with pytest.raises(httpx.ReadError):
+        cli.send_message("Open Finder")
+    assert output == ["MOSAIC submitted a launch request. Check the application on your computer."]
+    assert client.stream_response.closed

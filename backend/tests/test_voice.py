@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import wave
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import pytest
 
 from app.core.config import Settings
@@ -137,8 +137,19 @@ def test_provider_child_is_reaped_on_timeout_or_cancellation(monkeypatch, cancel
         returncode = None
         killed = False
         waited = False
-        async def communicate(self, _input):
+        stdin = None
+
+        @property
+        def stdout(self):
+            return self
+
+        async def read(self, _size):
             await asyncio.Event().wait()
+
+        async def communicate(self):
+            await self.wait()
+            return b'', b''
+
         def kill(self):
             self.killed = True
         async def wait(self):
@@ -169,12 +180,12 @@ def test_capture_vad_closes_stream_and_permission_failure_is_safe(monkeypatch):
         def close(self): self.closed = True
     stream = Input()
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=lambda **kw: stream)))
-    data = AudioDevice(silence_seconds=0.2).record(lambda *a, **kw: None)
+    data = AudioDevice(silence_seconds=0.2)._record_native(lambda *a, **kw: None)
     assert stream.closed and decode_wav(data, microphone=True).duration < 1
     def denied(**kw): raise PermissionError("private hardware information")
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=denied)))
     with pytest.raises(VoiceError, match="allow Terminal microphone access"):
-        AudioDevice().record(lambda *a, **kw: None)
+        AudioDevice()._record_native(lambda *a, **kw: None)
 
 
 def test_playback_interrupt_aborts_and_closes(monkeypatch):
@@ -225,7 +236,7 @@ def test_voice_states_reuse_chat_conversation_and_preserve_approval(monkeypatch)
         assert any(e.kind == "speech_start" for e in events) and any(e.kind == "speech_end" for e in events)
         assert all(e.visemes is None and e.phonemes is None for e in events)
         history = client.get(f"/conversations/{identity}", headers=AUTH).json()["messages"]
-        assert [m["content"] for m in history] == ["test utterance", "Request rejected."]
+        assert [m["content"] for m in history] == ["test utterance", "The requested action was not completed. The approval was denied or expired."]
         assert any(e["approval_outcome"] == "denied" for e in client.app.state.audit.recent())
 
 
@@ -257,7 +268,7 @@ def test_no_speech_capture_releases_microphone(monkeypatch):
     source = Input()
     monkeypatch.setattr(AudioDevice, "_driver", staticmethod(lambda: SimpleNamespace(RawInputStream=lambda **kw: source)))
     with pytest.raises(VoiceError, match="No speech detected"):
-        AudioDevice().record(lambda *args, **kwargs: None)
+        AudioDevice()._record_native(lambda *args, **kwargs: None)
     assert source.closed
 
 

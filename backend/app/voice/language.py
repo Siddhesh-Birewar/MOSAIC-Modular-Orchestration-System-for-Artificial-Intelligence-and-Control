@@ -33,6 +33,10 @@ def resolve_language(text: str, preference: str = "auto") -> str:
 
 
 def language_issue(text: str, language: str, detected: str | None = None) -> str | None:
+    # Reject whole non-speech annotations only. Do not remove words from a real
+    # mixed utterance or turn background audio into a tool request.
+    if re.fullmatch(r'\s*(?:\((?:music|silence|noise|applause)\)|\[(?:music|silence|noise|applause|blank_audio)\])\s*[.!]?\s*', text, re.I):
+        return 'non_speech_audio'
     counts = script_counts(text)
     if counts["unsupported"]:
         return "unsupported_script"
@@ -51,12 +55,12 @@ def voice_instruction(language: str) -> str:
     target = {
         "en": "natural English using Latin script",
         "hi": "natural Hindi using Devanagari script, with English technical terms only where necessary",
-        "hinglish": "natural conversational Hindi using Devanagari mixed with English technical terms; do not write Roman Hindi",
+        "hinglish": "natural conversational Hindi using Devanagari mixed with English technical terms in Latin script; preserve English technical vocabulary rather than translating or transliterating it; do not write Roman Hindi",
     }[language]
     return (f"For this voice turn respond in {target}. This current language setting overrides older "
             "conversation language preferences. Do not use Urdu/Arabic or other unsupported scripts. "
             "Start with one short complete sentence, then explain as needed. Be concise by default, "
-            "but provide longer teaching explanations when requested. Preserve facts and tool safety.")
+            "but provide longer teaching explanations when requested. Preserve names, identifiers, numbers and quoted commands exactly. Preserve facts and tool safety.")
 
 
 def language_notice(language: str) -> str:

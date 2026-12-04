@@ -1,5 +1,101 @@
 # Changelog
 
+## Unreleased — physical voice HTTP and terminal reliability
+
+- Recognize native GPT-OSS reasoning levels on legacy Ollama metadata, preserving
+  explicit selection and fail-closed checks for unknown/remote models.
+- Report safe HTTP status/category for failed voice chat before synthesis.
+- Reject whole multiline terminal pastes before dispatch, including confirmations;
+  add actual PTY regressions rather than only whole-string command tests.
+- Record the owner's failed physical English checkpoint. Backend deployment and
+  physical verification remain pending; no restart, merge, release or OCR change.
+
+## Unreleased — Phase 10.9.3 configurable OCR integration
+
+- Add validated, startup-only MOSAIC_OCR_MODEL with glm-ocr:latest unchanged as
+  default. Require exact installed local vision selection; reject remote/cloud
+  selectors without downloads or fallback.
+- Verify native two-page raster ingestion, exact text/numbers/page attribution,
+  keyword/semantic/hybrid retrieval and accurate cited RAG on port 8001.
+- Preserve existing indexes/sources, original tags/runtime and port 8000. Stop
+  OCR work after targeted PASS; physical acceptance and Phase 11 NO-GO remain.
+
+## Unreleased — Phase 10.9.3 isolated candidate verification
+
+- Verify and import the owner-approved native BF16 blob under a separate tag;
+  preserve original model identities, runtime, fixture and application code.
+- Record exact cold/warm synthetic OCR, memory/residency and existing-model
+  smoke results, including a corrected asynchronous-unload harness assumption.
+- Recommend startup-only OCR selection with unchanged default for a separately
+  approved integration; no shared-alias replacement or release.
+
+## Unreleased — Phase 10.9.3 compatibility research
+
+- Compare current official OCR artifacts with a pinned native `glmocr` candidate
+  supported by the existing runtime; record exact sizes and metadata provenance.
+- Prepare separate-tag import, memory estimates, rollback and targeted acceptance
+  gates. Download, installation and inference remain unapproved and unexecuted.
+
+## Unreleased — Phase 10.9.2 OCR investigation
+
+- Reproduce the installed GLM-OCR/Ollama tensor-shape load incompatibility with
+  a standalone synthetic image and the disposable ingestion endpoint.
+- Add OCR payload, privacy/error-mapping and local-capability regression tests.
+- Record failed cold timings and blocked OCR accuracy/retrieval/citation gates;
+  no production code, model replacement, timeout increase or release.
+
+## Unreleased — Phase 10.9 reliability
+
+- Advertise explicit Music play/pause/status only when enabled, retaining fresh
+  approval and direct-only toggle/track controls. Preserve receipts and report
+  safe terminal failures without automatic action retries.
+- Explain unsupported Calculator controls and avoid unexecuted action promises.
+- Reject whole non-speech annotations and unsafe multiline/control paste;
+  preserve raw transcript names/numbers and refine Hinglish answer vocabulary.
+- Separate confirmation, model-content, released-answer and software-stage
+  timing. Record controlled cold/warm synthesis trials without physical claims.
+- Add inert-source and condition-restart regressions. Acoustic interference,
+  native playback resilience and remaining physical acceptance stay open.
+
+## Unreleased — UAT-10 native microphone recovery
+
+- Isolate one microphone utterance per supervised subprocess with private,
+  bounded IPC, cancellation, shutdown deadlines and child-only escalation.
+- Return capture success only after worker exit; preserve error status and
+  block recapture if cleanup cannot reap the worker.
+- Preserve VAD, language, local transcript preview and Stable playback defaults.
+- Add synthetic native-hang, interruption and process-cleanup regressions.
+  Physical owner cancellation acceptance remains pending.
+
+## Unreleased — Phase 10.7 remediation in progress
+
+- Bound owner inference queue waits and streaming response delivery; close
+  interrupted producers and terminate rejected tool turns.
+- Let keyword-only knowledge and project search run independently of model
+  inference while preserving scoped retrieval.
+- Validate neural PCM samples and chunk rates, count clipping, and normalize
+  orphaned Markdown speech markers.
+- Recognize combined public identity questions, normalize verified citation
+  brackets and clarify requested response length.
+- Add focused regressions and cached-model measurements. Hinglish recognition,
+  audible Hindi quality, live recovery and owner acceptance remain open.
+
+## Unreleased — Phase 10.5 audit closure
+
+- Acquire exclusive backend ownership before opening persistent SQLite storage.
+- Add default-off stateless guest chat with an isolated bearer and public context.
+- Recheck automation approvals and dispatch after cancellation or revocation, and
+  report verified application launch submission before model continuation.
+- Document runtime provenance, the targeted dependency plan and combined owner acceptance.
+
+## Unreleased — pre-Phase-11 audit
+
+- Harden HTTP loopback, local model and CLI transport, filesystem descriptor checks,
+  direct tool credential release, subprocess IPC and approval outcome ordering.
+- Add independent regression fixtures, an expanded synthetic retrieval corpus,
+  audit learning records and a least-privilege deterministic CI workflow.
+- Record a NO-GO readiness gate for pending owner and deployment verification.
+
 ## Unreleased — Phase 10 automation
 
 - Added an owner-enabled registry, timezone-aware schedules and deterministic conditions, bounded local workflows, exact revision grants and fresh plugin approvals.

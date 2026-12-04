@@ -20,6 +20,15 @@ MAX_RESPONSE = 3_000_000
 VOICES = {'af_bella': 'a', 'hf_alpha': 'h'}
 
 
+def pcm_block(values, np):
+    """Validate model samples before signed 16-bit conversion."""
+    samples = np.asarray(values).reshape(-1)
+    if not samples.size or not np.isfinite(samples).all():
+        raise ValueError('Invalid model audio samples')
+    clipped = int(np.count_nonzero(np.abs(samples) > 1))
+    return (np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes(), clipped
+
+
 def validate_request(value):
     if not isinstance(value, dict) or set(value) != {'id','text','voice','speed'}:
         raise ValueError('Invalid IPC request')
@@ -64,10 +73,13 @@ def main() -> None:
             pcm = []
             size = 0
             rate = None
+            clipped_samples = 0
             for part in model.generate(text, voice=voice, speed=speed, lang_code=VOICES[voice]):
                 rate = part.sample_rate
-                values = np.asarray(part.audio).reshape(-1)
-                block = (np.clip(values, -1, 1) * 32767).astype('<i2').tobytes()
+                if rate != 24000:
+                    raise ValueError('Invalid model audio sample rate')
+                block, clipped = pcm_block(part.audio, np)
+                clipped_samples += clipped
                 size += len(block)
                 if size > 1_900_000:
                     raise OverflowError('Audio limit')
@@ -76,7 +88,8 @@ def main() -> None:
             if rate != 24000 or not raw or len(raw) > 1_900_000:
                 raise OverflowError('Invalid generated audio')
             return encode_wav(raw, rate), {'synthesis_seconds': time.monotonic()-started,
-                'audio_seconds':len(raw)/(rate*2), 'sample_rate':rate, 'mlx_peak_bytes':mx.get_peak_memory(),
+                'audio_seconds':len(raw)/(rate*2), 'sample_rate':rate, 'clipped_samples':clipped_samples,
+                'mlx_peak_bytes':mx.get_peak_memory(),
                 'mlx_active_bytes':mx.get_active_memory(), 'mlx_cache_bytes':mx.get_cache_memory()}
         warm = os.environ.get('MOSAIC_NEURAL_WARMUP', '1') == '1'
         if warm:

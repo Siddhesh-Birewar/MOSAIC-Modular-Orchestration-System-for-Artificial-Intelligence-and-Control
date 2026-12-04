@@ -94,3 +94,20 @@ Phase 7 adds `app.knowledge` extraction/chunk/model/schema/service/RAG modules a
 `app.projects` adds contracts/discovery/AST/Git/GitHub/schema/service/hidden tools and authenticated `app.api.projects`. Phase 7 vectors/FTS are reused. Managed collections and conversation tags enforce project scope before model context; request/session selection is explicit. See [PROJECTS.md](PROJECTS.md).
 
 Phase 9 adds `PluginManager`, reviewed config, schema 4, a bounded stdio adapter and plugin tools under the existing executor. The local fixture covers the lifecycle end to end. [Plugin architecture](PLUGIN_SPEC.md).
+
+Phase 10.5 adds a private process lease to the persistent SQLite connection
+before migrations and startup recovery. Optional guest chat is a separate
+stateless route with a distinct bearer and only public model context.
+See [Phase 10.5 boundaries](audit/PHASE_10_5_CLOSURE.md).
+## Phase 10.9 reliability boundaries
+
+Enabled Music exposes explicit approved play/pause/status schemas; legacy
+toggle/track operations remain direct-only. Tool failures terminate their turn
+and carry allowlisted categories. Confirmed submission receipts survive model
+continuation failure; unsupported application control is stated separately.
+CLI paste normalization accepts one logical line and never splits batches.
+Voice timing distinguishes confirmation, first model content, policy release,
+synthesis and device start. Whole non-speech tags are rejected before chat,
+without claiming acoustic music removal. See
+[the report](audit/PHASE_10_9_RELIABILITY_REPORT.md) and
+[learning guide](learning/phases/PHASE_10_9_RELIABILITY.md).

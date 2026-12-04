@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import json
 import time
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import pytest
 
 from app.core.config import Settings
@@ -273,6 +273,73 @@ def test_streamed_approval_then_refuses_secondary_action(client):
     assert any(r['outcome']=='succeeded' for r in client.get('/plugins/audit',headers=AUTH).json()['events'])
 
 
+def test_rejected_streamed_action_ends_turn_without_second_approval(client):
+    from starlette.requests import Request
+    from app.api.intelligence import stream_chat
+    from app.schemas import ChatRequest
+
+    cap = next(c for c in discover(client) if c['name']=='echo')
+    tool = grant(client,cap,model=True)
+    model_calls = []
+
+    async def model(*args,**kwargs):
+        model_calls.append(kwargs['tools'])
+        yield StreamEvent(done=True,tool_calls=[{'function':{'name':tool,'arguments':{'text':'sample'}}}],
+                          assistant_message={'role':'assistant'})
+
+    client.app.state.ollama.stream_chat = model
+
+    async def run():
+        request = Request({'type':'http','app':client.app,'headers':[(b'authorization',('Bearer '+TOKEN).encode())]})
+        response = await stream_chat(ChatRequest(message='Echo sample',voice_mode=True),request)
+        messages = []
+        async for item in response.body_iterator:
+            messages.append(item)
+            if item.startswith('event: approval_required'):
+                data = json.loads(item.split('data: ')[1])
+                client.app.state.approvals.decide(data['approval_id'],False)
+        return ''.join(messages)
+
+    output = client.portal.call(run)
+    assert output.count('event: approval_required') == 1
+    assert len([definitions for definitions in model_calls if definitions]) == 1
+    assert 'event: done' in output
+    assert 'not completed' in output
+    assert 'event: tool_outcome' not in output
+    assert not any(row['outcome']=='succeeded' for row in client.get('/plugins/audit',headers=AUTH).json()['events'])
+
+
+def test_stream_cancel_at_approval_revokes_grant_and_releases_lock(client):
+    from starlette.requests import Request
+    from app.api.intelligence import stream_chat
+    from app.schemas import ChatRequest
+
+    cap = next(c for c in discover(client) if c['name']=='echo')
+    tool = grant(client,cap,model=True)
+
+    async def model(*args,**kwargs):
+        yield StreamEvent(done=True,tool_calls=[{'function':{'name':tool,'arguments':{'text':'sample'}}}],
+                          assistant_message={'role':'assistant'})
+
+    client.app.state.ollama.stream_chat = model
+
+    async def run():
+        request = Request({'type':'http','app':client.app,'headers':[(b'authorization',('Bearer '+TOKEN).encode())]})
+        response = await stream_chat(ChatRequest(message='Echo sample'),request)
+        iterator = response.body_iterator
+        approval_id = None
+        async for item in iterator:
+            if item.startswith('event: approval_required'):
+                approval_id = json.loads(item.split('data: ')[1])['approval_id']
+                break
+        assert approval_id is not None
+        await iterator.aclose()
+        assert not client.app.state.inference_lock.locked()
+        assert client.app.state.approvals.get(approval_id).state == 'rejected'
+
+    client.portal.call(run)
+
+
 def test_local_token_alias_rejected(tmp_path,monkeypatch):
     monkeypatch.setenv('MOSAIC_MCP_FIXTURE_ALIAS',TOKEN)
     configured = settings(tmp_path,lambda c:c.update(env_refs=['MOSAIC_MCP_FIXTURE_ALIAS']))
@@ -313,7 +380,8 @@ def test_cli_fixture_workflow(client):
 
 
 @pytest.mark.parametrize('denied',[False,True])
-def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied):
+@pytest.mark.parametrize('action',['status','play','pause'])
+def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied,action):
     from app.plugins import tools
     calls = []
     class Process:
@@ -328,14 +396,14 @@ def test_only_fixed_music_commands_run_after_approval(client,monkeypatch,denied)
     original = tools.Path.exists
     monkeypatch.setattr(tools.Path,'exists',lambda self: str(self)=='/System/Applications/Music.app' or original(self))
     client.put('/plugins/music/enable',headers=AUTH)
-    body = prepare(client,'music_status',{})
+    body = prepare(client,'music_'+action,{})
     assert invoke(client,{**body,'arguments':{'script':'not an input'}}).status_code==422
     pending = approve(client,body)
     assert not calls
     result = invoke(client,pending)
-    assert calls==[('/usr/bin/osascript','-e','tell application id "com.apple.Music" to get player state')]
+    assert calls==[('/usr/bin/osascript','-e','tell application id "com.apple.Music" to '+tools.MUSIC[action])]
     assert result.status_code==(502 if denied else 200)
-    if not denied:
+    if not denied and action=='status':
         assert result.json()['result']['result']['state']=='playing'
 
 

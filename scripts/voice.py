@@ -12,6 +12,10 @@ import time
 import unicodedata
 from typing import TYPE_CHECKING, Literal, Any
 
+import httpx
+
+from app.knowledge.errors import CLIHTTPError, cli_error, error_category
+
 if TYPE_CHECKING:
     from scripts.chat import MosaicCLI
 
@@ -69,7 +73,17 @@ class AudioDevice:
             raise VoiceError("Cannot enumerate microphones; check macOS audio permissions") from exc
 
     def record(self, emit: Callable[..., None]) -> bytes:
-        """Energy VAD with bounded pre-roll, silence hangover and 30 second hard cap."""
+        from app.voice.capture import CaptureSupervisor
+        if not hasattr(self, 'capture'):
+            self.capture = CaptureSupervisor()
+        try:
+            return self.capture.record({'microphone':self.microphone, 'threshold':self.threshold,
+                                        'silence_seconds':self.silence_seconds}, emit)
+        finally:
+            self.last_speech_end_at = self.capture.last_speech_end_at
+
+    def _record_native(self, emit: Callable[..., None]) -> bytes:
+        """Worker-only VAD; its frame cap cannot bound a stalled native call."""
         stream = None
         try:
             stream = self._driver().RawInputStream(samplerate=16000, channels=1, dtype="int16",
@@ -120,9 +134,12 @@ class AudioDevice:
         finally:
             if stream is not None:
                 try:
-                    stream.abort()
+                    emit('capture_stopping')
                 finally:
-                    stream.close()
+                    try:
+                        stream.abort()
+                    finally:
+                        stream.close()
 
     def play(self, audio: Audio, emit: Callable[..., None]) -> None:
         self.play_sequence([PlaybackPacket('single:1',1,audio)],emit)
@@ -211,6 +228,8 @@ class VoiceSession:
         self.prebuffer_segments = 2
 
     def emit(self, kind: str, **values) -> None:
+        if kind == 'capture_cancelling':
+            self.change('cancelling')
         if kind == 'playback_underrun':
             self.metrics['device_underruns'] = self.metrics.get('device_underruns',0)+1
         if kind == "playback_amplitude" and self.cancelled.is_set():
@@ -238,7 +257,12 @@ class VoiceSession:
                         "total_response_seconds": None}
         try:
             self.change("listening")
-            audio = self.device.record(self.emit)
+            try:
+                audio = self.device.record(self.emit)
+            finally:
+                capture = getattr(self.device, 'capture', None)
+                if capture is not None:
+                    self.metrics['capture_worker'] = dict(capture.metrics)
             decode_wav(audio, microphone=True)
             self.capture_finished = time.monotonic()
             self.eos = getattr(self.device,"last_speech_end_at",None) or self.capture_finished
@@ -252,6 +276,8 @@ class VoiceSession:
             audio = b""
             response.raise_for_status()
             transcript = response.json()
+            self.metrics['capture_to_transcript_ready_seconds'] = time.monotonic()-self.capture_finished
+            self.metrics['transcript_confirmation_seconds'] = 0.0
             self.metrics["transcription_seconds"] = transcript.get("transcription_seconds")
             text = transcript.get("text", "").strip()
             if not text:
@@ -266,9 +292,13 @@ class VoiceSession:
             issue = language_issue(text,self.language,transcript.get("language"))
             if issue:
                 raise VoiceError(f"Transcription rejected [{issue}]. Re-record clearly or type your message; no conversation turn was sent.")
-            if self.transcript_preview and self.cli.input("Use this transcription? [y/N] ").strip().casefold() not in {"y","yes"}:
-                self.change("idle")
-                return
+            if self.transcript_preview:
+                confirmation_started = time.monotonic()
+                confirmed = self.cli.input("Use this transcription? [y/N] ").strip().casefold() in {'y','yes'}
+                self.metrics['transcript_confirmation_seconds'] = time.monotonic()-confirmation_started
+                if not confirmed:
+                    self.change('idle')
+                    return
             # No slash-command interpretation: transcription is conversation input only.
             self.change("thinking")
             reply_started = time.monotonic()
@@ -330,11 +360,13 @@ class VoiceSession:
                 self.metrics["first_segment_seconds"] = time.monotonic()-self.eos
             put(segments, (identity,sequence,data["text"],data.get("language")))
         options = {"voice_mode":True, "voice_tools":self.tools, "voice_language":self.language, "reasoning":self.reasoning,"voice_playback":self.playback_mode}
+        def token_received(data):
+            self.metrics.setdefault('first_answer_token_seconds',time.monotonic()-self.eos)
         # Tool turns read approvals on the main thread and buffer only committed final speech.
         buffered = []
         sequential = self.tools or self.playback_mode == 'stable'
         if sequential:
-            self.cli.send_message(text, speech_sink=buffered.append, voice_options=options)
+            self.cli.send_message(text, speech_sink=buffered.append, voice_options=options, token_sink=token_received)
             if getattr(self.cli,"last_stream_failed",False):
                 raise VoiceError("Voice conversation failed; reply was not spoken")
         def produce():
@@ -345,9 +377,13 @@ class VoiceSession:
                 else:
                     self.cli.send_message(text, speech_sink=accept, voice_options=options,
                         cancelled=self.cancelled, stream_ready=lambda stream: setattr(self,"active_stream",stream),
-                        token_sink=lambda data: self.metrics.setdefault("first_answer_token_seconds",time.monotonic()-self.eos))
+                        token_sink=token_received)
                     if getattr(self.cli,"last_stream_failed",False):
                         raise VoiceError("Voice conversation stream failed")
+            except CLIHTTPError as exc:
+                self.metrics['http_error'] = {'status': exc.status_code, 'category': exc.category}
+                failures.append('Voice ' + str(exc))
+                self.cancelled.set()
             except Exception:
                 failures.append("Voice generation failed; no further audio will play")
                 self.cancelled.set()
@@ -494,10 +530,20 @@ class VoiceSession:
         except VoiceError as exc:
             self.change("error")
             self.cli.output(str(exc))
+        except CLIHTTPError as exc:
+            self.change("error")
+            self.metrics['http_error'] = {'status': exc.status_code, 'category': exc.category}
+            self.cli.output('Voice ' + str(exc))
+        except httpx.HTTPStatusError as exc:
+            self.change("error")
+            self.metrics['http_error'] = {'status': exc.response.status_code,
+                                          'category': error_category(exc.response)}
+            self.cli.output('Voice ' + cli_error(exc.response))
         except Exception as exc:
             self.change("error")
             # Do not echo request objects, bearer tokens, audio or transcript content.
             self.cli.output(f"Voice request failed: {type(exc).__name__}. Use /voice-status.")
         finally:
             self.continuous = False
-            self.change("idle")
+            capture = getattr(self.device, 'capture', None)
+            self.change('error' if capture is not None and capture.process is not None else 'idle')

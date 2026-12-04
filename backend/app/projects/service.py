@@ -74,6 +74,8 @@ class Projects:
                 async with asyncio.timeout(240):
                     if psutil.virtual_memory().available<1_024_000_000:raise KnowledgeError('memory_margin',503)
                     started=time.monotonic();scan=await asyncio.to_thread(self.scan,project)
+                    if any(self.policy.secret_data([file['path'], file['text']]) for file in scan['files']):
+                        raise KnowledgeError('project_secret_content',403)
                     metrics={'discovery_seconds':time.monotonic()-started,'files':len(scan['files']),'bytes':scan['bytes'],'skipped':scan['skipped']}
                     facts=await self.facts(project)
                     metrics['git_availability']=facts.get('availability','available')
@@ -89,7 +91,6 @@ class Projects:
                             return self.get(identity)
                     before=time.monotonic();records=[];symbols=[];edges=[]
                     for file in scan['files']:
-                        if self.policy.contains_secret(file['text']):raise KnowledgeError('project_secret_content',403)
                         parsed=await _child(file['text'].encode(),'.source',self.knowledge.limits,render=1 if file['language']=='python' else 0)
                         for c in parsed['chunks']:records.append({**c,'path':file['path'],'language':file['language'],'hash':file['hash']})
                         symbols.extend([{**s,'path':file['path']} for s in parsed['symbols']]);edges.extend([{**e,'path':file['path']} for e in parsed['edges']])
@@ -150,10 +151,12 @@ class Projects:
                 if isinstance(exc,asyncio.CancelledError):raise
                 raise exc if isinstance(exc,KnowledgeError) else KnowledgeError('project_index_failed') from exc
 
-    async def status(self,identity: str) -> dict:
+    async def status(self,identity: str, *, verify_embeddings: bool = True) -> dict:
         project=self.get(identity);scan=await asyncio.to_thread(self.scan,project)
         facts=await self.facts(project)
-        return {'project':project,'stale':scan['manifest']!=project['manifest'] or (facts.get('revision') or 'no_git')!=(project['indexed_revision'] or '').split(':')[0], 'checked_at':stamp(),'git':facts}
+        compatibility=await self.knowledge.compatibility(collections=[project['collection_id']],project_id=identity) if project['collection_id'] and verify_embeddings else {
+            'embedding_compatibility':'unknown','keyword_available':False,'semantic_available':False,'hybrid_available':False}
+        return {'project':project,'stale':scan['manifest']!=project['manifest'] or (facts.get('revision') or 'no_git')!=(project['indexed_revision'] or '').split(':')[0], 'checked_at':stamp(),'git':facts,**compatibility}
 
     async def search(self,identity: str,query: str,mode: str='hybrid',path: str | None=None,symbol: str | None=None,model_locked: bool=False) -> dict:
         project=self.get(identity)
@@ -165,14 +168,14 @@ class Projects:
         # Phase 7 has a 20-document filter bound; project filtering is in SQL by project ID.
         async def retrieve():return await self.knowledge.search(query,mode=mode,collections=[project['collection_id']],
                                              documents=ids if path or symbol else [],project_id=identity)
-        if model_locked:result=await retrieve()
+        if model_locked or mode=='keyword':result=await retrieve()
         else:
             async with self.knowledge.model_lock:result=await retrieve()
         for r in result['results']:
             with self.database.transaction() as conn:source=conn.execute('SELECT * FROM project_sources WHERE chunk_id=?',(r['id'],)).fetchone()
             r.update(dict(source))
         result['project_id']=identity
-        result['stale']=(await self.status(identity))['stale']
+        result['stale']=(await self.status(identity,verify_embeddings=False))['stale']
         return result
 
     async def context(self,body) -> Evidence:

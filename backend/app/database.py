@@ -9,6 +9,8 @@ import sys
 import threading
 from collections.abc import Iterator
 
+from app.security.file_lock import acquire_file_lock
+
 
 def default_database_path() -> Path:
     if os.name == "nt":
@@ -24,42 +26,85 @@ def sys_platform() -> str:
     return sys.platform
 
 
+class DatabaseOwnershipError(RuntimeError):
+    """Persistent startup could not obtain exclusive backend ownership."""
+
+
 class Database:
-    """One SQLite connection serialized by a thread lock."""
+    """One writable SQLite connection under an exclusive backend lease."""
 
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
         self._lock = threading.RLock()
-        if self.path != ":memory:":
-            location = Path(self.path).expanduser()
-            parent_existed = location.parent.exists()
-            location.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if location.is_symlink():
-                raise ValueError("MOSAIC_DB_PATH must not be a symbolic link")
-            if location.exists() and not stat.S_ISREG(location.stat().st_mode):
-                raise ValueError("MOSAIC_DB_PATH must refer to a regular file")
+        self._lease: int | None = None
+        connection = None
+        try:
+            if self.path != ":memory:":
+                self.path = self._own_path(Path(self.path).expanduser())
+            connection = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
+            self.connection = connection
+            self.connection.row_factory = sqlite3.Row
+            self.connection.execute("PRAGMA foreign_keys = ON")
+            self.connection.execute("PRAGMA busy_timeout = 10000")
+            self.migrate()
+        except BaseException:
             try:
-                if not parent_existed:
-                    location.parent.chmod(0o700)
-            except OSError:
-                pass
-            self.path = str(location)
-            flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(self.path, flags, 0o600)
-            try:
-                if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-                    raise ValueError("MOSAIC_DB_PATH must refer to a regular file")
-                try:
-                    os.fchmod(descriptor, 0o600)
-                except (AttributeError, OSError):
-                    pass
+                if connection is not None:
+                    connection.close()
             finally:
-                os.close(descriptor)
-        self.connection = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
-        self.connection.row_factory = sqlite3.Row
-        self.connection.execute("PRAGMA foreign_keys = ON")
-        self.connection.execute("PRAGMA busy_timeout = 10000")
-        self.migrate()
+                self._release()
+            raise
+
+    def _own_path(self, location: Path) -> str:
+        if os.name != 'posix' or not hasattr(os, 'O_NOFOLLOW'):
+            raise DatabaseOwnershipError("Persistent MOSAIC storage requires POSIX file locking")
+        location.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # Resolve parent aliases such as /tmp on macOS. Never follow a DB leaf symlink.
+        location = location.parent.resolve(strict=True) / location.name
+        parent = location.parent.stat()
+        if parent.st_uid != os.getuid() or parent.st_mode & 0o022:
+            raise ValueError("MOSAIC_DB_PATH must be in an owner-held directory without shared write access")
+        if location.is_symlink():
+            raise ValueError("MOSAIC_DB_PATH must not be a symbolic link")
+        lock = location.with_name(location.name + ".backend.lock")
+        try:
+            self._lease = acquire_file_lock(lock)
+        except BlockingIOError:
+            raise DatabaseOwnershipError("Another MOSAIC backend owns this database") from None
+        except (OSError, AttributeError):
+            raise DatabaseOwnershipError("Cannot acquire exclusive MOSAIC database ownership") from None
+
+        flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+        descriptor = os.open(location, flags, 0o600)
+        try:
+            info = os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.getuid():
+                raise ValueError("MOSAIC_DB_PATH must refer to an owner-held, singly linked regular file")
+            current = location.lstat()
+            if (current.st_dev, current.st_ino, current.st_nlink) != (info.st_dev, info.st_ino, 1):
+                raise ValueError("MOSAIC_DB_PATH changed during startup")
+            # macOS filesystems may resolve case and Unicode aliases to the same file.
+            # Refuse configurations which do not name the actual directory entry.
+            if not any(entry.name == location.name for entry in location.parent.iterdir()):
+                raise ValueError("MOSAIC_DB_PATH must use the exact database filename")
+            os.fchmod(descriptor, 0o600)
+        finally:
+            os.close(descriptor)
+        for suffix in ('-journal', '-wal', '-shm'):
+            sidecar = location.with_name(location.name + suffix)
+            try:
+                info = sidecar.lstat()
+            except FileNotFoundError:
+                continue
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077):
+                raise ValueError("MOSAIC_DB_PATH has an unsafe SQLite sidecar")
+        return str(location)
+
+    def _release(self) -> None:
+        if self._lease is not None:
+            os.close(self._lease)
+            self._lease = None
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
@@ -68,7 +113,7 @@ class Database:
                 self.connection.execute("BEGIN IMMEDIATE")
                 yield self.connection
                 self.connection.commit()
-            except Exception:
+            except BaseException:
                 self.connection.rollback()
                 raise
 
@@ -77,6 +122,8 @@ class Database:
             self.connection.execute("BEGIN IMMEDIATE")
             try:
                 version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+                if version > 5:
+                    raise ValueError("Database schema is newer than this MOSAIC version")
                 if version < 1:
                     script = """
                     CREATE TABLE conversations (
@@ -144,13 +191,16 @@ class Database:
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")
                 self.connection.commit()
-            except Exception:
+            except BaseException:
                 self.connection.rollback()
                 raise
 
     def close(self) -> None:
         with self._lock:
-            self.connection.close()
+            try:
+                self.connection.close()
+            finally:
+                self._release()
 
 
-__all__ = ["Database", "default_database_path"]
+__all__ = ["Database", "DatabaseOwnershipError", "default_database_path"]

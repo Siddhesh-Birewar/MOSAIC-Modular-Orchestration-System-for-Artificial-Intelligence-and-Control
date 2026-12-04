@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import os
 
 from app.database import default_database_path
+from app.security.local_service import local_model_name
 
 
 @dataclass(frozen=True)
@@ -17,7 +18,8 @@ class Settings:
     keep_alive: str = "5m"
     system_prompt: str = ""
     personality_preferences: str = ""
-    api_token: str = ""
+    api_token: str = field(default="", repr=False)
+    guest_api_token: str = field(default="", repr=False)
     tts_provider: str = "macos"
     neural_python: str = "/opt/anaconda3/envs/mosaic-voice/bin/python"
     kokoro_model: str = ""
@@ -40,6 +42,7 @@ class Settings:
     max_tool_iterations: int = 3
     max_orchestration_seconds: float = 180.0
     embedding_model: str = 'nomic-embed-text:latest'
+    ocr_model: str = 'glm-ocr:latest'
     automation_enabled: bool = True
     automation_timezone: str = 'Asia/Kolkata'
     mcp_config_path: str = ''
@@ -49,6 +52,9 @@ class Settings:
     knowledge_overlap_tokens: int = 75
     knowledge_batch_size: int = 8
     knowledge_context_tokens: int = 2400
+
+    def __post_init__(self) -> None:
+        local_model_name(self.ocr_model)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -92,6 +98,7 @@ class Settings:
             github_enabled=os.getenv('MOSAIC_GITHUB_ENABLED','0')=='1',
             github_token=os.getenv('MOSAIC_GITHUB_TOKEN',''),
             embedding_model=os.getenv('MOSAIC_EMBEDDING_MODEL','nomic-embed-text:latest'),
+            ocr_model=os.getenv('MOSAIC_OCR_MODEL',cls.ocr_model),
             knowledge_chunk_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_CHUNK_TOKENS','500')),
             knowledge_overlap_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_OVERLAP_TOKENS','75')),
             knowledge_batch_size=int(os.getenv('MOSAIC_KNOWLEDGE_BATCH_SIZE','8')),
@@ -115,6 +122,7 @@ class Settings:
             whisper_executable=os.getenv("MOSAIC_WHISPER_EXECUTABLE", ""),
             whisper_model=os.getenv("MOSAIC_WHISPER_MODEL", ""),
             api_token=os.getenv("MOSAIC_API_TOKEN", ""),
+            guest_api_token=os.getenv("MOSAIC_GUEST_API_TOKEN", ""),
             database_path=os.getenv("MOSAIC_DB_PATH", "").strip() or str(default_database_path()),
             allowed_roots=allowed_roots,
             allowed_applications=allowed_applications,

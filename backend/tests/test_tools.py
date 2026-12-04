@@ -5,7 +5,7 @@ import sys
 import time
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
@@ -140,7 +140,17 @@ def test_application_launch_requires_bound_user_approval_and_uses_fixed_open(mon
     calls = []
     monkeypatch.setattr(applications.sys, "platform", "darwin")
     monkeypatch.setattr(Path, "is_dir", lambda _path: True)
-    monkeypatch.setattr(applications.subprocess, "Popen", lambda args, **kwargs: calls.append((args, kwargs)))
+    class Process:
+        returncode = 0
+
+        async def wait(self):
+            return self.returncode
+
+    async def launch(*args, **kwargs):
+        calls.append((args, kwargs))
+        return Process()
+
+    monkeypatch.setattr(applications.asyncio, "create_subprocess_exec", launch)
     tool = LaunchApplicationTool()
     registry = ToolRegistry()
     registry.register(tool)
@@ -162,13 +172,14 @@ def test_application_launch_requires_bound_user_approval_and_uses_fixed_open(mon
         )
         assert completed.state == "completed"
         assert calls == [(
-            ["/usr/bin/open", "-a", "/System/Library/CoreServices/Finder.app"],
-            {"shell": False, "close_fds": True},
+            ("/usr/bin/open", "-a", "/System/Library/CoreServices/Finder.app"),
+            {"env": {}, "stdin": asyncio.subprocess.DEVNULL,
+             "stdout": asyncio.subprocess.DEVNULL, "stderr": asyncio.subprocess.DEVNULL},
         )]
 
     asyncio.run(check())
     assert len(calls) == 1
-    assert calls[0][1]["shell"] is False
+    assert calls[0][1]["env"] == {}
 
 
 def test_approval_expiration_replay_and_changed_arguments():

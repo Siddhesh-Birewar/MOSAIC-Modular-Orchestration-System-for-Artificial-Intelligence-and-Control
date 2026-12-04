@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-04",
+  "case": "Independent physical Hinglish recognition",
+  "provenance": "owner-reported physical observations; no agent inference replay",
+  "fictional_reference": "CPU और RAM का difference आसान भाषा में समझाओ।",
+  "attempts": [
+    {
+      "attempt": 1,
+      "recognized_text_owner_reported": "सिप्यो और रेम का दिखरन्स आसान भाशा में समजाव",
+      "stt_accuracy": "FAIL",
+      "technical_terminology_preservation": "FAIL",
+      "hindi_spelling": "inaccurate",
+      "owner_preview_decision": "REJECTED",
+      "idle_recovery": "OWNER_CONFIRMED",
+      "response_generation": "NOT_REACHED",
+      "response_correction": "NOT_REACHED",
+      "audible_quality": "NOT_REACHED"
+    },
+    {
+      "attempt": 2,
+      "recognized_text_owner_reported": "सी पी उ और राम कर दिफ्रन्स आसन भाशा में समजाओ",
+      "stt_accuracy": "FAIL",
+      "technical_terminology_preservation": "FAIL",
+      "hindi_spelling": "inaccurate",
+      "owner_preview_decision": "ACCEPTED_DESPITE_INACCURACY",
+      "response_owner_summary": {
+        "technical_correctness": "correct",
+        "length": "lengthy",
+        "composition": "predominantly Hindi"
+      },
+      "cli_warning_owner_reported": "Voice language mismatch: response-only correction attempted; tools are not repeated.",
+      "final_response_correction_outcome": "Hinglish target not achieved in owner-heard result; exact repair return/fallback mechanism unknown",
+      "final_hinglish_compliance": "FAIL_OWNER_CONFIRMED",
+      "audible_quality": "UNVERIFIED",
+      "idle_recovery": "OWNER_CONFIRMED_AFTER_SPEAKING",
+      "transport_release": "OWNER_DIAGNOSTICS_CAPTURE_AND_TRANSPORT_RELEASING_FALSE",
+      "playback_completed": "OWNER_CONFIRMED",
+      "completion_followup": {
+        "provenance": "one owner completion update; duplicated text in the request counted once, not another attempt",
+        "transcription_seconds": 0.915719,
+        "endpoint_wait_seconds": 2.132874,
+        "software_playback_start_seconds": 64.910059,
+        "total_response_seconds": 153.06137,
+        "reported_end_to_end_seconds": 159.064868,
+        "first_answer_token_seconds": 20.20964,
+        "first_safe_token_seconds": 55.597169,
+        "language_repair_attempts": 1,
+        "language_repair_seconds": 20.032484,
+        "llm_total_seconds": 49.547881,
+        "model_load_seconds": 8.06994,
+        "output_tokens": 388,
+        "kokoro_initialization_seconds": 7.789479,
+        "synthesis_pipeline_seconds": 21.287211,
+        "generated_audio_seconds": 93.375,
+        "played_segments": 10,
+        "device_underruns": 4,
+        "fallback": false,
+        "clipped_samples": 0,
+        "duplicate_segments": 0,
+        "sequence_errors": 0,
+        "capture_worker_reaped": true,
+        "capture_releasing": false,
+        "transport_releasing": false
+      },
+      "spoken_language_owner_confirmed": "Hindi, not Hinglish",
+      "independent_audible_onset": "UNVERIFIED"
+    }
+  ],
+  "source_verified": {
+    "stt_request_for_hinglish": "hi",
+    "whisper_argument": "-l hi",
+    "llm_voice_language_remains": "hinglish",
+    "warning_emitted_before_rewrite_completion": true,
+    "script_predicate_scope": [
+      {
+        "fixture": "devanagari_only",
+        "selected_response_language": "hinglish",
+        "predicate_result": null
+      },
+      {
+        "fixture": "latin_only_technical",
+        "selected_response_language": "hinglish",
+        "predicate_result": "script_mismatch"
+      },
+      {
+        "fixture": "mixed",
+        "selected_response_language": "hinglish",
+        "predicate_result": null
+      }
+    ]
+  },
+  "causal_hypothesis": {
+    "claim": "Hindi STT language pinning may affect preservation of spoken English technical vocabulary",
+    "status": "UNCONFIRMED",
+    "same_audio_comparison_performed": false
+  },
+  "new_latency_or_runtime_metrics": "OWNER_COMPLETION_FOLLOWUP_RECORDED_ONCE",
+  "human_measured_audible_onset": "UNMEASURED",
+  "implementation_or_setting_changes": false,
+  "service_restart": false,
+  "model_download_or_replacement": false,
+  "model_or_hardware_probe": false,
+  "regression_suite_repeated": false,
+  "retained_open": [
+    "UAT-06",
+    "UAT-07",
+    "UAT-02 response consistency",
+    "UAT-05 voice brevity",
+    "OBS-03",
+    "Hindi acoustic quality",
+    "remaining mandatory physical gates"
+  ],
+  "consolidated_remediation": "FINDINGS_REPRIORITIZED_ONLY_NOT_STARTED",
+  "pr_10": "draft",
+  "phase_11": "NO-GO",
+  "strategy_assessment": "MVP-first roadmap proposal only; no implementation or new cycle"
+}

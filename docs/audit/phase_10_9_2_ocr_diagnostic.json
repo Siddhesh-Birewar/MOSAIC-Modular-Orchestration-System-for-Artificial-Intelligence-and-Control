@@ -1,0 +1,148 @@
+{
+  "starting_revision": "eeb6a60",
+  "date": "2026-12-04",
+  "backend_pid": 78419,
+  "cli_disconnected": true,
+  "fixture_verified": true,
+  "synthetic": true,
+  "pages": 1,
+  "image_dimensions": [
+    480,
+    198
+  ],
+  "image_bytes": 6039,
+  "base64_round_trip_valid": true,
+  "raster_only": true,
+  "standalone_and_ingestion_image_identical": true,
+  "standalone": {
+    "http": 500,
+    "seconds": 1.283,
+    "timing_ns": {
+      "load_duration": null,
+      "prompt_eval_duration": null,
+      "eval_duration": null,
+      "total_duration": null
+    },
+    "nonempty": false,
+    "contains_23": false,
+    "sanitized_error": "llama runner process has terminated: error loading model: check_tensor_dims: tensor 'blk.0.attn_output.weight' has wrong shape; expected  1536,  1536, got  2048,  1536,     1,     1\npanic: unable to load model: [path]",
+    "initial_residency": "no models loaded (observed before probe)"
+  },
+  "health_before": 200,
+  "runtime_version": "0.24.0",
+  "model": {
+    "name": "glm-ocr:latest",
+    "digest": "5d3a868749a403d148ef4fe502f066622cdebaa1054c663ba52865a8d1885724",
+    "size": 2655026798,
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "glm4",
+      "families": [
+        "glm4"
+      ],
+      "parameter_size": "891.14M",
+      "quantization_level": "F16"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "vision"
+    ],
+    "metadata": {
+      "general.architecture": "glm4",
+      "glm4.attention.head_count": 16,
+      "glm4.attention.head_count_kv": 8,
+      "glm4.attention.key_length": 128,
+      "glm4.attention.layer_norm_rms_epsilon": 1e-05,
+      "glm4.attention.value_length": 128,
+      "glm4.block_count": 17,
+      "glm4.context_length": 131072,
+      "glm4.embedding_length": 1536,
+      "glm4.feed_forward_length": 4608,
+      "glm4.nextn_predict_layers": 1,
+      "glm4.rope.dimension_count": 128,
+      "glm4.rope.dimension_sections": null,
+      "glm4.rope.freq_base": 10000
+    }
+  },
+  "loaded_before": [],
+  "available_bytes_before": 10793975808,
+  "swap_used_bytes_before": 1768882176,
+  "mosaic": {
+    "http": 503,
+    "seconds": 2.63,
+    "category": "knowledge_model_unavailable"
+  },
+  "document_states": [
+    {
+      "status": "failed",
+      "error_code": "knowledge_model_unavailable",
+      "revision": 0
+    }
+  ],
+  "failed_source_searchable": false,
+  "health_after": 200,
+  "cleanup_http": 204,
+  "loaded_after": [],
+  "available_bytes_after": 10738843648,
+  "existing_index_snapshot_unchanged": true,
+  "ocr_extraction_page_retrieval_citation": "BLOCKED upstream runner load failure; no successful inference or warm timings",
+  "blob_integrity": [
+    {
+      "kind": "model",
+      "sha256": "33a72e292f125d9fb0e5b6aeb049fb35f6529d250059385ecf50d843e0e08809",
+      "manifest_digest_matches": true
+    },
+    {
+      "kind": "projector",
+      "sha256": "713115ee2f749a4c03627c29ccf71900ed63f219b0c79b562eac15d6d08bcb7b",
+      "manifest_digest_matches": true
+    }
+  ],
+  "attention_tensor": [
+    {
+      "name": "blk.0.attn_output.weight",
+      "type": "BF16",
+      "shape": [
+        2048,
+        1536
+      ]
+    }
+  ],
+  "explicit_daemon_settings": {
+    "OLLAMA_LLM_LIBRARY": null,
+    "OLLAMA_NEW_ENGINE": null,
+    "OLLAMA_MAX_LOADED_MODELS": null,
+    "OLLAMA_NUM_PARALLEL": null,
+    "OLLAMA_CONTEXT_LENGTH": null,
+    "OLLAMA_LOAD_TIMEOUT": null,
+    "OLLAMA_FLASH_ATTENTION": null
+  },
+  "indexing_active_after": false,
+  "timing_interpretation": "Two failed cold load attempts, not successful cold/warm inference benchmarks; Ollama did not return inference stage durations.",
+  "historical_failure_attribution": "Earlier 504 and 28.178-second unavailable result have no captured upstream body; same cause is not proven retroactively.",
+  "production_code_changed": false,
+  "focused_tests": {
+    "passed": 91,
+    "skipped": 1,
+    "seconds": 17.11,
+    "scope": [
+      "test_ocr_contract.py",
+      "test_knowledge.py",
+      "test_rag_compatibility.py"
+    ]
+  },
+  "validation": {
+    "compile": "PASS",
+    "pip_check": "PASS",
+    "whitespace": "PASS",
+    "local_document_links": "PASS",
+    "reproduction_syntax": "PASS",
+    "indexed_names_scanned": 219,
+    "historical_blobs_scanned": 948,
+    "credential_artifact_findings": 0,
+    "known_owner_guest_tokens_in_staged_changes": false,
+    "full_suite_repeated": false
+  }
+}

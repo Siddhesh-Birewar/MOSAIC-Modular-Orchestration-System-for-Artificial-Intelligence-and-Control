@@ -1,5 +1,52 @@
 # Phase 6 — Voice intelligence (v0.6.0)
 
+## Hinglish physical evidence — recognition/language FAIL, playback completed
+
+Two previews failed CPU/RAM/technical-term preservation and Hindi spelling.
+Attempt 1 rejected/idle; attempt 2 completed 10 segments and returned idle, capture
+reaped and transports released. The owner confirmed spoken Hindi, not Hinglish.
+Acoustic quality and independent heard onset remain unverified. Repair took
+20.032484 s; 93.375 s audio and 4 underruns remain usability findings. STT hi
+mapping is verified; its causal role remains a hypothesis.
+[Evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md). [MVP priorities](ROADMAP.md#proposed-mvp-development-sequence--planning-only)
+are planning only: no code, model/decoder/endpoint/service change. Hindi acoustics
+and other mandatory gates remain; PR #10 draft, Phase 11 NO-GO.
+
+## Hindi recognition and visible paste markers — current observation
+
+Hindi STT accuracy remains OPEN despite an accepted imperfect preview and correct
+Hindi response. Current startup configuration/header identifies Whisper Small
+multilingual ggml-small.bin (487,601,967 bytes), whisper-cli 1.9.6; -l hi is already
+used without translation. Decoder experiments and larger artifacts are proposals,
+not applied fixes. No model downloads, replacement or endpoint changes occurred.
+[Provenance, metrics, options and OBS-03](audit/PHYSICAL_HINDI_STT_OBSERVATION.md).
+Visible bracket markers were reproduced as terminal echo with one correct status
+dispatch/zero chats; no input-handling change was made. Performance work stays in
+the resource-management milestone. Independent heard onset is unmeasured.
+
+## Physical Test 1 — safe HTTP diagnostics and legacy reasoning
+
+Confirmed 422/category `reasoning_mode_unsupported` occurs before Kokoro when
+Ollama 0.24 omits `thinking.values` for native GPT-OSS. The compatibility path
+uses architecture and capability, not tag spelling; explicit metadata takes
+precedence. `/reasoning default` is an explicit operator workaround, never a
+silent retry or automatic model switch. New CLI HTTP errors retain status and
+safe category in output and `/voice-status` metrics without echoing response data.
+
+Real terminal multiline paste is now rejected before individual lines can be
+sent as messages or confirmations. Bracketed paste is assembled through its end
+marker; unbracketed queued bursts use a 50 ms quiet boundary. Separate slow inputs
+and non-TTY pipes retain the documented limitations. Do not paste terminal output
+as conversation text. Type or paste one command at a time.
+
+[Root cause, exact source paths, tests and deployment limits](audit/PHYSICAL_TEST_1_VOICE_HTTP.md).
+The owner subsequently restarted only disposable port 8001 to PID 21700 with
+the existing fixture/OCR environment. Targeted low-reasoning generation and real
+Kokoro synthesis passed; no microphone or playback hardware was opened. The owner
+subsequently confirmed English functional Test 1 passed, with clear audio and clean
+idle recovery. Independent human audible onset remains unmeasured; next is Hindi
+only. Stable remains the default.
+
 For a beginner-friendly implementation walkthrough, source/function map, rebuilding
 exercises and evidence labels, see the [Phase 6 learning guide](learning/phases/PHASE_06_VOICE.md).
 The shared [benchmark history](learning/BENCHMARK_HISTORY.md) separates owner-reported
@@ -518,3 +565,23 @@ RAG is explicitly selectable in the same CLI; sources print separately and citat
 ## Phase 8 implementation — acceptance pending
 
 Project selection is explicit per request/CLI session; source citations print separately and labels are stripped before speech. Project turns never execute tools even with voice-tools on. Restore project/RAG off for separate approved actions. Stable remains default. All physical/multilingual/playback checks from PR #5/#6 are preserved in [PROJECTS_ACCEPTANCE.md](PROJECTS_ACCEPTANCE.md).
+# Unreleased microphone recovery follow-up
+
+Native microphone capture now runs in one supervised subprocess per utterance.
+Its VAD and language behavior remain the same, while the CLI can cancel and
+reap a worker stalled in native shutdown. See [the architecture, native evidence,
+tests and owner procedure](VOICE_CAPTURE_RECOVERY.md). Owner physical
+cancellation verification remains pending; restart the CLI to test this code.
+This follow-up does not change historical voice milestones.
+## Phase 10.9 voice reliability follow-up
+
+See [the reliability report](audit/PHASE_10_9_RELIABILITY_REPORT.md) and
+[owner checklist](audit/OWNER_FINAL_CHECKLIST.md). Listening cancellation and
+repeated capture have owner confirmation; endpoint-shutdown cancellation is
+pending. Whole `(Music)` annotations are rejected without inventing transcript
+content. This does not remove background music. Enabled Music now exposes
+explicit play/pause/status with fresh consent; toggle stays direct-only.
+Stable stays default. New timing includes human confirmation explicitly and
+distinguishes model content from safe sentence release. Physical onset is a
+separate measurement. New schemas require a supervised disposable-backend
+restart; the agent did not restart the running backends.

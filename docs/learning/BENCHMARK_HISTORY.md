@@ -404,3 +404,203 @@ A repeat after the recovery ledger began marking interrupted steps as well as ru
 measured 4.37 ms real due-to-start and 47.84 ms to finish the same 24-workflow
 simulated-time batch. Reopening and classifying one simulated external operation
 took 1.073 ms. The second trial allocated the same 40,960 additional database bytes.
+
+
+## Pre-Phase-11 audit
+
+Audit samples used an 18-document retrieval corpus, a 12-cycle mixed workload, and cached-model voice. Real first generated audio and simulated playback have separate clocks. The performance report records measured values and resource limits.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+This closure reran functional tests and provider integrations. The 30-second guest inference budget is a configured limit. No new latency benchmark was taken.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+# 2026-12-01 live acceptance timings
+
+The disposable loopback runner in `scripts/acceptance/run_all.py` recorded
+per-request HTTP elapsed times in `docs/audit/live_acceptance.json`. These are
+warm software timings, not physical audible latency. The local guest inference
+returned HTTP 429 while inference was busy. The second project indexing request
+timed out at the client after 127.72 seconds and needs diagnosis. Previous
+project benchmark numbers remain user-reported in
+`docs/audit/PERFORMANCE_BASELINE.md`, without a new measurement claim.
+
+Phase 10.6 repeat measured a guest busy response at 0.001 seconds and a bounded Project 1 keyword request timing out at 20.002 seconds while the owner CLI connection stayed active. These are software request durations. No audible measurement was made.
+
+The 2026-12-01 strict follow-up returned a guest busy response immediately while the acceptance CLI remained connected. No new generation throughput or audible latency was measured. The earlier isolated Project 1 keyword request timed out after 20.002 seconds under the same contention. See docs/audit/PERFORMANCE_BASELINE.md.
+
+2026-12-02 verified warm software timings on the disposable fixture. Project 1 keyword retrieval 0.122 seconds; Project 2 indexing 0.443 seconds with eight reused embeddings; Project 2 keyword/semantic/hybrid retrieval 0.059/0.715/0.177 seconds; add/edit/rename/delete refresh 0.568/0.503/0.411/0.347 seconds. Owner-reported guest arithmetic took 9.272558 seconds after CLI termination. A separate private-note challenge took 10.787 seconds, with a later repeat at 3.589 seconds. No physical audible timing was measured. See docs/audit/PERFORMANCE_BASELINE.md.
+## Phase 10.7 cached Kokoro samples — 2026-12-02
+
+**Current verification, one warm sample per language:** local cached worker,
+English `af_bella` and Hindi `hf_alpha`, speed 1. English generated 1.950 s
+of 24 kHz mono audio in 0.133 s, RMS 0.0470 and 0 clipped samples. Hindi
+generated 2.925 s in 0.176 s, RMS 0.1099 and 0 clipped samples. These are
+generated-waveform measurements from synthetic short sentences. There was no
+speaker playback, physical audible timing, or percentile estimate. One sample
+per language cannot establish reliability across long turns.
+
+## Phase 10.7 Whisper Small synthetic comparison — 2026-12-02
+
+**Current verification:** two short cached-Kokoro Hindi and mixed-language
+sentences were resampled with macOS `afconvert` to 16 kHz. Existing Whisper
+Small recognized Hindi in Devanagari with `-l auto` and `-l hi`, but misspelled
+the machine-learning phrase. For the mixed-language sample, both hints lost
+the English technical terms. A generic prompt and beam size 8 did not restore
+those terms. This is a qualitative single-sample comparison, with no latency
+series, word-error rate, human microphone input or accuracy guarantee. No
+model replacement or download occurred.
+
+## Phase 10.8 live verification
+
+**Current measurement:** three identical warm short arithmetic streams (English, low reasoning, tools off, Stable, fresh conversation) had first answer 0.972/0.729/1.019 s and HTTP total 0.974/0.731/1.021 s. Medians: 0.972 and 0.974 s. Keyword project retrieval median was 0.049 s, semantic 0.143 s (three samples each). Unchanged indexing took 0.075 s with no new embedding computation. Physical audible onset, cold behavior, prompt-processing latency and historical improvement were not measured. Raw samples are in [Phase 10.8 results](../audit/phase_10_8_results.json).
+
+## UAT-10 native microphone recovery
+
+Five minimal synthetic process/IPC launches: 0.021166/0.022699/0.033626/0.033336/0.020245 s, median 0.022699. A synthetic child ignoring SIGTERM was killed/reaped in 0.406012 s with shortened test deadlines. These exclude physical capture initialization and audible onset. Owner-reported pre-fix English 6–8 s and Hindi 4–5 s are one audible observation each, not comparable software clocks.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+The actual production worker entrypoint with a synthetic driver measured
+0.045602/0.042769/0.043044/0.043322/0.042591 s, median 0.043044 s.
+Module imports and simulated VAD/IPC are included; physical driver startup,
+real-time frame acquisition and audible onset are excluded.
+
+## Phase 10.9 Package D — timing
+
+Phase 10.9: resident GPT-OSS first content median 0.856 s, first sentence 2.489 s, total 3.434 s (three identical low-reasoning prompts). Three Kokoro fresh-worker initializations median 0.542 s; cold pipeline 2.868 s; immediate warm 0.155 s. Software WAV generation only. No physical/STT measurement or controlled cold LLM trial. See [raw samples](../audit/phase_10_9_benchmark.json).
+
+## Phase 10.9.1 RAG compatibility
+
+Metadata-only GPT-OSS probe: capacity 131072, bounded RAG 8192. This is not an inference latency or citation accuracy benchmark. Existing owner migration evidence remains owner-reported; new-code live acceptance requires supervised restart.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Actual failed cold samples:** direct 1.283 s (HTTP 500), mediated 2.630 s
+(HTTP 503). Both began with no resident models. The PNG bytes were identical;
+no successful load/prompt/eval durations or warm inference exists for these
+trials. Do not compare the two elapsed numbers as an optimization result.
+Available RAM snapshots are not peak-memory measurements or OOM proof.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Not measured:** no new load/inference/cold/warm timing. Native weights are 2.067 GiB; an estimated 4–6 GiB small-image budget includes uncertain runtime overhead. Conditional F16 KV math gives 16 layers × 8 KV heads × 128 × K/V × 2 bytes = 64 KiB/token, 256 MiB at 4096 tokens. This is planning arithmetic, not observed peak memory.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Actual single-image samples:** cold wall/load/prompt/generation
+6.820563/4.445659/0.363062/0.220452 s; warm
+0.484688/0.132182/0.024286/0.227214 s. Same worker remained resident at 4096.
+Reported residency 3,752,590,784 bytes; sampled cold process-tree peak RSS
+2,987,638,784 bytes; minimum available RAM 7,670,317,056 bytes. OCR swap stayed
+constant. GPT/Nomic smoke walls were 27.411657/0.790334 s. See raw stage fields;
+no statistical, physical-audio or broad OCR-quality result is claimed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Actual integration samples:** two-page raster ingestion 11.129837 s, OCR
+stage 9.713175 s, embedding 0.755805 s. Page-1/page-2 retrieval: keyword
+0.003794/0.001778 s, semantic 0.135446/0.164952 s, hybrid 0.151264/0.143872 s.
+One accurate cited RAG answer took 88.791964 s. These are individual software
+samples, not repeated cold/warm or physical voice measurements. Earlier
+standalone results were not rerun; long RAG timing is retained without a new
+optimization cycle.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Actual synthetic HTTP samples, unchanged port 8001:** low voice 422 in 0.030528 s;
+ordinary text 200 in 4.455965 s; explicit default voice 200 in 15.254302 s with one
+speech segment. No synthesized/device/audible timing and no controlled cold/warm
+classification. Owner STT 0.827947 s is separately user-reported. These establish a
+validation difference, not a throughput improvement. Fake-client PTY before fix:
+3 unbracketed chat dispatches, 2 bracketed dispatches plus 2 rejected fragments;
+readline-only experiment: 3 and 4 dispatches. New PTY regressions require zero
+pasted dispatches. Earlier 88.791964 s RAG remains future resource-management work.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**Actual single post-restart sample:** first answer token 13.470385 s; first speech
+segment 13.477796 s; first generated audio 19.221869 s; total 19.227860 s from
+synthetic reply dispatch. Kokoro generated 2.9 s/24 kHz PCM, server synthesis
+5.629344 s, client synthesis 5.743954 s, RTF 1.980674. Includes possible startup;
+not a controlled cold/warm comparison. Worker completed 0→1; sampled ending RSS
+405,749,760 bytes excludes other processes/GPU accounting. No speaker/microphone
+was opened; time_to_first_audio_seconds is correctly null. Physical audible
+latency and quality remain unmeasured.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-supplied software diagnostics for a physically confirmed functional case:**
+Whisper 0.825921 s; audio 2.975 s; Kokoro synthesis 1.820499 s; software playback-start
+25.306228 s; end-to-end 28.477013 s. Model load/prompt/generation:
+11.727462/2.969371/1.051563 s. Available memory 1,919,467,520 bytes. Capture reaped,
+transports released; zero clipping, duplicate/order errors, device underruns or
+buffer starvations. Owner heard clear natural English. Independent human-measured
+heard onset is **NOT MEASURED**; do not rename the callback metric as physical
+latency. These single diagnostics do not establish memory pressure as a cause or
+a controlled cold/warm benchmark. Optimization deferred to resource management.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Owner-reported Hindi sample, not an agent rerun:** Whisper 1.092086 s; endpoint
+wait 2.123498 s; capture-to-transcript 1.149063 s; LLM total/load 13.985421/7.608684 s;
+worker init 4.809649 s; actual Kokoro synthesis 0.300180 s; complete synthesis
+pipeline 5.159329 s; audio 3.0 s; software start/end-to-end 27.863693/31.076063 s.
+No fallback/clipping/order/underrun faults; reaped capture and released transports.
+Human heard onset unmeasured. These clocks are not independent audible timing or
+a controlled cold/warm benchmark. Recognition accuracy failed this case. Perceived
+transcription delay is retained; endpoint/loading/startup optimization is deferred.
+A single fake-client marker probe produced one status dispatch/zero chats.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Owner-reported Hinglish attempt 2 completion:** transcription 0.915719 s;
+endpoint 2.132874 s; software playback start 64.910059 s; response 153.061370 s;
+reported end-to-end 159.064868 s. First answer/safe token 20.209640/55.597169 s;
+one repair 20.032484 s; LLM total/load 49.547881/8.069940 s, 388 output tokens;
+Kokoro initialization 7.789479 s, synthesis pipeline 21.287211 s; audio 93.375 s,
+10 segments, **4 device underruns**. No fallback, clipped samples, duplicates or
+sequence errors; capture reaped and both release flags false. Speaking/idle
+completed; owner heard Hindi rather than Hinglish. Acoustic quality and independent
+heard onset remain unverified. Counters neither prove a cause nor audible severity;
+these overlapping clocks are not summed or called a controlled model comparison.
+The duplicated report is one update, not another trial.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

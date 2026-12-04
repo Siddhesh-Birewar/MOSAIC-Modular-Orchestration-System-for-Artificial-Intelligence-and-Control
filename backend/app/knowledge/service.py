@@ -187,6 +187,21 @@ class KnowledgeService:
                 clauses.append(field+' IN ('+','.join('?' for _ in values)+')');args.extend(values)
         return ' AND '.join(clauses),args
 
+    async def compatibility(self, *, collections: list[str] | None = None, project_id: str | None = None) -> dict:
+        where,args=self._filters(collections or [],[],project_id)
+        with self.database.transaction() as conn:
+            keys=[r[0] for r in conn.execute(f'SELECT DISTINCT embedding_key FROM knowledge_documents d WHERE {where}',args)]
+        state='unknown'
+        try:
+            async with asyncio.timeout(5):
+                spec=await self.models.describe()  # metadata only, no embeddings/inference
+            state='compatible' if all(key==spec.key for key in keys) else 'incompatible'
+        except (KnowledgeError,TimeoutError):
+            pass
+        return {'embedding_compatibility':state,'keyword_available':bool(keys),
+                'semantic_available':bool(keys) and state=='compatible',
+                'hybrid_available':bool(keys) and state=='compatible'}
+
     async def search(self, query: str, *, mode: str = 'hybrid', collections: list[str] | None = None,
                      documents: list[str] | None = None, top_k: int = 5, neighbors: bool = True,
                      budget: int | None = None,project_id: str | None = None) -> dict:

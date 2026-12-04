@@ -62,7 +62,7 @@ class FileAccess:
                     return root
                 except ValueError:
                     continue
-        except (OSError, RuntimeError):
+        except (OSError, RuntimeError, ValueError):
             return None
         return None
 
@@ -134,6 +134,8 @@ class FileAccess:
             info = os.fstat(fd)
             if not stat.S_ISREG(info.st_mode):
                 raise ValueError("Only regular files can be read")
+            if info.st_nlink != 1:
+                raise PermissionError("Files with multiple links are not allowed")
             if info.st_size > self.max_file_bytes:
                 raise ValueError("File exceeds the configured size limit")
             chunks = bytearray()
@@ -153,7 +155,7 @@ class FileAccess:
         fd, _ = self._open(path)
         try:
             info=os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_size>max_bytes:
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size>max_bytes:
                 raise ValueError('Only bounded regular documents can be read')
             result=bytearray()
             while len(result)<=max_bytes:
@@ -170,6 +172,8 @@ class FileAccess:
         try:
             info = os.fstat(fd)
             if stat.S_ISREG(info.st_mode):
+                if info.st_nlink != 1:
+                    raise PermissionError("Files with multiple links are not allowed")
                 kind = "file"
             elif stat.S_ISDIR(info.st_mode):
                 kind = "directory"

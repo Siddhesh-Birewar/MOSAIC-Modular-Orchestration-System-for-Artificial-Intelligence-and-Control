@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import unicodedata
 from typing import Protocol
 
+from app.security.child_process import bounded_stdout, child_environment
 from app.voice.audio import MAX_AUDIO_BYTES, VoiceError, decode_wav
 
 
@@ -42,26 +43,29 @@ async def run_local(*arguments: str, timeout: float = 120, input_data: bytes | N
     try:
         process = await asyncio.create_subprocess_exec(
             *arguments, stdin=asyncio.subprocess.PIPE if input_data is not None else asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=child_environment(),
         )
     except OSError as exc:
         raise VoiceError("Local speech executable is unavailable") from exc
     try:
-        stdout, _ = await asyncio.wait_for(process.communicate(input_data), timeout)
+        stdout = await asyncio.wait_for(bounded_stdout(process, input_data, MAX_AUDIO_BYTES), timeout)
         if process.returncode != 0:
             raise VoiceError("Local speech provider failed; check installation and configuration")
-        if len(stdout) > MAX_AUDIO_BYTES:
-            raise VoiceError("Speech provider output exceeds limit")
         return stdout
     except TimeoutError as exc:
         if process.returncode is None:
             process.kill()
-        await process.wait()
+        await process.communicate()
         raise VoiceError("Local speech provider timed out") from exc
+    except ValueError as exc:
+        if process.returncode is None:
+            process.kill()
+        await process.communicate()
+        raise VoiceError("Speech provider output exceeds limit") from exc
     except BaseException:
         if process.returncode is None:
             process.kill()
-        await process.wait()
+        await process.communicate()
         raise
 
 

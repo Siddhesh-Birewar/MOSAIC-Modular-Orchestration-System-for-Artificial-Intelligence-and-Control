@@ -1,6 +1,7 @@
 import pytest
 import asyncio
-from fastapi.testclient import TestClient
+import time
+from backend.tests.client import TestClient
 from starlette.requests import Request
 
 from app.api.intelligence import stream_chat
@@ -150,6 +151,23 @@ def test_streaming_response_and_context_cleanup():
         assert len(client.get(f"/conversations/{cid}").json()["messages"]) == 2
 
 
+def test_model_content_and_released_answer_have_distinct_clocks():
+    class Partial(FakeOllama):
+        async def stream_chat(self,*args,**kwargs):
+            yield StreamEvent(content='A')
+            await asyncio.sleep(.01)
+            yield StreamEvent(content=' complete sentence. ',done=True,
+                metrics={'prompt_eval_duration':1000000,'eval_duration':2000000})
+    with TestClient(create_app(Settings(api_token='s'*40),Partial()),headers=AUTH_HEADERS) as client:
+        response=client.post('/chat/stream',json={'message':'Explain a concept','voice_mode':True,'voice_tools':False})
+        import json
+        done=next(json.loads(p.split('data: ')[1]) for p in response.text.split('\n\n') if p.startswith('event: done'))
+        metrics=done['metrics']
+        assert metrics['time_to_first_model_content_seconds'] < metrics['time_to_first_chunk_seconds']
+        assert metrics['prompt_processing_seconds']==.001
+        assert metrics['model_generation_seconds']==.002
+
+
 def test_stream_failure_emits_sanitized_error_event():
     with TestClient(create_app(Settings(api_token="s" * 40), BrokenOllama()), headers=AUTH_HEADERS) as client:
         response = client.post("/chat/stream", json={"message": "hello"})
@@ -183,6 +201,55 @@ def test_stream_cancellation_releases_response_and_model_lock():
             assert "event: token" in await anext(iterator)
             await iterator.aclose()
             assert fake.closed
+            assert not app.state.inference_lock.locked()
+
+    asyncio.run(check())
+
+
+def test_stalled_stream_sender_closes_upstream_and_releases_lock():
+    class HangingStream(FakeOllama):
+        def __init__(self):
+            super().__init__()
+            self.closed = False
+
+        async def stream_chat(self, model, messages, keep_alive='5m', tools=None):
+            try:
+                yield StreamEvent(content='First sentence. ')
+                await asyncio.Event().wait()
+            finally:
+                self.closed = True
+
+    async def check():
+        fake = HangingStream()
+        app = create_app(Settings(max_orchestration_seconds=0.05), fake)
+        async with app.router.lifespan_context(app):
+            request = Request({'type':'http','app':app,'method':'POST','path':'/chat/stream','headers':[]})
+            response = await stream_chat(ChatRequest(message='Tell me something'),request)
+
+            async def stalled_send(message):
+                if message['type']=='http.response.body' and b'event: token' in message['body']:
+                    await asyncio.Event().wait()
+
+            started = time.monotonic()
+            with pytest.raises((TimeoutError, asyncio.CancelledError)):
+                await asyncio.wait_for(response.stream_response(stalled_send),1)
+            assert time.monotonic() - started < 0.5
+            assert fake.closed
+            assert not app.state.inference_lock.locked()
+
+    asyncio.run(check())
+
+
+def test_stream_model_lock_wait_is_bounded_and_does_not_release_holder():
+    async def check():
+        app = create_app(Settings(max_orchestration_seconds=0.05), FakeOllama())
+        async with app.router.lifespan_context(app):
+            request = Request({'type':'http','app':app,'method':'POST','path':'/chat/stream','headers':[]})
+            async with app.state.inference_lock:
+                response = await stream_chat(ChatRequest(message='Tell me something'),request)
+                chunks = [chunk async for chunk in response.body_iterator]
+                assert any('Local inference is busy' in chunk for chunk in chunks)
+                assert app.state.inference_lock.locked()
             assert not app.state.inference_lock.locked()
 
     asyncio.run(check())

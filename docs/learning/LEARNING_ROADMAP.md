@@ -3,6 +3,10 @@
 Study in dependency order. The checkpoints below are study goals, not new product phases.
 Use disposable synthetic examples; never export your real database into a tutorial.
 
+For the active audit branch, read [Phase 10.7 remediation](phases/PHASE_10_7_REMEDIATION.md)
+after streaming, trust-boundary and voice basics. Rebuild the stalled-sender
+test in a scratch app before studying live acceptance. This work is unreleased.
+
 1. **Python and HTTP foundations.** Learn modules, type hints, dataclasses, exceptions,
    async/await, JSON, request/response and status codes. Read
    [Phase 1](phases/PHASE_01_FOUNDATION.md), then trace `/health` through
@@ -79,3 +83,106 @@ After Phase 8, trace the explicit plugin lifecycle in [Phase 9](phases/PHASE_09_
 Learn UTC, time zones, asyncio lifecycles, transaction isolation, duplicate dispatch,
 idempotency and safe retries. Build a local reminder before adding a condition or
 plugin call. The [20-topic automation guide](phases/PHASE_10_AUTOMATION.md) follows that order.
+
+
+## Pre-Phase-11 audit
+
+Study the audit after Phase 10. Start with asset and actor mapping, then independent baselines, expected-denial contracts, incident triage and release gates.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Trace process locking before SQLite startup, capability authorization before inference and live validation before provider dispatch.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.8 live verification
+
+Read [the Phase 10.8 report](../audit/PHASE_10_8_LIVE_VERIFICATION.md) after the Phase 10.7 guide. Practice distinguishing source regression evidence, live protocol behavior and physical listening acceptance. Rebuild a cancellation probe and an online backup comparison using disposable data.
+
+## UAT-10 native microphone recovery
+
+Study [native microphone recovery](phases/UAT_10_CAPTURE_RECOVERY.md) after the voice and async lifecycle chapters. Rebuild a supervised synthetic child before experimenting with real audio hardware.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Read [Phase 10.9](phases/PHASE_10_9_RELIABILITY.md) after the tool/voice/capture guides. Trace schema exposure separately from approval and execution, then reconstruct the software versus physical timing timeline.
+
+## Phase 10.9.1 RAG compatibility
+
+Trace metadata verification, prompt budgeting, embedding version identity and source freshness separately. Study the new regression module with the RAG service open.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+Study `KnowledgeService.ingest`, `LocalKnowledgeModels.ocr/request` and the new
+`test_ocr_contract.py`. Follow a synthetic page through render, base64, HTTP,
+runner load and atomic index publication. Explain why a capability label does
+not establish runtime compatibility. OCR accuracy/warm timing remain blocked.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Study why a mutable model tag and a pinned blob hash answer different questions. Read the native-engine and create API source links in the proposal before approving a runtime change.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Study measured load versus prompt evaluation versus generation time, and
+compare successful native OCR with the earlier glm4 load failure. Next exercise
+is a proposed startup-only selector through Settings → create_app → models;
+that implementation remains unapproved.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Study the implemented startup path: Settings.from_env/Settings.__post_init__ →
+create_app → LocalKnowledgeModels.ocr. Contrast local name syntax validation
+with exact installed lookup and runtime vision/remote checks. Next learning
+work is physical voice acceptance, not another OCR benchmark.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Study exercise:** trace the same synthetic sentence from confirmed transcription
+through `VoiceSession._reply`, `MosaicCLI.send_message`, backend `stream_chat` and
+`OllamaClient.thinking_levels`. Explain why authentication can succeed while
+model-option validation fails with 422 before inference. Then compare a direct
+multiline function test with a real PTY test; the input boundary changes the result.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Study the difference between script validity, recognized meaning and an LLM's
+response. A Devanagari typo is still a recognition error. Then identify a GGML
+model by header dimensions, not filename alone, and compare startup-file
+configuration with exec-time process environment. Reproduce one terminal display
+issue with a fake client rather than a microphone or real model.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

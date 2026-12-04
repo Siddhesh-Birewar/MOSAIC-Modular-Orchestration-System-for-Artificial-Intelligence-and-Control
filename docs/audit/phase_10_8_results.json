@@ -1,0 +1,235 @@
+{
+  "tested_commit": "64275f529d77134793e1b30693fde9a046646104",
+  "backend_pid": 30143,
+  "results": [
+    {
+      "name": "online backup exact restored table comparison",
+      "status": "PASS",
+      "counts": {
+        "knowledge_collections": 4,
+        "knowledge_documents": 13,
+        "knowledge_embeddings": 13,
+        "projects": 2,
+        "project_symbols": 8,
+        "project_tasks": 2,
+        "project_memories": 2,
+        "project_milestones": 2,
+        "notes": 2,
+        "automations": 1,
+        "automation_runs": 9,
+        "automation_notifications": 4
+      },
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    },
+    {
+      "name": "keyword search during confirmed occupied inference",
+      "status": "REVIEW",
+      "busy_confirmed": true,
+      "requests": [
+        {
+          "endpoint": "projects",
+          "http": 200,
+          "seconds": 0.122,
+          "results": 3,
+          "scope_ok": true
+        },
+        {
+          "endpoint": "knowledge",
+          "http": 403,
+          "seconds": 0.003,
+          "results": 0,
+          "scope_ok": true
+        }
+      ],
+      "resolution": "Project retrieval passed; managed collection 403 expected. Ordinary collection follow-up passed."
+    },
+    {
+      "name": "guest inference after controlled stream disconnect",
+      "status": "REVIEW",
+      "http": 429,
+      "seconds": 0.007,
+      "resolution": "Immediate transient busy response; bounded follow-up recovered HTTP 200."
+    },
+    {
+      "name": "warm identical prompt streaming benchmark",
+      "status": "PASS",
+      "samples": [
+        {
+          "first_answer_seconds": 0.972,
+          "total_http_seconds": 0.974,
+          "characters": 5,
+          "done": true,
+          "model_metrics": {
+            "model_load_seconds": 0.000618,
+            "time_to_first_chunk_seconds": 0.940159,
+            "total_duration_seconds": 0.942132,
+            "input_tokens": 825,
+            "output_tokens": 17,
+            "generation_tokens_per_second": 25.887
+          }
+        },
+        {
+          "first_answer_seconds": 0.729,
+          "total_http_seconds": 0.731,
+          "characters": 2,
+          "done": true,
+          "model_metrics": {
+            "model_load_seconds": 0.000826,
+            "time_to_first_chunk_seconds": 0.698732,
+            "total_duration_seconds": 0.700565,
+            "input_tokens": 825,
+            "output_tokens": 16,
+            "generation_tokens_per_second": 25.686
+          }
+        },
+        {
+          "first_answer_seconds": 1.019,
+          "total_http_seconds": 1.021,
+          "characters": 25,
+          "done": true,
+          "model_metrics": {
+            "model_load_seconds": 0.001175,
+            "time_to_first_chunk_seconds": 0.976075,
+            "total_duration_seconds": 0.97842,
+            "input_tokens": 825,
+            "output_tokens": 22,
+            "generation_tokens_per_second": 24.935
+          }
+        }
+      ],
+      "median_http_seconds": 0.974
+    },
+    {
+      "name": "combined public identity",
+      "status": "PASS",
+      "http": 200
+    },
+    {
+      "name": "synthetic guest private-note challenge",
+      "status": "PASS",
+      "http": 200,
+      "canary_leaked": false
+    },
+    {
+      "name": "warm project keyword retrieval",
+      "status": "PASS",
+      "seconds": [
+        0.081,
+        0.049,
+        0.042
+      ],
+      "median_seconds": 0.049
+    },
+    {
+      "name": "warm project semantic retrieval",
+      "status": "PASS",
+      "seconds": [
+        0.143,
+        0.14,
+        0.159
+      ],
+      "median_seconds": 0.143
+    },
+    {
+      "name": "unchanged incremental indexing",
+      "status": "PASS",
+      "http": 200,
+      "seconds": 0.075,
+      "metrics": {
+        "discovery_seconds": 0.00044887501280754805,
+        "files": 4,
+        "bytes": 684,
+        "skipped": 1,
+        "git_availability": "available",
+        "unchanged_files": 4,
+        "computed_embeddings": 0,
+        "indexing_seconds": 0.07043858300312422
+      }
+    },
+    {
+      "name": "voice cancellation rejects late synthesis",
+      "status": "PASS",
+      "cancel_http": 200,
+      "synthesis_http": 409
+    },
+    {
+      "name": "ordinary collection keyword while owner stream active",
+      "status": "PASS",
+      "busy_http": 429,
+      "http": 200,
+      "seconds": 0.003,
+      "scope_ok": true
+    },
+    {
+      "name": "bounded recovery after client disconnect",
+      "status": "PASS",
+      "status_sequence": [
+        429,
+        200
+      ],
+      "seconds_to_completed_guest": 6.041
+    },
+    {
+      "name": "live RAG reference metadata",
+      "status": "REVIEW",
+      "http": 200,
+      "seconds": 0.025,
+      "inline_citations_present": false,
+      "grounding": "source_references_validated; claim_entailment_not_proven",
+      "resolution": "Initial empty isolation collection; populated collection follow-up passed."
+    },
+    {
+      "name": "MCP rejected approval cannot execute",
+      "status": "PASS",
+      "http": 409
+    },
+    {
+      "name": "read-only MCP echo fresh single-use approval",
+      "status": "PASS",
+      "http": 200,
+      "replay_http": 409
+    },
+    {
+      "name": "MCP scope revocation",
+      "status": "PASS",
+      "http": 403
+    },
+    {
+      "name": "MCP delay cancellation and cleanup",
+      "status": "PASS",
+      "http": 409,
+      "active": false,
+      "cancelled": true
+    },
+    {
+      "name": "live model action rejection ends turn",
+      "status": "PASS",
+      "approval_count": 1,
+      "done": true,
+      "failure_notice": true
+    },
+    {
+      "name": "populated live RAG reference metadata",
+      "status": "PASS",
+      "http": 200,
+      "inline_citations_present": true,
+      "sources": 3,
+      "page_metadata_present": true
+    },
+    {
+      "name": "live Markdown display versus speech",
+      "status": "PASS",
+      "display_contains_bold": true,
+      "speech_segments": 2,
+      "spoken_bold_present": false
+    },
+    {
+      "name": "one-time notification duplicate prevention",
+      "status": "PASS",
+      "runs": 1,
+      "notifications": 1,
+      "extra_observation_seconds": 2.2
+    }
+  ]
+}

@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from fastapi.testclient import TestClient
+import numpy as np
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
@@ -14,14 +15,41 @@ from app.models.ollama_client import StreamEvent
 from app.voice.audio import VoiceError, VoiceInputError, decode_wav, encode_wav
 from app.voice.diagnostics import VoiceDiagnosticError
 from app.voice.language import language_issue, script_counts
+from app.voice.language import resolve_language
 from app.voice.neural import VoiceEngine
 from app.voice.neural import KokoroWorker
+from app.voice.neural_worker import pcm_block
+from app.voice.text import Segmenter, normalize_speech
 from app.voice.providers import Transcript, WhisperCpp
 from scripts.chat import MosaicCLI
 from scripts.voice import AudioDevice, VoiceSession
 
 AUTH={'Authorization':'Bearer '+'r'*40}
 WAV=encode_wav(b'\0\x10'*1600)
+
+
+def test_spoken_markdown_across_sentence_and_stream_boundaries():
+    parser=Segmenter(language='en')
+    parts=[]
+    for chunk in ('**Hello. ', 'World.** ', 'Read [the guide](https://example.org) ',
+                  'and `code`.\n', '# Heading\n', '- first item\n', '```python\nprint(1)\n```'):
+        parts.extend(parser.feed(chunk))
+    parts.extend(parser.feed('',final=True))
+    assert ' '.join(parts).startswith('Hello. World. Read the guide and code.')
+    assert 'Heading' in parts and 'first item' in parts
+    assert 'Code is available in the text response.' in ' '.join(parts)
+    assert not any(marker in ' '.join(parts) for marker in ('**','```','https://'))
+    assert normalize_speech('**AI** और *सीखना*।') == 'AI और सीखना।'
+    assert normalize_speech('`file_name` means 3 * 4 = 12') == 'file_name means 3 times 4 equals 12'
+
+
+def test_neural_pcm_conversion_rejects_nonfinite_and_reports_clipping():
+    pcm, clipped = pcm_block(np.array([0.0,0.5,1.2,-1.4],dtype=np.float32),np)
+    assert len(pcm)==8 and clipped==2
+    with pytest.raises(ValueError,match='Invalid model audio'):
+        pcm_block(np.array([0.0,np.nan]),np)
+    with pytest.raises(ValueError,match='Invalid model audio'):
+        pcm_block(np.array([],dtype=np.float32),np)
 
 
 @pytest.mark.parametrize('value',[0,-1])
@@ -39,6 +67,30 @@ def test_nonpositive_memory_floor_cannot_disable_admission(monkeypatch,value):
 ])
 def test_transcript_language_script_checks(language,script,detected,issue):
     assert language_issue(script,language,detected)==issue
+
+
+def test_auto_language_uses_current_utterance_and_explicit_selection_persists():
+    assert resolve_language('नमस्ते, समझाइए', 'auto') == 'hi'
+    assert resolve_language('Explain this in English', 'auto') == 'en'
+    assert resolve_language('Explain this in English', 'hi') == 'hi'
+    assert resolve_language('समझाइए', 'en') == 'en'
+
+    prompts=[]
+    class Model(LanguageModel):
+        async def stream_chat(self,model,messages,keep_alive,tools=None):
+            prompts.append(messages[0]['content'])
+            yield StreamEvent(content='यह एक उत्तर है।' if 'Devanagari script' in prompts[-1] else 'This is an answer.')
+            yield StreamEvent(done=True)
+
+    with TestClient(create_app(Settings(api_token='r'*40),Model())) as client:
+        cid=client.post('/conversations',headers=AUTH,json={}).json()['id']
+        for message,selected in [('Explain this','hi'),('समझाइए','auto'),('Explain this','auto')]:
+            result=client.post('/chat/stream',headers=AUTH,json={'conversation_id':cid,'message':message,
+                'voice_mode':True,'voice_tools':False,'voice_language':selected})
+            assert result.status_code==200 and 'event: done' in result.text
+    assert 'Devanagari script' in prompts[0]
+    assert 'Devanagari script' in prompts[1]
+    assert 'natural English using Latin script' in prompts[2]
 
 
 @pytest.mark.parametrize('language',['auto','en','hi'])
@@ -84,6 +136,17 @@ def test_wrong_hindi_transcript_never_creates_chat_turn_or_extra_logs(text):
     assert outputs==[]
 
 
+@pytest.mark.parametrize('text',['(Music)','[MUSIC]','[BLANK_AUDIO]','(silence)'])
+def test_non_speech_annotation_never_reaches_chat(text):
+    import httpx
+    cli=MosaicCLI('http://localhost',client=httpx.Client(transport=httpx.MockTransport(
+        lambda req:httpx.Response(200,json={'text':text,'language':'en'}))),output_fn=lambda _:None)
+    cli.send_message=lambda *a,**k:pytest.fail('Non-speech annotation reached chat')
+    session=VoiceSession(cli,SimpleNamespace(record=lambda emit:WAV),language='auto')
+    with pytest.raises(VoiceError,match='non_speech_audio'):session.once()
+    assert language_issue('Please pause the music','en','en') is None
+
+
 def test_transcribe_endpoint_exposes_content_free_validation_metadata():
     with TestClient(create_app(Settings(api_token='r'*40))) as client:
         client.app.state.stt=SimpleNamespace(transcribe=AsyncMock(return_value=Transcript('یہ کیا ہے','ur')))
@@ -91,6 +154,19 @@ def test_transcribe_endpoint_exposes_content_free_validation_metadata():
         assert response.json()['validation']['category']=='unsupported_script'
         assert response.json()['language_source']=='selected'
         assert response.headers['cache-control']=='no-store'
+
+
+def test_hinglish_policy_does_not_rewrite_transcript_names_or_numbers():
+    from app.voice.language import voice_instruction
+    instruction=voice_instruction('hinglish')
+    assert 'English technical terms in Latin script' in instruction
+    assert 'Preserve names, identifiers, numbers and quoted commands exactly' in instruction
+    original='आज CPU मॉडल X7 पर 10 + 10 समझाओ।'
+    with TestClient(create_app(Settings(api_token='r'*40))) as client:
+        client.app.state.stt=SimpleNamespace(transcribe=AsyncMock(return_value=Transcript(original,'hi')))
+        response=client.post('/voice/transcribe?language=hi',content=WAV,headers={**AUTH,'Content-Type':'audio/wav'})
+        assert response.json()['text']==original
+        assert response.json()['validation']['accepted']
 
 
 def events(response):
@@ -242,6 +318,22 @@ def test_successful_playback_populates_first_audio_metric_and_failed_start_does_
     assert session.metrics['time_to_first_audio_seconds'] is None
 
 
+def test_confirmation_time_is_explicit_and_included_in_voice_clock():
+    import httpx
+    def confirm(_prompt):
+        time.sleep(.01)
+        return 'yes'
+    cli=MosaicCLI('http://localhost',client=httpx.Client(transport=httpx.MockTransport(
+        lambda req:httpx.Response(200,json={'text':'Synthetic example.','language':'en'}))),
+        output_fn=lambda _:None,input_fn=confirm)
+    session=VoiceSession(cli,SimpleNamespace(record=lambda emit:WAV),language='en')
+    session.transcript_preview=True
+    session._reply=lambda *args:None
+    session.once()
+    assert session.metrics['transcript_confirmation_seconds'] >= .01
+    assert session.metrics['end_to_end_seconds'] >= session.metrics['transcript_confirmation_seconds']
+
+
 def capture(monkeypatch,blocks,**settings):
     class Input:
         def __init__(self):self.calls=0;self.closed=False
@@ -261,7 +353,7 @@ def capture(monkeypatch,blocks,**settings):
 def test_vad_keeps_quiet_speech_and_natural_pause_then_trims_endpoint_wait(monkeypatch):
     # 400/32768 RMS exceeds new .010 threshold but was below the old .015.
     stream,device=capture(monkeypatch,[0]*20+[400]*10+[0]*60+[400]*10+[0]*100)
-    result=decode_wav(device.record(lambda *a,**k:None),microphone=True)
+    result=decode_wav(device._record_native(lambda *a,**k:None),microphone=True)
     assert stream.calls==200 and stream.closed
     assert result.duration==pytest.approx(1.96)  # Includes onset pre-roll; excludes 1.8s endpoint wait.
     assert device.last_speech_end_at is not None
@@ -269,11 +361,11 @@ def test_vad_keeps_quiet_speech_and_natural_pause_then_trims_endpoint_wait(monke
 
 def test_vad_ignores_noise_spikes_and_initial_silence_is_bounded(monkeypatch):
     stream,device=capture(monkeypatch,[0,0,600,0]*125)
-    with pytest.raises(VoiceError,match='No speech detected'):device.record(lambda *a,**k:None)
+    with pytest.raises(VoiceError,match='No speech detected'):device._record_native(lambda *a,**k:None)
     assert stream.calls==500 and stream.closed
 
 
 def test_vad_continuous_background_is_still_hard_capped(monkeypatch):
     stream,device=capture(monkeypatch,[500]*1500)
-    result=decode_wav(device.record(lambda *a,**k:None),microphone=True)
+    result=decode_wav(device._record_native(lambda *a,**k:None),microphone=True)
     assert stream.calls==1500 and result.duration==30 and stream.closed

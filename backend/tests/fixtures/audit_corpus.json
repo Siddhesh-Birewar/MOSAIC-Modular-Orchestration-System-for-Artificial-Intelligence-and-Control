@@ -1,0 +1,151 @@
+{
+  "provenance": "Entirely synthetic study corpus; no personal records.",
+  "documents": [
+    {
+      "filename": "violet.md",
+      "text": "# Violet greenhouse\n\nThe Violet irrigation controller starts watering when soil moisture falls below 23 percent. Its sensors are sampled every 17 minutes. The calibration target belongs only to the Violet greenhouse experiment.\n\nRainwater is stored in a covered tank. Maintenance staff inspect the pump filter weekly."
+    },
+    {
+      "filename": "juniper.txt",
+      "text": "Juniper database design\n\nJuniper uses a B-tree index. Each leaf page contains sorted keys and references to stored rows. Internal pages guide lookups toward the correct leaf.\n\nThe index helps point queries avoid a full table scan. It does not itself store a second copy of every original document."
+    },
+    {
+      "filename": "sodium.md",
+      "text": "# Lumen battery study\n\nThe Lumen backup battery uses sodium-ion cells. The study compares cycle life and storage cost rather than claiming that sodium is always superior to lithium.\n\nA temperature sensor pauses charging above 42 degrees Celsius. Inspection is required before charging resumes."
+    },
+    {
+      "filename": "plants.txt",
+      "text": "Plant energy notes\n\nPhotosynthesis uses chlorophyll to capture sunlight. Plants convert light energy into chemical energy stored in sugars. Carbon dioxide and water are inputs to the process.\n\nRespiration releases energy from those sugars. It occurs in living plant cells even when sunlight is unavailable."
+    },
+    {
+      "filename": "queue.txt",
+      "text": "Queue protocol\n\nThe Cedar speech queue assigns a unique segment identifier and a consecutive sequence number to each audio packet. Duplicate identifiers are rejected. Missing sequence numbers cancel the turn rather than replaying earlier speech.\n\nA bounded buffer stops the producer from looking arbitrarily far ahead of playback."
+    },
+    {
+      "filename": "rocks.md",
+      "text": "# Rock classification\n\nIgneous rock forms as magma or lava cools and solidifies. Sedimentary rock forms from accumulated material, while metamorphic rock changes under heat and pressure.\n\nThe synthetic museum sample in this exercise is basalt, an igneous rock."
+    },
+    {
+      "filename": "cypress.txt",
+      "text": "The Cypress archives verify hardware key possession after a PIN. Swipe-only access is reserved for the lobby."
+    },
+    {
+      "filename": "radial.txt",
+      "text": "A Radial server uses NTP to synchronize wall clock time. It tracks deadlines with a monotonic clock because civil time can jump."
+    },
+    {
+      "filename": "tilia.txt",
+      "text": "The Tilia library selects from every publication-year stratum so historical books are represented even though most books are newer."
+    },
+    {
+      "filename": "opal.txt",
+      "text": "The Opal team uses a priority queue for work orders. An aging rule increases priority after one hour to reduce starvation of routine jobs."
+    },
+    {
+      "filename": "silt.txt",
+      "text": "The Silt coastal sensor stores air pressure in hectopascals. An anemometer in a separate station measures wind speed."
+    },
+    {
+      "filename": "forge.txt",
+      "text": "The Forge ventilation unit waits 11 seconds after a filter replacement before changing fan speed."
+    },
+    {
+      "filename": "willow.txt",
+      "text": "The Willow calibration routine checks soil moisture every 19 minutes and keeps the valve closed until pressure settles."
+    },
+    {
+      "filename": "ember.txt",
+      "text": "The Ember battery logs are append-only. Readers correct an error by adding a revision linked to the earlier event, which stays available."
+    },
+    {
+      "filename": "quartz.txt",
+      "text": "Quartz caches Git tags for ten minutes. It ignores a stale successful result when current repository scope cannot be confirmed."
+    },
+    {
+      "filename": "maple.txt",
+      "text": "The Maple energy study reports a median because the middle observation describes typical conditions when timing is skewed."
+    },
+    {
+      "filename": "granite.txt",
+      "text": "The Granite siren refuses new requests while a single playback stream owns the device. A missing sequence number causes it to stop."
+    },
+    {
+      "filename": "iris.txt",
+      "text": "The Iris notebook trains linear regression with squared error. It calculates residuals by subtracting predictions from observations."
+    }
+  ],
+  "questions": [
+    {
+      "query": "At what soil moisture level does the Violet controller start watering?",
+      "expected": "violet.md"
+    },
+    {
+      "query": "How does Juniper locate rows without examining the entire table?",
+      "expected": "juniper.txt"
+    },
+    {
+      "query": "What type of cells power the Lumen backup battery?",
+      "expected": "sodium.md"
+    },
+    {
+      "query": "How do plants transform solar energy into stored chemical energy?",
+      "expected": "plants.txt"
+    },
+    {
+      "query": "How does Cedar handle duplicate audio packets?",
+      "expected": "queue.txt"
+    },
+    {
+      "query": "Which type of rock is formed when molten material cools?",
+      "expected": "rocks.md"
+    },
+    {
+      "query": "How is a reader verified before borrowing from the Cypress archives?",
+      "expected": "cypress.txt"
+    },
+    {
+      "query": "Which clock should Radial use for measuring elapsed wait time?",
+      "expected": "radial.txt"
+    },
+    {
+      "query": "Why does Tilia sample from groups of equal publication years?",
+      "expected": "tilia.txt"
+    },
+    {
+      "query": "How does Opal stop normal requests from indefinitely losing to urgent work?",
+      "expected": "opal.txt"
+    },
+    {
+      "query": "What unit does Silt use for its barometer readings?",
+      "expected": "silt.txt"
+    },
+    {
+      "query": "How long does Forge wait after a filter change?",
+      "expected": "forge.txt"
+    },
+    {
+      "query": "What is the Willow probe sampling interval?",
+      "expected": "willow.txt"
+    },
+    {
+      "query": "How does Ember correct a false reading without removing history?",
+      "expected": "ember.txt"
+    },
+    {
+      "query": "What happens when the Quartz cache contains expired data and the project scope cannot be verified?",
+      "expected": "quartz.txt"
+    },
+    {
+      "query": "Which statistic in the Maple study reduces the influence of large timing outliers?",
+      "expected": "maple.txt"
+    },
+    {
+      "query": "How does Granite prevent two simultaneous playbacks?",
+      "expected": "granite.txt"
+    },
+    {
+      "query": "How does Iris calculate its residuals?",
+      "expected": "iris.txt"
+    }
+  ]
+}

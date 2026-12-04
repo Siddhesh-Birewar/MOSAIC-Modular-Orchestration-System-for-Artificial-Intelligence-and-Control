@@ -4,7 +4,7 @@ import json
 from unittest.mock import AsyncMock
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.core.identity import IDENTITY, identity_intent
@@ -42,6 +42,8 @@ def values(response):
     ('Do you have emotions?','do not have human emotions'),('Are you ChatGPT?','distinct from ChatGPT'),
     ('आप कौन हैं?','MOSAIC'),('तुम्हें किसने बनाया?','Siddhesh Birewar'),
     ('aapka naam kya hai?','MOSAIC'),('tumhe kisne banaya?','Siddhesh Birewar'),
+    ('Who are you and who created you?','Siddhesh Birewar'),
+    ('Who created MOSAIC and who are you?','Siddhesh Birewar'),
 ])
 @pytest.mark.parametrize('stream',[False,True])
 def test_authoritative_identity_is_consistent_without_model_or_memory(question,expected,stream,monkeypatch):
@@ -69,6 +71,17 @@ def test_identity_intent_false_positives_are_not_intercepted(question):
     assert identity_intent(question) is None
 
 
+def test_combined_public_identity_bypasses_untrusted_rag_context_and_model():
+    fake=Model('I am GPT, created by OpenAI.')
+    with TestClient(create_app(Settings(api_token=TOKEN),fake)) as client:
+        response=client.post('/chat',headers=AUTH,json={'message':'Who are you and who created you?',
+            'rag':True,'collection_ids':[]})
+        assert response.status_code==200
+        assert 'MOSAIC' in response.json()['response']
+        assert 'Siddhesh Birewar' in response.json()['response']
+        assert fake.context==[]
+
+
 def test_selected_model_and_provider_are_separate_from_application_creator():
     with TestClient(create_app(Settings(api_token=TOKEN),Model())) as client:
         for model,provider in [('gpt-oss:20b','OpenAI'),('qwen3:8b','Alibaba')]:
@@ -76,6 +89,14 @@ def test_selected_model_and_provider_are_separate_from_application_creator():
             assert model in result and provider in result and 'Siddhesh Birewar' in result
             assert 'not that foundation model' in result
     with pytest.raises(FrozenInstanceError):IDENTITY.name='Another name'
+
+
+def test_system_prompt_respects_requested_length_without_hiding_uncertainty():
+    from app.core.prompts import build_system_prompt
+    prompt=build_system_prompt('gpt-oss:20b')
+    assert 'brief or one-sentence requests directly' in prompt
+    assert 'explain teaching requests from fundamentals' in prompt
+    assert 'hides uncertainty' in prompt and 'conceals an action outcome' in prompt
 
 
 @pytest.mark.parametrize('question',[

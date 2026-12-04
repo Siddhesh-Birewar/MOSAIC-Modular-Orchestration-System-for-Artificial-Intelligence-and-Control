@@ -46,7 +46,7 @@ Benchmark numbers are samples with conditions, not promises.
 - Phase 5 dashboard/humanoid — deferred; no completion claimed.
 - [Phase 6: voice](phases/PHASE_06_VOICE.md) — complete for accepted practical use, v0.6.0 / 50%; see [closeout](../VOICE_CLOSEOUT.md).
 
-Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phase 7 implementation has not started.
+Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phases 7–10 have implementation drafts awaiting combined manual acceptance; they are not released milestones.
 
 ## Required phase coverage and review
 
@@ -90,3 +90,18 @@ simulated stream-start and physical clocks.
 
 [Phase 10 automation](phases/PHASE_10_AUTOMATION.md) covers scheduling, authorization,
 local notification delivery, recovery and benchmarks. Owner acceptance remains pending.
+
+[System audit before Phase 11](phases/SYSTEM_AUDIT.md) explains threat modeling,
+independent tests, dependency checks, performance and the readiness decision.
+
+[Phase 10.5 audit closure](phases/PHASE_10_5_AUDIT_CLOSURE.md) follows the system audit.
+
+[Phase 10.7 remediation](phases/PHASE_10_7_REMEDIATION.md) records the current
+unreleased acceptance fixes and all 20 learning topics. Physical audio and
+owner recovery checks remain pending; Phase 11 is blocked.
+
+[Phase 10.8 live verification](../audit/PHASE_10_8_LIVE_VERIFICATION.md) adds restarted-process and recovery evidence to the Phase 10.7 study guide. Owner physical and consent acceptance remains pending.
+
+[UAT-10 native microphone recovery](phases/UAT_10_CAPTURE_RECOVERY.md) explains the verified native stall, per-utterance process supervision, synthetic recovery tests and pending physical acceptance.
+
+[Phase 10.9 reliability](phases/PHASE_10_9_RELIABILITY.md) covers tool exposure, approvals, background audio, input parsing, timing and remaining owner gates in all 20 topics. It is unreleased and does not authorize Phase 11.

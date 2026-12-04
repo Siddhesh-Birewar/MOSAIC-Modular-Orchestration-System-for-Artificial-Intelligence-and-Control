@@ -1,5 +1,79 @@
 # Roadmap
 
+## Proposed MVP development sequence — planning only
+
+Latest owner strategy: English-first MVP development may be separated from final
+acceptance. **No implementation or branch is created in this assessment.**
+Priority changes work order, not failed/unverified statuses or mandatory gates.
+PR #10 stays draft; Phase 11 remains NO-GO; main/releases remain unchanged.
+
+### Remaining findings by development impact
+
+- **Critical safety/reliability blockers (P0):** missing physical endpoint-shutdown/
+  cancellation/no-stale-work evidence (UAT-10/lifecycle); new voice/native/Music
+  consent, fresh approval/denial/no replay and truthful outcomes (UAT-11 paths).
+  Any leakage, corruption, unsafe action or unrecoverable crash blocks affected
+  integration/use. Retain auth/guest privacy, narrow/inert filesystem sources,
+  RAG/MCP isolation, single-writer/backup/persistence and automation cancel/restart/
+  replay invariants. Reuse their verified scoped evidence; do not call every
+  missing owner check a newly confirmed security defect.
+- **MVP usability blockers (P1):** memory/idle footprint, model/worker lifecycle,
+  English latency, excessive ordinary speech, repair delay and device underruns/
+  continuity (UAT-04/05 and playback aspects of UAT-08). Latest Hinglish case:
+  93.375 s audio/388 tokens, 20.032484 s repair, 4 underruns. Real-world schedule/
+  condition/sleep-resume usefulness also needs evidence; unsafe replay stays P0.
+- **Production-release blockers:** every outstanding mandatory language/auto,
+  technical-vocabulary and acoustic gate (UAT-02/06/07/08/14), independent heard
+  onset, required playback-mode checks, remaining consent/recovery/automation
+  evidence, runtime/native advisory/provenance, reproducible packaging/notices and
+  repository protection/required checks. These are cross-cutting release gates,
+  not a lower severity. Hindi/Hinglish quality need not block unrelated English
+  WIP development, but remains required for the existing production milestone.
+- **Noncritical improvements (P2/P3 for English MVP):** language style/pronunciation
+  refinement and OBS-03 visible paste-marker echo, plus non-safety presentation/
+  avatar polish. Failed multilingual acceptance remains failed; actual recognition
+  ambiguity affecting an action escalates to P0 safety. Hindi acoustic stability
+  is still outstanding, not dismissed as cosmetic. Keep Stable default pending
+  required owner verification of other modes.
+
+Known scoped guest/source/project/RAG/configured-OCR/persistence checks are reused;
+old unconditional runner REVIEW/SKIP groups do not justify another broad cycle.
+Any genuinely uncovered assertion keeps its original gate. No new advisory or
+packaging/legal-compliance assertion is made by this planning review.
+
+### Dependency order
+
+Prerequisite: fix confirmed critical defects and close the smallest missing P0
+proof for a path before integrating/enabling that path. Unrelated pure/mocked
+modules do not depend on all multilingual acceptance being finished.
+
+1. **Adaptive resources:** bounded memory/idle/model/worker lifecycle; preserve
+   admission limits, locks, cancellation and owner-controlled shared services.
+2. **Faster English voice:** depends on safe lifecycle and resource budgets;
+   bound ordinary reply length and measure continuity/actual onset separately.
+3. **MOSAIC Capture:** long-form English dictation depends on safe capture/cancel,
+   bounded buffering and transcript coverage/durable storage evidence.
+4. **Structured notes, reminders, tasks:** reuse existing persistence/automation;
+   depend on integrity, provenance and authorization, not Hindi quality.
+5. **Functional desktop dashboard:** use stable backend contracts/authentication;
+   keep backend UI-independent. No frontend code/dependencies are started here.
+6. **Avatar integration:** depends on stable UI and voice event contracts;
+   visual polish follows functional behavior.
+7. **Hindi/Hinglish quality:** retain STT, terminology, response-language, acoustic
+   and auto-switching gates; comparisons/tuning require a separately scoped task.
+
+### Branch and release boundary
+
+A proposed **codex/mvp-resource-foundation** branch can build on the reviewed audit
+stack in an isolated worktree/disposable data, with a separate dependent draft PR;
+no merge of unfinished PR #10 into main is needed. No branch is created now.
+Resource scope overlaps Phase 11 work: the branch name is not a waiver, and a
+scoped MVP implementation go-ahead is still needed after this sequence review.
+Keep unverified privileged paths disabled in any proposed preview. Do not alter
+production/owner services or shared model settings for experiments without approval.
+All existing mandatory gates remain required for production/phase completion;
+independent development does not authorize a merge, release tag or Phase 11 GO.
+
 1. Project foundation — 5% (complete): repository, backend skeleton, local runtime check, baseline docs.
 2. Intelligence engine — 12% (complete): model routing and conversation behavior.
 3. Safe tool execution — 20% (complete): validated tools, interactive CLI, deterministic filesystem boundary tests, and user-verified approval boundaries.
@@ -27,3 +101,21 @@ Phase 8 is implemented for combined testing on the Phase 7/PR #5 stack. Released
 Phase 9 is implemented for testing on the PR #5/#6/#7 stack. Target implementation progress is 80%. Released progress is 50%. [Combined checklist](PLUGINS_ACCEPTANCE.md).
 
 Phase 10 extends PRs #5–#8. Latest released milestone is v0.6.0 / 50%. Phase 5 remains deferred. See [combined acceptance](AUTOMATION_ACCEPTANCE.md).
+
+## Earlier priorities after backend reliability closure — 2026-12-04 (historical)
+
+Planning only; **do not implement during physical acceptance**. Retain the
+existing milestone gates, draft PR #10 and Phase 11 NO-GO. The next development
+priorities are:
+
+1. Adaptive memory, CPU, GPU and storage management.
+2. Lightweight idle operation.
+3. Resource-aware model selection and unloading.
+4. MOSAIC Capture for extended English speech-to-text.
+5. Comprehensive structured notes with transcript coverage verification.
+6. Native MOSAIC reminders, tasks and notifications.
+
+The successful but slow 88.792 s Stage 3 RAG request is an outstanding observation
+for this future resource-management work, not an OCR investigation. Existing
+notes/automation functionality is not evidence that these future priorities
+have been implemented. Backend reliability/physical acceptance comes first.

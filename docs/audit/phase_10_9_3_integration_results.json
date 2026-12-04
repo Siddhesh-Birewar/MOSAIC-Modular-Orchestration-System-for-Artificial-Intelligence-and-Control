@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-04",
+  "stage": "3 targeted integration",
+  "base_commit": "72024d35478f96b39f7a3632bbd24cc6e497b02d",
+  "backend_pid": 99535,
+  "new_process": true,
+  "selector_verified": true,
+  "runtime_source_provenance": true,
+  "fixture_identity_verified": true,
+  "cli_disconnected": true,
+  "synthetic_pdf_sha256": "ac122d444394c1f590347eed257c7d9d0cacbf4e9db0f063a645c89a6e6b3aa6",
+  "raster_only_pages": 2,
+  "retrieval": [
+    {
+      "mode": "keyword",
+      "expected_page": 1,
+      "seconds": 0.003794,
+      "result_count": 1,
+      "top_page": 1,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    },
+    {
+      "mode": "keyword",
+      "expected_page": 2,
+      "seconds": 0.001778,
+      "result_count": 1,
+      "top_page": 2,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    },
+    {
+      "mode": "semantic",
+      "expected_page": 1,
+      "seconds": 0.135446,
+      "result_count": 2,
+      "top_page": 1,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    },
+    {
+      "mode": "semantic",
+      "expected_page": 2,
+      "seconds": 0.164952,
+      "result_count": 2,
+      "top_page": 2,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    },
+    {
+      "mode": "hybrid",
+      "expected_page": 1,
+      "seconds": 0.151264,
+      "result_count": 2,
+      "top_page": 1,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    },
+    {
+      "mode": "hybrid",
+      "expected_page": 2,
+      "seconds": 0.143872,
+      "result_count": 2,
+      "top_page": 2,
+      "correct_page_text": true,
+      "scope_preserved": true,
+      "method_preserved": true
+    }
+  ],
+  "runtime_before": {
+    "version": "0.24.0"
+  },
+  "health_before": 200,
+  "unauthenticated_upload_http": 401,
+  "ingestion": {
+    "http": 201,
+    "seconds": 11.129837,
+    "status": "ready",
+    "page_count": 2,
+    "chunk_count": 2,
+    "revision": 1,
+    "content_hash": "ac122d444394c1f590347eed257c7d9d0cacbf4e9db0f063a645c89a6e6b3aa6",
+    "metrics": {
+      "extraction_seconds": 0.5874744160100818,
+      "ocr_seconds": 9.713175415992737,
+      "chunking_seconds": 0.00114883400965482,
+      "embedding_cache_hits": 0,
+      "embedding_seconds": 0.7558054580003954,
+      "computed_embeddings": 2,
+      "indexing_seconds": 11.06171645905124,
+      "estimated_tokens": 18,
+      "token_count_kind": "byte_estimate_not_exact"
+    }
+  },
+  "document_id": "27b67444-a0c9-474b-9c61-d088c40dff9f",
+  "collection_id": "9035c155-b950-4587-a881-af01e7343e8b",
+  "pages": [
+    {
+      "page": 1,
+      "method": "glm_ocr",
+      "exact_text": true,
+      "text_sha256": "ceab757c32ccba065e53835730bbd015a73beaf65808fcaeef239ddeafe08f2d"
+    },
+    {
+      "page": 2,
+      "method": "glm_ocr",
+      "exact_text": true,
+      "text_sha256": "1911b061ec747eeb0acac07729ac58fc12a32fc3a0d577810de869b5d901edca"
+    }
+  ],
+  "rag": {
+    "http": 200,
+    "seconds": 88.791964,
+    "violet_23_claim": true,
+    "amber_57_claim": true,
+    "model_reference_pages": [
+      1,
+      2
+    ],
+    "labels_match_text": true,
+    "all_citations_scoped": true,
+    "answer_sha256": "96b794d036db8494ff8376cf5e618b29db99d37dfed65133f51d56af33d34e9e",
+    "inline_citations": true
+  },
+  "outcome": "TARGETED_PASS",
+  "cleanup_conversation_http": 204,
+  "cleanup_collection_http": 204,
+  "health_after": 200,
+  "model_identities_unchanged": true,
+  "runtime_after": {
+    "version": "0.24.0"
+  },
+  "daemon_pid_unchanged": true,
+  "existing_logical_table_hashes_unchanged": true,
+  "existing_project_source_hashes_unchanged": true,
+  "existing_source_file_count": 45,
+  "table_count_checked": 17,
+  "foreign_key_errors": 0,
+  "claim_citation_review": {
+    "method": "Independently reviewed actual synthetic response and returned label metadata against the two original rendered pages",
+    "violet_threshold_23_percent_page_1_K1": true,
+    "amber_budget_57_units_page_2_K2": true,
+    "answer_claims_and_cited_source_pages_agree": true
+  },
+  "implementation_source_sha256": {
+    "backend/app/core/config.py": "86936ffb805145e7481d4c88c6437a9dafc039a5fd65be5f386a27e3b592ff71",
+    "backend/app/main.py": "5e3698b362936dab8707bfe4d2797a97f328f31b53e3ecde47e71104bba9130d",
+    "backend/app/knowledge/models.py": "71d8cb9643d86326c87564c6a4b49664f1ed30c1c92fe04c38b3127cb53a569b",
+    "backend/app/security/local_service.py": "be5397c31dbed94a0cde669edd3d07589c51679b8b5565fd74a937e8e036d2b0"
+  },
+  "automated_tests": {
+    "focused_knowledge_rag": {
+      "passed": 119,
+      "skipped": 1,
+      "seconds": 13.65
+    },
+    "final_ocr_module": {
+      "passed": 37,
+      "seconds": 1.14
+    },
+    "full_deterministic": {
+      "passed": 577,
+      "deselected": 2,
+      "seconds": 52.48
+    },
+    "warning": "Existing Starlette/httpx deprecation warning",
+    "compile": "PASS",
+    "pip_check": "PASS",
+    "whitespace": "PASS"
+  },
+  "aborted_test_run": {
+    "passed_before_interruption": 97,
+    "reason": "New startup test initially used environment default database path; interrupted and changed to explicit in-memory storage",
+    "new_schema_only_default_db_created": true,
+    "personal_domain_rows_in_new_db": 0,
+    "only_builtin_plugin_and_fts_internal_rows": true,
+    "new_db_and_lock_removed": true,
+    "preexisting_database_modified": false,
+    "full_suite_run_after_fix": true
+  },
+  "remaining_scope": "OCR development stopped after this targeted PASS. Physical owner acceptance and Phase 11 NO-GO remain.",
+  "repository_validation": {
+    "local_document_targets_verified": 366,
+    "indexed_names_scanned": 223,
+    "credential_artifact_findings": 0,
+    "tested_source_hashes_match_staged_implementation": true,
+    "whitespace": "PASS"
+  }
+}

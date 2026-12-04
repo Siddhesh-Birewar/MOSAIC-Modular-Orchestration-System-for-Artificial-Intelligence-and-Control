@@ -7,7 +7,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.main import create_app

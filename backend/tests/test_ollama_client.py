@@ -121,13 +121,14 @@ def test_stream_chunks_separate_reasoning_and_close_on_cancel(monkeypatch):
             return None
 
         def stream(self, *args, **kwargs):
+            assert kwargs['json']['options']=={'num_ctx':8192,'num_predict':2048}
             return StreamContext()
 
     monkeypatch.setattr("app.models.ollama_client.httpx.AsyncClient", FakeAsyncClient)
 
     async def check():
         stream = OllamaClient("http://127.0.0.1:11434").stream_chat(
-            "gpt-oss:20b", [{"role": "user", "content": "hello"}]
+            "gpt-oss:20b", [{"role": "user", "content": "hello"}],context_window=8192
         )
         chunk = await anext(stream)
         assert chunk.content == "part"
@@ -224,13 +225,14 @@ def test_stream_parses_only_structured_tool_calls_and_strips_reasoning(monkeypat
 
     async def check():
         stream = OllamaClient("http://127.0.0.1:11434").stream_chat(
-            "gpt-oss:20b", [{"role": "user", "content": "cpu"}], tools=[{"type": "function"}]
+            "gpt-oss:20b", [{"role": "user", "content": "cpu"}], tools=[{"type": "function"}], think="low"
         )
         result = await anext(stream)
         assert result.done and result.tool_calls[0]["function"]["name"] == "system_cpu_usage"
         assert result.assistant_message is not None
         assert "thinking" not in result.assistant_message
         assert captured["tools"] == [{"type": "function"}]
+        assert captured["think"] == "low"
 
     asyncio.run(check())
 

@@ -176,3 +176,141 @@
   scope. **Safe autonomy** keeps the action set and resource budgets narrow.
 - **Notification inbox** is a persistent local record separate from delivery to a
   banner or external device. **Resource management** bounds wait time, tasks and data.
+
+
+## Pre-Phase-11 audit
+
+A canary is a unique synthetic marker used to see where data flows. Defense in depth means enforcing a security property at independently useful boundaries. A readiness gate is a decision based on required evidence and accepted residual risk.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+An advisory lock coordinates programs that agree to use it. A capability grants a narrow scope. A launch receipt confirms a request was submitted and requires separate visual confirmation of the app.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 terms
+
+**Async producer closure** calls `aclose` on a streaming generator so its
+`finally` blocks run when sending stops. **Queue wait deadline** bounds how
+long a request waits to acquire a shared lock; it does not shorten an active
+model request. **Clipped sample count** reports how many model audio values
+exceeded the PCM range before conversion. **Citation validation** checks a
+source label exists, not that the model's claim is entailed by that source.
+
+## Phase 10.8 live verification
+
+**Runtime provenance** connects a running process to a checkout using startup, working directory, unchanged source timestamps and observed behavior; it is weaker than cryptographic module attestation. **Online backup** creates a consistent SQLite snapshot while the backend stays active. **Eventual cleanup** allows a short cancellation interval before a later request obtains the resource; a completed guest response includes model generation time.
+
+## UAT-10 native microphone recovery
+
+**Native stall:** a call waiting inside compiled library code, where Python exception handling may not run. **Process supervision:** a parent owns a child, monitors its protocol/deadline and reaps it after exit. **Reaping:** waiting for the child exit status so it does not remain a zombie. **Escalation:** cooperative cancellation, then SIGTERM and finally SIGKILL with bounded waits.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+**Visibility** means a model sees a tool schema; **authorization** means a validated request is permitted; **fresh approval** binds one dispatch. **Idempotence** does not justify retrying an uncertain external effect. **Raw model content** precedes policy-released sentences. **AEC** uses an echo reference; **denoising** enhances a signal; **VAD** estimates speech activity.
+
+## Phase 10.9.1 RAG compatibility
+
+Source freshness compares files/Git; embedding compatibility compares current name/digest/dimension/prefix key against stored vectors. Compatible is not the same as fresh. Unknown metadata fails semantic availability closed while keyword evidence can remain available.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Tensor shape:** the dimensions a weight loader must agree on before multiplying
+arrays. Here attention width is 16 × 128 = 2048, different from embedding width
+1536; a loader assuming equality rejects the weight. **Capability vs
+compatibility:** metadata can advertise vision even when the selected runner
+cannot load that artifact. **Cold failure vs warm inference:** a failed load
+has no successful resident inference time to benchmark.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Immutable artifact identity:** a full SHA-256 identifies expected bytes even when latest/bf16 tags move. **Integrated vision vs split projector:** native glmocr contains its vision tensors; current glm4 artifacts use a separate projector. **Declared minimum runtime:** metadata describes a support floor, not proof of successful execution on every machine.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Asynchronous expiry:** a finished response may precede the scheduler's
+residency cleanup, so keep_alive=0 does not make an immediate ps snapshot an
+atomic completion guarantee. **Reported allocation vs RSS:** Ollama's GPU size
+and process resident pages overlap on unified RAM; adding them double counts.
+**Exact OCR acceptance:** normalize whitespace only and require all original
+words/numbers, stop completion and no duplication or tool calls.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Startup-only configuration:** an owner process captures one setting at
+creation; later environment edits or conversation text cannot change it.
+**Fail closed:** unknown/remote/nonvision selection errors without pulling or
+falling back. **Factual page citation:** correct label syntax is insufficient;
+verify the actual claim against original source pixels/text on that exact page.
+**Test isolation:** parsing environment settings does not make the resulting
+storage safe for TestClient; explicitly override it to disposable memory.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Capability versus option metadata:** a model may advertise that it thinks while
+an older runtime omits the field listing allowed levels. Versioned contracts can
+justify a narrowly checked compatibility path. **Pre-SSE HTTP failure:** a request
+can fail validation before streaming starts; token parsers and TTS never see data.
+**Bracketed paste:** a terminal marks a paste's start/end so embedded newlines stay
+one submission. **Canonical terminal mode:** the kernel edits a line; temporarily
+draining queued paste bytes requires restoring terminal flags on cancellation.
+**PTY:** a pseudo-terminal tests real input boundaries that injected string tests
+bypass. macOS PENDIN is pending-input bookkeeping, separate from editing/signal flags.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Recognition versus script:** text can use Devanagari correctly yet contain
+wrong words or numbers. **Reference leakage:** feeding the expected sentence into
+a decoding prompt can make an accuracy test appear to pass without genuine
+recognition. **Beam search:** explores competing token sequences; increasing its
+width can cost compute and does not guarantee accuracy. **Terminal echo:** the
+kernel can display incoming control markers before the app strips them from the
+submitted command. **Configuration provenance:** a process's exec-time environment
+may omit variables subsequently loaded from dotenv; inspect startup sources and
+label reconstructed effective configuration rather than claiming memory inspection.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Recovery entry versus outcome:** a warning can be emitted before a rewrite
+runs or returns; it is not a success receipt. **Mapping versus causality:** code
+proves that hinglish is sent as hi to STT, not that it caused a particular acoustic
+recognition error. **Downstream comprehension:** an LLM can understand inaccurate
+text while STT still fails. **Terminology/style versus script:** allowed character
+scripts do not prove acronym retention, natural Hinglish or concise output.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

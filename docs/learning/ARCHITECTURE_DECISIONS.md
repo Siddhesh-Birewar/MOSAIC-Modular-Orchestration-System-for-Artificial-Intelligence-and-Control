@@ -165,3 +165,149 @@ reserve each slot, and atomic schedule advancement to avoid replay. Use a small
 sequential action vocabulary to keep validation and recovery understandable. External
 calls require fresh approval and get a durable uncertainty marker. SQLite transactions
 cannot promise exactly-once behavior outside SQLite. See [automation](../AUTOMATION.md).
+
+
+## Pre-Phase-11 audit
+
+Check authority at the transport, tool, approval and result boundaries. Keep a current schema guard and path checks on opened descriptors. A scheduler-only lock cannot safely promise full backend writer isolation.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+A private POSIX companion inode coordinates the entire persistent backend. Guest chat uses a distinct bearer and stateless public prompt. A local-only Ollama daemon is a deployment prerequisite.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 unreleased remediation
+
+**Current decision:** bound stream delivery and close its async producer on
+interrupted send, while each task releases only its own inference lock.
+SQLite-only keyword retrieval does not need the model lock. Keep Stable
+playback as default because short generated WAV checks do not establish
+physical continuity. The negative Whisper prompt/beam trial did not justify
+a decoding change. See [Phase 10.7](phases/PHASE_10_7_REMEDIATION.md).
+
+## Phase 10.8 live verification
+
+**Verification finding:** brief busy responses can occur immediately after a TCP client closes while producer cleanup completes. Check subsequent guest inference before declaring a leak, and keep an overall deadline. Keyword SQL retrieval stayed independent of the model lock, while project-managed collections remained inaccessible to the ordinary knowledge route. No architecture changed during Phase 10.8.
+
+## UAT-10 native microphone recovery
+
+Choose one fresh microphone process per utterance. A blocked native thread can outlive a Python timeout; the parent can terminate/reap a process it owns. A persistent stream retains microphone resources beyond the utterance and could preserve damaged native state. Success requires clean child exit. Playback isolation remains separate because this sample concerns microphone stopping.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Use explicit idempotent Music play/pause requests with fresh approval instead of inferring a toggle from uncertain state. Stop on a failed action and retain prior receipts. Keep narrow input normalization and no batch dispatch. Retain native playback architecture until an output stall is reproduced. Speech detection, enhancement and AEC require separate evidence.
+
+## Phase 10.9.1 RAG compatibility
+
+Use architecture-specific show metadata and no cache so model switches/replacement cannot retain stale verification. Preserve the 8192 window; reserve 2048 output and bound the assembled prompt. Metadata-only status does not run embeddings or mutate sources.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Current decision:** retain the existing OCR architecture and safe public error
+categories. The runner rejects a static tensor shape before inference, so a
+larger timeout, unrelated model eviction or different segmentation is not a
+justified fix. Prefer owner-reviewed upstream runtime/artifact compatibility
+work. Do not relabel the model architecture or edit weights to bypass loading.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Proposed, not executed:** keep 0.24.0 and import native glmocr BF16 separately. Current BF16/latest and Q8_0 use glm4, so precision changes alone are not justified. Use explicit renderer/parser metadata on local creation; a later shared-alias promotion needs its own approval. Avoid proxying or rewriting working application code.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Verified correction:** the native artifact works on existing Ollama 0.24.0
+for the tested image. **Proposed next step:** owner startup-only OCR setting,
+unchanged glm-ocr:latest default and existing local/vision/auth/lock safeguards.
+This supersedes the initial shared-alias promotion idea. No selection API,
+proxy, new service or application change was implemented.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Implemented:** frozen owner startup setting with glm-ocr:latest default.
+Selection is not writable through chat/memory/API and does not rewrite a shared
+alias. A small shared local_model_name validator runs in Settings and the
+knowledge-client boundary. Exact installed-name lookup, vision/local metadata,
+locks, timeouts and output bounds stay intact. Names are not normalized or
+silently replaced. Broader orchestration changes were unnecessary.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Implemented decision:** explicit model metadata wins; only absent metadata may
+use native GPT-OSS architecture plus advertised thinking capability to recover its
+documented low/medium/high contract. A tag-name heuristic, silent fallback and
+removing validation were rejected. HTTP failure bodies are read within their
+stream context and bounded to 8 KiB, then reduced to safe categories. Terminal
+submission assembly precedes normalization; otherwise input() has already split
+pastes. Use existing standard-library termios/select, preserving canonical editing
+and signals instead of adding a full editor or dependency. A 50 ms unbracketed
+quiet boundary is conservative and cannot classify arbitrarily slow input.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Retained boundary:** accepting preview text authorizes a turn; it does not
+certify STT accuracy. Script validation must not be advertised as semantic
+validation. Never silently replace recognition with an LLM repair to claim a pass.
+Recognition options and terminal marker rendering are separate issues; no new
+implementation was chosen here. Keep language pinning, preview rejection, privacy
+and whole-paste safety intact while planning later bounded comparisons.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Retained distinction:** STT language mapping and LLM response language are
+different controls. Existing hi mapping preserves the latter's hinglish selection;
+its recognition effect remains a hypothesis. Response repair is bounded/tool-free
+and does not replace original conversation history. Its warning is emitted before
+completion, so outcome/played-audio evidence must be tracked separately. No policy,
+identifier normalization or repair redesign was chosen here; proposed changes
+belong to a later owner-authorized consolidated remediation task.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Proposed work boundary, not an implemented redesign:** independent resource/
+English MVP modules may be developed on a dependent WIP branch with disposable
+data after scope is established. Relevant security/privacy/integrity/crash proof
+must precede affected integration; unverified privileged paths remain disabled.
+The branch does not waive Phase 10/11 or production gates. Keep main/PR #10/release
+tags unchanged. Resource scope overlaps Phase 11 and needs explicit scoped MVP
+authorization, not a semantic bypass by renaming a branch. Reuse verified evidence
+and focused checks; do not restart broad audits for documentation updates.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

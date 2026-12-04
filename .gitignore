@@ -31,3 +31,4 @@ voice-models/
 
 # Automation scheduler ownership file
 *.automation.lock
+*.backend.lock

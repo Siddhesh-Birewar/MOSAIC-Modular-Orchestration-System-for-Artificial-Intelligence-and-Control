@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "test": "Physical Hindi voice case",
+  "provenance": "owner-reported physical result and diagnostic numbers",
+  "backend_pid": 21700,
+  "stt_accuracy": "FAIL_FOR_THIS_CASE_UAT_07_OPEN",
+  "owner_accepted_imperfect_transcript": true,
+  "response_hindi_content": "correct relative to reference; not proof of accurate recognition",
+  "physical_acoustic_quality": "not explicitly confirmed in this owner report",
+  "owner_noticed_transcription_delay": true,
+  "human_measured_audible_onset": "NOT_MEASURED",
+  "diagnostics": {
+    "whisper_transcription_seconds": 1.092086,
+    "endpoint_wait_seconds": 2.123498,
+    "capture_to_transcript_ready_seconds": 1.149063,
+    "llm_total_seconds": 13.985421,
+    "llm_model_load_seconds": 7.608684,
+    "kokoro_worker_init_seconds": 4.809649,
+    "actual_kokoro_synthesis_seconds": 0.30018,
+    "complete_synthesis_pipeline_seconds": 5.159329,
+    "audio_seconds": 3.0,
+    "software_playback_start_seconds": 27.863693,
+    "reported_end_to_end_seconds": 31.076063,
+    "fallback": false,
+    "clipped_samples": 0,
+    "duplicate_segments": 0,
+    "sequence_errors": 0,
+    "device_underruns": 0,
+    "capture_worker_reaped": true,
+    "capture_releasing": false,
+    "transport_releasing": false
+  },
+  "configuration_inspection": {
+    "backend_pid": 21700,
+    "startup_env_file_verified": true,
+    "env_file_modified_after_process_start": false,
+    "configuration_provenance": "startup --env-file plus exec-time environment; process environ does not expose dotenv changes on this host",
+    "model_filename": "ggml-small.bin",
+    "executable_filename": "whisper-cli",
+    "model_size_bytes": 487601967,
+    "ggml_magic_hex": "0x67676d6c",
+    "header": {
+      "n_vocab": 51865,
+      "n_audio_ctx": 1500,
+      "n_audio_state": 768,
+      "n_audio_head": 12,
+      "n_audio_layer": 12,
+      "n_text_ctx": 448,
+      "n_text_state": 768,
+      "n_text_head": 12,
+      "n_text_layer": 12,
+      "n_mels": 80,
+      "ftype": 1
+    },
+    "installed_help_options": [
+      "-bo N,     --best-of N            [5      ] number of best candidates to keep",
+      "-bs N,     --beam-size N          [5      ] beam size for beam search",
+      "-nth N,    --no-speech-thold N    [0.60   ] no speech threshold",
+      "-tp,       --temperature N        [0.00   ] The sampling temperature, between 0 and 1",
+      "-tpi,      --temperature-inc N    [0.20   ] The increment of temperature, between 0 and 1",
+      "-tr,       --translate            [false  ] translate from source language to english",
+      "-nf,       --no-fallback          [false  ] do not use temperature fallback while decoding",
+      "-l LANG,   --language LANG        [en     ] spoken language ('auto' for auto-detect)",
+      "--prompt PROMPT        [       ] initial prompt (max n_text_ctx/2 tokens)",
+      "-ng,       --no-gpu               [false  ] disable GPU"
+    ],
+    "runtime_version_lines": [
+      "whisper.cpp version: 1.9.6"
+    ]
+  },
+  "paste_display_probe": {
+    "synthetic_fake_client": true,
+    "status_dispatches": 1,
+    "unexpected_chat_dispatches": 0,
+    "visible_start_marker_literal": true,
+    "visible_end_marker_literal": true,
+    "raw_start_marker_echo": false,
+    "network_or_hardware_used": false
+  },
+  "changes_applied": {
+    "application_implementation": false,
+    "model_download_or_replacement": false,
+    "service_restart": false,
+    "decoder_or_endpoint_settings": false,
+    "broad_audit_or_regression_suite": false
+  },
+  "deferred": "endpoint/model-loading/worker-initialization optimization to planned resource-management milestone",
+  "phase_11": "NO-GO",
+  "pr_10": "draft",
+  "fictional_reference_text": "कृपया दोहराइए: नीली किताब में तेईस पन्ने हैं।",
+  "recognized_text_owner_reported": "ग्रुबाया तोहराए नीली किताब में तेश पनने है",
+  "assistant_text_owner_reported": "नीली किताब में 23 पृष्ठ हैं।"
+}

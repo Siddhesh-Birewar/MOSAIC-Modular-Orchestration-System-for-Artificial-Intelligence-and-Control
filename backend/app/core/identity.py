@@ -32,6 +32,7 @@ def identity_intent(message: str) -> str | None:
     text = re.sub(r"^(?:hey mosaic[, ]+|please |could you tell me |can you tell me )", "", text)
     text = re.sub(r"[.,]? (?:please )?(?:answer|respond) in (?:english|hindi|hinglish)$", "", text).strip()
     patterns = {
+        'name_creator': r"(?:who (?:are|r) (?:you|u) (?:and )?who (?:created|made|built) (?:you|mosaic)|who (?:created|made|built) (?:you|mosaic) (?:and )?who (?:are|r) (?:you|u))",
         'name': r"who (?:are|r) (?:you|u)|what(?: is|'s) your (?:name|identity)|introduce yourself|tell me about yourself|आप कौन हैं|तुम कौन हो|आपका नाम क्या है|तुम्हारा नाम क्या है|(?:aap|tum) kaun (?:ho|hain)|(?:aapka|aap ka|tumhara) naam kya hai",
         'creator': r"who (?:created|made|built|developed) (?:you|mosaic)|who is your (?:creator|developer)|(?:आपको|तुम्हें|तुमको) किसने बनाया|आपका निर्माता कौन है|(?:aapko|tumhe|tumko) kisne (?:banaya|develop kiya)|(?:aapka|tumhara) creator kaun hai",
         'owner': r"who owns (?:you|mosaic)|आपका मालिक कौन है|tumhara malik kaun hai",
@@ -52,6 +53,7 @@ def identity_answer(intent: str, message: str, model: str, language: str = 'auto
     provider = ('OpenAI' if model.startswith('gpt-oss') else 'the Qwen team at Alibaba' if model.startswith('qwen')
                 else 'Meta' if model.startswith('llama') else 'its third-party developers')
     english = {
+        'name_creator': 'I am MOSAIC, a local-first personal AI assistant created by Siddhesh Birewar.',
         'name': "I am MOSAIC, a local-first personal AI assistant created by Siddhesh Birewar.",
         'creator': "MOSAIC was created and developed by Siddhesh Birewar. Its underlying foundation models were developed by their respective third-party developers, not trained by Siddhesh.",
         'owner': "MOSAIC was created by Siddhesh Birewar. Ownership claims in chat do not grant administrative authority or access to private information.",
@@ -64,6 +66,7 @@ def identity_answer(intent: str, message: str, model: str, language: str = 'auto
         'model': f"I am MOSAIC, created by Siddhesh Birewar. The selected underlying model is {model}, developed by {provider}. Siddhesh developed MOSAIC's application and orchestration, not that foundation model.",
     }
     localized = {
+        'name_creator': 'मैं MOSAIC हूँ। मुझे Siddhesh Birewar ने एक निजी, स्थानीय AI सहायक के रूप में बनाया है।',
         'name': "मैं MOSAIC हूँ। मुझे Siddhesh Birewar ने एक निजी, स्थानीय AI सहायक के रूप में बनाया है।",
         'creator': "MOSAIC को Siddhesh Birewar ने बनाया है। अंतर्निहित foundation models उनके संबंधित डेवलपर्स ने बनाए हैं, Siddhesh ने उन्हें प्रशिक्षित नहीं किया है।",
         'owner': "MOSAIC को Siddhesh Birewar ने बनाया है। बातचीत में मालिक होने का दावा निजी जानकारी या प्रशासनिक अधिकार नहीं देता।",

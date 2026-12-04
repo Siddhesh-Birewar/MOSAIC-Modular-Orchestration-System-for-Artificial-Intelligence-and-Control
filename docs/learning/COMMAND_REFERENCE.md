@@ -214,3 +214,166 @@ for a paste-ready CLI definition. Run
 for isolated timings. Use `/automation status`, `/automations`, `/automation approvals`
 and `/notifications unread` for inspection. Startup uses `--env-file ../.env` from
 `backend/`. See [the complete commands](../AUTOMATION_ACCEPTANCE.md).
+
+
+## Pre-Phase-11 audit
+
+Use the audit baseline pytest commands, run scripts/audit_repository.py --history for local Git scans and scripts/audit_dependencies.py for public-version OSV queries. See the audit report for work directories and optional fixture flags.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Run the named audit pytest suite or follow the exact two-terminal guest and startup commands in combined acceptance. Use fdesetup status to check only FileVault state.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 verification commands
+
+From repository root, run `backend/.venv/bin/python -m pytest -c
+backend/pyproject.toml -q` for deterministic regressions; add
+`MOSAIC_TEST_NEURAL=1 MOSAIC_TEST_RAG=1` before that command and `-m
+integration` at the end for existing cached-model tests. Run `backend/.venv/bin/python
+-m compileall -q backend/app backend/tests scripts`, `backend/.venv/bin/python
+-m pip check` and `git diff --check`. These commands do not validate a
+previously started backend process. See [the guide](phases/PHASE_10_7_REMEDIATION.md).
+
+## Phase 10.8 live verification
+
+From repository root run `backend/.venv/bin/python scripts/acceptance/run_all.py --fixture "$mosaic_fixture" --real-model --strict-gate` only with the verified disposable fixture on port 8001. Exit 1 with REVIEW/SKIP entries preserves the gate. The [current checklist](../audit/OWNER_FINAL_CHECKLIST.md) provides CLI commands for owner audio and consent tests. Check process/database binding and source startup provenance before attributing live results to a commit.
+
+## UAT-10 native microphone recovery
+
+From repository root: `backend/.venv/bin/python -m pytest -c backend/pyproject.toml backend/tests/test_capture_isolation.py -q`. The full suite omits the individual test path. Start a fresh CLI with `backend/.venv/bin/python scripts/chat.py --backend http://127.0.0.1:8001` after loading credentials privately. Keep existing backends. Use `/voice-status` for content-free capture metrics and `pgrep -fl audio_capture_worker.py` for surviving workers.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+From repository root run `backend/.venv/bin/python scripts/benchmark_reliability.py --tts --repeats 3` for synthetic local timing. It does not open devices, invoke tools or force model unload. Owner-only play/pause and restart commands are in [the checklist](../audit/OWNER_FINAL_CHECKLIST.md). Use one CLI command per prompt; wrapped multiline text is rejected.
+
+## Phase 10.9.1 RAG compatibility
+
+The exact port 8001 supervised startup and strict runner command with a distinct output path are in the targeted report. Use /project refresh or /reindex ID only on explicit owner request; status never silently reindexes.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+From repository root: `cd backend`, then
+`.venv/bin/python -m pytest -q tests/test_ocr_contract.py tests/test_knowledge.py tests/test_rag_compatibility.py`.
+This runs synthetic regressions; the real OCR opt-in stays skipped. Use the
+linked report's exact standalone Python command for a single installed-model
+probe only when no legitimate inference is active. It prints fixed categories
+and times, never arbitrary upstream content. No pull/restart command is implied.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+The proposal lists version-supported local blob upload/create operations, but Stage 1 executed only metadata GET/HEAD and source reads. Do not run ollama pull against a mutable bf16/latest tag as an assumed correction. No installation command is authorized yet; later rollback uses supported tag copy/removal operations, never shared-blob deletion.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Stage 2 used the existing Ollama local blob upload/create APIs, then chat
+with stream=false, candidate num_ctx=4096/num_predict=2048/keep_alive=60s for
+cold/warm measurement. Candidate-only unload followed its completed requests;
+GPT/Nomic used request-only keep_alive=0. That expiry is asynchronous: wait for
+metadata convergence rather than asserting immediate absence or forcing a stop.
+MOSAIC's application default and retention policy were not changed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+After owner approval, from the existing fixture terminal's backend directory:
+`MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 .venv/bin/uvicorn app.main:app --env-file ../.env --host 127.0.0.1 --port 8001`.
+Preserve all other fixture variables, stop only its old Uvicorn normally and keep
+the owner CLI closed during automated inference. The inline selector is process
+local. From repository root full deterministic verification is
+`backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml -m 'not integration'`.
+Do not mix root-relative Python paths with a backend working directory.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+From the repository root, the focused command is recorded in the investigation's
+verification section. It selects voice/CLI/Ollama/capture/playback/tool regressions
+with `-m 'not integration'`; it does not rerun live OCR/RAG or physical tests.
+Compile with `backend/.venv/bin/python -m compileall -q backend/app scripts backend/tests`.
+Check installed dependencies with `backend/.venv/bin/python -m pip check` and diff
+whitespace with `git diff --check`. None loads new code into an already-running
+backend. Do not restart PID 99535 during this task. Load credentials privately;
+never paste .env or diagnostic output as a chat message.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+The one authorized restart used the existing fixture terminal with startup-only
+MOSAIC_OCR_MODEL=mosaic-glm-ocr:native-bf16-10-9-3 and uvicorn --env-file ../.env
+on 127.0.0.1:8001; no daemon or port 8000 restart. The one-off local synthetic
+harness invocation was PYTHONPATH=backend:. backend/.venv/bin/python
+/tmp/mosaic_verify_voice_deploy.py, requiring its pre-captured fixture baseline.
+Durable regressions are test_voice_http_compatibility.py and test_terminal_input.py.
+The [single physical English procedure](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-english)
+loads the token privately and enters each CLI command separately. Never paste
+multiline diagnostic output into the conversation.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Read-only inspection resolves the existing executable/model from the backend's
+startup --env-file plus inherited overrides; never print the file or credentials.
+The resolved whisper executable was invoked with **--help** and **--version** only;
+no model or audio arguments were supplied. A separate 48-byte binary header read
+verified architecture. The installed CLI advertises beam-size 5, best-of 5,
+temperature 0 and fallback enabled; the adapter does not override them. No decoding
+command, package install, download, endpoint change or new physical retry is needed
+to record the observation. Preserve the existing fixture terminal environment.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — one independent Hinglish case (owner action pending)
+
+In the existing port 8001 acceptance CLI, enter /new, then /language hinglish,
+then /voice as separate submissions. This creates a fresh conversation without
+restarting a service or changing model/decoder/endpoint configuration. Keep all
+existing tools-off/Stable/preview-on settings. The Hindi part is rendered in
+Devanagari; technical vocabulary belongs in English. Preview acceptance checks
+meaning, not just script. [Spoken prompt, stop conditions and expected result](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+Do not run later cases as a batch or approve a native action automatically.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+No new microphone/LLM command was run for this update. Source inspection traced
+VoiceSession.once → /voice/transcribe → WhisperCpp -l hi, while _reply still sends
+voice_language=hinglish. Three direct language_issue/resolve_language calls on
+fictional Hindi-only, Latin-technical and mixed text inspected predicate scope
+without a test suite or inference. Do not replay failed speech or switch language/
+decoding/model settings to fill unknown outcomes. Existing final attempt-2 output
+and safe /voice-status metrics, if available later, can add completion evidence
+without starting another turn.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

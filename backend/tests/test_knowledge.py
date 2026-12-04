@@ -8,13 +8,14 @@ import json
 import os
 import sqlite3
 import struct
+import threading
 import zlib
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import zipfile
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import numpy as np
 import pytest
 from pypdf import PdfWriter
@@ -73,6 +74,7 @@ class LLM:
     def __init__(self,answer='Plants use solar energy [K1]. Extra [K999].'):
         self.answer=answer;self.calls=0;self.messages=[];self.tools=[]
     async def list_models(self):return [{'name':'gpt-oss:20b','details':{'context_length':8192}}]
+    async def context_capacity(self,model):return 8192
     async def running_models(self):return []
     async def thinking_levels(self,model):return ['low']
     async def chat(self,model,messages,keep_alive,**kwargs):
@@ -104,6 +106,29 @@ def ingest(client,cid,text=b'Plants use sunlight and chlorophyll.',filename='pla
 
 def search(client,cid,query='solar plants',mode='hybrid',**extra):
     return client.post('/knowledge/search',headers=AUTH,json={'query':query,'mode':mode,'collection_ids':[cid],**extra})
+
+
+def test_keyword_search_does_not_wait_for_model_lock(client):
+    cid=collection(client)
+    added=ingest(client,cid,b'Plants use sunlight and chlorophyll.')
+    assert added.status_code==201,added.text
+    ready=threading.Event()
+
+    async def hold_model_lock():
+        async with client.app.state.inference_lock:
+            ready.set()
+            await asyncio.Event().wait()
+
+    holder=client.portal.start_task_soon(hold_model_lock)
+    assert ready.wait(2)
+    try:
+        result=search(client,cid,query='chlorophyll',mode='keyword')
+        assert result.status_code==200,result.text
+        assert result.json()['results']
+        assert all(row['collection_id']==cid for row in result.json()['results'])
+    finally:
+        holder.cancel()
+        client.portal.call(asyncio.sleep,0)
 
 
 def events(response):
@@ -236,6 +261,20 @@ def test_model_change_requires_reindex_and_does_not_mix_vectors(client):
     assert len(client.get('/knowledge/status',headers=AUTH).json()['models'])==1
 
 
+def test_reindex_preserves_identity_hash_and_clears_previous_failure(client):
+    cid=collection(client);doc=ingest(client,cid).json()
+    client.app.state.knowledge.models.spec=replace(client.app.state.knowledge.models.spec,digest='new-compatible-digest')
+    failed=client.put('/knowledge/documents/'+doc['id'],headers={**AUTH,'Content-Type':'application/octet-stream'},
+        params={'filename':'broken.pdf'},content=b'unique malformed replacement')
+    assert failed.status_code>=400
+    response=client.post('/knowledge/documents/'+doc['id']+'/reindex',headers=AUTH)
+    assert response.status_code==200
+    after=client.get('/knowledge/documents/'+doc['id'],headers=AUTH).json()
+    assert after['id']==doc['id'] and after['content_hash']==doc['content_hash']
+    assert after['revision']==doc['revision']+1 and after['error_code'] is None
+    assert search(client,cid).status_code==200
+
+
 @pytest.mark.parametrize('stream',[False,True])
 def test_rag_citations_budget_and_voice_are_validated(client,stream):
     cid=collection(client);doc=ingest(client,cid,pdf_bytes(['Plants use sunlight.']),'source.pdf').json()
@@ -252,6 +291,47 @@ def test_rag_citations_budget_and_voice_are_validated(client,stream):
     assert result['citations'][0]['page']==1 and result['citations'][0]['title']=='source.pdf'
     assert result['rag']['estimated_context_tokens']<=2400
     assert client.app.state.ollama.tools==[]
+
+
+@pytest.mark.parametrize('stream',[False,True])
+def test_rag_canonicalizes_bracket_variants_without_fabricating_sources(client,stream):
+    cid=collection(client)
+    doc=ingest(client,cid,pdf_bytes(['Plants use sunlight.']),'source.pdf').json()
+    client.app.state.ollama.answer='【K1】 Plants use sunlight. ［K999］ is invalid.'
+    response=client.post('/chat/stream' if stream else '/chat',headers=AUTH,json={
+        'message':'Describe plants','rag':True,'collection_ids':[cid],
+        'voice_mode':True,'voice_tools':False,'voice_playback':'fast'})
+    assert response.status_code==200
+    if stream:
+        data=events(response)
+        text=''.join(value['text'] for kind,value in data if kind=='token')
+        metadata=next(value for kind,value in data if kind=='done')
+        speech=' '.join(value['text'] for kind,value in data if kind=='speech_segment')
+        assert 'K1' not in speech and 'K999' not in speech
+    else:
+        payload=response.json();text=payload['response'];metadata=payload
+    assert '[K1]' in text and '【K1】' not in text
+    assert 'K999' not in text and '[unverified citation omitted]' in text
+    assert len(metadata['citations'])==1
+    assert metadata['citations'][0]['document_id']==doc['id']
+    assert metadata['citations'][0]['page']==1
+    assert metadata['citations'][0]['reference_kind']=='model_reference'
+
+
+def test_streamed_citation_variant_split_across_model_chunks(client):
+    cid=collection(client);ingest(client,cid)
+    async def split(*args,**kwargs):
+        for part in ('【K','1】 Plants use sunlight. ','［K','999］ is invalid.'):
+            yield StreamEvent(content=part)
+        yield StreamEvent(done=True)
+    client.app.state.ollama.stream_chat=split
+    response=client.post('/chat/stream',headers=AUTH,json={'message':'Describe plants',
+        'rag':True,'collection_ids':[cid],'voice_mode':True,'voice_tools':False,'voice_playback':'fast'})
+    sequence=events(response)
+    text=''.join(value['text'] for kind,value in sequence if kind=='token')
+    speech=' '.join(value['text'] for kind,value in sequence if kind=='speech_segment')
+    assert '[K1]' in text and 'K999' not in text
+    assert 'K1' not in speech and 'K999' not in speech
 
 
 def test_empty_evidence_and_identity_do_not_call_llm_or_retrieve_unnecessarily(client,monkeypatch):
@@ -410,7 +490,7 @@ def test_omitted_inline_citations_are_labeled_supplied_context(client):
 @pytest.mark.parametrize('stream',[False,True])
 def test_unverified_llm_context_window_is_rejected(client,stream):
     cid=collection(client);ingest(client,cid)
-    client.app.state.ollama.list_models=AsyncMock(return_value=[{'name':'gpt-oss:20b','details':{'context_length':1024}}])
+    client.app.state.ollama.context_capacity=AsyncMock(return_value=1024)
     response=client.post('/chat/stream' if stream else '/chat',headers=AUTH,json={'message':'Describe plants','rag':True,'collection_ids':[cid]})
     assert 'rag_model_context_unverified' in response.text
     assert client.app.state.ollama.calls==0

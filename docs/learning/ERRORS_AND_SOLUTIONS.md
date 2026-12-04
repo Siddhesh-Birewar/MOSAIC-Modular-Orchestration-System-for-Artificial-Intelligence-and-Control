@@ -205,3 +205,179 @@ Controlled MCP failures cover mismatched versions, expired/replayed approvals, m
   cannot repopulate the cache after config changes.
 - Initial normal-tick pickup took about four seconds. A deadline-aware wake-up
   retained periodic clock checks while reducing due-time delay in the repeat trial.
+
+
+## Pre-Phase-11 audit
+
+Intermediate failures came from subprocess mocks using the old interface, a fixture name caught by the sensitive path filter, invocation path setup and a package helper name clash. The recorded fixes retained the intended behavioral checks.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+The focused review identified that the first database-ownership draft called a POSIX-only API before its diagnostic. Persistent startup now reports its platform requirement explicitly.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 current findings
+
+**Verified:** an interrupted ASGI send needed explicit async-generator
+closure to release its model stream and lock. A denied action needed to break
+both nested loops. Keyword retrieval unnecessarily waited for model inference.
+An incomplete Markdown pair could leave asterisks for speech. Combined public
+identity and non-ASCII citation brackets missed exact patterns.
+
+**Unconfirmed:** the original CLI's long connection and audible Hindi static
+root causes. Small-model synthetic Hinglish recognition lost English terms;
+no safe decoder change was supported by the short comparison.
+
+## Phase 10.8 live verification
+
+**Harness observations:** an initial ordinary-knowledge probe used a managed project collection and correctly received 403. Another RAG probe used the deliberately empty isolation collection and returned insufficient evidence. Correcting the test collection returned three populated sources. An immediate post-disconnect guest 429 later cleared without restart; do not treat the first busy response alone as a persistent lock leak. No implementation fix was made during Phase 10.8.
+
+## UAT-10 native microphone recovery
+
+The verified failure is persistent native microphone shutdown, not a confirmed Whisper or inference failure. Ctrl+C cannot always unwind a CFFI/CoreAudio mutex wait. Supervision now sends cancellation, then bounded SIGTERM/SIGKILL only to its child. A result sent before worker exit is rejected if exit stalls. Do not claim the underlying driver is repaired or that playback has the same protection.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Confirmed: enabled Music was still hidden from model schemas; bracketed `/voice` could reach chat; confirmation time and sequential first-answer callbacks were missing. The exact old quiet Music failure remains unknown. A benchmark constructor mistake was corrected before measurements. Whole Music tags now stop before chat, but mixed speech/music is not separated.
+
+## Phase 10.9.1 RAG compatibility
+
+rag_model_context_unverified was caused by reading /api/tags for absent context length. reindex_required became 422 because project exception wrapping dropped its 409. Both source causes now have deterministic tests. Unknown error bodies are never printed.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## CI fixture correction after targeted verification
+
+GitHub run 47313273479 at `9f16a34` failed two Calculator receipt fixtures
+(538 passed, two failed). Execution was mocked but application availability
+still depended on the host: Linux correctly denied absent Calculator before
+approval. The two success-path fixtures now explicitly mock availability for
+Calculator only while retaining real permission evaluation and fresh approval.
+No production policy or application code changed. Focused tool regression:
+17 passed. The prior local full suite remains 540 passed/two optional skips;
+new Linux CI must independently verify this fixture correction. OCR remains
+open and physical release gates remain unchanged.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Confirmed current failure:** runner `check_tensor_dims`, expected 1536 × 1536,
+actual 2048 × 1536. Ollama HTTP 500 becomes safe `knowledge_model_unavailable`
+503. The artifact uses 16 heads × 128 values = 2048; its runner expects the
+1536 embedding width instead. No application workaround was applied. A compatible
+upstream runtime/artifact remains pending owner review. Earlier 504/28.178 s
+errors lack raw upstream evidence and are not retroactively attributed.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Current split glm4 incompatibility remains open. A pinned official native glmocr artifact is a credible first correction candidate for the existing runtime. Old native manifest lookup by digest returned 404, while official weight HEAD and retained config succeeded. No successful solution is claimed before load, exact recognition and end-to-end citation gates.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Confirmed harness error:** immediately after a passing GPT request, the
+model still appeared in ps despite keep_alive=0. An assertion aborted before
+Nomic. A later read-only check showed automatic unload; no forced recovery or
+restart was needed. Only the missing Nomic test resumed. OCR cold/warm passed;
+the earlier application default incompatibility persists until an approved
+selector integration. Do not confuse that harness error with candidate failure.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**New harness mistake, corrected:** startup-wiring tests originally used the
+environment's default database path. A new schema-only default DB/lock was
+created, with no personal/domain rows and no pre-existing DB modified. The run
+was stopped after 97 passes, artifact ownership/creation and empty domain data
+were verified, and only that new DB/lock were removed. TestClient now forces
+:memory: with background features disabled. The corrected full run passed.
+A root-relative Python command was once attempted from backend and failed
+before cleanup; the corrected directory context succeeded. No OCR implementation
+failure occurred during the targeted live trial.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Confirmed UAT-15:** 422 `reasoning_mode_unsupported` was hidden as HTTPStatusError.
+Ollama 0.24 omits the newer thinking.values field even for native GPT-OSS with
+thinking capability. Add a narrow metadata compatibility path and preserve numeric
+status/allowlisted category in the CLI; do not blame RAM or Kokoro or retry actions.
+**Confirmed UAT-16:** input() split a pasted three-line diagnostic before validation;
+whole-string tests missed this. Real PTY assembly rejects the whole paste, including
+confirmation prompts. Import-only readline did not fix it. The initial PTY flag
+comparison failure was a test-harness macOS PENDIN mismatch, not evidence of audio
+failure. Both application fixes still require appropriate owner acceptance.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**UAT-15 deployed/live verified:** PID 21700 accepted explicit low and completed
+actual generation/Kokoro synthesis. The old 422 cause was the metadata parser,
+not an established RAM or neural-worker failure. Separate deliberate 401 and
+invalid-enum 422 requests now produced safe typed CLI errors. Physical acceptance
+still matters; valid PCM bytes cannot prove that sound reached a listener.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-verified English path:** the previously failing post-transcription path
+now completed natural English speech and returned idle on PID 21700. UAT-15 has
+English physical-path evidence. Broader recognition/acoustics/cancellation gates
+remain. A populated time_to_first_audio_seconds is a software event timestamp,
+not an independent measure of sound reaching a listener; retain that evidence
+limit and defer latency optimization rather than reopening unrelated OCR work.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**UAT-07 OPEN:** the Hindi synthetic reference was not accurately transcribed.
+Owner confirmation and a correct Hindi reply do not resolve it. Exact acoustic or
+model-decoding cause is not established without the discarded input audio.
+**OBS-03 OPEN:** ^[[200~/^[[201~ markers appear visibly during pasted /voice-status.
+A fake-client PTY confirmed the display but one correct command/zero chat dispatches.
+Canonical echo occurs before normalization. No display fix was implemented; retain
+whole-paste/approval/cancellation protections in any later scoped correction.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**UAT-06 remains OPEN in both Hinglish attempts.** Owner acceptance and model
+comprehension do not repair inaccurate acronyms/spelling. Attempt 1 idle is verified,
+attempt 2 recovery is not. Hinglish→hi may affect English-term preservation but
+is not a confirmed root cause; response selection remains hinglish. A CLI warning
+announces recovery entry, not final success. Current script predicates accept
+Hindi-only text and do not certify technical vocabulary or brevity. Consolidate
+UAT-02 consistency and UAT-05 voice-brevity concerns before fixes; do not repeat
+or infer a completed second attempt. No model/configuration/service changes.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.

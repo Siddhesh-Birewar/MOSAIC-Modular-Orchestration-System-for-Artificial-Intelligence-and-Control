@@ -1,6 +1,6 @@
 """FastAPI application entry point."""
 
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 import asyncio
 import sqlite3
 from fastapi import FastAPI, Request
@@ -11,6 +11,7 @@ from app.api.automation import router as automation_router
 from app.automation.actions import Actions
 from app.automation.contracts import zone
 from app.automation.scheduler import Scheduler
+from app.api.guest import router as guest_router
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
@@ -34,9 +35,11 @@ from app.database import Database
 from app.conversations import ConversationStore
 from app.models.ollama_client import OllamaClient
 from app.security.approvals import ApprovalManager
+from app.security.auth import validate_credentials
 from app.security.audit import AuditLog
 from app.security.permissions import PermissionManager
 from app.security.policy import ApplicationPolicy
+from app.security.http_boundary import LocalHTTPBoundary
 from app.tools.builtin.files import FileAccess
 from app.tools.builtin.registry import build_registry
 from app.tools.builtin.applications import installed_application_path
@@ -45,8 +48,9 @@ from app.tools.executor import ToolExecutor
 
 def create_app(settings: Settings | None = None, ollama: OllamaClient | None = None) -> FastAPI:
     config = settings or Settings.from_env()
-    if config.api_token and len(config.api_token) < 32:
-        raise ValueError("MOSAIC_API_TOKEN must contain at least 32 characters")
+    validate_credentials(config.api_token, config.guest_api_token)
+    if config.guest_api_token and config.guest_api_token == config.github_token:
+        raise ValueError("Guest credentials cannot be reused for providers")
     configure_logging(config.log_level)
     zone(config.automation_timezone)
 
@@ -56,7 +60,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         app.state.settings = config
         try:
             servers = load_config(config.mcp_config_path)
-            host_credentials = {value for value in (config.api_token, config.github_token) if value}
+            host_credentials = {value for value in (config.api_token, config.guest_api_token, config.github_token) if value}
             if any(value in host_credentials for server in servers.values() for value in server.environment().values()):
                 raise KnowledgeError('mcp_host_credential_reuse',422)
             app.state.plugin_config_error = None
@@ -64,66 +68,68 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             servers = {}
             app.state.plugin_config_error = exc.code
         plugin_secrets = [value for server in servers.values() for value in server.environment().values()]
-        app.state.policy = ApplicationPolicy(config.api_token,config.github_token,*plugin_secrets)
-        app.state.database = Database(config.database_path)
-        app.state.conversations = ConversationStore(app.state.database)
-        app.state.inference_lock = asyncio.Lock()
-        app.state.voice_lock = asyncio.Lock()
-        app.state.voice_requests = {}
-        app.state.voice_cancelled_sessions = {}
-        app.state.stt = WhisperCpp(config.whisper_executable, config.whisper_model)
-        app.state.neural = KokoroWorker(config.neural_python, config.kokoro_model,
-            warmup=config.neural_warmup, timeout=config.neural_timeout,
-            idle_seconds=config.neural_idle_seconds, queue_size=config.neural_queue_size,
-            min_available_mb=config.neural_min_available_mb)
-        app.state.voice_engine = VoiceEngine(app.state.neural, config.tts_provider, config.tts_fallback)
-        app.state.tts = app.state.voice_engine if config.tts_provider == "kokoro" else MacOSTTS()
-        app.state.file_access = FileAccess(config.allowed_roots)
-        app.state.knowledge = KnowledgeService(app.state.database,
-            LocalKnowledgeModels(config.ollama_url,config.embedding_model),app.state.policy,app.state.inference_lock,
-            Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
-                   batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
-        app.state.projects=Projects(app.state.knowledge,app.state.file_access,config.github_enabled,config.github_token)
-        app.state.permission_manager = PermissionManager(
-            app.state.file_access, config.allowed_applications,
-            application_available=lambda name: installed_application_path(name) is not None,
-        )
-        app.state.approvals = ApprovalManager()
-        app.state.audit = AuditLog(config.audit_capacity)
-        app.state.tool_registry = build_registry()
-        for action in MUSIC:
-            app.state.tool_registry.register(MusicTool(action))
-        app.state.plugins = PluginManager(app.state.database,app.state.policy,servers,app.state.tool_registry)
-        app.state.audit.persist = app.state.plugins.record
-        app.state.tool_services = {
-            "plugins": app.state.plugins,
-            "file_access": app.state.file_access,
-            "ollama": app.state.ollama,
-            "allowed_applications": config.allowed_applications,
-            'knowledge':app.state.knowledge,
-            'projects':app.state.projects,
-        }
-        app.state.tool_executor = ToolExecutor(
-            app.state.tool_registry,
-            app.state.permission_manager,
-            app.state.approvals,
-            app.state.audit,
-        )
-        app.state.automation = Scheduler(
-            Actions(app.state.database, app.state.policy, app.state.tool_executor, app.state.tool_services),
-            app.state.approvals, config.automation_timezone,
-            enabled=config.automation_enabled and bool(config.api_token),
-        )
-        try:
+        app.state.policy = ApplicationPolicy(config.api_token, config.guest_api_token, config.github_token, *plugin_secrets)
+        async with AsyncExitStack() as cleanup:
+            app.state.database = Database(config.database_path)
+            cleanup.callback(app.state.database.close)
+            app.state.conversations = ConversationStore(app.state.database)
+            app.state.inference_lock = asyncio.Lock()
+            app.state.voice_lock = asyncio.Lock()
+            app.state.voice_requests = {}
+            app.state.voice_cancelled_sessions = {}
+            app.state.stt = WhisperCpp(config.whisper_executable, config.whisper_model)
+            app.state.neural = KokoroWorker(config.neural_python, config.kokoro_model,
+                warmup=config.neural_warmup, timeout=config.neural_timeout,
+                idle_seconds=config.neural_idle_seconds, queue_size=config.neural_queue_size,
+                min_available_mb=config.neural_min_available_mb)
+            cleanup.push_async_callback(app.state.neural.close)
+            app.state.voice_engine = VoiceEngine(app.state.neural, config.tts_provider, config.tts_fallback)
+            app.state.tts = app.state.voice_engine if config.tts_provider == "kokoro" else MacOSTTS()
+            app.state.file_access = FileAccess(config.allowed_roots)
+            app.state.knowledge = KnowledgeService(app.state.database,
+                LocalKnowledgeModels(config.ollama_url,config.embedding_model,ocr_model=config.ocr_model),app.state.policy,app.state.inference_lock,
+                Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
+                       batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
+            app.state.projects=Projects(app.state.knowledge,app.state.file_access,config.github_enabled,config.github_token)
+            app.state.permission_manager = PermissionManager(
+                app.state.file_access, config.allowed_applications,
+                application_available=lambda name: installed_application_path(name) is not None,
+            )
+            app.state.approvals = ApprovalManager()
+            app.state.audit = AuditLog(config.audit_capacity)
+            app.state.tool_registry = build_registry()
+            for action in MUSIC:
+                app.state.tool_registry.register(MusicTool(action))
+            app.state.plugins = PluginManager(app.state.database,app.state.policy,servers,app.state.tool_registry)
+            cleanup.push_async_callback(app.state.plugins.close)
+            app.state.audit.persist = app.state.plugins.record
+            app.state.tool_services = {
+                "plugins": app.state.plugins,
+                "policy": app.state.policy,
+                "file_access": app.state.file_access,
+                "ollama": app.state.ollama,
+                "allowed_applications": config.allowed_applications,
+                'knowledge':app.state.knowledge,
+                'projects':app.state.projects,
+            }
+            app.state.tool_executor = ToolExecutor(
+                app.state.tool_registry,
+                app.state.permission_manager,
+                app.state.approvals,
+                app.state.audit,
+            )
+            app.state.automation = Scheduler(
+                Actions(app.state.database, app.state.policy, app.state.tool_executor, app.state.tool_services),
+                app.state.approvals, config.automation_timezone,
+                enabled=config.automation_enabled and bool(config.api_token),
+            )
+            cleanup.push_async_callback(app.state.automation.close)
             app.state.automation.start()
             yield
-        finally:
-            await app.state.automation.close()
-            await app.state.plugins.close()
-            await app.state.neural.close()
-            app.state.database.close()
 
     app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
+    app.add_middleware(LocalHTTPBoundary)
+
     @app.exception_handler(KnowledgeError)
     async def knowledge_error(_request: Request,exc: KnowledgeError) -> JSONResponse:
         return JSONResponse(status_code=exc.status,content={'detail':exc.code,
@@ -135,10 +141,13 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
         # Default validation responses echo submitted personal content.
-        errors = [{"loc": error["loc"], "type": error["type"]} for error in exc.errors()]
+        # Error locations may contain arbitrary submitted dictionary keys.
+        errors = [{"loc": [error["loc"][0]] if error["loc"] else [], "type": error["type"]}
+                  for error in exc.errors()]
         return JSONResponse(status_code=422, content={"detail": errors})
 
     app.include_router(health_router)
+    app.include_router(guest_router)
     app.include_router(intelligence_router)
     app.include_router(tools_router)
     app.include_router(personal_data_router)

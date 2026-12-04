@@ -121,3 +121,120 @@ Show a disposable local MCP server returning a typed echo. Contrast enablement, 
 3. “Why I use two approvals” showing automation enablement and exact plugin dispatch.
 4. “What happened to my action?” showing interrupted versus unknown external outcome.
 5. “How much does a sleeping coroutine cost?” with the benchmark window and limits.
+
+
+## Pre-Phase-11 audit
+
+Show a diagram of the same request crossing the HTTP, owner approval and executable boundaries. Explain absence of a leak in a small fixture without claiming proof for every input.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Illustrate why recovery runs after acquiring a lease, and compare a guest learning request to an owner request that reaches private tools.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 evidence-first ideas
+
+Show a fake stalled SSE client and how producer closure frees a lock. Explain
+why zero clipped WAV samples cannot prove a speaker sounded clear. Compare
+one synthetic Hindi/English Whisper transcript with two language hints,
+clearly labeling it a single sample and preserving the recognition error.
+
+## Phase 10.8 live verification
+
+Show a synthetic stream holding inference while SQL keyword search still returns scoped results. Explain why an HTTP 403 from the wrong collection is successful authorization, and why a first busy response after disconnect does not prove a leak. Demonstrate an exact SQLite backup comparison using synthetic data, without showing private records.
+
+## UAT-10 native microphone recovery
+
+Demonstrate a fake native worker that ignores cancellation, then compare a thread timeout with parent-owned process termination. Explain why no early success is reported before reaping. Label synthetic timings clearly and never show private recordings or raw machine diagnostics.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+Demonstrate a hidden tool versus a denied approval, with no real side effects. Show why resume and toggle differ. Compare a Music annotation guard with actual acoustic separation. Draw a timing diagram including human transcript confirmation, model loading, first safe sentence and speaker onset without conflating clocks.
+
+## Phase 10.9.1 RAG compatibility
+
+Demonstrate why a ready source index may have incompatible vectors. Compare a model capacity field with an original RoPE field. Show why preserving HTTP 409 makes a safe refresh instruction possible, using synthetic data.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+Show a synthetic "model discovered, model cannot load" debugging story. Draw
+16 heads × 128 values flowing into a 2048 × 1536 output weight, then show the
+loader's incorrect 1536 × 1536 expectation for this artifact. Contrast upstream
+500 with safe application 503 and no partial index. Label the demo a confirmed
+compatibility failure, not an OCR accuracy/speed success; redact local paths.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Create a synthetic debugging lesson: same friendly model name, different architecture and runner. Show why BF16 versus Q8 is a precision choice rather than a loader fix. Explain pinned hashes, HEAD size checks, measured versus estimated RAM and a reversible separate-tag trial. Label all proposed results unverified.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Demonstrate a reversible artifact correction: keep runtime and old tags,
+verify the pinned native weight, then compare one genuine cold and warm OCR
+request. Explain why a passing response and asynchronous unload are separate
+events. Use synthetic text, hashes and timing only; label the one-image result
+and sampled-memory limitations. Do not present standalone success as cited-RAG
+or release acceptance.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Build a synthetic two-page demo showing image-only PDF → native OCR → exact
+page text → keyword/vector/hybrid retrieval → supported K1/K2 citations. Explain
+why an explicit startup selector is safer than silently replacing a shared
+alias. Include the corrected in-memory test lesson and distinguish a real
+integration PASS from still-pending physical voice acceptance. Do not show
+credentials, private documents or raw personal speech.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+Use a fictional notebook sentence and fake clients: (1) “The voice worker is ready,
+so why did speech fail?” trace a pre-inference HTTP 422; (2) show an older metadata
+contract and a narrow compatibility test, without blaming the model; (3) contrast a
+passing whole-string test with a failing real-terminal paste, then show zero
+pasted dispatches; (4) explain why HTTP 200 plus a speech segment is not proof that
+anyone heard sound. Show no real prompts, tokens, .env, owner data or terminal history.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Use the fictional Hindi book sentence to explain why “I accepted the preview”
+and “the response looks right” do not prove recognition accuracy. Show Devanagari
+script validation versus meaning. Separately show a fake-client paste-marker
+reproduction where visible artifacts and correct one-command dispatch coexist.
+Explain model identity using a small binary-header read, not a filename guess.
+Never show real microphone recordings, .env, credentials or private conversations.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

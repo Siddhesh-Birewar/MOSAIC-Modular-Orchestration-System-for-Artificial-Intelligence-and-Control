@@ -22,6 +22,9 @@ async def read_project(request: Request,identity: str,action: str,options: dict 
         status={'permission_denied':403,'project_path_denied':403,'project_archived':409,'github_not_configured':409,
                 'github_authentication_failed':401,'github_rate_limit_or_forbidden':429,'github_backoff':429,
                 'github_network_or_response_error':503,'git_unavailable':503,'git_revision_or_operation_unavailable':409}.get(exc.category,422)
+        if exc.status_code in {400,401,403,404,409,422,429,502,503,504}:
+            status=exc.status_code
+        elif exc.category=='timeout':status=504
         raise KnowledgeError(exc.category,status) from exc
     return result.result['result']
 

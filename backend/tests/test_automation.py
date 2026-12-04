@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import time
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from pydantic import ValidationError
 import pytest
 
@@ -182,9 +182,11 @@ def test_process_ownership_content_free_recovery_and_persistence(tmp_path):
         row = create(first,definition())
         control(first,row,'run',202)
         wait_for(first,row,'succeeded')
-        with TestClient(create_app(config,LLM())) as second:
-            assert request(second,'GET','/automations/status')['error']=='another_scheduler'
-            control(second,row,'run',409)
+        from app.database import DatabaseOwnershipError
+        with pytest.raises(DatabaseOwnershipError, match='Another MOSAIC backend'):
+            with TestClient(create_app(config,LLM())):
+                pytest.fail('Second writable backend must not start')
+        assert request(first,'GET','/automations/status')['owner']
     # Simulate the two durable crash windows without executing external operations.
     with TestClient(create_app(config,LLM())) as restored:
         service, clock = clocked(restored)
@@ -521,3 +523,118 @@ def test_pause_resume_preserves_condition_that_is_still_true(client, monkeypatch
     control(client,paused,'enable')
     dispatch(client,clock,120)
     assert len(history(client,row))==len(inbox(client))==1
+
+
+def test_condition_restart_preserves_observation_and_does_not_duplicate_edge(tmp_path,monkeypatch):
+    from app.automation.scheduler import Scheduler
+    from unittest.mock import AsyncMock
+    # Retain real ownership/recovery, with deterministic ticks instead of wall-clock polling.
+    monkeypatch.setattr(Scheduler,'start',lambda self:self.acquire() if self.enabled else None)
+    config=Settings(api_token=TOKEN,database_path=str(tmp_path/'condition.sqlite3'))
+    with TestClient(create_app(config,LLM())) as first:
+        service,clock=clocked(first)
+        service.actions.system=AsyncMock(return_value={'percentage':10})
+        row=create(first,definition({'kind':'condition','metric':'battery','operator':'lt',
+            'threshold':15,'poll_seconds':60,'cooldown_seconds':300},permissions=['notify','condition:battery']))
+        dispatch(first,clock,60);old=wait_for(first,row,'succeeded')
+        resumed_at=clock.now
+    with TestClient(create_app(config,LLM())) as second:
+        service,clock=clocked(second);clock.now=resumed_at
+        sensor=service.actions.system=AsyncMock(return_value={'percentage':10})
+        dispatch(second,clock,120)
+        assert len(history(second,row))==len(inbox(second))==1
+        assert history(second,row)[0]['id']==old['id']
+        sensor.return_value={'percentage':30};dispatch(second,clock,60)
+        sensor.return_value={'percentage':10};dispatch(second,clock,360)
+        wait_for(second,row,'succeeded')
+        assert len(history(second,row))==len(inbox(second))==2
+
+
+def test_due_burst_records_queue_overflow_without_exceeding_capacity(client):
+    _, clock = clocked(client)
+    rows = [create(client,definition({'kind':'once','at':display(START+60)},name=f'Burst {index}'))
+            for index in range(27)]
+    dispatch(client,clock,60)
+    records = request(client,'GET','/automations/runs')['runs']
+    assert len(records)==len(rows)
+    assert sum(row['state']=='skipped' and row['error']=='queue_limit' for row in records)==3
+
+
+def test_pending_decision_is_denied_after_concurrent_cancel_begins(client):
+    from app.knowledge.types import KnowledgeError
+
+    service, _ = clocked(client)
+    row = create(client, definition(workflow=[GATE,NOTIFY],permissions=['approval','notify']))
+    run = control(client,row,'run',202)
+    wait_for(client,row,'waiting_for_approval')
+    approval = request(client,'GET','/automations/approvals')['approvals'][0]
+
+    async def exercise():
+        cancelling = asyncio.create_task(service.cancel(run['id']))
+        await asyncio.sleep(0)  # Cancellation selected the task, which has not yet cleared pending state.
+        assert approval['id'] in service.pending
+        try:
+            with pytest.raises(KnowledgeError, match='automation_approval_unavailable'):
+                service.decide(approval['id'],True)
+        finally:
+            await cancelling
+
+    client.portal.call(exercise)
+    assert history(client,row)[0]['state']=='cancelled'
+    assert all(n['title'] != NOTIFY['title'] for n in inbox(client))
+
+
+def test_pending_decision_is_denied_after_revision_revocation(client):
+    from app.knowledge.types import KnowledgeError
+
+    service, _ = clocked(client)
+    row = create(client, definition(workflow=[GATE,NOTIFY],permissions=['approval','notify']))
+    control(client,row,'run',202)
+    wait_for(client,row,'waiting_for_approval')
+    approval = request(client,'GET','/automations/approvals')['approvals'][0]
+
+    async def exercise():
+        service.store.enable(row['id'],row['revision'],False)
+        try:
+            with pytest.raises(KnowledgeError, match='automation_approval_unavailable'):
+                service.decide(approval['id'],True)
+        finally:
+            await service.stop_definition(row['id'])
+
+    client.portal.call(exercise)
+    assert history(client,row)[0]['state']=='cancelled'
+    assert all(n['title'] != NOTIFY['title'] for n in inbox(client))
+
+
+def test_mcp_automation_revalidates_revision_after_live_discovery(tmp_path, monkeypatch):
+    from app.plugins.stdio import StdioSession
+
+    with TestClient(create_app(plugin_settings(tmp_path),LLM())) as client:
+        tool = grant(client, next(cap for cap in discover(client) if cap['name']=='echo'))
+        row = create(client,definition(workflow=[{'kind':'plugin','id':'echo','tool':tool,
+            'arguments':{'text':'synthetic'}}],permissions=['plugin:'+tool]))
+        manager = client.app.state.plugins
+        service = client.app.state.automation
+        discover_live = manager.discover
+        request_live = StdioSession.request
+        calls = []
+
+        async def revoke_on_discovery(*args):
+            result = await discover_live(*args)
+            service.store.enable(row['id'],row['revision'],False)
+            return result
+
+        async def count_request(self, method, params):
+            if method == 'tools/call':
+                calls.append(method)
+            return await request_live(self, method, params)
+
+        monkeypatch.setattr(manager,'discover',revoke_on_discovery)
+        monkeypatch.setattr(StdioSession,'request',count_request)
+        control(client,row,'run',202)
+        wait_for(client,row,'waiting_for_approval')
+        approval = request(client,'GET','/automations/approvals')['approvals'][0]
+        time.sleep(.16)
+        request(client,'POST','/automations/approvals/'+approval['id']+'/decision',{'approved':True},204)
+        assert wait_for(client,row,'skipped')['error']=='automation_authorization_changed'
+        assert calls == []

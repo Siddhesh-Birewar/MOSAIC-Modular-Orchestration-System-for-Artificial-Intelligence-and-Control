@@ -1,6 +1,5 @@
 """Authenticated tool execution, approval, permission, and audit API."""
 
-import hmac
 import time
 from typing import Any
 from uuid import UUID
@@ -9,6 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.security.approvals import ApprovalError
+from app.security.auth import Capability, require_capability, valid_bearer
 from app.security.permissions import Decision
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
@@ -28,19 +28,11 @@ class ApprovalDecisionRequest(BaseModel):
 
 
 async def require_local_token(request: Request, authorization: str | None = Header(default=None)) -> None:
-    expected = request.app.state.settings.api_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="Tool security endpoints are disabled until MOSAIC_API_TOKEN is configured")
-    if not local_token_is_valid(request, authorization):
-        raise HTTPException(status_code=401, detail="Bearer authentication required")
+    require_capability(request, Capability.OWNER, authorization)
 
 
 def local_token_is_valid(request: Request, authorization: str | None = None) -> bool:
-    expected = request.app.state.settings.api_token
-    value = authorization if authorization is not None else request.headers.get("authorization")
-    if not expected or not value or not value.startswith("Bearer "):
-        return False
-    return hmac.compare_digest(value.removeprefix("Bearer "), expected)
+    return valid_bearer(request, request.app.state.settings.api_token, authorization)
 
 
 def _invocation_data(invocation) -> dict[str, Any]:
@@ -74,6 +66,8 @@ async def invoke_tool(body: ToolInvokeRequest, request: Request) -> dict[str, An
         status = {
             "unknown_tool": 404,
             "invalid_arguments": 422,
+            "secret_tool_argument": 422,
+            "secret_tool_result": 403,
             "permission_denied": 403,
             "plugin_disabled": 403,
             "plugin_capability_not_approved": 403,

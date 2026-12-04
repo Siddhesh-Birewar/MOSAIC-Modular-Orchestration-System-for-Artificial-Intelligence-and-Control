@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from app.security.local_service import local_http_url
+
 
 class OllamaError(RuntimeError):
     """Base error for local Ollama API failures."""
@@ -61,12 +63,12 @@ def _merge_tool_value(current: Any, incoming: Any) -> Any:
 
 class OllamaClient:
     def __init__(self, base_url: str, timeout: float = 120.0) -> None:
-        self.base_url = base_url.rstrip("/")
+        self.base_url = local_http_url(base_url)
         self.timeout = timeout
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
                 response = await client.request(method, f"{self.base_url}{path}", **kwargs)
                 response.raise_for_status()
                 payload = response.json()
@@ -88,9 +90,35 @@ class OllamaClient:
 
     async def thinking_levels(self, model: str) -> list[str]:
         payload = await self._request("POST", "/api/show", json={"model":model})
-        metadata = payload.get("thinking")
-        values = metadata.get("values", []) if isinstance(metadata, dict) else []
-        return [value for value in values if isinstance(value, str)] if isinstance(values,list) else []
+        if payload.get("remote_host") or payload.get("remote_model"):
+            return []
+        if "thinking" in payload:
+            metadata = payload["thinking"]
+            values = metadata.get("values", []) if isinstance(metadata, dict) else []
+            return [value for value in values if value in ("low", "medium", "high")] if isinstance(values, list) else []
+        # Ollama 0.24 advertises the capability, but its ShowResponse has no
+        # thinking.values field. GPT-OSS documents these three string levels.
+        # Require native architecture + capability; a model tag alone is not proof.
+        info = payload.get("model_info")
+        capabilities = payload.get("capabilities")
+        if (isinstance(info, dict) and info.get("general.architecture") == "gpt-oss"
+                and isinstance(capabilities, list) and "thinking" in capabilities):
+            return ["low", "medium", "high"]
+        return []
+
+    async def context_capacity(self, model: str) -> int | None:
+        # No cache: switches or replacement digests must re-read current metadata.
+        payload = await self._request('POST','/api/show',json={'model':model})
+        info = payload.get('model_info')
+        if not isinstance(info,dict) or payload.get('remote_host') or payload.get('remote_model'):
+            return None
+        architecture = info.get('general.architecture')
+        if not isinstance(architecture,str) or not architecture or any(c not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-' for c in architecture):
+            return None
+        key = architecture+'.context_length'
+        candidates = [k for k in info if k.endswith('.context_length')]
+        value = info.get(key)
+        return value if candidates == [key] and type(value) is int and value > 0 else None
 
     async def list_models(self) -> list[dict[str, Any]]:
         payload = await self._request("GET", "/api/tags")
@@ -133,7 +161,7 @@ class OllamaClient:
         }
         if tools:
             body["tools"] = tools
-        if context_window is not None:body['options']={'num_ctx':context_window}
+        if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
         payload = await self._request("POST", "/api/chat", json=body)
         response = payload.get("message")
         content = response.get("content") if isinstance(response, dict) else None
@@ -155,7 +183,7 @@ class OllamaClient:
         accumulated_tool_call_keys: dict[tuple[str, str | int], int] = {}
         accumulated_content: list[str] = []
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
                 body: dict[str, Any] = {
                     "model": model,
                     "messages": messages,
@@ -164,7 +192,7 @@ class OllamaClient:
                 }
                 if think is not None:
                     body["think"] = think
-                if context_window is not None:body['options']={'num_ctx':context_window}
+                if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
                 if tools:
                     body["tools"] = tools
                 async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:

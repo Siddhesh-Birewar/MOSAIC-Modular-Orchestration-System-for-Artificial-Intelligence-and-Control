@@ -67,6 +67,10 @@ disabled or unreviewed. Re-enable and inspect permissions explicitly.
   state. Test `music_play_pause`, `music_next` and `music_previous` only with a
   disposable playback session. Approve each request separately. The account and library
   remain outside this adapter. Run `/plugin disable music` when finished.
+  Phase 10.9 adds explicit `music_play`/`music_pause`; test voice resume/pause
+  with fresh approvals and physical confirmation. The toggle remains direct-only.
+  Confirm rejection leaves playback unchanged. See the current
+  [owner checklist](audit/OWNER_FINAL_CHECKLIST.md).
 - [ ] Finish the accumulated manual checks for all four drafts before merging or tagging.
 
 Additional inspection commands include `/plugin info ID`, `/plugin health ID`,

@@ -1,0 +1,33 @@
+{
+  "scope": "existing cached scanned-PDF integration in new disposable database; no acceptance/production DB mutation",
+  "outcome": "FAIL",
+  "before": {
+    "available_bytes": 1917501440,
+    "swap_bytes": 1386348544
+  },
+  "after": {
+    "available_bytes": 2527690752,
+    "swap_bytes": 1377959936
+  },
+  "stages": [
+    {
+      "endpoint": "/api/tags",
+      "model": null,
+      "status": "returned",
+      "seconds": 0.103
+    },
+    {
+      "endpoint": "/api/show",
+      "model": "glm-ocr:latest",
+      "status": "returned",
+      "seconds": 0.019
+    },
+    {
+      "endpoint": "/api/chat",
+      "model": "glm-ocr:latest",
+      "status": "failed",
+      "category": "knowledge_model_unavailable",
+      "seconds": 28.178
+    }
+  ]
+}

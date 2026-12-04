@@ -10,7 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'backend'),str(ROOT)]
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 import psutil
 
 from app.core.config import Settings

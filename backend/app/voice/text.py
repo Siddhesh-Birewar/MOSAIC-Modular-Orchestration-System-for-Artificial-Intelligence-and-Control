@@ -38,6 +38,10 @@ def normalize_speech(text: str) -> str:
     text = re.sub(r'(?m)^\s*(?:#{1,6}\s+|[-*+•]\s+|\d+[.)]\s+)', '', text)
     text = re.sub(r'\*\*([^*]+)\*\*|__([^_]+)__', lambda m: m[1] or m[2], text)
     text = re.sub(r'(?<!\w)[*_]([^*_\n]+)[*_](?!\w)', r'\1', text)
+    # A streamed sentence can end before its closing emphasis marker arrives.
+    # Remove only edge markers, retaining operators and identifier underscores.
+    text = re.sub(r'(?<!\w)(?:\*{1,3}|_{1,3})(?=\w)', '', text)
+    text = re.sub(r'(?<=[\w.!?।])(?:\*{1,3}|_{1,3})(?!\w)', '', text)
     text = re.sub(r'(?<=\d)%', ' percent', text)
     text = re.sub(r'(?<=\d)\s*\+\s*(?=\d)', ' plus ', text)
     text = re.sub(r'(?<=\d)\s*[×*]\s*(?=\d)', ' times ', text)

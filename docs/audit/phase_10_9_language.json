@@ -1,0 +1,36 @@
+{
+  "model": "gpt-oss:20b",
+  "scope": "synthetic response policy only, not STT or pronunciation",
+  "results": [
+    {
+      "scripts": {
+        "latin": 25,
+        "devanagari": 83,
+        "unsupported": 0
+      },
+      "machine_learning_latin": true,
+      "embedding_latin": true,
+      "characters": 192
+    },
+    {
+      "scripts": {
+        "latin": 25,
+        "devanagari": 103,
+        "unsupported": 0
+      },
+      "machine_learning_latin": true,
+      "embedding_latin": true,
+      "characters": 243
+    },
+    {
+      "scripts": {
+        "latin": 25,
+        "devanagari": 84,
+        "unsupported": 0
+      },
+      "machine_learning_latin": true,
+      "embedding_latin": true,
+      "characters": 191
+    }
+  ]
+}

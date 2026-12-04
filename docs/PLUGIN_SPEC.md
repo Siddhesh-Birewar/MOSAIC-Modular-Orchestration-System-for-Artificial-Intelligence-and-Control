@@ -17,12 +17,17 @@ requires a new request. A persisted ready capability record does not start a pro
   and launch approvals. Existing native groups start enabled for compatibility.
 - **Projects and GitHub** groups the same owner-only registered project capabilities.
   The existing GitHub opt-in, read-only routes and credential settings still apply.
-- **Apple Music** starts disabled. It offers fixed `music_status`, `music_play_pause`,
-  `music_next` and `music_previous` calls. Each needs an explicit owner invocation
-  and fresh approval. The installed Music scripting dictionary declares the four
-  operations. Live Apple Events and Automation consent remain pending. A timeout or
+- **Apple Music** starts disabled. Phase 10.9 offers explicit `music_play`,
+  `music_pause` and `music_status` to the model only after owner enablement.
+  `music_play_pause`, `music_next` and `music_previous` remain direct-only.
+  Every operation needs fresh approval. The installed Music scripting dictionary
+  declares separate play and pause operations; no uncertain-state toggle is used
+  for a resume request. New voice Apple Events and consent remain owner-pending. A timeout or
   cancellation may leave a submitted Apple Event in effect. A successful return means
   the event completed, with player state returned only by the status command.
+  Owner-confirmed direct pause/resume samples are recorded in the Phase 10.9
+  report. Generic automation definitions retain their existing Music action
+  vocabulary; the new play/pause operations are direct/voice capabilities only.
 - **Calendar, reminders and web search** have provider protocols. They have no live
   adapter in this phase. Music library/account/search and playlist changes are deferred.
 

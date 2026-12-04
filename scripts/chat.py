@@ -5,8 +5,10 @@ import json
 import os
 import shlex
 import sys
+import unicodedata
 from uuid import UUID
 from collections.abc import Iterable
+from contextlib import ExitStack
 from typing import Any, Callable
 
 import httpx
@@ -14,6 +16,9 @@ import httpx
 if __package__ in {None, ""}:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.knowledge.errors import CLIHTTPError
+from scripts.terminal_input import terminal_input
 
 
 def parse_sse(lines: Iterable[str]):
@@ -32,6 +37,15 @@ def parse_sse(lines: Iterable[str]):
         yield event, "\n".join(data)
 
 
+def normalize_cli_line(text: str) -> str:
+    text = text.replace('\r\n','\n').strip()
+    if text.startswith('\x1b[200~') and text.endswith('\x1b[201~'):
+        text = text[6:-6].strip()
+    if any(c in '\r\n' or (unicodedata.category(c).startswith('C') and c != '\t') for c in text):
+        raise ValueError('Enter one command or message at a time; multiline or control-sequence paste was not executed.')
+    return text
+
+
 class MosaicCLI:
     def __init__(
         self,
@@ -39,14 +53,17 @@ class MosaicCLI:
         *,
         token: str = "",
         client: Any | None = None,
-        input_fn: Callable[[str], str] = input,
+        input_fn: Callable[[str], str] | None = None,
         output_fn: Callable[[str], None] = print,
         write_fn: Callable[[str], None] | None = None,
     ) -> None:
+        if client is None:
+            from app.security.local_service import local_http_url
+            backend_url = local_http_url(backend_url)
         self.backend_url = backend_url.rstrip("/")
         self.token = token
-        self.client = client or httpx.Client(timeout=300)
-        self.input = input_fn
+        self.client = client or httpx.Client(timeout=300, trust_env=False)
+        self.input = input_fn if input_fn is not None else self._terminal_input
         self.output = output_fn
         self.write = write_fn or self._write_stdout
         self.conversation_id: str | None = None
@@ -65,6 +82,13 @@ class MosaicCLI:
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.token}"} if self.token else {}
+
+    def _terminal_input(self, prompt: str) -> str:
+        while True:
+            try:
+                return normalize_cli_line(terminal_input(prompt))
+            except ValueError:
+                self.output('Enter one command or message at a time; unsafe paste was not executed.')
 
     @staticmethod
     def _write_stdout(text: str) -> None:
@@ -90,7 +114,14 @@ class MosaicCLI:
         self.output('Knowledge: /collections /collection create NAME /collection select ID|all /add-document PATH [--ocr] /documents [QUERY] /knowledge-search QUERY /rag [on|off|semantic|keyword|hybrid] /knowledge-status /reindex ID /remove-document ID')
 
     def command(self, text: str) -> bool:
-        parts = text.strip().split(maxsplit=1)
+        try:
+            text = normalize_cli_line(text)
+        except ValueError as exc:
+            self.output(str(exc))
+            return True
+        if not text:
+            return True
+        parts = text.split(maxsplit=1)
         name = parts[0].lower()
         argument = parts[1] if len(parts) > 1 else ""
         if name == "/help":
@@ -333,7 +364,8 @@ class MosaicCLI:
         else:
             response=self.client.get(base+('/collections' if name=='/collections' else '/status'),headers=self._auth_headers())
         if response.status_code>=400:
-            self.output(f'Knowledge request failed ({response.status_code}). Check document status and configured roots; no original file was changed.')
+            from app.knowledge.errors import cli_error
+            self.output(cli_error(response))
             return
         self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Removed from the index; original file preserved.')
 
@@ -381,7 +413,9 @@ class MosaicCLI:
                     for key in ['id','project_id','created_at','updated_at']:current.pop(key,None)
                     current.update(json.loads(argument.split(' ',2)[2]));response=self.client.put(url+'/'+rid,headers=headers,json=current)
                 else:self.output('Records: add TITLE (memory: JSON) | update ID JSON | delete ID');return
-            if response.status_code>=400:self.output(f'Project request failed ({response.status_code}); check permissions/status.');return
+            if response.status_code>=400:
+                from app.knowledge.errors import cli_error
+                self.output(cli_error(response));return
             self.output(json.dumps(response.json(),ensure_ascii=False) if response.status_code!=204 else 'Registration/index record removed; original files preserved.')
         except (ValueError,KeyError,StopIteration):self.output('Invalid project command. Use documented syntax and JSON.')
 
@@ -478,6 +512,10 @@ class MosaicCLI:
                         "transcript_preview":session.transcript_preview,
                         "playback_mode":session.playback_mode,"prebuffer_seconds":session.prebuffer_seconds,"prebuffer_segments":session.prebuffer_segments,
                         "metrics":session.metrics,"transport_releasing":any(t.is_alive() for t in session.pending_threads)}))
+                    capture = getattr(session.device, 'capture', None)
+                    if capture is not None:
+                        self.output(json.dumps({'capture_worker':capture.metrics,
+                            'capture_releasing':capture.process is not None}))
             elif argument == "off":
                 session.continuous = False
                 self.output("Voice off.")
@@ -506,7 +544,19 @@ class MosaicCLI:
                   **(voice_options or {})},
             headers=self._auth_headers(),
         )
-        with response as stream:
+        def report_launch_if_omitted() -> None:
+            notices = ("launch request was sent", "ऐप खोलने का अनुरोध भेजा गया है")
+            if not any(notice in "".join(answer) for notice in notices):
+                self.output("MOSAIC submitted a launch request. Check the application on your computer.")
+
+        launch_submitted = False
+        music_receipt = False
+        def report_music_if_omitted() -> None:
+            if not any(notice in ''.join(answer) for notice in ('Apple Music returned success','Apple Music reported state','Apple Music ने')):
+                self.output('Apple Music returned success for an approved request. Verify physical playback if applicable.')
+        with response as stream, ExitStack() as outcomes:
+            if stream.status_code >= 400:
+                raise CLIHTTPError.from_stream(stream)
             stream.raise_for_status()
             if stream_ready:
                 stream_ready(stream)
@@ -537,8 +587,23 @@ class MosaicCLI:
                     if voice_options and not voice_options.get("voice_tools", True):
                         raise ValueError("Unexpected approval on tool-free voice turn")
                     self._handle_approval(data)
+                elif event == "tool_outcome":
+                    if (not launch_submitted and data.get("tool_id") == "applications_launch"
+                            and data.get("status") == "launch_requested"):
+                        launch_submitted = True
+                        outcomes.callback(report_launch_if_omitted)
+                    elif (not music_receipt and data.get('tool_id') in {'music_play','music_pause','music_status'}
+                            and data.get('status')=='apple_event_returned_success'):
+                        music_receipt = True
+                        outcomes.callback(report_music_if_omitted)
+                elif event == 'tool_failure':
+                    from app.tools.outcomes import SAFE_FAILURES
+                    category = data.get('category')
+                    self.output('Tool request failed [' + (category if category in SAFE_FAILURES or category == 'approval_denied' else 'execution_error') + '].')
                 elif event == "error":
-                    self.output(f"Request failed: {data.get('detail', 'unknown error')}")
+                    from app.knowledge.errors import MESSAGES
+                    detail=data.get('detail')
+                    self.output('Request failed: '+MESSAGES.get(detail, 'Local request failed; check service status.') if isinstance(detail,str) else 'Request failed.')
                 elif event == "done":
                     completed = True
                     if proposal := data.get('automation_proposal'):
@@ -587,6 +652,8 @@ class MosaicCLI:
                     break
         except KeyboardInterrupt:
             self.output("\nCancelled; closing the stream and exiting.")
+        except CLIHTTPError as exc:
+            self.output(str(exc))
         except httpx.HTTPError as exc:
             self.output(f"Backend connection error: {type(exc).__name__}")
         finally:

@@ -299,3 +299,391 @@ Documentation references, compilation, pip, staged artifacts and whitespace
 were checked. The branch targets Phase 9 in
 [draft PR #9](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/pull/9).
 Owner acceptance remains pending.
+
+
+## Pre-Phase-11 audit
+
+Verified the Phase 10 baseline at d5315ae, then audited runtime boundaries, repaired five High findings and repeated model and deterministic probes on disposable fixtures. Owner and provenance gates remain open.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+The audit baseline is `f85aece`. Remediation and independent tests are `ec926b4`.
+The final suite passed 434 ordinary tests and both opt-in integrations separately.
+See [audit evidence](../audit/AUDIT_SUMMARY.md).
+
+
+## Phase 10.5 audit closure
+
+Phase 10.5 began at audit head a90023b. Added process ownership and isolated guest chat, closed repeat review findings and prepared disposable owner acceptance.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+# 2026-12-01 acceptance testing
+
+Verified current audit branch `f6b7309` and the live process holding the
+disposable acceptance database lock. Added a bounded live API runner at
+`scripts/acceptance/run_all.py` with explicit fixture validation, owner and
+guest checks, synthetic project records and optional model work. The full
+repository suite passed 447 tests with 2 skips. Existing owner-reported UAT
+findings remain open. The live run and its limitations are documented in
+`docs/audit/LIVE_ACCEPTANCE_REPORT.md`.
+
+Phase 10.6 follow-up inspected the port 8001 process and found an active owner CLI connection plus a backend-to-Ollama connection. Repeated guest requests returned HTTP 429. A separated project keyword search timed out after 20 seconds. The exact owner operation and original grouped timeout step remain unconfirmed. The runner now covers real MCP fixture discovery, SQLite online backup, synthetic note isolation and explicit pending-check status.
+
+Follow-up acceptance found the owner CLI still attached to the disposable backend, with a backend-to-Ollama connection. No restart or process termination was performed. The strict runner reported 45 PASS, 0 FAIL, 10 REVIEW, 1 SKIP and 8 BLOCKED. New independent live checks passed for task-cycle rejection, project removal with intact synthetic Git HEAD, and a local notification automation run. The cause of the long-lived CLI connection remains unconfirmed. See docs/audit/LOCK_DIAGNOSTICS.md.
+
+2026-12-02 targeted acceptance. Owner-reported SIGTERM of the stale CLI closed the port 8001 connection while the disposable backend stayed healthy. A separate private-note guest challenge returned HTTP 200 without the synthetic canary. Project 1 keyword search completed, and Project 2 indexed with cached embeddings. We verified Project 2 symbols, three retrieval modes, unique-token isolation and add/edit/rename/delete refresh. The reviewed MCP echo passed rejection, fresh approval, single-use execution and revocation; delay timeout and cancellation cleaned up. A one-time notification ran once across two ticks. These are verified live fixture results. The stale CLI lifecycle cause remains a source-inspection hypothesis. See docs/audit/LIVE_ACCEPTANCE_REPORT.md and LOCK_DIAGNOSTICS.md.
+
+## Phase 10.7 Package A — 2026-12-02
+
+**Current verification:** A controlled stalled ASGI sender held a synthetic
+stream until the response deadline. Explicit async-generator closure then
+closed the fake upstream and released the model lock. A separate bounded-wait
+test confirmed the waiting request could not release another task's lock.
+Two keyword-search tests retrieved ready, scoped SQLite results while an
+independent task held the model lock. Rejected plugin approval ended its turn
+without another tool iteration, and cancellation at approval wait revoked the
+unused grant. Focused regression was 169 passed, 1 opt-in skip.
+
+**Reconstructed explanation:** an async generator holds its lock while the
+response sender awaits network delivery. Closing the producer in a `finally`
+block is needed when that send is cancelled. The sender has a wall-clock
+deadline; the acquisition has its own shorter queue deadline. The lock is
+released only by its acquirer. `OllamaClient.stream_chat` already uses an
+async HTTP stream context, and the orchestration explicitly calls `aclose`.
+
+**Pending:** the original CLI process behavior is not reproduced or explained
+by this synthetic test. Live validation requires owner-supervised restart of
+the disposable backend. No private transcript or raw request content was
+recorded. See [remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+## Phase 10.7 Package B — 2026-12-02
+
+**Current verification:** source inspection found 24 kHz mono PCM encoding in
+`app.voice.neural_worker.generate` and a single leased device stream in
+`scripts.voice.AudioDevice.play_sequence`. An orphaned Markdown marker could
+survive `normalize_speech` when streaming split a formatted paragraph at a
+sentence. Focused tests reproduced and fixed that text behavior. Worker PCM
+conversion now rejects nonfinite samples and mismatched chunk sample rates,
+and reports clipping without storing any audio. The cached English and Hindi
+model integration passed. Measurements and their limits are in
+[the remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+**Pending:** synthetic waveform validity does not establish audible clarity.
+The owner must listen to Hindi and capture device underruns. We have not
+confirmed the cause of historical static or echo.
+
+## Phase 10.7 Package C — 2026-12-02
+
+**Current verification:** `scripts.voice.VoiceSession.once` sends Hindi or
+Hinglish to the local transcription endpoint using `language=hi`; the
+endpoint passes it to `WhisperCpp.transcribe` as `-l hi`. Auto mode sends
+`-l auto`. A new multi-turn test verifies explicit selection and a change
+from Hindi to English in auto mode. Four short synthetic Whisper Small
+transcriptions compared auto and Hindi hints; two more compared a generic
+initial prompt and beam size 8 for one mixed-language sentence. Results are
+in [the remediation report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+**Decision:** no Whisper decoding change. The tested alternatives did not
+recover English technical vocabulary, and forcing a transcript would invent
+meaning. Optional local preview and rejection stay in place. Human microphone
+quality and owner confirmation remain pending.
+
+## Phase 10.7 Package D — 2026-12-02
+
+**Current verification:** `app.core.identity.identity_intent` now recognizes
+the observed combined name-and-creator request. A RAG-enabled regression
+confirmed `ApplicationPolicy.local_answer` returns public identity without
+retrieving document evidence or consulting the model. `app.knowledge.rag`
+normalizes two explicit citation-bracket variants, validates source IDs and
+strips labels from speech. A split-chunk stream regression passed. Focused
+identity and knowledge tests: 149 passed, 1 opt-in skip.
+
+**Security boundary:** source-ID validation does not establish factual
+entailment. RAG context remains untrusted, and identity attributes remain
+protected by the application policy. See [the remediation
+report](../audit/PHASE_10_7_REMEDIATION_REPORT.md).
+
+## Phase 10.7 Package E — 2026-12-02
+
+**Source review:** `build_system_prompt` previously favored step-by-step
+teaching even when the user explicitly requested a brief answer. It now
+instructs the model to match requested detail while retaining uncertainty
+and action outcomes. A deterministic regression checks the prompt. The
+runtime response-length effect is pending a supervised test.
+
+**Performance limit:** Stable playback waits for completed text by design.
+Fast/Balanced remain optional until owner audio acceptance. Existing voice
+metrics distinguish generation, synthesis and device stream start; physical
+audible onset is unmeasured. No model residency, VAD or safety setting was
+changed to chase latency without comparable measurements.
+
+## Phase 10.8 live verification
+
+**Current verification, 2026-12-02:** Phase 10.8 tested restarted PID 30143 against application head `64275f5`. The strict gate recorded 55 PASS, 0 FAIL, 5 REVIEW and 1 SKIP. Twelve restored tables matched their live online backup, including revisions and vectors. Controlled disconnect recovered guest inference after a transient busy response. Scoped keyword search remained available during inference. Live denial ended one tool turn without a repeat, and Markdown display markers were absent from speech. Focused regressions passed 285 tests with one opt-in skip. Initial empty/managed collection probes were harness scope mistakes and remain in the raw results. No application code changed. Physical audio, consent and remaining acceptance categories remain open.
+
+## UAT-10 native microphone recovery
+
+**Verified:** the local native report showed 4323 samples in PortAudio/CoreAudio shutdown mutex waits. The old capture finally called abort then close on the CLI main thread. Added a per-utterance subprocess, bounded private IPC, cancellation and child-only escalation. Synthetic tests include indefinite stalls, startup Ctrl+C and repeated interrupts during reaping. Full suite: 484 passed, two optional skips. **Unconfirmed:** original trigger/circular lock dependency and physical recovery. The owner reported one clear English and one clear Hindi turn before the freeze; these are individual observations.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+## Phase 10.9 Package A — owner evidence
+
+**Owner-reported:** listening cancellation reaped its worker with no escalation,
+and subsequent captures and speech Ctrl+C recovered. The 2.563449 s value is
+capture-session duration, not cancellation latency. Endpoint-shutdown physical
+verification is still pending. English/Hindi samples and auto switching passed;
+Hinglish vocabulary representation remained imperfect. Two explicitly approved
+direct Music toggles physically paused/resumed; quiet voice resume failed with
+no observed approval and unknown cause. Compound Calculator intent produced an
+unsupported promise. See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).
+## Phase 10.9 Package B — tool evidence
+
+**Verified source:** Music was hidden from model schemas even after plugin
+enablement. New explicit play/pause/status schemas remain disabled with the
+plugin and require fresh approvals when enabled. The toggle stays direct-only.
+A local selection-only model probe chose valid `music_play` in all three new
+schema trials; no actual tool executed. The exact historical failure remains
+unknown. Deterministic tool failures now terminate without retries and retain
+prior receipts; compound Calculator text states the unsupported control part.
+See [the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md).
+
+## Phase 10.9 Package C — acoustic boundary
+
+**Verified:** only sounddevice was found among installed backend audio/VAD
+candidates, and its CoreAudioSettings has no voice-processing option. Whole
+non-speech annotations now fail transcript validation; words inside real speech
+are preserved. The energy VAD cannot separate background music. Headphones,
+explicit microphone selection and preview rejection remain owner-controlled
+fallbacks. AEC needs reference routing/native support; it is different from
+speech detection or denoising. Resource estimates and limits are in
+[the report](../audit/PHASE_10_9_RELIABILITY_REPORT.md). UAT-14 stays OPEN.
+
+## Phase 10.9 Package D — timing
+
+Added distinct confirmation, raw model-content and released-answer clocks. Sequential voice now records its first answer callback. Three identical resident-model software requests and three fresh Kokoro cold/warm pairs were measured without hardware, model unloads or backend restarts. Initial benchmark constructor error was corrected before recording values. Full conditions and limits are in the report.
+
+## Phase 10.9 Package E — input reproduction
+
+Bracketed `/voice` reached chat before the fix, while ordinary trailing CR
+already worked. Single-line wrappers are now normalized; multiline and control
+sequences are rejected without splitting. Concatenated commands remain unknown.
+Seventeen CLI tests passed. Arbitrary multiline paste is not executed as a batch.
+
+## Phase 10.9 Packages F/G — language and playback limits
+
+Hinglish response policy preserves Latin English terms, names and numbers.
+Three synthetic local-model replies retained the requested terms; transcript
+text is not rewritten. Forty-one voice tests passed. Prior negative Whisper
+Small trials remain evidence of recognition limits. Playback still uses native
+parent-thread calls, so process-supervised output recovery is a proposed
+follow-up if a native output stall is reproduced. Owner playback Ctrl+C worked;
+no new playback architecture was justified in this task.
+
+## Phase 10.9 Package H — disposable acceptance
+
+Added explicit inert-source and condition-observation restart tests. Nine
+focused fixture checks, full 525-test regression (two optional skips), and both
+cached-model integrations passed. Physical microphone endpoint cancellation,
+new Music voice approvals and remaining acoustic/consent gates are not implied
+by these tests. No backend restart or production mutation occurred.
+
+Final Phase 10.9 automated regression: 526 passed, two optional skips; both
+cached integrations passed separately before the final tools-off-only guard.
+No physical device/tool action was automated. Owner endpoint cancellation, new
+Music voice path and acoustic gates remain pending. Source links and the
+20-topic guide are checked during publication.
+
+## Phase 10.9.1 RAG compatibility
+
+Verified source mismatch: tags lacks the context field. Project tool wrapping dropped KnowledgeError status. Added uncached show verification, preserved status, metadata-only compatibility and safe CLI categories. Full suite 540 passed/two skips. Owner restart and cited answer pending. Modified live reports were inspected and preserved.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+Cached Phase 10.9.1 integrations returned one pass (Kokoro) and one failure
+(OCR HTTP 504 knowledge_model_timeout). The first reported restart still
+served old PID 61360 without compatibility fields; new-code live verification
+requires the requested second supervised restart. Neither gate is treated as
+a pass. See the targeted report for provenance and exact remaining checks.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## CI fixture correction after targeted verification
+
+GitHub run 47313273479 at `9f16a34` failed two Calculator receipt fixtures
+(538 passed, two failed). Execution was mocked but application availability
+still depended on the host: Linux correctly denied absent Calculator before
+approval. The two success-path fixtures now explicitly mock availability for
+Calculator only while retaining real permission evaluation and fresh approval.
+No production policy or application code changed. Focused tool regression:
+17 passed. The prior local full suite remains 540 passed/two optional skips;
+new Linux CI must independently verify this fixture correction. OCR remains
+open and physical release gates remain unchanged.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Verified chronology:** read the OCR boundaries; observed an empty model list;
+sent one cropped synthetic image directly; received HTTP 500 tensor mismatch;
+compared installed metadata with the version-pinned upstream loader; checked
+model/projector hashes; uploaded an equivalent raster-only PDF to port 8001;
+received safe 503 and verified failed-source isolation/cleanup. Added six OCR
+contract cases; combined focused run passed 91 with one optional skip. No
+application fix, replacement or broad acceptance repeat was made. Base eeb6a60,
+audit branch, draft PR #10; this follow-up is unreleased.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Verified:** compared current official manifests, historical blob metadata, retained maintainer configs and version-pinned runtime source. Official native weight HEAD returned 200 with 2,219,298,752 bytes; no body fetched. An early non-JSON config fetch aborted, then bounded retries succeeded. Historical manifest lookup returned 404 despite available weight metadata. Prepared the owner-gated separate-tag trial; no inference or restart.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Verified chronology after explicit owner authorization:** downloaded the
+pinned 2,219,298,752-byte blob (644.981 s), checked SHA, imported a new tag,
+removed the temporary weight copy, recognized exact synthetic text cold/warm,
+and passed GPT arithmetic. A harness assertion wrongly expected immediate
+unloading; metadata later showed automatic expiry. Preserved both OCR/GPT
+results and resumed only Nomic, which passed. Rechecked installed candidate
+SHA, original manifest hashes/blob stats and fixture stats. No application,
+alias, backend or daemon change; candidate retained for separate integration.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+**Verified chronology:** implemented owner-controlled OCR selection/default
+preservation; added invalid-name/cloud, startup capture, selected wire, no-fallback
+and privacy regressions. Corrected the initial startup test from default DB
+storage to explicit in-memory storage; its new schema-only artifact/lock were
+verified empty of personal/domain data and removed. Interrupted run had 97 passes.
+Focused 119 passed/1 skip; final OCR 37 passed; full deterministic 577 passed/
+2 deselected. Owner restarted PID 78419 → 99535 with the selector. Actual raster
+pages, six retrievals and supported page citations passed. Cleanup preserved
+17 logical tables and 45 project files. OCR development now stops.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Owner-directed physical acceptance handoff — 2026-12-04
+
+**Owner-confirmed:** Stage 3 OCR acceptance acknowledged; stop OCR development.
+The owner requests one physical test at a time, starting with English/Hindi/
+Hinglish recognition before cancellation, playback/latency and application
+approval cases. No new physical result is claimed yet. The existing port 8001
+backend/configuration is retained and prior successful retrieval is not rerun.
+
+The 88.791964 s RAG sample is explicitly an outstanding future resource-management
+observation, not a separate OCR investigation. [Roadmap priorities](../ROADMAP.md)
+record adaptive resources, lightweight idle, model lifecycle, extended English
+Capture, transcript-complete structured notes and native reminders/tasks/
+notifications as planning only. None is implemented during acceptance.
+All mandatory gates, draft PR #10 and Phase 11 NO-GO remain.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Owner-reported:** capture/confirmed transcript succeeded, then thinking failed;
+STT 0.827947 s, warmed Kokoro with zero completed requests. **Verified chronology:**
+reproduced low voice 422 versus text/default voice 200; inspected installed
+architecture/capability and version-pinned Ollama contract; reproduced terminal
+paste dispatch with a fake client; rejected an import-only readline fix; added
+legacy metadata compatibility, bounded safe HTTP diagnostics and terminal input
+assembly; added focused HTTP/API/PTY tests. Initial PTY cancellation tests compared
+macOS PENDIN exactly and failed; inspection identified kernel bookkeeping and the
+assertion now masks only that flag while checking other attributes. No service,
+model, dependency or OCR change was made. Backend deployment/physical retest pending.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — targeted voice deployment verification
+
+**Owner action:** exited CLI and normally restarted only disposable port 8001 to
+PID 21700 with existing environment. **Verified:** process/configuration/health,
+synthetic confirmed transcription → actual low-reasoning generation → real Kokoro
+(no fallback), one stored turn, safe real 401/422 errors, and cleanup restoring all
+31 table fingerprints/FK=0. Eight actual-PTY checks passed during preparation.
+No application change or repeated broad suite. Physical English remains next,
+and no hardware playback was simulated as an audible PASS.
+
+[Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-confirmed:** physical English Test 1 passed on PID 21700: correct
+transcription and reply, natural clear audio without the listed acoustic faults,
+clean idle recovery, reaped capture and released transports. Diagnostics have
+zero clipping/order/underrun/starvation counters, no fallback and no Kokoro error.
+This was owner physical evidence, not an agent rerun. Human-measured audible onset
+was not recorded. Next case is Hindi only; no implementation/restart/tests are
+needed to record the result. Optimization stays in the future resource milestone.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+**Owner evidence:** Hindi recognition was inaccurate; the owner nevertheless
+accepted it, and the model replied correctly in Hindi. This is not STT acceptance.
+**Executed inspection:** process environ initially exposed no Whisper keys (it
+predates dotenv loading on this host). Followed actual --env-file, checked file
+mtime before process start, read 48 model-header bytes and installed --help/--version:
+Small multilingual/F16-format, 487,601,967 bytes, whisper.cpp 1.9.6. Reviewed official
+sources; decoder experiments remain proposals. One fake-client PTY reproduced
+visible markers with one status dispatch, zero chats. No model inference, suite,
+new implementation, configuration change, download or restart was performed.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+## 2026-12-04 — continued physical evidence plan, Hinglish next
+
+**Owner-authorized plan, not a result:** inspect the existing manual language
+procedure and proceed with one independent tools-off Hinglish case, in a fresh
+conversation. The shared recognizer still uses -l hi; this is a separate case,
+not a different model. No microphone, inference, suite or implementation was run
+by the agent for this planning update. Reject inaccurate previews; an unreached
+response/playback stage stays untested. Keep Hindi STT UAT-07, Hindi acoustic
+quality, OBS-03 and independent heard onset open. Auto switching, cancellation,
+playback and native approvals follow separately after results. Gather defects
+before consolidated remediation; no model/decoder/endpoint/resource change.
+[Exact case](../audit/MANUAL_ACCEPTANCE.md#next-single-physical-test-hinglish).
+PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — separate Hinglish failures and repair uncertainty
+
+**Owner-reported, separate attempts:** Hinglish 1 inaccurate/rejected/returned
+idle, downstream speech not reached. Hinglish 2 inaccurate but accepted; technically
+correct, lengthy Hindi-heavy answer with a repair warning. Final rewrite, audio,
+idle and release remain unverified. **Source inspection:** STT hi mapping is real,
+LLM preference remains hinglish; causality unconfirmed. Warning precedes rewrite
+completion. Three pure script-predicate observations used no models/network/audio;
+no inference replay or regression suite. Added source targets and proposed checks
+to consolidated findings, without implementing changes or adding measurements.
+
+[Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — completion evidence and MVP-first planning
+
+**Owner follow-up, recorded once despite duplicate message text:** Hinglish 2
+completed 10 played segments and returned idle; capture reaped, releasing flags
+false. Latest owner confirmation says spoken Hindi, not Hinglish: language
+compliance fails, while acoustic quality/heard onset stay unverified. Recorded
+all supplied diagnostics without adding overlapping clocks or rerunning inference.
+The owner requested a shorter MVP-first strategy assessment, not implementation:
+reviewed existing gates, separated shared-path safety blockers from usability,
+production requirements and cosmetic work, and proposed a dependent MVP branch.
+No new branch, service operation, model comparison or test cycle was started.
+
+[Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.

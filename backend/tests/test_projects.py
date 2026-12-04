@@ -4,11 +4,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import threading
 import time
 from unittest.mock import AsyncMock
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 from app.core.config import Settings
 from app.main import create_app
 from app.projects.source import analyze
@@ -78,6 +79,30 @@ def test_registry_index_search_symbols_and_incremental(setup):
     (root/'renamed.py').unlink();index(client,pid)
     assert not client.get('/projects/'+pid+'/symbols',headers=AUTH).json()['symbols']
 
+def test_keyword_search_uses_ready_index_while_model_lock_is_held(setup):
+    client,root,_=setup
+    project=register(client,root)
+    index(client,project['id'])
+    ready=threading.Event()
+
+    async def hold_model_lock():
+        async with client.app.state.inference_lock:
+            ready.set()
+            await asyncio.Event().wait()
+
+    holder=client.portal.start_task_soon(hold_model_lock)
+    assert ready.wait(2)
+    try:
+        result=client.post('/projects/'+project['id']+'/search',headers=AUTH,
+                           json={'query':'soil moisture','mode':'keyword','path':'plants.py'})
+        assert result.status_code==200,result.text
+        assert result.json()['results']
+        assert all(row['project_id']==project['id'] and row['path']=='plants.py'
+                   for row in result.json()['results'])
+    finally:
+        holder.cancel()
+        client.portal.call(asyncio.sleep,0)
+
 def test_paths_and_exclusions(setup):
     client,root,tmp=setup
     assert client.post('/projects',headers=AUTH,json={'name':'Outside','root':'/etc'}).status_code==403
@@ -91,6 +116,17 @@ def test_paths_and_exclusions(setup):
     assert p['metrics']['files']==2
     with client.app.state.database.transaction() as c:paths=[r[0] for r in c.execute('SELECT DISTINCT path FROM project_sources')]
     assert set(paths)=={'plants.py','README.md'}
+
+
+def test_indexed_python_is_inert_and_cannot_create_a_side_effect(setup):
+    client,root,tmp=setup
+    marker=tmp/'must-not-exist.txt'
+    (root/'inert.py').write_text('from pathlib import Path\nPath('+repr(str(marker))+').write_text("unexpected execution")\ndef inert_symbol():\n    return "fixture"\n')
+    project=register(client,root)
+    index(client,project['id'])
+    assert not marker.exists()
+    symbols=client.get('/projects/'+project['id']+'/symbols',headers=AUTH).json()['symbols']
+    assert any(s['name']=='inert_symbol' for s in symbols)
 
 def test_project_isolation_and_no_generic_rag_exposure(setup):
     client,root,tmp=setup;a=register(client,root);index(client,a['id'])

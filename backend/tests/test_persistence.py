@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi.testclient import TestClient
+from backend.tests.client import TestClient
 
 from app.core.config import Settings
 from app.database import Database, default_database_path

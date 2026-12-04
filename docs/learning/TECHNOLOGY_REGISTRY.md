@@ -110,3 +110,123 @@ Python `zoneinfo` supplies civil-time rules, asyncio manages waits and two task 
 and `fcntl.flock` supplies a process-level ownership guard on the supported local
 filesystem. Existing SQLite and FastAPI/Pydantic support the registry, inbox and API.
 Existing psutil supplies system readings and benchmark samples. No packages were added.
+
+
+## Pre-Phase-11 audit
+
+Audit additions are OSV package-version queries, a disposable pytest/pip overlay, pinned CI, bounded ASGI and child process helpers. No new runtime dependency or model was added.
+See [the audit study guide](phases/SYSTEM_AUDIT.md).
+
+
+## Phase 10.5 audit closure
+
+Phase 10.5 reuses Python flock, SQLite online backup and FastAPI. The audit used pip 26.3 and pytest 9.2.0 in an isolated overlay.
+See [the study guide](phases/PHASE_10_5_AUDIT_CLOSURE.md).
+
+## Phase 10.7 reused components
+
+No new dependency or model was added. Python `asyncio.timeout` bounds stream
+delivery and lock waiting. Existing pytest fixtures isolate concurrency.
+Installed macOS `afconvert` resampled disposable Kokoro output to 16 kHz for
+the short Whisper Small comparison. The experiment did not write owner audio
+or change application decoding defaults.
+
+## Phase 10.8 live verification
+
+Phase 10.8 reused installed httpx, SQLite online backup, psutil, pytest and the existing local model service. No dependency or model was installed. Temporary read-only MCP fixtures exercised protocol authority without launching applications.
+
+## UAT-10 native microphone recovery
+
+Reused standard-library subprocess, selectors, signal, JSON/base64 and monotonic time. Installed sounddevice is 0.5.6; PortAudio reports 19.7.0-devel, revision unknown. Neither was upgraded. Existing dependencies and models are unchanged.
+
+See [the 20-topic guide](phases/UAT_10_CAPTURE_RECOVERY.md). Physical owner acceptance remains pending.
+
+## Phase 10.9 reliability
+
+No dependency or model added. Existing GPT-OSS, Whisper Small, Kokoro, sounddevice and standard-library parsing/timing remain. Installed sounddevice exposes no CoreAudio voice-processing flag; Music scripting dictionary declares separate play/pause/toggle. Optional AEC/denoising proposals were not installed.
+
+## Phase 10.9.1 RAG compatibility
+
+No new dependencies/models. Existing Ollama /api/show provides general.architecture and architecture.context_length. Original RoPE context is a different metadata property and cannot establish supported capacity.
+
+See [the evidence report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md). No release or Phase 11 completion claimed.
+
+## Phase 10.9.1 targeted live follow-up — 2026-12-04
+
+**Current verification:** disposable PID 78419 serves `3a6852c`, with new
+compatibility metadata. Twelve scoped checks passed, including both projects'
+semantic/hybrid isolation and a below-23-percent RAG answer genuinely citing
+research.pdf page 1 in ordinary and streamed chat. Original PDF evidence and
+unchanged index/source snapshots were checked. Ordinary/stream times were
+60.951/11.975 s; these are individual software observations, not a controlled
+performance comparison or physical onset.
+
+**Separate failure:** a single disposable cached OCR diagnostic passed tags/show
+and failed at OCR chat after 28.178 s with knowledge_model_unavailable. The
+previous HTTP 504 is not erased. Precise upstream cause is unconfirmed. No
+new model, timeout increase, backend restart or broad acceptance repeat was
+performed. Study [the report](../audit/PHASE_10_9_1_RAG_REMEDIATION.md) and
+content-free JSON evidence to distinguish model metadata, execution and
+citation entailment. Physical release gates and Phase 11 NO-GO remain.
+
+## Phase 10.9.2 — targeted OCR investigation, 2026-12-04
+
+**Verified environment:** Ollama API version 0.24.0; installed glm-ocr:latest is a
+split model/projector GGUF with `general.architecture=glm4`. Tag-level vision
+capability succeeds, but the GLM4 loader rejects its attention tensor. Local
+blob hashes match the manifest. No dependency/model was installed. httpx mock
+transport exercises the existing request contract without inference.
+
+Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Native glmocr registration is present in 0.24.0; retained config declares requires=0.15.5 and renderer/parser glm-ocr. Current official tags use split glm4/llama.cpp. These architecture names describe different loading paths. Native data remains a candidate, not an Apple Silicon compatibility result. No software/model installed.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+The imported native glmocr candidate uses renderer/parser glm-ocr and model
+parameters temperature 0, num_ctx 4096. Candidate manifest digest is recorded
+in the report; installed weight SHA matches the authorized official artifact.
+Existing GPT-OSS and Nomic still execute with unchanged identities. No runtime,
+additional model or dependency was installed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 3 — configurable integration verified
+
+Only Python standard-library re and the existing settings/client interfaces
+were needed. MOSAIC_OCR_MODEL is documented in .env.example, not written to .env.
+The local native candidate and Ollama 0.24.0 are unchanged. Existing PDF renderer,
+Nomic vectors, FTS5/hybrid retrieval and RAG output policy passed actual scoped
+integration. No download, dependency, frontend or extra service was introduced.
+
+[Implementation/source links, full evidence and physical handoff](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## 2026-12-04 — physical Test 1 HTTP and terminal boundary follow-up
+
+**Existing technologies reused:** httpx streaming responses (`CLIHTTPError` in
+[errors.py](../../backend/app/knowledge/errors.py)); Ollama versioned architecture
+and capability metadata (`thinking_levels` in
+[ollama_client.py](../../backend/app/models/ollama_client.py)); Python POSIX
+termios/select/os.read and bracketed-paste terminal markers
+([terminal_input.py](../../scripts/terminal_input.py)). pytest subprocess PTYs
+verify terminal behavior without models, microphones or application actions.
+macOS uses editline for readline; importing it alone failed the paste experiment.
+No dependency was installed or upgraded.
+
+[Focused investigation and evidence](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md). Phase 11 remains NO-GO; PR #10 draft.
+
+## 2026-12-04 — Hindi accuracy OPEN and paste display observation
+
+Current startup configuration and the local GGML header identify **Whisper Small
+multilingual**, ggml-small.bin, 487,601,967 bytes, ftype 1; audio layers 12/state
+768/heads 12/vocab 51,865/mels 80. Installed whisper-cli reports 1.9.6. The adapter
+pins -l hi without translation and leaves decoder defaults untouched. Larger
+multilingual candidates are untested future options requiring approval/resource
+budget; no model or runtime was changed. Canonical terminal echo explains the
+reproduced visible-marker display while the normalized status command dispatches.
+
+[Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.

@@ -1,0 +1,137 @@
+{
+  "model": "gpt-oss:20b",
+  "reasoning": "low",
+  "keep_alive": "5m",
+  "tools": false,
+  "llm_runs": [
+    {
+      "first_model_content_seconds": 2.3839605830144137,
+      "first_sentence_ready_seconds": 3.6358455830195453,
+      "total_seconds": 4.093401083024219,
+      "model_load_seconds": 0.023627,
+      "prompt_processing_seconds": 1.605612,
+      "model_generation_seconds": 2.358539,
+      "output_tokens": 51
+    },
+    {
+      "first_model_content_seconds": 0.8557612500153482,
+      "first_sentence_ready_seconds": 1.924485083000036,
+      "total_seconds": 3.072632875002455,
+      "model_load_seconds": 0.00077,
+      "prompt_processing_seconds": 0.049174,
+      "model_generation_seconds": 3.002494,
+      "output_tokens": 65
+    },
+    {
+      "first_model_content_seconds": 0.769030457973713,
+      "first_sentence_ready_seconds": 2.488839249999728,
+      "total_seconds": 3.4344433329824824,
+      "model_load_seconds": 0.001022,
+      "prompt_processing_seconds": 0.045446,
+      "model_generation_seconds": 3.352785,
+      "output_tokens": 73
+    }
+  ],
+  "available_bytes": 3171024896,
+  "cold_llm_forced": false,
+  "physical_audible_seconds": null,
+  "tts_runs": [
+    {
+      "initialization_seconds": 0.7004907919908874,
+      "available_before_bytes": 2935373824,
+      "cold_pipeline": {
+        "request_seconds": 3.5651526669971645,
+        "synthesis_seconds": 3.560264792002272,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "warm_pipeline": {
+        "request_seconds": 0.15751008299412206,
+        "synthesis_seconds": 0.15511604101629928,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "worker_rss_bytes": 219955200
+    },
+    {
+      "initialization_seconds": 0.512473416980356,
+      "available_before_bytes": 2607333376,
+      "cold_pipeline": {
+        "request_seconds": 2.868216749979183,
+        "synthesis_seconds": 2.8663492500199936,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "warm_pipeline": {
+        "request_seconds": 0.15130937501089647,
+        "synthesis_seconds": 0.1500784170057159,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "worker_rss_bytes": 314785792
+    },
+    {
+      "initialization_seconds": 0.5419479999982286,
+      "available_before_bytes": 2667331584,
+      "cold_pipeline": {
+        "request_seconds": 2.4031116660044063,
+        "synthesis_seconds": 2.3989501670002937,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "warm_pipeline": {
+        "request_seconds": 0.15545541601022705,
+        "synthesis_seconds": 0.15248016701661982,
+        "audio_seconds": 1.95,
+        "sample_rate": 24000,
+        "clipped_samples": 0,
+        "mlx_peak_bytes": 952304227,
+        "mlx_active_bytes": 327972304,
+        "mlx_cache_bytes": 196684
+      },
+      "worker_rss_bytes": 503857152
+    }
+  ],
+  "llm_summary": {
+    "first_model_content_seconds": {
+      "median": 0.8557612500153482,
+      "minimum": 0.769030457973713,
+      "maximum": 2.3839605830144137
+    },
+    "first_sentence_ready_seconds": {
+      "median": 2.488839249999728,
+      "minimum": 1.924485083000036,
+      "maximum": 3.6358455830195453
+    },
+    "total_seconds": {
+      "median": 3.4344433329824824,
+      "minimum": 3.072632875002455,
+      "maximum": 4.093401083024219
+    }
+  },
+  "configured_retention": {
+    "MOSAIC_KEEP_ALIVE": "5m",
+    "MOSAIC_NEURAL_IDLE_SECONDS": null,
+    "MOSAIC_NEURAL_MIN_AVAILABLE_MB": null
+  }
+}
