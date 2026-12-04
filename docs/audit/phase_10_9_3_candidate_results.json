@@ -1,0 +1,302 @@
+{
+  "stage": "2 isolated candidate only",
+  "date": "2026-12-04",
+  "starting_commit": "67c49b17fe162f20e5be007dd502ef202b2e2125",
+  "candidate": "mosaic-glm-ocr:native-bf16-10-9-3",
+  "download": {
+    "download_bytes": 2219298752,
+    "sha256": "65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e",
+    "sha256_verified": true,
+    "download_seconds": 644.981,
+    "existing_tag_count": 4,
+    "existing_manifest_count": 4,
+    "existing_blob_count": 22,
+    "runtime": {
+      "version": "0.24.0"
+    },
+    "candidate_preexisted": false,
+    "initial_residency": []
+  },
+  "import": {
+    "upload_http": 201,
+    "upload_seconds": 5.706,
+    "create_http": 200,
+    "create_seconds": 0.06,
+    "tag": "mosaic-glm-ocr:native-bf16-10-9-3",
+    "model_digest": "2b80679a49efd20a37b6f72e0ce21658eb2a22e0f26d8355484b4e6691cdc4a7",
+    "architecture": "glmocr",
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools"
+    ],
+    "parameters": "num_ctx                        4096\ntemperature                    0",
+    "existing_tag_digests_unchanged": true,
+    "residency_after_import": []
+  },
+  "ocr": [
+    {
+      "worker_pids_before": [],
+      "residency_before": [],
+      "memory": {
+        "available_before_bytes": 10824286208,
+        "minimum_available_bytes": 7670317056,
+        "swap_before_bytes": 1584332800,
+        "maximum_swap_used_bytes": 1584332800,
+        "daemon_tree_rss_before_bytes": 46186496,
+        "sampled_peak_daemon_tree_rss_bytes": 2987638784,
+        "sampled_peak_worker_rss_bytes": 2940108800,
+        "sample_interval_seconds": 0.1,
+        "available_after_bytes": 7706460160,
+        "swap_after_bytes": 1584332800
+      },
+      "http": 200,
+      "elapsed_seconds": 6.820563,
+      "residency_after": [
+        {
+          "name": "mosaic-glm-ocr:native-bf16-10-9-3",
+          "digest": "2b80679a49efd20a37b6f72e0ce21658eb2a22e0f26d8355484b4e6691cdc4a7",
+          "size": 3752590784,
+          "size_vram": 3752590784,
+          "context_length": 4096
+        }
+      ],
+      "worker_pids_after": [
+        95063
+      ],
+      "timings_seconds": {
+        "total_duration": 6.797907833,
+        "load_duration": 4.445658917,
+        "prompt_eval_duration": 0.363061708,
+        "eval_duration": 0.220452082
+      },
+      "prompt_eval_count": 131,
+      "eval_count": 9,
+      "done_reason": "stop",
+      "done": true,
+      "condition": "cold",
+      "output_length": 28,
+      "output_sha256": "ceab757c32ccba065e53835730bbd015a73beaf65808fcaeef239ddeafe08f2d",
+      "exact_expected_text": true,
+      "correct_number": true,
+      "repeated_expected_sentence": false,
+      "truncated": false,
+      "tool_calls_present": false,
+      "pass": true
+    },
+    {
+      "worker_pids_before": [
+        95063
+      ],
+      "residency_before": [
+        {
+          "name": "mosaic-glm-ocr:native-bf16-10-9-3",
+          "digest": "2b80679a49efd20a37b6f72e0ce21658eb2a22e0f26d8355484b4e6691cdc4a7",
+          "size": 3752590784,
+          "size_vram": 3752590784,
+          "context_length": 4096
+        }
+      ],
+      "memory": {
+        "available_before_bytes": 7706460160,
+        "minimum_available_bytes": 7706460160,
+        "swap_before_bytes": 1584332800,
+        "maximum_swap_used_bytes": 1584332800,
+        "daemon_tree_rss_before_bytes": 2871279616,
+        "sampled_peak_daemon_tree_rss_bytes": 2889400320,
+        "sampled_peak_worker_rss_bytes": 2824716288,
+        "sample_interval_seconds": 0.1,
+        "available_after_bytes": 7844691968,
+        "swap_after_bytes": 1584332800
+      },
+      "http": 200,
+      "elapsed_seconds": 0.484688,
+      "residency_after": [
+        {
+          "name": "mosaic-glm-ocr:native-bf16-10-9-3",
+          "digest": "2b80679a49efd20a37b6f72e0ce21658eb2a22e0f26d8355484b4e6691cdc4a7",
+          "size": 3752590784,
+          "size_vram": 3752590784,
+          "context_length": 4096
+        }
+      ],
+      "worker_pids_after": [
+        95063
+      ],
+      "timings_seconds": {
+        "total_duration": 0.430616041,
+        "load_duration": 0.132181875,
+        "prompt_eval_duration": 0.024286083,
+        "eval_duration": 0.227213791
+      },
+      "prompt_eval_count": 131,
+      "eval_count": 9,
+      "done_reason": "stop",
+      "done": true,
+      "condition": "warm",
+      "output_length": 28,
+      "output_sha256": "ceab757c32ccba065e53835730bbd015a73beaf65808fcaeef239ddeafe08f2d",
+      "exact_expected_text": true,
+      "correct_number": true,
+      "repeated_expected_sentence": false,
+      "truncated": false,
+      "tool_calls_present": false,
+      "pass": true
+    }
+  ],
+  "smoke": {
+    "gpt_oss": {
+      "worker_pids_before": [],
+      "residency_before": [],
+      "memory": {
+        "available_before_bytes": 11638226944,
+        "minimum_available_bytes": 1812971520,
+        "swap_before_bytes": 1584332800,
+        "maximum_swap_used_bytes": 3832479744,
+        "daemon_tree_rss_before_bytes": 64716800,
+        "sampled_peak_daemon_tree_rss_bytes": 13288079360,
+        "sampled_peak_worker_rss_bytes": 13275676672,
+        "sample_interval_seconds": 0.1,
+        "available_after_bytes": 1920040960,
+        "swap_after_bytes": 3818192896
+      },
+      "http": 200,
+      "elapsed_seconds": 27.411657,
+      "residency_after": [
+        {
+          "name": "gpt-oss:20b",
+          "digest": "a0b38d0b19f7c5dd3589e5e6598edfed41c81969d73f9e4774011c1328e9dad8",
+          "size": 14222070176,
+          "size_vram": 14222070176,
+          "context_length": 8192
+        }
+      ],
+      "worker_pids_after": [
+        95068
+      ],
+      "timings_seconds": {
+        "total_duration": 27.303681375,
+        "load_duration": 20.738148625,
+        "prompt_eval_duration": 2.699754042,
+        "eval_duration": 2.859223752
+      },
+      "prompt_eval_count": 81,
+      "eval_count": 16,
+      "done_reason": "stop",
+      "done": true,
+      "correct_answer": true,
+      "pass": true
+    },
+    "nomic": {
+      "worker_pids_before": [],
+      "residency_before": [],
+      "memory": {
+        "available_before_bytes": 14985445376,
+        "minimum_available_bytes": 14974107648,
+        "swap_before_bytes": 3667197952,
+        "maximum_swap_used_bytes": 3667197952,
+        "daemon_tree_rss_before_bytes": 70991872,
+        "sampled_peak_daemon_tree_rss_bytes": 476446720,
+        "sampled_peak_worker_rss_bytes": 398753792,
+        "sample_interval_seconds": 0.1,
+        "available_after_bytes": 14974107648,
+        "swap_after_bytes": 3667197952
+      },
+      "http": 200,
+      "elapsed_seconds": 0.790334,
+      "residency_after": [
+        {
+          "name": "nomic-embed-text:latest",
+          "digest": "8688dbc0926c1dfdc1b8b7489034e1fedb06f6ac66472dd2d7f0ed6d7d23ba29",
+          "size": 578373632,
+          "size_vram": 578373632,
+          "context_length": 2048
+        }
+      ],
+      "worker_pids_after": [],
+      "timings_seconds": {
+        "total_duration": 0.77653775,
+        "load_duration": 0.736864625,
+        "prompt_eval_duration": null,
+        "eval_duration": null
+      },
+      "prompt_eval_count": 11,
+      "eval_count": null,
+      "done_reason": null,
+      "done": null,
+      "vector_count": 1,
+      "dimension": 768,
+      "finite_nonzero": true,
+      "pass": true
+    }
+  },
+  "backend_ports_accessed": [],
+  "synthetic_image": {
+    "width": 480,
+    "height": 198,
+    "sha256": "a28cab74a709aaa00c6010d80aa1a5dd9a954a09a36cf9af82800c696620aaf0",
+    "bytes": 6039,
+    "expected_text": "Violet threshold 23 percent."
+  },
+  "candidate_unloaded_after_ocr": true,
+  "harness_failure": "AssertionError",
+  "candidate_pass": true,
+  "exception_candidate_unloaded": true,
+  "verified_candidate_retained": true,
+  "outcome": "CANDIDATE_PASS_INTEGRATION_PENDING",
+  "harness_observation": {
+    "initial_failure": "Immediate post-GPT unload assertion; HTTP request had passed",
+    "automatic_unload_observed_without_intervention": true,
+    "recovery": "Read-only residency check, then Nomic-only continuation",
+    "ocr_or_gpt_repeated": false
+  },
+  "final_residency": [],
+  "runtime_after": {
+    "version": "0.24.0"
+  },
+  "existing_model_identities_unchanged": true,
+  "candidate_retained": true,
+  "preservation": {
+    "original_tag_count": 4,
+    "original_manifests_hash_unchanged": true,
+    "original_manifest_count": 4,
+    "original_blob_file_stats_unchanged": true,
+    "original_blob_count": 22,
+    "blob_preservation_method": "All existing file sizes, modification times and inodes; existing tag/manifest hashes. No fresh content hashing of all old model weights.",
+    "acceptance_fixture_file_stats_unchanged": true,
+    "acceptance_fixture_access": "Filesystem metadata only; no API, SQLite connection or file-content writes",
+    "ollama_daemon_pid_and_start_unchanged": true,
+    "installed_candidate_sha256": "65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e",
+    "installed_candidate_sha256_matches": true,
+    "temporary_download_removed": true,
+    "application_implementation_diff_empty": true,
+    "backend_ports_accessed": []
+  },
+  "memory_interpretation": "RSS sampled every 0.1 s over daemon/runner tree; reported size_vram is separate and overlaps unified RAM. Available/swap are system-wide, not exclusively attributable to one request. Sampled peaks may miss brief spikes.",
+  "integration_status": "Pending separate approval; recommend startup-only OCR model setting with glm-ocr:latest default unchanged.",
+  "trial_configuration": {
+    "ollama_url": "http://127.0.0.1:11434",
+    "temperature": 0,
+    "num_ctx": 4096,
+    "num_predict": 2048,
+    "keep_alive": "60s for standalone cold/warm only",
+    "http_total_deadline_seconds": 60,
+    "response_byte_limit": 8000000,
+    "minimum_available_memory_bytes": 1024000000,
+    "ocr_output_normalization": "Whitespace only; exact expected sentence required",
+    "new_model_downloads": 1,
+    "application_code_changed": false,
+    "daemon_restarts": 0
+  },
+  "repository_validation": {
+    "ocr_contract_tests_passed": 6,
+    "elapsed_seconds": 1.05,
+    "local_document_links": "PASS",
+    "json_syntax": "PASS",
+    "application_implementation_changed": false,
+    "full_or_broad_acceptance_repeated": false,
+    "indexed_names_scanned": 222,
+    "credential_artifact_findings": 0,
+    "whitespace": "PASS"
+  }
+}

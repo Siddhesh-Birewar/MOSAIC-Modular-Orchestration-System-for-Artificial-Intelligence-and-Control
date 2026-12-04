@@ -184,3 +184,13 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 Native glmocr registration is present in 0.24.0; retained config declares requires=0.15.5 and renderer/parser glm-ocr. Current official tags use split glm4/llama.cpp. These architecture names describe different loading paths. Native data remains a candidate, not an Apple Silicon compatibility result. No software/model installed.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+The imported native glmocr candidate uses renderer/parser glm-ocr and model
+parameters temperature 0, num_ctx 4096. Candidate manifest digest is recorded
+in the report; installed weight SHA matches the authorized official artifact.
+Existing GPT-OSS and Nomic still execute with unchanged identities. No runtime,
+additional model or dependency was installed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

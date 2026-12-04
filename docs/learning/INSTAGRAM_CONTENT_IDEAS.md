@@ -194,3 +194,14 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 Create a synthetic debugging lesson: same friendly model name, different architecture and runner. Show why BF16 versus Q8 is a precision choice rather than a loader fix. Explain pinned hashes, HEAD size checks, measured versus estimated RAM and a reversible separate-tag trial. Label all proposed results unverified.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Demonstrate a reversible artifact correction: keep runtime and old tags,
+verify the pinned native weight, then compare one genuine cold and warm OCR
+request. Explain why a passing response and asynchronous unload are separate
+events. Use synthetic text, hashes and timing only; label the one-image result
+and sampled-memory limitations. Do not present standalone success as cited-RAG
+or release acceptance.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

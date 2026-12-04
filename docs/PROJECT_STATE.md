@@ -1,5 +1,18 @@
 # Project state
 
+## Phase 10.9.3 Stage 2 — isolated candidate verified, integration pending
+
+Owner-authorized native BF16 download matched the pinned 2,219,298,752 bytes
+and SHA-256. Candidate `mosaic-glm-ocr:native-bf16-10-9-3` is retained, unloaded,
+at context 4096. Exact synthetic OCR passed cold/warm in 6.820563/0.484688 s;
+GPT-OSS and Nomic smoke tests passed. Original four tags, manifest hashes and
+22 blob file stats are unchanged; daemon remains 0.24.0 without restart.
+No backend calls, fixture mutations or application changes occurred. See
+[results, memory limits and proposed startup-only selection](audit/PHASE_10_9_3_OCR_RECOVERY.md).
+Default `glm-ocr:latest` stays unchanged. Configurable OCR selection and targeted
+MOSAIC ingestion/retrieval/citation checks await separate approval. Physical
+acceptance and Phase 11 NO-GO persist; PR #10 remains draft.
+
 ## Phase 10.9.3 — compatibility research, authorization pending
 
 Stage 1 found an official native `glmocr` BF16 blob still available by pinned

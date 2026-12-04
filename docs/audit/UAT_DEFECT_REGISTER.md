@@ -246,3 +246,14 @@ source registers that native engine. Current official BF16/latest/Q8_0 tags
 use the incompatible split `glm4` path. Separate-tag import is proposed; no
 model body was downloaded, installed or tested. All original findings persist.
 [Candidate, shared-alias gate and rollback](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## OCR-01 — isolated native candidate verified, application gate still OPEN
+
+Stage 2 native BF16 SHA/size verified; exact synthetic text/numeric recognition
+passed cold 6.820563 s and warm 0.484688 s. GPT-OSS/Nomic smoke tests passed.
+The existing glm4 default tag remains unchanged, so this does not close MOSAIC
+OCR ingestion/page/retrieval/citation acceptance. No application defect was
+confirmed. An immediate-unload assertion aborted the temporary harness after
+a successful GPT call; automatic expiry was observed and only Nomic resumed.
+No passing expensive trial was repeated. [Evidence and proposed selector](PHASE_10_9_3_OCR_RECOVERY.md).
+All original UAT entries and physical gates remain in force.

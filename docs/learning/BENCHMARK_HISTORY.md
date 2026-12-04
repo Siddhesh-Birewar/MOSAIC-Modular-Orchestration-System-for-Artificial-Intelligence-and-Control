@@ -510,3 +510,15 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 **Not measured:** no new load/inference/cold/warm timing. Native weights are 2.067 GiB; an estimated 4–6 GiB small-image budget includes uncertain runtime overhead. Conditional F16 KV math gives 16 layers × 8 KV heads × 128 × K/V × 2 bytes = 64 KiB/token, 256 MiB at 4096 tokens. This is planning arithmetic, not observed peak memory.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Actual single-image samples:** cold wall/load/prompt/generation
+6.820563/4.445659/0.363062/0.220452 s; warm
+0.484688/0.132182/0.024286/0.227214 s. Same worker remained resident at 4096.
+Reported residency 3,752,590,784 bytes; sampled cold process-tree peak RSS
+2,987,638,784 bytes; minimum available RAM 7,670,317,056 bytes. OCR swap stayed
+constant. GPT/Nomic smoke walls were 27.411657/0.790334 s. See raw stage fields;
+no statistical, physical-audio or broad OCR-quality result is claimed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

@@ -148,3 +148,12 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 Study why a mutable model tag and a pinned blob hash answer different questions. Read the native-engine and create API source links in the proposal before approving a runtime change.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Study measured load versus prompt evaluation versus generation time, and
+compare successful native OCR with the earlier glm4 load failure. Next exercise
+is a proposed startup-only selector through Settings → create_app → models;
+that implementation remains unapproved.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

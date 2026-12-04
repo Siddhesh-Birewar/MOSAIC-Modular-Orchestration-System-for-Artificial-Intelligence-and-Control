@@ -240,3 +240,13 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 **Proposed, not executed:** keep 0.24.0 and import native glmocr BF16 separately. Current BF16/latest and Q8_0 use glm4, so precision changes alone are not justified. Use explicit renderer/parser metadata on local creation; a later shared-alias promotion needs its own approval. Avoid proxying or rewriting working application code.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Verified correction:** the native artifact works on existing Ollama 0.24.0
+for the tested image. **Proposed next step:** owner startup-only OCR setting,
+unchanged glm-ocr:latest default and existing local/vision/auth/lock safeguards.
+This supersedes the initial shared-alias promotion idea. No selection API,
+proxy, new service or application change was implemented.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

@@ -70,3 +70,12 @@ Compared official current and retained native artifact metadata; verified
 candidate blob HEAD; no weight GET or inference. Prepared a separate-tag
 candidate, resource estimate and rollback. The owner approval gate remains
 pending. [Evidence and proposal](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## Phase 10.9.3 Stage 2 — owner-authorized isolated execution
+
+Pinned native BF16 downloaded, hash-verified and imported under the separate
+authorized tag. Exact cold/warm OCR and existing-model smoke checks passed.
+Temporary harness's immediate-unload assertion aborted after GPT; automatic
+expiry was observed, then only Nomic was run. Candidate retained/unloaded;
+all original manifest hashes/blob stats and fixture stats matched. No app
+implementation or alias changed. [Results and separate configuration proposal](PHASE_10_9_3_OCR_RECOVERY.md).

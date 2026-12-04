@@ -86,3 +86,12 @@ an existing-runtime trial. No model/daemon/application change was made. Native
 compatibility, recognition, page retrieval/citations and cold/warm benchmarks
 remain unverified. [Approval scope and research](PHASE_10_9_3_OCR_RECOVERY.md).
 PR #10 stays draft; physical acceptance and Phase 11 NO-GO are unchanged.
+
+## Phase 10.9.3 Stage 2 — standalone compatibility PASS
+
+Native candidate recognized the exact synthetic sentence/number cold and warm;
+existing GPT-OSS/Nomic execution also passed. All original model tags and files
+are preserved; runtime/daemon are unchanged. No MOSAIC backend or fixture was
+mutated. [Measured results and limits](PHASE_10_9_3_OCR_RECOVERY.md).
+Startup-only OCR selection is proposed with unchanged default. Application
+integration/page citations and physical acceptance remain open; Phase 11 NO-GO.

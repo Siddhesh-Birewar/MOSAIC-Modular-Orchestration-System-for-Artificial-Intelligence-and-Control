@@ -551,3 +551,16 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 **Verified:** compared current official manifests, historical blob metadata, retained maintainer configs and version-pinned runtime source. Official native weight HEAD returned 200 with 2,219,298,752 bytes; no body fetched. An early non-JSON config fetch aborted, then bounded retries succeeded. Historical manifest lookup returned 404 despite available weight metadata. Prepared the owner-gated separate-tag trial; no inference or restart.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Verified chronology after explicit owner authorization:** downloaded the
+pinned 2,219,298,752-byte blob (644.981 s), checked SHA, imported a new tag,
+removed the temporary weight copy, recognized exact synthetic text cold/warm,
+and passed GPT arithmetic. A harness assertion wrongly expected immediate
+unloading; metadata later showed automatic expiry. Preserved both OCR/GPT
+results and resumed only Nomic, which passed. Rechecked installed candidate
+SHA, original manifest hashes/blob stats and fixture stats. No application,
+alias, backend or daemon change; candidate retained for separate integration.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

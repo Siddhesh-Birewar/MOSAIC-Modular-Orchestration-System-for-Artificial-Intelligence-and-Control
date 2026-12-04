@@ -101,3 +101,14 @@ inference. Recovery extraction, exact text/numbers, two-page attribution,
 keyword/semantic/hybrid retrieval, cited RAG, cold/warm timing and smoke tests
 remain **NOT EXECUTED — authorization pending**. No historical REVIEW/SKIP was
 cleared. [Proposed gate sequence](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## Phase 10.9.3 authorized Stage 2
+
+PASS: pinned download size/SHA, native import, exact text and number, no repeated
+or truncated OCR, cold/warm residency/context, GPT-OSS arithmetic, Nomic finite
+768-dimensional output and original model/fixture preservation checks.
+Observed harness issue: immediate unload assertion aborted after GPT success;
+no forced unload/restart or repeated OCR/GPT. Metadata showed normal expiry,
+then Nomic-only continuation passed. Application ingestion, page accuracy,
+scoped retrieval/citations remain NOT EXECUTED, separate approval pending.
+[Stage 2 evidence](PHASE_10_9_3_OCR_RECOVERY.md). No broad runner repeat.

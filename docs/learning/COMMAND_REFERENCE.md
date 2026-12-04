@@ -291,3 +291,14 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 The proposal lists version-supported local blob upload/create operations, but Stage 1 executed only metadata GET/HEAD and source reads. Do not run ollama pull against a mutable bf16/latest tag as an assumed correction. No installation command is authorized yet; later rollback uses supported tag copy/removal operations, never shared-blob deletion.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+Stage 2 used the existing Ollama local blob upload/create APIs, then chat
+with stream=false, candidate num_ctx=4096/num_predict=2048/keep_alive=60s for
+cold/warm measurement. Candidate-only unload followed its completed requests;
+GPT/Nomic used request-only keep_alive=0. That expiry is asynchronous: wait for
+metadata convergence rather than asserting immediate absence or forcing a stop.
+MOSAIC's application default and retention policy were not changed.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

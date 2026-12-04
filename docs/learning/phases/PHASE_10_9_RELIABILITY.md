@@ -266,3 +266,36 @@ artifact comparison without downloading a weight body. Educational content:
 compare capability, architecture, declared support and measured execution.
 Base ea38173, draft PR #10, no merge/tag/Phase 11. No past choice, experiment,
 benchmark or recovery result has been invented.
+
+### Phase 10.9.3 Stage 2 — native candidate execution
+
+**Verified:** owner approved exactly one native BF16 download/import and isolated
+probes. Download size and SHA matched; the same SHA was checked on the installed
+blob after tests. Native glmocr on unchanged 0.24.0 recognized the visually
+inspected synthetic sentence/23 exactly cold and warm, with no repetition or
+truncation. Existing GPT arithmetic and Nomic vector smoke tests passed.
+All four original model/manifest identities and 22 blob stats are preserved;
+no backend, fixture data, application code or shared alias was changed.
+
+Chronology, actual stage times, memory/residency and request options are in the
+[Stage 2 report](../../audit/PHASE_10_9_3_OCR_RECOVERY.md). Cold/warm walls were
+6.820563/0.484688 s with the same retained worker/context 4096. Process RSS was
+sampled, GPU allocation was reported, and system swap is not exclusively
+attributable to any one process. Do not add overlapping unified-memory values.
+No algorithm/library was introduced. Original application/permission policy
+is preserved; one exact synthetic image is not general OCR-quality evidence.
+
+**Failed/aborted experiment:** the temporary harness asserted immediate GPT
+unload after success and stopped before Nomic. Read-only metadata later showed
+normal expiry. Passing OCR/GPT samples were not repeated; Nomic-only continuation
+finished the authorized checks. Exercise: implement a bounded metadata wait
+that never evicts a legitimate request, and distinguish response completion
+from residency convergence. Content idea: turn that harness error into a lesson
+on asynchronous cleanup without inventing an application defect.
+
+The candidate is retained/unloaded. A startup-only OCR selector is proposed
+through Settings.from_env → create_app → LocalKnowledgeModels.ocr, retaining the
+old default and local/vision/timeout/locking checks. No shared-alias promotion,
+code implementation or Stage 3 ingestion/retrieval/citation test is authorized
+yet. Study the linked source and proposed regression list before rebuilding it.
+Git base 67c49b1, draft PR #10; no merge/tag/Phase 11. All physical gates remain.

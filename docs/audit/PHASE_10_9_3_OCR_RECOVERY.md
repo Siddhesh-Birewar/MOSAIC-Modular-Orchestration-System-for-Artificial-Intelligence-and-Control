@@ -1,24 +1,28 @@
-# Phase 10.9.3 — OCR compatibility recovery proposal
+# Phase 10.9.3 — OCR compatibility recovery: proposal and isolated trial
 
 2026-12-04; base `ea381735cb717bdb96d79a2bbd8da4a71b2fd802` on
-`audit/pre-phase-11-system-security`, draft PR #10. **Stage 1 only.** No weights
-downloaded, model installed/replaced, inference performed or daemon restarted.
-Stages 2–3 await explicit owner authorization. Phase 11 remains **NO-GO**.
+`audit/pre-phase-11-system-security`, draft PR #10. **Historical Stage 1
+proposal** below records research before
+owner authorization. Stage 2 was subsequently authorized from `67c49b1` and
+passed the isolated candidate tests. Current results and the superseding
+configuration proposal are at the end of this report. Stage 3 integration
+still requires separate approval. Phase 11 remains **NO-GO**.
 
 ## Recommended candidate
 
 Retain Ollama **0.24.0**. Import the older official native **`glmocr` BF16**
 artifact under **`mosaic-glm-ocr:native-bf16-10-9-3`**, initially leaving every
-existing tag intact. This is a credible candidate, not verified Apple Silicon
-inference. It avoids the incompatible split `glm4` loader without changing
+existing tag intact. At Stage 1 this was a credible candidate, not verified
+Apple Silicon inference; the limited Stage 2 evidence is recorded below.
+It avoids the incompatible split `glm4` loader without changing
 MOSAIC's implementation or requiring a runtime installation/restart.
 
 Exact weight payload: **2,219,298,752 bytes** (2.219 GB / 2.067 GiB).
 The integrated file includes vision weights; no separate projector is required.
-The blob is not currently cached. Download would come directly from the
+At Stage 1 the blob was not cached. The approved Stage 2 download came from the
 [official library registry](https://registry.ollama.ai/v2/library/glm-ocr/blobs/sha256:65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e),
 whose HEAD returned HTTP 200 and that exact Content-Length. HEAD retrieved no
-model body. Expected SHA-256, to verify after an authorized download:
+model body. SHA-256 subsequently verified before import and on the installed blob:
 
 ```text
 65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e
@@ -29,8 +33,9 @@ identifies `glmocr` and native `attn_out` tensors. The retained
 [maintainer tag](https://ollama.com/dhiltgen/glm-ocr:bf16-ggml) uses this exact blob.
 Its config was retrieved and checksum-verified: family `glmocr`, renderer/parser
 `glm-ocr`, minimum runtime **0.15.5**. The config's `amd64/linux` container fields
-describe its packaging; the GGUF is model data, not a Linux executable. Actual
-Metal execution still needs the proposed Mac test. No third-party patched model,
+describe its packaging; the GGUF is model data, not a Linux executable. Stage 2
+subsequently verified native inference on this arm64 Mac; no
+separate Metal tracing was collected. No third-party patched model,
 weight conversion or metadata rewrite is proposed.
 
 ## Official artifact comparison
@@ -137,24 +142,16 @@ with the owner, recheck idle state and preserve existing model hashes.
 5. Smoke-test existing GPT-OSS and Nomic serially with small synthetic inputs,
    verifying their original identities. No broad acceptance rerun.
 
-**Second explicit approval scope: MOSAIC integration.** The application currently
-hardcodes `glm-ocr:latest` in `LocalKnowledgeModels.ocr`. A separate tag alone
-does not redirect production OCR. After candidate success, propose copying the
-old tag to a new rollback tag, verify its digest, then deliberately promote the
-candidate to `glm-ocr:latest` only with shared-daemon owner approval. This changes
-that shared OCR alias and may affect other clients; it cannot be represented as
-leaving every existing tag unchanged. Port 8000 and its DB receive no requests
-or mutations. If the owner disallows this shared-alias change, stop and present
-an isolated-daemon verification alternative; do not introduce an unreviewed proxy
-or rewrite the working application to conceal the limitation.
+**Superseded Stage 1 integration proposal:** shared-alias promotion was an
+initial option, never authorized or executed. The owner now prefers investigating
+startup-only model selection with an unchanged default. The new configuration
+proposal below replaces that recommendation; `glm-ocr:latest` stays intact.
 
-Rollback before promotion: stop/unload only this task's idle candidate, remove
-only its new tag and temporary files using supported APIs. Do not delete shared
-blobs or run global pruning. Rollback after an approved promotion: restore
-`glm-ocr:latest` from the verified original backup using `ollama cp`, check its
-original digest, then remove only newly created aliases once safe. GPT-OSS and
-Nomic stay intact. No daemon restart is expected; any newly required restart
-needs separate owner coordination. Keep original backups until acceptance.
+Candidate-only rollback removes only the newly owned tag and temporary files
+through supported APIs after its test requests finish. Never delete shared
+blobs or prune the store globally. This rollback was not needed for OCR, which
+passed. The candidate was unloaded and retained. Any future service restart
+or application integration remains a separate approved action.
 
 ## Stage 3 acceptance plan — not executed
 
@@ -175,8 +172,8 @@ Unload only the idle test candidate at cleanup. MOSAIC's existing `keep_alive=0`
 remains unchanged; do not mislabel its successive cold requests as warm.
 
 Research provenance and exact manifests/configs are in
-[the metadata record](phase_10_9_3_compatibility_research.json). No new OCR result,
-performance benchmark, recovery PASS or release readiness is claimed. Original
+[the metadata record](phase_10_9_3_compatibility_research.json). At Stage 1 no new OCR result,
+performance benchmark, recovery PASS or release readiness was claimed. Original
 UAT findings, physical voice/language/Music/cancellation gates and Phase 11
 NO-GO remain. PR #10 stays draft; no merge or release tag.
 
@@ -187,3 +184,158 @@ model test or broad suite was run for this documentation-only research. Local
 document links, JSON parsing and whitespace passed. Credential/artifact triage
 checked 221 indexed names, including known local credentials, with no findings.
 Pre-existing modified live_acceptance files and untracked cd remain excluded.
+
+## Owner-authorized Stage 2 — isolated candidate PASS
+
+Executed from `67c49b17fe162f20e5be007dd502ef202b2e2125` on 2026-12-04.
+The owner explicitly authorized this one pinned model download/import and
+standalone probes, while excluding application changes, acceptance fixture
+mutations, shared-alias replacement and daemon restart.
+
+Downloaded **2,219,298,752 bytes** in **644.981 s**, verifying SHA-256
+`65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e`
+before import. The installed blob was independently hashed again after the
+trials and matched. Local blob upload returned 201 in 5.706 s; create returned
+200 in 0.060 s. The temporary downloaded weight copy was removed after import.
+No additional model or dependency was downloaded.
+
+Retained tag: **`mosaic-glm-ocr:native-bf16-10-9-3`**.
+Created manifest digest:
+`2b80679a49efd20a37b6f72e0ce21658eb2a22e0f26d8355484b4e6691cdc4a7`.
+Show confirms native `glmocr`, local vision capability and candidate-only
+`num_ctx=4096`, temperature 0. Renderer/parser are `glm-ocr`. Existing
+`glm-ocr:latest` and all other original tags remain unchanged.
+
+### Exact recognition and timing
+
+Used the visually inspected 480 × 198 RGB synthetic PNG (6,039 bytes):
+`Violet threshold 23 percent.` The request used the same OCR instruction and
+base64 shape as MOSAIC, with only the approved candidate name, explicit 4096
+context and finite 60 s retention for a genuine warm comparison. Output was
+compared exactly after whitespace normalization only. No correction, retries,
+Markdown stripping or invented words were used.
+
+- **Cold PASS:** no models/runner resident before request. HTTP 200; wall
+  **6.820563 s**, Ollama total **6.797907833 s**, load **4.445658917 s**,
+  prompt evaluation **0.363061708 s**, generation **0.220452082 s**.
+- **Warm PASS:** same worker and candidate digest resident before/after at
+  context 4096. HTTP 200; wall **0.484688 s**, Ollama total **0.430616041 s**,
+  load/accounting field **0.132181875 s**, prompt evaluation **0.024286083 s**,
+  generation **0.227213791 s**.
+
+Both returned the exact expected sentence and number once, 131 prompt tokens,
+9 generated tokens, done=true and done_reason=stop. Neither repeated,
+truncated nor returned tool calls. Warm prompt-cache reuse is possible and
+was not independently quantified. These are **one cold and one warm sample**
+of one synthetic image, not a general OCR quality or latency guarantee.
+Ollama stage fields do not fully partition total elapsed time; vision and
+other overhead were not independently timed. No physical audio was involved.
+
+### Actual memory observations
+
+At OCR residency, Ollama reported size=size_vram=**3,752,590,784 bytes**
+(3.495 GiB). Sampled cold peak daemon/runner-tree RSS was **2,987,638,784 bytes**
+(2.782 GiB), including a maximum runner RSS of 2,940,108,800 bytes.
+Minimum sampled system available RAM was **7,670,317,056 bytes** (7.144 GiB).
+OCR swap use stayed **1,584,332,800 bytes** across both trials. The 1,024,000,000
+available-byte stop floor was never crossed by a sampled OCR value. No global
+context, admission or timeout setting was changed. The 60 s request deadline
+was retained.
+
+RSS was sampled every 0.1 s and can miss short spikes. Available RAM/swap are
+system-wide; they cannot all be attributed to this request. On unified memory,
+Ollama's reported GPU allocation and process RSS overlap; do not add them.
+These actual observations replace the Stage 1 planning estimate for this small
+image only, not all possible PDF pages.
+
+### Subsequent smoke tests and harness correction
+
+**GPT-OSS PASS:** existing `gpt-oss:20b` returned exactly `4` for the synthetic
+arithmetic request, HTTP 200, stop completion. Wall 27.411657 s; Ollama load
+20.738148625 s, prompt 2.699754042 s, generation 2.859223752 s. It began unloaded
+and used context 8192, bounded 256-token output and request-only keep_alive=0.
+Sampled available RAM reached 1,812,971,520 bytes; system swap rose from
+1,584,332,800 to a sampled maximum 3,832,479,744 bytes during this separate GPT
+request. This is pressure evidence, not proof of an OCR leak or OOM. No
+coexistence/throughput test was attempted; calls were serialized.
+
+The temporary harness wrongly asserted immediate residency disappearance after
+this successful GPT response. It aborted before Nomic. A later metadata-only
+check found no models resident without any unload intervention or restart.
+This demonstrates asynchronous unloading; exact unload delay was not measured.
+The passing OCR/GPT trials were preserved and not repeated. The candidate was
+unloaded and retained, not deleted. The harness's aborted sequence remains in
+the raw evidence as an observation rather than an application defect.
+
+**Nomic-only continuation PASS:** existing `nomic-embed-text:latest` returned
+one finite nonzero **768-dimensional** vector, HTTP 200. Wall 0.790334 s;
+Ollama total 0.776537750 s and load 0.736864625 s, 11 prompt tokens. The API
+returned no separate prompt/generation duration, so none is invented.
+Final residency became empty through normal expiry. This checks execution and
+vector shape, not semantic retrieval quality.
+
+### Preservation and scope
+
+All **four original tag identities** and **four original manifest file hashes**
+matched afterward. All **22 pre-existing blob sizes, modification times and
+inodes** matched; this is file-stat preservation, not a fresh content hash of
+every old weight file. The newly installed candidate blob has a fresh verified
+content hash. Ollama remained 0.24.0 with the same PID and start time.
+
+No requests went to either MOSAIC backend port, no SQLite connection was opened
+and no acceptance fixture content was written. Read-only fixture file sizes
+and modification times matched before/after. No application implementation,
+`.env`, global setting, original model tag or source index was changed.
+No daemon/service restart, merge, release tag or Phase 11 work occurred.
+Pre-existing modified live_acceptance reports and untracked cd remain excluded.
+
+[Content-free trial evidence](phase_10_9_3_candidate_results.json) contains
+per-request metrics, correctness checks, residency, the harness observation and
+preservation methods. Generated image bytes and model weights are not committed.
+
+## Preferred integration option — separate approval required
+
+The owner preference supersedes the earlier shared-alias idea. Recommend a
+small startup configuration change, **not implemented in this task**:
+
+1. Add frozen `Settings.ocr_model`, read from owner-controlled
+   `MOSAIC_OCR_MODEL`, defaulting to **`glm-ocr:latest`**. Document it only in
+   `.env.example` and the startup guide; never overwrite the actual `.env`.
+2. Validate a bounded local model identifier. Reject blank/control characters,
+   URI/absolute path/traversal forms and cloud selectors. Match an exact installed
+   tag and continue rejecting remote-host metadata or missing vision capability;
+   never pull, fall back silently or derive selection from chat/RAG/tool content.
+3. Wire the setting through `create_app` into a keyword-only OCR model argument
+   on `LocalKnowledgeModels`; replace only the OCR discovery/show/chat constants.
+   Keep embedding selection, localhost URL validation, authentication, approvals,
+   model/job locks, 60 s timeout, output limit and keep_alive=0 unchanged. No API
+   editing endpoint, frontend, proxy, shared-alias mutation or new service needed.
+4. Regress default compatibility, environment override, invalid/local-only
+   selectors, exact selected name across all three OCR HTTP calls, missing-model
+   failure without downloads, remote/vision rejection and private error mapping.
+   Run the full deterministic suite if implementation is separately approved.
+5. Then obtain the supervised port 8001 startup/configuration step using its
+   unchanged fixture environment plus the new process-only selector. Perform
+   only the planned two-page raster-PDF, page attribution, scoped retrieval and
+   genuine cited RAG checks, cleaning up only new synthetic records. No global
+   alias or original collection/index replacement is needed.
+
+Relevant source: [Settings.from_env](../../backend/app/core/config.py),
+[create_app](../../backend/app/main.py),
+[LocalKnowledgeModels.ocr](../../backend/app/knowledge/models.py) and
+[OCR contract tests](../../backend/tests/test_ocr_contract.py).
+
+Alternative: retain the proven standalone tag and defer MOSAIC integration.
+That preserves the current application behavior and leaves its OCR endpoint
+blocked on the old default artifact. Shared-alias replacement is not recommended
+or authorized. Candidate compatibility does not establish MOSAIC ingestion,
+page/retrieval/citation acceptance. **PR #10 remains draft; Phase 11 NO-GO.**
+
+## Stage 2 repository validation
+
+Existing OCR wire/privacy/capability regression tests passed: 6 passed in 1.05 s.
+No application implementation changed, so the broad/full local suite was not
+repeated. Local document references, JSON syntax and whitespace passed. Staged
+credential/artifact triage checked 222 indexed names with known local credentials
+and no findings. Previous full
+CI evidence applies to its named revisions, not these standalone model timings.

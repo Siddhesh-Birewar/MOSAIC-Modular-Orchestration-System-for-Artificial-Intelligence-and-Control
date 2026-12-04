@@ -296,3 +296,14 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 Current split glm4 incompatibility remains open. A pinned official native glmocr artifact is a credible first correction candidate for the existing runtime. Old native manifest lookup by digest returned 404, while official weight HEAD and retained config succeeded. No successful solution is claimed before load, exact recognition and end-to-end citation gates.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Confirmed harness error:** immediately after a passing GPT request, the
+model still appeared in ps despite keep_alive=0. An assertion aborted before
+Nomic. A later read-only check showed automatic unload; no forced recovery or
+restart was needed. Only the missing Nomic test resumed. OCR cold/warm passed;
+the earlier application default incompatibility persists until an approved
+selector integration. Do not confuse that harness error with candidate failure.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

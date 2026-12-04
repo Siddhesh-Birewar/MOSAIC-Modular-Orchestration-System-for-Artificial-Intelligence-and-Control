@@ -79,3 +79,14 @@ for small synthetic images, not measured peak memory. Conditional F16 KV-cache
 arithmetic gives 256 MiB for one 4096-token sequence. Actual cache dtype,
 activation overhead, load/inference time and cold/warm residency remain pending
 an approved trial. [Provenance and assumptions](PHASE_10_9_3_OCR_RECOVERY.md).
+
+## Phase 10.9.3 authorized native BF16 samples
+
+One cold OCR wall/load/prompt/generation: 6.820563/4.445659/0.363062/0.220452 s.
+One warm OCR wall/load/prompt/generation: 0.484688/0.132182/0.024286/0.227214 s.
+Same retained worker/context 4096; exact expected output and stop completion.
+Ollama reported 3,752,590,784 bytes residency; sampled cold process-tree peak
+RSS 2,987,638,784 bytes; minimum available RAM 7,670,317,056 bytes. OCR swap
+unchanged. Samples are not statistical performance or general quality claims.
+GPT-OSS wall 27.411657 s; Nomic wall 0.790334 s. GPT sampling observed increased
+system swap, distinct from the OCR trials. [Stage fields and measurement limits](PHASE_10_9_3_OCR_RECOVERY.md).

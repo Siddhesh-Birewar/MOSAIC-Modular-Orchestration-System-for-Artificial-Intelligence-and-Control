@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 10.9.3 isolated candidate verification
+
+- Verify and import the owner-approved native BF16 blob under a separate tag;
+  preserve original model identities, runtime, fixture and application code.
+- Record exact cold/warm synthetic OCR, memory/residency and existing-model
+  smoke results, including a corrected asynchronous-unload harness assumption.
+- Recommend startup-only OCR selection with unchanged default for a separately
+  approved integration; no shared-alias replacement or release.
+
 ## Unreleased — Phase 10.9.3 compatibility research
 
 - Compare current official OCR artifacts with a pinned native `glmocr` candidate

@@ -252,3 +252,14 @@ Source files, commands, measurements, limitations and owner exit criteria: [evid
 **Immutable artifact identity:** a full SHA-256 identifies expected bytes even when latest/bf16 tags move. **Integrated vision vs split projector:** native glmocr contains its vision tensors; current glm4 artifacts use a separate projector. **Declared minimum runtime:** metadata describes a support floor, not proof of successful execution on every machine.
 
 [Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 2 — verified isolated candidate
+
+**Asynchronous expiry:** a finished response may precede the scheduler's
+residency cleanup, so keep_alive=0 does not make an immediate ps snapshot an
+atomic completion guarantee. **Reported allocation vs RSS:** Ollama's GPU size
+and process resident pages overlap on unified RAM; adding them double counts.
+**Exact OCR acceptance:** normalize whitespace only and require all original
+words/numbers, stop completion and no duplication or tool calls.
+
+[Source, full metrics, harness evidence and integration options](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

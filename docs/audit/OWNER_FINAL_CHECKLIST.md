@@ -190,3 +190,13 @@ standalone cold/warm recognition and existing GPT-OSS/Nomic smoke checks.
 Current tags/runtime remain unchanged. The later MOSAIC integration decision
 requires explicit approval because OCR currently hardcodes a shared alias.
 No download, installation or inference has occurred in Stage 1.
+
+## Phase 10.9.3 Stage 2 completed; next decision
+
+The authorized isolated download/import and standalone cold/warm OCR passed;
+GPT-OSS/Nomic smoke checks passed. The candidate is retained; original tags and
+runtime remain intact. No restart or backend/fixture mutation was performed.
+Review [the preferred configuration option](PHASE_10_9_3_OCR_RECOVERY.md):
+owner startup selector with default glm-ocr:latest unchanged. Application code,
+port 8001 process configuration and targeted two-page ingestion/retrieval/cited
+RAG verification require separate approval. Physical release gates remain open.

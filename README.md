@@ -246,3 +246,8 @@ verified Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added
 The [Phase 10.9.3 recovery proposal](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
 retains Ollama 0.24.0 and proposes a pinned native OCR artifact under a separate
 tag. It awaits owner authorization; no recovered OCR success is claimed.
+
+The owner-approved native candidate now passes isolated cold/warm OCR and
+GPT-OSS/Nomic smoke checks. [Stage 2 results](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+recommend a startup-only OCR selector for separate approval. The application
+still uses its unchanged default; MOSAIC OCR integration remains pending.
