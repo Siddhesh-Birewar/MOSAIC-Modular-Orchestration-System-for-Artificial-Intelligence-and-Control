@@ -1,5 +1,16 @@
 # Project state
 
+## Independent MVP Milestone 1 — resource foundation in progress
+
+Approved branch codex/mvp-resource-foundation in a separate worktree, based on
+5a2f88c; original audit tree and ports 8000/8001 are untouched. Increment 1 adds
+native pressure/available-memory/CPU/storage telemetry, validated startup budgets,
+policy primitives and owner-only GET /resources through a registered ToolExecutor
+read. 57 focused resource/backend/tool checks pass; no real model calls. Runtime
+admission/retention/deferral integration is the next increment, not yet claimed.
+Policy defaults off; shared Ollama unloading is never implicit. PR #10 remains
+draft and Phase 11 NO-GO; open language/audio/approval evidence stays separate.
+
 ## MVP-first sequence proposed — no implementation started
 
 [Short dependency roadmap and gate classification](ROADMAP.md#proposed-mvp-development-sequence--planning-only):

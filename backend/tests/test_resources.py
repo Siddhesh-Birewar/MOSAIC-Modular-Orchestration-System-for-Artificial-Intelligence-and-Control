@@ -1,0 +1,147 @@
+"""Resource policy uses synthetic telemetry/models; no daemon, personal data or audio."""
+import asyncio
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+
+from app.resources import HostSample, ResourceBudgets, ResourceManager, MIB, macos_pressure
+from app.knowledge.types import KnowledgeError
+
+SAMPLE = HostSample(123, 24*1024*MIB, 22*1024*MIB, 0, 20, 100*1024*MIB, 'normal', 'synthetic')
+
+class Monitor:
+    def __init__(self, **changes):self.sample=replace(SAMPLE, **changes)
+    def read(self):return self.sample
+
+class Models:
+    def __init__(self, rows=()):self.rows=list(rows);self.unloaded=[];self.reads=0
+    async def running_models(self):self.reads+=1;return self.rows
+    async def unload_model(self,name):self.unloaded.append(name)
+
+def manager(**kwargs):
+    budgets=kwargs.pop('budgets',ResourceBudgets(enabled=True))
+    return ResourceManager(budgets,kwargs.pop('models',Models()),asyncio.Lock(),{'gpt-oss:20b'},kwargs.pop('monitor',Monitor()),**kwargs)
+
+@pytest.mark.parametrize('kwargs',[
+    {'reserve_mb':0},{'reserve_mb':1023},{'request_mb':True},{'poll_seconds':0},
+    {'idle_seconds':float('nan')},{'background_cpu_percent':101},
+    {'model_mb':{'cloud.example/model':1024}},{'model_mb':{'local':0}},
+    {'model_mb':[]},{'exclusive_ollama':True},
+])
+def test_invalid_budgets_fail_closed(kwargs):
+    with pytest.raises((ValueError,TypeError)):ResourceBudgets(**kwargs)
+
+def test_env_validation_and_frozen_model_budget():
+    b=ResourceBudgets.from_env({'MOSAIC_RESOURCE_ENABLED':'1','MOSAIC_RESOURCE_RESERVE_MB':'6144'})
+    assert b.enabled and b.reserve_mb==6144
+    with pytest.raises(TypeError):b.model_mb['test']=1
+    with pytest.raises(ValueError):ResourceBudgets.from_env({'MOSAIC_RESOURCE_ENABLED':'yes'})
+
+@pytest.mark.parametrize('changes,category',[
+    ({'memory_pressure':'critical'},'resource_memory_pressure'),
+    ({'memory_pressure':'warning'},'resource_memory_pressure'),
+    ({'memory_pressure':'unknown'},'resource_memory_pressure'),
+    ({'available_bytes':None},'resource_telemetry_unavailable'),
+    ({'available_bytes':5*1024*MIB},'resource_memory_budget'),
+    ({'cpu_percent':90},'resource_cpu_busy'),
+    ({'cpu_percent':None},'resource_telemetry_unavailable'),
+])
+def test_cold_admission_denial_does_not_dispatch(changes,category):
+    async def check():
+        m=manager(monitor=Monitor(**changes))
+        with pytest.raises(KnowledgeError) as failure:
+            async with m.model('gpt-oss:20b','5m'):pytest.fail('Must not dispatch')
+        assert failure.value.code==category and not m.active and not m.reservations
+    asyncio.run(check())
+
+def test_resident_model_only_reserves_request_headroom_and_shared_retention_unchanged():
+    async def check():
+        m=manager(models=Models([{'name':'gpt-oss:20b','size':14*1024*MIB}]),monitor=Monitor(available_bytes=6*1024*MIB))
+        async with m.model('gpt-oss:20b','5m') as lease:
+            assert lease.keep_alive=='5m' and sum(m.reservations.values())==512*MIB
+            lease.loaded()
+        assert not m.active and not m.reservations and not m.owned
+    asyncio.run(check())
+
+def test_cancellation_releases_reservations_and_never_unloads_shared_models():
+    async def check():
+        m=manager()
+        async def request():
+            async with m.model('gpt-oss:20b','5m') as lease:
+                lease.loaded()
+                await asyncio.Event().wait()
+        task=asyncio.create_task(request());await asyncio.sleep(0)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):await task
+        assert not m.reservations and not m.active
+        await m.maintain();assert m.ollama.unloaded==[]
+    asyncio.run(check())
+
+def test_exclusive_eviction_waits_for_both_active_requests_and_inference_lock():
+    async def check():
+        now=[0]
+        m=manager(budgets=ResourceBudgets(enabled=True,exclusive_ollama=True),clock=lambda:now[0])
+        async with m.model('gpt-oss:20b','5m') as lease:
+            assert lease.keep_alive=='120s'
+            lease.loaded();now[0]=200
+            await m.maintain();assert not m.ollama.unloaded
+        now[0]=400
+        async with m.inference_lock:
+            await m.maintain();assert not m.ollama.unloaded
+        await m.maintain();assert m.ollama.unloaded==['gpt-oss:20b']
+    asyncio.run(check())
+
+def test_empty_idle_does_not_query_or_warm_daemon_and_close_is_idempotent():
+    async def check():
+        m=manager(budgets=ResourceBudgets(enabled=True,exclusive_ollama=True))
+        await m.maintain();await m.maintain()
+        assert m.ollama.reads==0 and not m.ollama.unloaded
+        m.start();await m.close();await m.close();assert m.task is None
+    asyncio.run(check())
+
+@pytest.mark.parametrize('changes',[
+    {'cpu_percent':95},{'cpu_percent':None},{'disk_free_bytes':0},
+    {'available_bytes':512*MIB},{'memory_pressure':'warning'},
+])
+def test_optional_background_work_is_deferred(changes):
+    m=manager(monitor=Monitor(**changes))
+    assert not m.background_allowed() and m.counts['background_deferred']==1
+
+def test_disabled_policy_preserves_original_behavior_without_daemon_reads():
+    async def check():
+        m=manager(budgets=ResourceBudgets(),monitor=Monitor(memory_pressure='critical'))
+        async with m.model('unmanaged','5m') as lease:assert lease.keep_alive=='5m'
+        assert m.background_allowed() and m.ollama.reads==0
+    asyncio.run(check())
+
+def test_macos_pressure_native_read_uses_read_only_sysctl(monkeypatch):
+    import ctypes
+    import app.resources as module
+    calls=[]
+    class Native:
+        def __call__(self,name,value,size,new,new_size):
+            calls.append((name,new,new_size))
+            ctypes.cast(value,ctypes.POINTER(ctypes.c_uint32))[0]=2
+            return 0
+    monkeypatch.setattr(module.sys,'platform','darwin')
+    monkeypatch.setattr(module.ctypes,'CDLL',lambda *a,**k:SimpleNamespace(sysctlbyname=Native()))
+    assert macos_pressure()=='warning'
+    assert calls==[(b'kern.memorystatus_vm_pressure_level',None,0)]
+
+def test_private_resource_endpoint_uses_registered_executor_and_safe_bounded_payload():
+    from backend.tests.client import TestClient
+    from app.core.config import Settings
+    from app.main import create_app
+    from app.resources import HostMonitor
+    settings=Settings(api_token='r'*40,guest_api_token='g'*40,database_path=':memory:',
+                      neural_warmup=False,automation_enabled=False)
+    with TestClient(create_app(settings,Models())) as client:
+        m=client.app.state.resources;m.monitor=Monitor()
+        assert client.get('/resources').status_code==401
+        assert client.get('/resources',headers={'Authorization':'Bearer '+'g'*40}).status_code==401
+        r=client.get('/resources',headers={'Authorization':'Bearer '+'r'*40})
+        assert r.status_code==200 and r.headers['cache-control']=='no-store'
+        assert r.json()['host']['pressure_source']=='synthetic'
+        assert 'processes' not in r.json() and not m.budgets.enabled
+        assert client.app.state.tool_registry.get('system_resource_status').expose_to_model is False

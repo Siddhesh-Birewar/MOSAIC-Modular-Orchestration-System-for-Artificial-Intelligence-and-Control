@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — independent MVP resource foundation
+
+- Add private, content-free host/model telemetry and validated optional budgets.
+- Reuse registered system tools/executor for dashboard resource status.
+- Preserve existing defaults and separate shared-daemon control from monitoring.
+- Implementation/isolated verification in progress; no release or Phase 11 GO.
+
 ## Unreleased — physical voice HTTP and terminal reliability
 
 - Recognize native GPT-OSS reasoning levels on legacy Ollama metadata, preserving

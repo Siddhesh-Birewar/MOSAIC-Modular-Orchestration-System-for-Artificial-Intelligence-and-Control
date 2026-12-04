@@ -1,6 +1,7 @@
 """FastAPI application entry point."""
 
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 import asyncio
 import sqlite3
 from fastapi import FastAPI, Request
@@ -29,6 +30,7 @@ from app.knowledge.service import KnowledgeService
 from app.knowledge.types import KnowledgeError, Limits
 from app.voice.providers import MacOSTTS, WhisperCpp
 from app.voice.neural import KokoroWorker, VoiceEngine
+from app.resources import ResourceManager, HostMonitor
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.database import Database
@@ -74,6 +76,10 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             cleanup.callback(app.state.database.close)
             app.state.conversations = ConversationStore(app.state.database)
             app.state.inference_lock = asyncio.Lock()
+            app.state.resources = ResourceManager(config.resources, app.state.ollama,
+                app.state.inference_lock, set(config.allowed_models) | {config.embedding_model, config.ocr_model},
+                HostMonitor(str(Path(config.database_path).parent)))
+            cleanup.push_async_callback(app.state.resources.close)
             app.state.voice_lock = asyncio.Lock()
             app.state.voice_requests = {}
             app.state.voice_cancelled_sessions = {}
@@ -104,6 +110,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             cleanup.push_async_callback(app.state.plugins.close)
             app.state.audit.persist = app.state.plugins.record
             app.state.tool_services = {
+                "resources": app.state.resources,
                 "plugins": app.state.plugins,
                 "policy": app.state.policy,
                 "file_access": app.state.file_access,

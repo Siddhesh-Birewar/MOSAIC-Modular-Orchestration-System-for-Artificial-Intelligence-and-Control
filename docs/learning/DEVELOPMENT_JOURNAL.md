@@ -687,3 +687,13 @@ production requirements and cosmetic work, and proposed a dependent MVP branch.
 No new branch, service operation, model comparison or test cycle was started.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+## Independent MVP resource foundation — increment 1
+
+Owner approved implementation from 5a2f88c in isolated codex/mvp-resource-foundation.
+Inspected existing Kokoro memory floor/idle lifecycle, Ollama APIs/inference lock,
+index floors and scheduler. Added read-only native pressure and nonblocking CPU
+telemetry, startup budgets and authenticated dashboard resource status through
+the registered tool executor. Policy primitives are deterministic tested, not yet
+wired into operations at this increment. 57 focused checks pass. No daemon/model,
+active fixture or production port was modified; no model downloaded.

@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 import os
 
+from app.resources import ResourceBudgets
 from app.database import default_database_path
 from app.security.local_service import local_model_name
 
@@ -16,6 +17,7 @@ class Settings:
     allowed_models: tuple[str, ...] = ("gpt-oss:20b", "qwen3:8b")
     context_limit: int = 20
     keep_alive: str = "5m"
+    resources: ResourceBudgets = field(default_factory=ResourceBudgets)
     system_prompt: str = ""
     personality_preferences: str = ""
     api_token: str = field(default="", repr=False)
@@ -92,6 +94,7 @@ class Settings:
         if min_available_mb < 1:
             raise ValueError("MOSAIC_NEURAL_MIN_AVAILABLE_MB must be positive")
         return cls(
+            resources=ResourceBudgets.from_env(os.environ),
             automation_enabled=os.getenv('MOSAIC_AUTOMATION_ENABLED','1')=='1',
             automation_timezone=os.getenv('MOSAIC_AUTOMATION_TIMEZONE','Asia/Kolkata'),
             mcp_config_path=os.getenv('MOSAIC_MCP_CONFIG',''),

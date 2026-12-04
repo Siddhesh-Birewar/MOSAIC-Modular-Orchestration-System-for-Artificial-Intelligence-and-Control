@@ -129,3 +129,18 @@ class RunningOllamaModelsTool(Tool):
             {key: item[key] for key in ("name", "size", "size_vram", "expires_at") if key in item}
             for item in models
         ]})
+
+
+class ResourceStatusTool(Tool):
+    tool_id = 'system_resource_status'
+    description = 'Read bounded backend resource telemetry and policy counters.'
+    input_model = EmptyInput
+    output_model = ObjectOutput
+    risk = RiskLevel.LOW
+    required_permissions = SYSTEM_READ
+    expose_to_model = False  # Dashboard diagnostics, not extra prompt context.
+    timeout_seconds = 4
+
+    async def execute(self, arguments, context: ToolContext) -> ObjectOutput:
+        manager = context.services.get('resources')
+        return ObjectOutput(result=await manager.status() if manager else {'available':False})
