@@ -314,3 +314,15 @@ text while STT still fails. **Terminology/style versus script:** allowed charact
 scripts do not prove acronym retention, natural Hinglish or concise output.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation concepts
+
+**Pressure:** native OS stress signal, distinct from free bytes. **Reservation:**
+in-process planned headroom; it does not allocate/protect physical pages.
+**Residency:** models reported loaded by Ollama; not an exact GPU working set.
+**Ownership:** only this backend's cold-loaded names on an operator-declared
+exclusive daemon. **Deferral:** skip optional dispatch safely, preserving published
+state/consent; it is not permission to retry actions. **TTL/keep_alive:** requested
+retention; an unload request is not instant proof of freed memory.
+[Worked formula and exercises](phases/MVP_RESOURCE_FOUNDATION.md).

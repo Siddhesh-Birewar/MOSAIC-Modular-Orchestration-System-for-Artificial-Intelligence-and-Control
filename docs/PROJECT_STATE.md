@@ -1,37 +1,33 @@
 # Project state
 
-## Independent MVP Milestone 1 — resource foundation in progress
+## Independent MVP Milestone 1 — implementation verified; live activation pending
 
-Approved branch codex/mvp-resource-foundation in a separate worktree, based on
-5a2f88c; original audit tree and ports 8000/8001 are untouched. Increment 1 adds
-native pressure/available-memory/CPU/storage telemetry, validated startup budgets,
-policy primitives and owner-only GET /resources through a registered ToolExecutor
-read. 57 focused resource/backend/tool checks pass; no real model calls. Runtime
-admission/retention/deferral integration is the next increment, not yet claimed.
-Policy defaults off; shared Ollama unloading is never implicit. PR #10 remains
-draft and Phase 11 NO-GO; open language/audio/approval evidence stays separate.
+Owner approved independent resource development from recorded baseline `5a2f88c`.
+Branch `codex/mvp-resource-foundation` uses a separate worktree; dependent draft
+PR #11 targets `audit/pre-phase-11-system-security`. Original dirty audit records,
+ports 8000/8001, acceptance data and shared model state remain untouched.
 
-## MVP-first sequence proposed — no implementation started
+[Resource foundation](RESOURCES.md): native macOS pressure, memory/CPU/storage and
+own-RSS telemetry; private dashboard contract; validated budgets; coordinated
+chat/embedding/OCR/Kokoro admission; opt-in owned-model retention/idle unloading;
+prepublication indexing deferral and optional condition-poll deferral. Defaults off;
+shared retention/eviction is not enabled. 360 focused checks pass (2 explicit real
+model integrations deselected); final deterministic results are in the learning guide.
+Real workload/coexistence and enabled-policy acceptance remain pending. No release
+or live resource/memory improvement is claimed. Existing milestones/version unchanged.
 
-[Short dependency roadmap and gate classification](ROADMAP.md#proposed-mvp-development-sequence--planning-only):
-resources → faster English voice → long-form Capture → structured notes/reminders/
-tasks → functional desktop → avatar → Hindi/Hinglish improvements. Relevant P0
-safety/recovery proof precedes affected integration; isolated independent work
-need not wait for every language/cosmetic gate. Proposed branch `codex/mvp-resource-foundation` with a dependent draft PR;
-not created. PR #10 draft, Phase 11 NO-GO,
-no main merge or release. No mandatory gate waived; no implementation/model change,
-restart or new audit/regression cycle. Prior all-physical-first scheduling is
-superseded only as work order, not acceptance requirements.
+The [MVP-first sequence](ROADMAP.md#approved-independent-mvp-development-sequence)
+is approved for this resource foundation only. Faster English → Capture → structured
+notes/reminders/tasks → functional desktop → avatar → Hindi/Hinglish remain subsequent
+scoped work, not implemented here. Relevant safety proof precedes affected activation.
+PR #10 stays draft; Phase 11 NO-GO; no main merge/tag or waived acceptance.
 
-Owner confirmed attempt 2 completed **10 segments** and returned idle, capture
-reaped and releasing flags false. Spoken output was **Hindi, not Hinglish**;
-Hinglish STT and final language compliance fail. Acoustic quality and independent
-heard onset remain unverified. 93.375 s audio, 20.032484 s repair and 4 device
-underruns remain consolidated usability findings; diagnostics were recorded once.
-[Updated owner evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
-No separate physical case is launched during this sequence assessment. The next
-safety-evidence priority is existing endpoint-shutdown cancellation/recovery,
-not another language repeat; remaining native consent/approval and other gates stay.
+Owner Hinglish attempt 2 completed **10 segments** and returned idle; capture reaped,
+releasing flags false. Spoken output was **Hindi, not Hinglish**. STT and final
+language compliance fail; acoustic quality and independent heard onset remain
+unverified. 93.375 s audio, 20.032484 s repair and 4 underruns remain open.
+[Owner evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+No separate language remediation/physical case was launched for this milestone.
 
 ## Hinglish initial report — two failed attempts (superseded by completion evidence)
 

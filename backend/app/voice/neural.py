@@ -8,12 +8,17 @@ import math
 import os
 from pathlib import Path
 import time
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.resources import ResourceManager
 
 import psutil
 
 from app.voice.audio import VoiceError, VoiceInputError, decode_wav
 from app.voice.providers import MacOSTTS, Voice
 from app.voice.text import VOICES, language_for, normalize_speech
+from app.knowledge.types import KnowledgeError
 from app.voice.diagnostics import CATEGORIES, VoiceDiagnosticError
 from app.voice.language import script_counts
 
@@ -44,6 +49,7 @@ class KokoroWorker:
         self.python, self.model = python, model
         self.warmup, self.capacity, self.timeout = warmup, queue_size, timeout
         self.idle_seconds, self.min_available_mb = idle_seconds, min_available_mb
+        self.resources: 'ResourceManager | None' = None
         self.process = None
         self.lock = asyncio.Lock()
         self.pending = 0
@@ -70,7 +76,7 @@ class KokoroWorker:
                 'pending':self.pending, 'capacity':self.capacity, 'recent_metrics':self.metrics,
                 'last_diagnostic':self.last_diagnostic, 'last_stop':self.last_stop,
                 'completed_requests':self.completed_requests,
-                'available_bytes':available, 'memory_admitted':available >= self.min_available_mb * 1024**2,
+                'available_bytes':available, 'memory_admitted':available >= self.min_available_mb * 1024**2 and (self.resources is None or self.resources.voice_admitted(ready=ready)),
                 'minimum_available_bytes':self.min_available_mb * 1024**2}
 
     def _memory_check(self, stage: str) -> None:
@@ -78,6 +84,13 @@ class KokoroWorker:
         required = self.min_available_mb * 1024**2
         if available < required:
             raise VoiceDiagnosticError('memory_limit', stage, available_bytes=available, required_bytes=required)
+        if self.resources:
+            try:
+                ready = self.process is not None and self.process.returncode is None and self.info.get('state') == 'ready'
+                self.resources.voice_check(stage, ready=ready)
+            except KnowledgeError:
+                raise VoiceDiagnosticError('memory_limit', stage, available_bytes=available,
+                    required_bytes=max(required, self.resources.budgets.reserve_mb*1024**2)) from None
 
     async def _read(self, stage: str = 'reply') -> dict:
         try:
@@ -167,6 +180,7 @@ class KokoroWorker:
             while not self.closed:
                 await asyncio.sleep(min(5, self.idle_seconds))
                 memory_low = psutil.virtual_memory().available < self.min_available_mb * 1024**2
+                memory_low = memory_low or (self.resources is not None and self.resources.release_voice())
                 if self.pending == 0 and (memory_low or time.monotonic()-self.last_used >= self.idle_seconds):
                     async with self.lock:
                         if self.pending == 0:
@@ -187,11 +201,21 @@ class KokoroWorker:
         acquired = False
         stage = 'queue'
         inflight = False
+        resource_identity = None
         try:
             await asyncio.wait_for(self.lock.acquire(), self.timeout)
             acquired = True
+            if self.resources:
+                stage = 'admission'
+                ready = self.process is not None and self.process.returncode is None and self.info.get('state') == 'ready'
+                try:
+                    resource_identity = await self.resources.begin_voice(ready=ready)
+                except KnowledgeError:
+                    raise VoiceDiagnosticError('memory_limit', stage) from None
             stage = 'startup'
             await self._start()
+            if self.resources:
+                self.resources.voice_loaded(resource_identity)
             if payload is None:
                 return None
             stage = 'admission'
@@ -251,6 +275,8 @@ class KokoroWorker:
             self.last_diagnostic = error.diagnostic
             raise error from exc
         finally:
+            if self.resources:
+                self.resources.end_voice(resource_identity)
             self.last_used = time.monotonic()
             self.pending -= 1
             if acquired:

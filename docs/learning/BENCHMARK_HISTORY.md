@@ -604,3 +604,17 @@ these overlapping clocks are not summed or called a controlled model comparison.
 The duplicated report is one update, not another trial.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+
+## Independent resource foundation measurements
+
+**Current verification, isolated worktree:** affected selection 360 passed / 2
+integration cases deselected in 17.85 s; final deterministic suite 657 passed / 2
+deselected in 36.46 s, one preexisting deprecation warning. Read-only HostMonitor
+microcheck: 10 reads after priming, median 0.030 ms, max 0.060 ms; native pressure
+normal, memory/CPU/storage/own-RSS available. No services or model inference.
+**Not measured:** live idle RSS/energy, concurrent development workloads, peak
+model memory, pressure recovery, enabled eviction or audible onset. Default model
+budgets are planning assumptions. The prior 88.792 s RAG observation is retained
+for later performance work, not a new OCR investigation.
+[Conditions and source](phases/MVP_RESOURCE_FOUNDATION.md).

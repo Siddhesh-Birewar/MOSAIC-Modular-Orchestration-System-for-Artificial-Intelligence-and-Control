@@ -230,3 +230,12 @@ budget; no model or runtime was changed. Canonical terminal echo explains the
 reproduced visible-marker display while the normalized status command dispatches.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Resource foundation — existing dependencies only
+
+Python ctypes reads XNU pressure through sysctlbyname with no writable value;
+psutil supplies nonblocking CPU/memory and own-RSS metrics; shutil supplies storage;
+asyncio/contextlib supply cancellation-safe leases. Existing HTTPX/Ollama methods
+report residency and request unload. No package/model install. Reported model size
+is not GPU utilization. [Code and caveats](phases/MVP_RESOURCE_FOUNDATION.md).

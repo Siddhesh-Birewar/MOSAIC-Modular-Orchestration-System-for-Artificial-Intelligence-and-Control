@@ -381,3 +381,13 @@ UAT-02 consistency and UAT-05 voice-brevity concerns before fixes; do not repeat
 or infer a completed second attempt. No model/configuration/service changes.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource deferral is not proof of a crashed model
+
+**Current implementation:** `resource_memory_pressure`, budget/CPU/storage and
+telemetry/residency-unavailable categories deny/defer without raw upstream errors.
+Unknown measurements are not interpreted as healthy. Explicit retry follows
+recovery; no automatic alternate model, download or sensitive-action retry.
+Native sysctl flags are 1/2/4 (verified in XNU), not sequential enum values.
+No new live OOM claim or language fix. [Tests/limitations](phases/MVP_RESOURCE_FOUNDATION.md).

@@ -8,7 +8,6 @@ import asyncio
 import ctypes
 import json
 import math
-from pathlib import Path
 import re
 import shutil
 import sys
@@ -107,37 +106,47 @@ class HostSample:
     disk_free_bytes: int | None
     memory_pressure: str
     pressure_source: str
+    backend_rss_bytes: int | None = None
+    cpu_window_seconds: float | None = None
 
 
 class HostMonitor:
     def __init__(self, storage: str = '.', *, pressure: Callable[[], str] = macos_pressure) -> None:
         self.storage, self.pressure = storage, pressure
         self.cpu_primed = False
+        self.cpu_sample_at: float | None = None
 
     def read(self) -> HostSample:
-        total = available = swap = disk = cpu = None
+        total = available = swap = disk = cpu = rss = window = None
+        sampled = time.monotonic()
         try:
             memory = psutil.virtual_memory()
             total, available = memory.total, memory.available
             swap = psutil.swap_memory().used
-        except (OSError, NotImplementedError, AttributeError):
+        except (OSError, NotImplementedError, AttributeError, psutil.Error):
             pass
         try:
             value = psutil.cpu_percent(interval=None)  # nonblocking interval since preceding sample
             if self.cpu_primed and math.isfinite(value) and 0 <= value <= 100:
                 cpu = value
+                window = sampled-self.cpu_sample_at if self.cpu_sample_at is not None else None
             self.cpu_primed = True
-        except (OSError, NotImplementedError):
+            self.cpu_sample_at = sampled
+        except (OSError, NotImplementedError, psutil.Error):
             pass
         try:
             disk = shutil.disk_usage(self.storage).free
         except OSError:
             pass
+        try:
+            rss = psutil.Process().memory_info().rss
+        except (OSError, psutil.Error):
+            pass
         pressure = self.pressure()
         if pressure not in {'normal', 'warning', 'critical'}:
             pressure = 'unknown'
         return HostSample(time.time(), total, available, swap, cpu, disk, pressure,
-                          'macos_sysctl' if sys.platform == 'darwin' else 'unavailable')
+                          'macos_sysctl' if sys.platform == 'darwin' and pressure != 'unknown' else 'unavailable', rss, window)
 
 
 @dataclass
@@ -151,7 +160,7 @@ class ModelLease:
     def loaded(self) -> None:
         if self.identity in self.manager.reservations:
             self.manager.reservations[self.identity] = self.manager.budgets.request_mb * MIB
-            if self.manager.budgets.exclusive_ollama and self.cold:
+            if self.manager.budgets.exclusive_ollama and self.cold and str(self.keep_alive) not in {'0','0s'}:
                 self.manager.owned[self.model] = self.manager.clock()
 
 
@@ -171,6 +180,7 @@ class ResourceManager:
         self.models: list[dict] = []
         self.residency_at: float | None = None
         self.residency_available = False
+        self.voice_identity: int | None = None
         self.sequence = 0
         self.task: asyncio.Task | None = None
 
@@ -179,12 +189,14 @@ class ResourceManager:
         self.last_reason = code
         raise KnowledgeError(code, 503)
 
-    def memory_reason(self, sample: HostSample, needed: int = 0) -> str | None:
+    def memory_reason(self, sample: HostSample, needed: int = 0, *, exclude: int | None = None) -> str | None:
+        if sample.memory_pressure == 'unknown':
+            return 'resource_telemetry_unavailable'
         if sample.memory_pressure == 'critical':
             return 'resource_memory_pressure'
         if sample.available_bytes is None:
             return 'resource_telemetry_unavailable'
-        if sample.available_bytes < self.budgets.reserve_mb*MIB + sum(self.reservations.values()) + needed:
+        if sample.available_bytes < self.budgets.reserve_mb*MIB + sum(value for identity, value in self.reservations.items() if identity != exclude) + needed:
             return 'resource_memory_budget'
         return None
 
@@ -214,11 +226,39 @@ class ResourceManager:
             return
         sample = self.monitor.read()
         needed = self.budgets.request_mb if ready else self.budgets.voice_mb
-        reason = self.memory_reason(sample, needed*MIB)
+        reason = self.memory_reason(sample, needed*MIB, exclude=self.voice_identity)
         if not reason and not ready and sample.memory_pressure != 'normal':
             reason = 'resource_memory_pressure'
         if reason:
             self.deny(reason)
+
+    async def begin_voice(self, *, ready: bool) -> int | None:
+        if not self.budgets.enabled:
+            return None
+        async with self.guard:
+            self.voice_check('admission', ready=ready)
+            self.sequence += 1
+            identity = self.sequence
+            self.reservations[identity] = (self.budgets.request_mb if ready else self.budgets.voice_mb)*MIB
+            self.voice_identity = identity
+            return identity
+
+    def voice_loaded(self, identity: int | None) -> None:
+        if identity is not None and identity in self.reservations:
+            self.reservations[identity] = self.budgets.request_mb*MIB
+
+    def end_voice(self, identity: int | None) -> None:
+        if identity is not None:
+            self.reservations.pop(identity, None)
+            if self.voice_identity == identity:
+                self.voice_identity = None
+
+    def voice_admitted(self, *, ready: bool) -> bool:
+        if not self.budgets.enabled:
+            return True
+        sample = self.monitor.read()
+        needed = (self.budgets.request_mb if ready else self.budgets.voice_mb)*MIB
+        return self.memory_reason(sample, needed, exclude=self.voice_identity) is None and (ready or sample.memory_pressure == 'normal')
 
     def release_voice(self) -> bool:
         if not self.budgets.enabled:
@@ -295,7 +335,7 @@ class ResourceManager:
             identity = self.sequence
             self.reservations[identity] = needed
             self.active[name] += 1
-            lease = ModelLease(self, identity, name, self.retention(keep_alive, sample), cold=not resident)
+            lease = ModelLease(self, identity, name, self.retention(keep_alive, sample) if not resident or name in self.owned else keep_alive, cold=not resident)
             self.counts['admitted'] += 1
         try:
             yield lease
@@ -320,12 +360,13 @@ class ResourceManager:
             for name, used in list(self.owned.items()):
                 if pressure or self.clock()-used >= self.budgets.idle_seconds:
                     try:
-                        await self.ollama.unload_model(name)
+                        async with asyncio.timeout(2):
+                            await self.ollama.unload_model(name)
                     except Exception:
                         self.counts['unload_failed'] += 1
                         continue
                     del self.owned[name]
-                    self.counts['unloaded'] += 1
+                    self.counts['unload_requested'] += 1
 
     def start(self) -> None:
         if self.budgets.enabled and self.budgets.exclusive_ollama and self.task is None:

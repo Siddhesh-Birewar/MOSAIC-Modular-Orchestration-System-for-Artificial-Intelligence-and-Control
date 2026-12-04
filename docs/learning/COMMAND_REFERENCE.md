@@ -377,3 +377,23 @@ and safe /voice-status metrics, if available later, can add completion evidence
 without starting another turn.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation verification
+
+Run from the isolated MVP worktree root. Reuse the original existing venv;
+`PYTHONPATH` ensures imports use this checkout. No service or model calls are needed.
+
+```bash
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_resources.py backend/tests/test_resource_integrations.py
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml -m 'not integration'
+../MOSAIC/backend/.venv/bin/python -m compileall -q backend/app backend/tests scripts
+../MOSAIC/backend/.venv/bin/python -m pip check
+git diff --check
+../MOSAIC/backend/.venv/bin/python scripts/audit_repository.py
+```
+
+The first command selects resource regressions; the second is the single final
+cross-layer deterministic run, not a command to repeat after documentation edits.
+The last script checks indexed content: stage only intended files first. Never
+print credentials or copy acceptance/production `.env` into the worktree.

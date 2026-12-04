@@ -69,6 +69,8 @@ class Projects:
         async with self.jobs,self.knowledge.jobs:
             project=self.get(identity)
             if project['status']=='archived':raise KnowledgeError('project_archived',409)
+            if getattr(self.knowledge, 'resources', None):
+                self.knowledge.resources.require_background()
             with self.database.transaction() as conn:conn.execute("UPDATE projects SET index_status='indexing' WHERE id=?",(identity,))
             try:
                 async with asyncio.timeout(240):

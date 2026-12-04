@@ -3,6 +3,11 @@
 from dataclasses import dataclass
 import hashlib
 import json
+from contextlib import nullcontext
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.resources import ResourceManager
 
 import httpx
 import numpy as np
@@ -38,9 +43,10 @@ def vector(values: object, dimension: int) -> np.ndarray:
 
 class LocalKnowledgeModels:
     def __init__(self, url: str, model: str = 'nomic-embed-text:latest', timeout: float = 60,
-                 *, ocr_model: str = 'glm-ocr:latest') -> None:
+                 *, ocr_model: str = 'glm-ocr:latest', resources: 'ResourceManager | None' = None) -> None:
         self.url, self.model, self.timeout = local_http_url(url), model, timeout
         self.ocr_model = local_model_name(ocr_model)
+        self.resources = resources
 
     async def request(self, path: str, body: dict | None = None) -> dict:
         try:
@@ -56,6 +62,16 @@ class LocalKnowledgeModels:
             return payload
         except httpx.TimeoutException as exc: raise KnowledgeError('knowledge_model_timeout',504) from exc
         except (httpx.HTTPError,ValueError) as exc: raise KnowledgeError('knowledge_model_unavailable',503) from exc
+
+    async def model_request(self, path: str, body: dict) -> dict:
+        context = self.resources.model(body['model'], body['keep_alive']) if self.resources else nullcontext(None)
+        async with context as lease:
+            if lease is not None:
+                body = {**body, 'keep_alive':lease.keep_alive}
+            result = await self.request(path, body)
+            if lease is not None:
+                lease.loaded()
+            return result
 
     async def describe(self) -> EmbeddingSpec:
         tags=(await self.request('/api/tags')).get('models',[])
@@ -74,7 +90,7 @@ class LocalKnowledgeModels:
     async def embed(self, texts: list[str], spec: EmbeddingSpec, *, query: bool = False) -> list[np.ndarray]:
         if (await self.describe()).key!=spec.key: raise KnowledgeError('embedding_model_changed',409)
         prefix=spec.query_prefix if query else spec.document_prefix
-        result=await self.request('/api/embed',{'model':spec.name,'input':[prefix+t for t in texts],
+        result=await self.model_request('/api/embed',{'model':spec.name,'input':[prefix+t for t in texts],
                                                'truncate':False,'keep_alive':'1m'})
         values=result.get('embeddings')
         if not isinstance(values,list) or len(values)!=len(texts): raise KnowledgeError('invalid_embedding',502)
@@ -88,7 +104,7 @@ class LocalKnowledgeModels:
         show=await self.request('/api/show',{'model':self.ocr_model})
         if 'vision' not in show.get('capabilities',[]) or show.get('remote_host') or show.get('remote_model'):
             raise KnowledgeError('ocr_unsupported',503)
-        result=await self.request('/api/chat',{'model':self.ocr_model,'stream':False,'keep_alive':0,
+        result=await self.model_request('/api/chat',{'model':self.ocr_model,'stream':False,'keep_alive':0,
             'messages':[{'role':'user','content':'Text Recognition:','images':[image]}],
             'options':{'temperature':0,'num_predict':2048}})
         message=result.get('message',{})

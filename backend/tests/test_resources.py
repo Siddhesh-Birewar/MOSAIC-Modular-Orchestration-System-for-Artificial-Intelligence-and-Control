@@ -41,7 +41,7 @@ def test_env_validation_and_frozen_model_budget():
 @pytest.mark.parametrize('changes,category',[
     ({'memory_pressure':'critical'},'resource_memory_pressure'),
     ({'memory_pressure':'warning'},'resource_memory_pressure'),
-    ({'memory_pressure':'unknown'},'resource_memory_pressure'),
+    ({'memory_pressure':'unknown'},'resource_telemetry_unavailable'),
     ({'available_bytes':None},'resource_telemetry_unavailable'),
     ({'available_bytes':5*1024*MIB},'resource_memory_budget'),
     ({'cpu_percent':90},'resource_cpu_busy'),
@@ -145,3 +145,69 @@ def test_private_resource_endpoint_uses_registered_executor_and_safe_bounded_pay
         assert r.json()['host']['pressure_source']=='synthetic'
         assert 'processes' not in r.json() and not m.budgets.enabled
         assert client.app.state.tool_registry.get('system_resource_status').expose_to_model is False
+        from app.security.permissions import Decision
+        client.app.state.permission_manager.evaluate=lambda *args:Decision.DENY
+        assert client.get('/resources',headers={'Authorization':'Bearer '+'r'*40}).status_code==403
+
+
+def test_exclusive_controller_never_adopts_preexisting_residency():
+    async def check():
+        m=manager(budgets=ResourceBudgets(enabled=True,exclusive_ollama=True),
+                  models=Models([{'name':'gpt-oss:20b','size':14*1024*MIB}]))
+        async with m.model('gpt-oss:20b','5m') as lease:
+            assert lease.keep_alive=='5m'  # Do not shorten another client's existing residency.
+            lease.loaded()
+        assert not m.owned
+        m.monitor.sample=replace(SAMPLE,memory_pressure='critical')
+        await m.maintain();assert not m.ollama.unloaded
+    asyncio.run(check())
+
+
+def test_voice_loading_reservation_blocks_competing_cold_model_and_releases():
+    async def check():
+        m=manager(monitor=Monitor(available_bytes=22*1024*MIB))
+        identity=await m.begin_voice(ready=False)
+        assert sum(m.reservations.values())==1536*MIB
+        m.monitor.sample=replace(SAMPLE,available_bytes=21*1024*MIB)
+        with pytest.raises(KnowledgeError,match='resource_memory_budget'):
+            async with m.model('gpt-oss:20b','5m'):pytest.fail('Concurrent budget oversubscribed')
+        m.voice_loaded(identity);assert sum(m.reservations.values())==512*MIB
+        m.end_voice(identity);assert m.voice_identity is None and not m.reservations
+    asyncio.run(check())
+
+
+def test_residency_errors_cannot_dispatch_and_are_content_free():
+    class Bad(Models):
+        async def running_models(self):raise RuntimeError('private-content-must-not-escape')
+    async def check():
+        m=manager(models=Bad())
+        with pytest.raises(KnowledgeError) as exc:
+            async with m.model('gpt-oss:20b','5m'):pytest.fail('Unverified residency')
+        assert exc.value.code=='resource_residency_unavailable'
+        assert 'private-content' not in str(exc.value) and not m.reservations
+    asyncio.run(check())
+
+
+def test_residency_cap_and_unknown_model_budget_fail_without_loading():
+    async def check():
+        m=manager(models=Models([{'name':'other:local','size':4*1024*MIB}]))
+        with pytest.raises(KnowledgeError,match='resource_residency_budget'):
+            async with m.model('gpt-oss:20b','5m'):pytest.fail('Residency over cap')
+        m.managed_models=frozenset({'local:new'})
+        with pytest.raises(KnowledgeError,match='resource_model_budget_unknown'):
+            async with m.model('local:new','5m'):pytest.fail('Unknown budget')
+    asyncio.run(check())
+
+
+def test_automatic_unload_cancellation_releases_inference_lock():
+    class Slow(Models):
+        async def unload_model(self,name):await asyncio.Event().wait()
+    async def check():
+        now=[0]
+        m=manager(models=Slow(),budgets=ResourceBudgets(enabled=True,exclusive_ollama=True),clock=lambda:now[0])
+        async with m.model('gpt-oss:20b','5m') as lease:lease.loaded()
+        now[0]=200
+        task=asyncio.create_task(m.maintain());await asyncio.sleep(0);task.cancel()
+        with pytest.raises(asyncio.CancelledError):await task
+        assert not m.inference_lock.locked() and not m.guard.locked()
+    asyncio.run(check())

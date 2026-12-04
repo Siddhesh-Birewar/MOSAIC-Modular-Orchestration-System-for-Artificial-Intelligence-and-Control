@@ -238,3 +238,13 @@ Explain model identity using a small binary-header read, not a filename guess.
 Never show real microphone recordings, .env, credentials or private conversations.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Resource foundation teaching ideas
+
+Use synthetic fixtures to show why 4 GiB reserve differs from available RAM;
+animate a cancellation-safe reservation; compare monitoring with permission to
+unload a shared model; explain native pressure and why size_vram is not GPU usage.
+Show real sampler timing only with its isolated-interpreter scope. Do not advertise
+unmeasured battery savings, voice speedups or production readiness.
+[Guide and rebuilding exercises](phases/MVP_RESOURCE_FOUNDATION.md).

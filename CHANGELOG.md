@@ -5,7 +5,12 @@
 - Add private, content-free host/model telemetry and validated optional budgets.
 - Reuse registered system tools/executor for dashboard resource status.
 - Preserve existing defaults and separate shared-daemon control from monitoring.
-- Implementation/isolated verification in progress; no release or Phase 11 GO.
+- Coordinate chat/embedding/OCR/Kokoro admission; optionally shorten owned-model
+  retention and request idle/pressure unloading on a dedicated daemon only.
+- Defer indexing before publication and optional condition polls under pressure;
+  preserve due notifications, approvals, cancellation and existing memory floors.
+- Synthetic safety verification passes; policy/live coexistence remain unverified.
+  Defaults off, dependent draft PR #11; no release or Phase 11 GO.
 
 ## Unreleased — physical voice HTTP and terminal reliability
 

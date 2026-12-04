@@ -311,3 +311,13 @@ authorization, not a semantic bypass by renaming a branch. Reuse verified eviden
 and focused checks; do not restart broad audits for documentation updates.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation — opt-in coordination, explicit ownership
+
+**Current decision:** inject one ResourceManager into existing adapters; use
+reservations and existing inference lock, not a new service. Keep shared-daemon
+retention unchanged and never adopt preexisting models. Exclusive flag is an
+operator assertion requiring dedicated-runtime verification before activation.
+Return safe deferral codes before index publication; retry optional condition
+polls without replaying actions. [Rationale/limits](phases/MVP_RESOURCE_FOUNDATION.md).

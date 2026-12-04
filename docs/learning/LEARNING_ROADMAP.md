@@ -186,3 +186,11 @@ configuration with exec-time process environment. Reproduce one terminal display
 issue with a fake client rather than a microphone or real model.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Independent MVP resource study
+
+Study [the resource guide](phases/MVP_RESOURCE_FOUNDATION.md) after async lifecycle
+and tool permissions: telemetry → budgets/reservations → cancellation → shared
+runtime ownership → safe background deferral. Implementation is tested; enabled
+policy/workload acceptance remains pending. This is not Phase 11 completion.

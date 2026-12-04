@@ -32,6 +32,7 @@ class KnowledgeService:
     def __init__(self, database: Database, models: LocalKnowledgeModels, policy: ApplicationPolicy,
                  model_lock: asyncio.Lock, limits: Limits) -> None:
         self.database,self.models,self.policy,self.model_lock,self.limits=database,models,policy,model_lock,limits
+        self.resources=getattr(models,'resources',None)
         self.jobs=asyncio.Lock()
 
     def collection(self, identity: str) -> dict:
@@ -73,6 +74,8 @@ class KnowledgeService:
                 if replace_id: raise KnowledgeError('duplicate_document',409)
                 if duplicate['status']=='ready': return {**self.document(duplicate['id']),'duplicate':True}
                 identity=duplicate['id'];old=self.document(identity)
+            if self.resources:
+                self.resources.require_background()
             identity=identity or replace_id or str(uuid4())
             with self.database.transaction() as conn:
                 count=conn.execute('SELECT count(*) FROM knowledge_documents').fetchone()[0]

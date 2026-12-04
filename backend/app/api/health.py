@@ -51,5 +51,5 @@ async def resources(request: Request):
         invocation = await request.app.state.tool_executor.invoke('system_resource_status', {},
             ToolContext(str(uuid4()), request.app.state.tool_services))
     except ToolExecutionError as exc:
-        raise HTTPException(status_code=exc.status_code or 503, detail=exc.category) from None
+        raise HTTPException(status_code=exc.status_code or (403 if exc.category == 'permission_denied' else 503), detail=exc.category) from None
     return JSONResponse(invocation.result['result'], headers={'Cache-Control':'no-store'})

@@ -697,3 +697,15 @@ telemetry, startup budgets and authenticated dashboard resource status through
 the registered tool executor. Policy primitives are deterministic tested, not yet
 wired into operations at this increment. 57 focused checks pass. No daemon/model,
 active fixture or production port was modified; no model downloaded.
+
+
+## Independent resource foundation — connected increment
+
+**Current verification:** extended existing adapters, neural floor/worker, index
+publication and scheduler; no replacement subsystem. Cold/resident reservations,
+optional owned-model retention/idle maintenance and background deferral are wired.
+360 affected tests passed, then 657 deterministic tests passed (2 explicit model
+integrations deselected); compile/diff/privacy checks accompany the commit.
+Only a read-only host sampler microcheck ran outside mocks; no services/models or
+acceptance data were modified. [Implementation/evidence](phases/MVP_RESOURCE_FOUNDATION.md).
+Dedicated daemon/live coexistence remain pending; defaults off, PR #11 draft.

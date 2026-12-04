@@ -128,7 +128,10 @@ def _translate_error(exc: OllamaError) -> HTTPException:
 
 
 async def _prepare_model(ollama: OllamaClient, model: str, managed_models: tuple[str, ...]) -> None:
-    """Unload another MOSAIC-managed model before inference to limit memory use."""
+    """Keep legacy switching only when the opt-in resource policy is disabled."""
+    resources = getattr(ollama, 'resources', None)
+    if resources is not None and resources.budgets.enabled:
+        return  # Opt-in controller never adopts/evicts another process's resident models.
     for running in await ollama.running_models():
         loaded_name = _model_name(running)
         if loaded_name in managed_models and loaded_name != model:

@@ -48,6 +48,8 @@ Benchmark numbers are samples with conditions, not promises.
 
 Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phases 7–10 have implementation drafts awaiting combined manual acceptance; they are not released milestones.
 
+- [Independent MVP: resource foundation](phases/MVP_RESOURCE_FOUNDATION.md) — implementation tested, live activation pending; no Phase 11 completion.
+
 ## Required phase coverage and review
 
 Every guide uses these 20 numbered subjects: problem, necessity, prerequisites,
