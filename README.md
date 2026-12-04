@@ -4,7 +4,8 @@ Physical Test 1 follow-up: legacy GPT-OSS reasoning compatibility, safe HTTP
 errors and terminal-paste protection are deployed. Owner-restarted port 8001
 (PID 21700) passed synthetic low-reasoning generation and actual Kokoro synthesis.
 [Evidence and physical limits](docs/audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
-Physical English/audio acceptance remains pending; Phase 11 NO-GO, PR #10 draft.
+Owner-confirmed English functional acceptance passed; independent audible-onset
+timing and remaining physical gates are pending. Phase 11 NO-GO, PR #10 draft.
 
 The unreleased [Phase 10.9 reliability follow-up](docs/audit/PHASE_10_9_RELIABILITY_REPORT.md)
 adds explicit approved Music play/pause, truthful compound-action outcomes,

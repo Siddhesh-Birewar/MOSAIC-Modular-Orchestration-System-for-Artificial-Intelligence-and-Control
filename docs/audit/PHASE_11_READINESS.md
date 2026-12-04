@@ -6,8 +6,9 @@
 owner-restarted PID 21700. Targeted synthetic low generation and actual Kokoro
 synthesis pass, alongside safe HTTP diagnostics and real-PTY paste checks.
 [UAT-15/16 and evidence](PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification).
-Physical English and all other mandatory owner gates remain pending. Software
-PCM generation cannot close audible acceptance. PR #10 remains draft.
+The owner confirmed English functional Test 1 passed, including clear natural
+speech and idle recovery. Independent human audible-onset timing and remaining
+mandatory owner gates are pending. Next case Hindi only. PR #10 remains draft.
 
 ## Current gate after Phase 10.9.3 Stage 3
 

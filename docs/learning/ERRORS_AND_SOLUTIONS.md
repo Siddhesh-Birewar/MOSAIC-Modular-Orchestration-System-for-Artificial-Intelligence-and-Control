@@ -345,3 +345,14 @@ invalid-enum 422 requests now produced safe typed CLI errors. Physical acceptanc
 still matters; valid PCM bytes cannot prove that sound reached a listener.
 
 [Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-verified English path:** the previously failing post-transcription path
+now completed natural English speech and returned idle on PID 21700. UAT-15 has
+English physical-path evidence. Broader recognition/acoustics/cancellation gates
+remain. A populated time_to_first_audio_seconds is a software event timestamp,
+not an independent measure of sound reaching a listener; retain that evidence
+limit and defer latency optimization rather than reopening unrelated OCR work.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.

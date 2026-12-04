@@ -1,6 +1,20 @@
 # Project state
 
-## Targeted voice deployment PASS — physical English pending
+## Physical English Test 1 — owner-confirmed functional PASS
+
+On PID 21700, the owner confirmed correct English transcription and reply, clear
+natural audio without static/distortion/echo/repeats/missing words, and return to
+idle without freezing. Reaped capture, released transports, no Kokoro fallback
+or error, and zero clipping/order/underrun/starvation counters were reported.
+[Owner evidence and limits](audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1).
+Software playback-start/end-to-end metrics are 25.306228/28.477013 s; independent
+human-measured audible onset was not recorded and remains pending. Do not equate
+those clocks. Optimization is deferred to the planned resource-management milestone.
+Next is one Hindi physical case with existing settings on the same backend.
+No restart, implementation, inference probe or broad tests are needed for this
+recording step. PR #10 draft; Phase 11 NO-GO until all mandatory gates pass.
+
+## Targeted voice deployment PASS — pre-English checkpoint (historical)
 
 Owner-supervised restart replaced PID 99535 with **21700** on port 8001.
 Independent health/configuration/CLI-closure checks pass. One synthetic confirmed

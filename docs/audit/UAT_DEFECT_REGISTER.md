@@ -1,18 +1,34 @@
 # UAT defect register
 
+## Owner-confirmed English functional result
+
+Physical English Test 1 on PID 21700 is PASS for the observed recognition,
+response, natural clear speech and clean idle recovery. It supplies English-case
+evidence for UAT-02/08/10 and verifies UAT-15's previously failing physical path;
+it does not close broader language, Hindi audio or cancellation requirements.
+UAT-04's independent human audible-onset evidence remains missing. Software
+25.306228 s playback-start and 28.477013 s end-to-end are owner-supplied diagnostics,
+not independently measured heard onset. No inferred OOM or new defect is claimed
+from 1,919,467,520 available bytes. Defer optimization to resource management.
+[Evidence](PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1).
+All original UAT-01–14/OBS-01–02 remain; next physical case Hindi. Phase 11 NO-GO.
+
 ## Physical Test 1 follow-up — additional confirmed defects
 
 Original UAT-01–14 and OBS-01/02 are preserved. See
 [reproduction and limits](PHYSICAL_TEST_1_VOICE_HTTP.md).
 
 **UAT-15, High, legacy voice reasoning validation: DEPLOYED, TARGETED_LIVE_PASS,
-OWNER_ACCEPTANCE_PENDING.** Native GPT-OSS on Ollama 0.24 lacks the newer
+ENGLISH_PHYSICAL_PATH_PASS.** Native GPT-OSS on Ollama 0.24 lacks the newer
 thinking.values metadata. Before correction, explicit low voice requests received
 422 before inference; ordinary text and explicit default voice succeeded. Corrected metadata
 validation and safe HTTP diagnostics have focused regressions. Predeployment restart
 was initially forbidden. After owner authorization, PID 21700 passed actual low
-voice generation and Kokoro synthesis without fallback; physical acceptance is
-still pending. See the targeted deployment section in the report.
+voice generation and Kokoro synthesis without fallback. The owner subsequently
+confirmed English Test 1 passed through correct transcription, natural speech and
+clean idle recovery. Remaining languages, physical scenarios and independent
+audible-onset timing still have their existing gates. See the owner evidence
+section in the report.
 No RAM, Kokoro or upstream inference defect is inferred from this rejection.
 
 **UAT-16, Medium, terminal multiline paste: IMPLEMENTED, PTY_VERIFIED.** Actual

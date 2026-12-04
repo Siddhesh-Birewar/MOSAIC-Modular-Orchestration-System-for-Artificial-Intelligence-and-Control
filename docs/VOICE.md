@@ -18,8 +18,10 @@ as conversation text. Type or paste one command at a time.
 [Root cause, exact source paths, tests and deployment limits](audit/PHYSICAL_TEST_1_VOICE_HTTP.md).
 The owner subsequently restarted only disposable port 8001 to PID 21700 with
 the existing fixture/OCR environment. Targeted low-reasoning generation and real
-Kokoro synthesis passed; no microphone or playback hardware was opened. The next
-single English physical case remains pending. Stable remains the default.
+Kokoro synthesis passed; no microphone or playback hardware was opened. The owner
+subsequently confirmed English functional Test 1 passed, with clear audio and clean
+idle recovery. Independent human audible onset remains unmeasured; next is Hindi
+only. Stable remains the default.
 
 For a beginner-friendly implementation walkthrough, source/function map, rebuilding
 exercises and evidence labels, see the [Phase 6 learning guide](learning/phases/PHASE_06_VOICE.md).

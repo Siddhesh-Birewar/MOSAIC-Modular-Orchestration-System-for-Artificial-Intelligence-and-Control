@@ -620,3 +620,15 @@ No application change or repeated broad suite. Physical English remains next,
 and no hardware playback was simulated as an audible PASS.
 
 [Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-confirmed:** physical English Test 1 passed on PID 21700: correct
+transcription and reply, natural clear audio without the listed acoustic faults,
+clean idle recovery, reaped capture and released transports. Diagnostics have
+zero clipping/order/underrun/starvation counters, no fallback and no Kokoro error.
+This was owner physical evidence, not an agent rerun. Human-measured audible onset
+was not recorded. Next case is Hindi only; no implementation/restart/tests are
+needed to record the result. Optimization stays in the future resource milestone.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.

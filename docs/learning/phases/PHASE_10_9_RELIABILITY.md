@@ -401,3 +401,18 @@ cannot close an acoustic gate, and identify the different clocks in this sample.
 Content idea: demonstrate a pre-TTS 422, its deployment correction and the remaining
 physical proof without showing any real private transcript. Original UAT/OBS
 findings persist. PR #10 draft; Phase 11 NO-GO.
+
+### Owner-confirmed physical English functional PASS
+
+On PID 21700 the owner heard correct natural English without the listed acoustic
+faults and confirmed clean idle recovery. Owner diagnostics show reaped capture,
+released transports and zero clipping/order/underrun/starvation counters.
+[The evidence](../../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1)
+records every supplied timing with provenance. Software playback-start 25.306228 s
+is not independently human-measured heard onset; that remains unmeasured. Model
+loading was 11.727462 s, but this alone does not establish the cause of all latency
+or a memory defect. Preserve the scope: one English case passed; Hindi/Hinglish
+and other mandatory gates remain. Next is Hindi only, with no new implementation,
+restart or test cycle. Exercise/content idea: explain how acoustic confirmation,
+software diagnostics and a separately measured heard-onset clock answer different
+questions. Optimization stays deferred. PR #10 draft; Phase 11 NO-GO.

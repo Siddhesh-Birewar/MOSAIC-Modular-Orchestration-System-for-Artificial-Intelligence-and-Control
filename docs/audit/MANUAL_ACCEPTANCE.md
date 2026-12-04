@@ -1,9 +1,41 @@
 # Combined owner acceptance for PRs #5–#10
 
-## Next single physical test: English
+## Next single physical test: Hindi
 
-Targeted low-reasoning/Kokoro software verification passed on PID 21700;
-physical recognition and audible playback remain pending. Use only this case.
+English Test 1 functional acceptance passed on PID 21700. Keep the same backend
+and CLI; preserve Kokoro, Stable, transcript preview on, low reasoning, tools off,
+RAG/project off. No restart or another English run is needed. Enter separately:
+
+```text
+/language hi
+/voice
+```
+
+Press Enter at the recording prompt and say:
+**“कृपया दोहराइए: नीली किताब में तेईस पन्ने हैं।”**
+
+Preview must be accurate Hindi in Devanagari and preserve the book, colour and
+number (तेईस or 23). Do not accept Urdu-script, Roman Hindi or changed meaning.
+Enter y only when correct; otherwise n and stop. Never correct a bad preview
+silently to claim recognition success.
+
+Expected: one natural Hindi reply preserving the sentence, no English-language
+switch, static, distortion, echo, repetition or missing words; then clean idle.
+There should be no tool approval or application action. Afterward /voice-status
+may be used for relevant safe metrics; do not paste diagnostics as chat messages.
+Report preview/response correctness, audio quality and idle recovery. If practical,
+independently time pressing y to the first sound you actually hear; if not measured,
+label it unmeasured. Keep that human clock separate from software playback-start
+and end-to-end metrics. Stop after this Hindi case. Other physical gates remain;
+PR #10 draft, Phase 11 NO-GO. Performance optimization is deferred.
+
+<a id="next-single-physical-test-english"></a>
+
+## English Test 1 procedure — completed functional PASS (reference)
+
+The owner completed this English functional case on PID 21700. The procedure is
+retained for reference; do not repeat it now. Independent human audible-onset
+timing remains unmeasured. Continue with the Hindi case above.
 From the repository root, in a separate terminal:
 
 ```sh

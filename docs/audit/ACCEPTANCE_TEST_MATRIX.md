@@ -1,5 +1,16 @@
 # Acceptance test matrix
 
+## Physical English Test 1 — owner-confirmed functional PASS
+
+PID 21700: correct transcription/reply, clear natural sound, no observed acoustic
+faults or missing words, and clean idle recovery. Owner diagnostics report reaped
+capture, released transports, no fallback/error and zero clipping/order/underrun/
+starvation counters. This single English case passes; Hindi/Hinglish, cancellation,
+Music/native actions and other mandatory cases are not closed by it. Human-measured
+heard onset remains NOT MEASURED despite populated software playback-start timing.
+[Evidence](PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1).
+Performance optimization deferred; next case Hindi only. PR #10 draft, Phase 11 NO-GO.
+
 ## Targeted voice deployment — PID 21700
 
 PASS: new PID, health, preserved fixture/OCR selector and closed CLI; actual

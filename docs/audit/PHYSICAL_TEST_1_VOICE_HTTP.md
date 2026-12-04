@@ -1,9 +1,10 @@
 # Physical Test 1 — voice HTTP rejection and terminal paste
 
-**Current result:** owner-supervised deployment to PID **21700** passed the
-[targeted synthetic verification](#owner-supervised-targeted-live-verification).
-The predeployment failure and measurements below are retained as history.
-Physical English/audio acceptance is still pending; PR #10 draft, Phase 11 NO-GO.
+**Current result:** physical English Test 1 is an
+[owner-confirmed functional PASS](#owner-confirmed-physical-english-test-1) on
+PID **21700**, after targeted deployment verification. Independent human audible
+onset and other physical gates remain pending; PR #10 draft, Phase 11 NO-GO.
+Earlier failure/deployment checkpoints below are retained as history.
 
 2026-12-04; base `e2d2e368ca437789a1ca8898f545ee99934848e8`,
 `audit/pre-phase-11-system-security`, draft PR #10. Phase 11 remains **NO-GO**.
@@ -229,3 +230,36 @@ case using the [current owner instructions](MANUAL_ACCEPTANCE.md#next-single-phy
 Do not repeat completed OCR/RAG/project checks. Original UAT-01–14 and OBS-01/02
 are preserved. The 88.792 s RAG sample stays deferred resource-management work.
 PR #10 remains draft; no merge/tag or Phase 11 work.
+
+## Owner-confirmed physical English Test 1
+
+2026-12-04, backend PID 21700. **Provenance: owner confirmation and owner-supplied
+diagnostics**, not an agent microphone/speaker rerun. English functional case
+**PASS**: correct transcription and spoken response, clear natural voice, no
+static, distortion, echo, repetition or missing words, and idle recovery without
+freezing. This result supersedes the earlier failed English attempt for the
+corrected deployed path; it does not erase that failure's history.
+
+Owner diagnostics: Whisper **0.825921 s**; capture reaped true, capture/transport
+releasing false; Kokoro fallback false and error null; audio **2.975 s**, synthesis
+**1.820499 s**. Clipped samples, duplicate segments, sequence errors, device
+underruns and buffer starvations were all zero. Software time_to_first_audio_seconds
+**25.306228 s**, end_to_end_seconds **28.477013 s**; model loading **11.727462 s**,
+prompt processing **2.969371 s**, generation **1.051563 s**. Reported available
+memory **1,919,467,520 bytes** does not by itself establish a memory failure.
+
+**Independent human audible latency was not recorded.** A software playback-start
+callback does not measure sound reaching a listener. Its clock may also include
+endpoint/preview-confirmation intervals, so it must not be equated to a manually
+measured confirmation-to-heard-onset clock. Retain timing evidence requirements;
+defer optimization to the planned resource-management milestone. No additional
+benchmark or implementation is authorized merely to improve these numbers now.
+
+The [structured owner record](physical_english_test_1_owner_results.json) contains
+only test outcomes and diagnostic numbers, with provenance; no raw speech/audio
+or credentials. English success does not close Hindi/Hinglish, microphone endpoint
+shutdown/cancellation, Music approvals/outcomes, native application or other
+mandatory acceptance. Next is the [single Hindi case](MANUAL_ACCEPTANCE.md#next-single-physical-test-hindi),
+with current Stable/Kokoro/low/tools-off/preview-on settings and no restart.
+PR #10 remains draft; Phase 11 NO-GO. This update runs no application tests or
+inference and changes no implementation.

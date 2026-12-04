@@ -560,3 +560,17 @@ was opened; time_to_first_audio_seconds is correctly null. Physical audible
 latency and quality remain unmeasured.
 
 [Evidence, source functions and limits](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-supervised-targeted-live-verification). PR #10 draft, Phase 11 NO-GO.
+
+## 2026-12-04 — owner physical English functional PASS
+
+**Owner-supplied software diagnostics for a physically confirmed functional case:**
+Whisper 0.825921 s; audio 2.975 s; Kokoro synthesis 1.820499 s; software playback-start
+25.306228 s; end-to-end 28.477013 s. Model load/prompt/generation:
+11.727462/2.969371/1.051563 s. Available memory 1,919,467,520 bytes. Capture reaped,
+transports released; zero clipping, duplicate/order errors, device underruns or
+buffer starvations. Owner heard clear natural English. Independent human-measured
+heard onset is **NOT MEASURED**; do not rename the callback metric as physical
+latency. These single diagnostics do not establish memory pressure as a cause or
+a controlled cold/warm benchmark. Optimization deferred to resource management.
+
+[Owner evidence and provenance](../audit/PHYSICAL_TEST_1_VOICE_HTTP.md#owner-confirmed-physical-english-test-1). PR #10 draft; Phase 11 NO-GO.
