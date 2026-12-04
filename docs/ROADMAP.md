@@ -10,6 +10,11 @@ draft PR #11. [Implemented scope and pending activation](RESOURCES.md).
 Priority changes work order, not failed/unverified statuses or mandatory gates.
 PR #10 stays draft; Phase 11 remains NO-GO; main/releases remain unchanged.
 
+Resource foundation now has bounded live API/idle/background/synthesis evidence;
+cold chat comparisons remain resource-blocked with unchanged safeguards. English
+controls and independent file-based Capture are in draft development; no microphone,
+production or phase-completion claim. [Current results](MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
 ### Remaining findings by development impact
 
 - **Critical safety/reliability blockers (P0):** missing physical endpoint-shutdown/

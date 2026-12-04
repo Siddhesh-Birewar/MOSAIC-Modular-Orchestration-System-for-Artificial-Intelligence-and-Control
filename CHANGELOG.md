@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — bounded English interaction and Capture foundation
+
+- Verify isolated resource/auth/idle/synthesis and controlled background recovery;
+  keep unchanged cold budgets and record blocked model comparisons/component limits.
+- Prefer brief English voice answers while preserving requested detail; support
+  explicit capability-validated Qwen reasoning off, with no automatic model switch.
+- Add bounded existing-WAV English Capture, private verbatim checkpoint artifacts,
+  audio-frame coverage/review warnings and local transcription resource admission.
+- Record failed repeated-speech completeness separately from a successful synthetic
+  nonrepeating path. Microphone/physical/production gates remain open; no release.
+
 ## Unreleased — independent MVP resource foundation
 
 - Add private, content-free host/model telemetry and validated optional budgets.

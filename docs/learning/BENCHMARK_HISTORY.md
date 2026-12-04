@@ -628,3 +628,20 @@ signature incompatibility, not a resource/performance result. Synthetic reproduc
 failed once before correction; post-correction focused selection **76 passed**,
 1.41 s, with existing deprecation warning. Native FastAPI telemetry explicitly off;
 no installed package changes. Latest CI result is linked from PR #11 checks.
+
+
+## Bounded MVP live measurements — 2026-12-05
+
+[Full conditions/content-free numbers](../MVP_RESOURCE_ENGLISH_CAPTURE.md) and
+[JSON record](../benchmarks/MVP_RESOURCE_ENGLISH_CAPTURE.json). Ten-second process
+idle: 0.32% mean CPU, 86.19 MiB RSS; native pressure normal. GPT-OSS/Qwen cold
+comparisons blocked by headroom, load/prompt/generation/quality unmeasured, no retries.
+Kokoro new-worker pipeline 5.126210 s vs warm 0.256314 s, both 2.9 s generated
+speech; actual synthesis 0.205309/0.222559 s. Neither is audible-onset evidence.
+Logical reservation deferral 503/0 rows → recovery 201/ready/0.772815 s/0 reservations.
+Capture repeated 34.8 s source: word completeness failed despite full frame coverage.
+Nonrepeating 32.625 s: 1.897636 s, 2 chunks, peak Whisper RSS 905,101,312 bytes,
+no word deletions after number-format/overlap accounting, no physical accuracy claim.
+197 affected checks (6.46 s), then 15 Capture safety checks (0.35 s) after transport
+hardening. Latest deterministic CI is on draft PR #11. No model-performance comparison,
+GPU-utilization measurement or sustained-workload guarantee is inferred.

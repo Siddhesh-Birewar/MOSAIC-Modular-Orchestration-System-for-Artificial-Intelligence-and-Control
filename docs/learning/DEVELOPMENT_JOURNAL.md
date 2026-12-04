@@ -721,3 +721,16 @@ the TypeError before correction. Disabled native tracing/metrics/logging/auto-ex
 explicitly at app construction; existing tool audit and private resource API remain.
 76 focused follow-up tests pass (1.41 s). No dependency installation/service restart;
 CI rerun evidence lives in PR #11 checks. This is not a new broad acceptance cycle.
+
+
+## Bounded live work with normal development apps retained
+
+**Current verification:** disposable port 8002, no .env/acceptance data; resource
+auth/idle checked, both cold chat loads safely denied. Owner directed no retries/
+closing apps, unchanged budgets and independent Capture. Background logical
+reservation deferred safely and recovered with actual Nomic; generated Kokoro
+cold-worker/warm timings measured. Added explicit Qwen off/English style controls,
+then existing-WAV Capture and local STT admission. Repeated synthetic source lost
+repetitions; kept it failed, added review warning. One nonrepeating source covered
+all frames/words with a number format and expected overlap difference. No physical
+pass, automatic selection or unmeasured LLM speedup. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).

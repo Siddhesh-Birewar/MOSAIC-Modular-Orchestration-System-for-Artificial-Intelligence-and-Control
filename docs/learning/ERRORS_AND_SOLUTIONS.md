@@ -403,3 +403,15 @@ Explicit native telemetry disablement prevents that path and ambient request
 instrumentation/export; 76 focused checks then pass. No package pin/downgrade or
 install. [CI failure evidence](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/actions/runs/47405260315).
 [Primary call site](https://github.com/fastapi/fastapi/blob/0.165.1/fastapi/telemetry/_asgi.py).
+
+
+## Expected admission rejection and transcript completeness limit
+
+Both chat loads were blocked at unchanged cold budgets, not by an Ollama failure.
+The 7/16 GiB estimates include weights/KV/runtime but aren't calibrated component
+measurements. In-flight reservations can conservatively overlap memory already
+allocated; no unsafe subtraction was introduced. Repeated synthetic speech was
+collapsed by STT; no decoder cause is asserted. Capture preserves returned words,
+reports coverage/review hints and never invents missing speech. Wrong harness URL,
+reused fixture name, oversized neural request and one mistyped test path were
+corrected without changing application limits. [Recorded trials](../MVP_RESOURCE_ENGLISH_CAPTURE.md).

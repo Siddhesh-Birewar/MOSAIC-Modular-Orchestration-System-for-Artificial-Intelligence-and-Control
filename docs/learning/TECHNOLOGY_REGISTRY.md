@@ -239,3 +239,13 @@ psutil supplies nonblocking CPU/memory and own-RSS metrics; shutil supplies stor
 asyncio/contextlib supply cancellation-safe leases. Existing HTTPX/Ollama methods
 report residency and request unload. No package/model install. Reported model size
 is not GPU utilization. [Code and caveats](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Capture and English control follow-up
+
+Existing wave/JSONL/os exclusive-create/fsync provide bounded PCM reads and private
+checkpoints; existing HTTPX authenticates local sequential uploads with redirects
+disabled per request. Whisper Small remains installed/configured; no new package,
+model, decoder or frontend. Existing NumPy was used only to resample generated
+synthetic verification audio. Local Qwen3 legacy capability metadata admits boolean
+think=false; GPT-OSS levels remain separate. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).

@@ -164,3 +164,13 @@ Explain unified memory versus RSS; show safe rejection rather than an OOM demo;
 compare a TTL with an immediate memory-free claim; demonstrate why mock timing
 does not prove physical voice onset. Label assumptions, measurements and pending
 manual evidence in every demonstration.
+
+
+## Bounded live follow-up
+
+[Actual resource/English results and component arithmetic](../../MVP_RESOURCE_ENGLISH_CAPTURE.md):
+private API/idle/synthesis/controlled deferral verified, cold comparisons resource-blocked.
+Budgets unchanged; explicitly document in-flight reservation overlap. English controls
+preserve detail, no automatic model selection. Owner authorized independent
+[Capture foundation](MVP_CAPTURE.md), with separate local transcription leases.
+Existing release/physical gates remain open; no Phase 11 completion.

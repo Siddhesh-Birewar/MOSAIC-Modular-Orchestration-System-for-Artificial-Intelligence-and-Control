@@ -585,3 +585,13 @@ Stable stays default. New timing includes human confirmation explicitly and
 distinguishes model content from safe sentence release. Physical onset is a
 separate measurement. New schemas require a supervised disposable-backend
 restart; the agent did not restart the running backends.
+
+
+## Independent MVP English controls
+
+English voice prefers one/two sentences by default; explicit detail remains supported.
+`/reasoning off` is available only for capability-verified local boolean-thinking
+models (including legacy native Qwen3); GPT-OSS requires its supported levels.
+Existing defaults/Stable and fresh approvals are unchanged. No automatic model
+selection or verified LLM speedup is claimed. [Live limits/budgets](MVP_RESOURCE_ENGLISH_CAPTURE.md);
+[file-based Capture development](CAPTURE.md) does not extend microphone limits.

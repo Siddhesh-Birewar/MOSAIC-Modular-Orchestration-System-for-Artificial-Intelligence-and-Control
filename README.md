@@ -1,5 +1,9 @@
 # MOSAIC
 
+Independent MVP work now includes [bounded resource/English evidence](docs/MVP_RESOURCE_ENGLISH_CAPTURE.md)
+and a [file-based English Capture foundation](docs/CAPTURE.md). Cold chat comparisons
+remain resource-blocked; no automatic model switch or physical acceptance is claimed.
+
 Latest Hinglish evidence: STT failed; attempt 2 completed 10 segments and returned
 idle, but the owner heard Hindi rather than Hinglish. Acoustic quality and human
 heard onset remain unverified; 4 device underruns and long speech/repair are tracked.

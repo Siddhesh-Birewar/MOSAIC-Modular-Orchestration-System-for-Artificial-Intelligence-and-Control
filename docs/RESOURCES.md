@@ -1,5 +1,9 @@
 # MVP resource foundation
 
+Latest [bounded live evidence and budget breakdown](MVP_RESOURCE_ENGLISH_CAPTURE.md):
+resource/auth/idle/background/synthesis verified in disposable data; cold chat
+comparisons remain blocked. Budgets/shared-runtime behavior are unchanged.
+
 Implementation on `codex/mvp-resource-foundation`, based on audit baseline
 `5a2f88c`. Dependent **draft PR #11** targets the audit branch; it does not merge
 PR #10, complete Phase 11 or clear outstanding physical acceptance.
@@ -9,7 +13,7 @@ PR #10, complete Phase 11 or clear outstanding physical acceptance.
 Default `MOSAIC_RESOURCE_ENABLED=0` preserves existing admission/retention behavior.
 Owner-authenticated telemetry is available on demand; no new telemetry polling
 loop starts. With `ENABLED=1`, fresh resource checks cover chat/streaming, embeddings,
-OCR, Kokoro and indexing. Shared-daemon retention stays unchanged; the older
+OCR, Kokoro, local transcription and indexing. Shared-daemon retention stays unchanged; the older
 model-switch unload shortcut is skipped in this mode. Existing resource floors,
 local-only model/capability validation, authentication, approvals, request deadlines,
 locks and cancellation remain in force. No automatic model switching/downloads.
@@ -36,7 +40,7 @@ is not changed. All memory budgets use MiB, not decimal MB.
 - `MOSAIC_RESOURCE_ENABLED=0`; `MOSAIC_RESOURCE_EXCLUSIVE_OLLAMA=0`.
 - `MOSAIC_RESOURCE_RESERVE_MB=4096`: headroom for other applications, never below 1024.
 - `MOSAIC_RESOURCE_REQUEST_MB=512`: per-active-request planning headroom.
-- `MOSAIC_RESOURCE_VOICE_MB=1536`: cold Kokoro startup planning budget.
+- `MOSAIC_RESOURCE_VOICE_MB=1536`: cold local voice-worker planning budget (Kokoro and each Whisper process).
 - `MOSAIC_RESOURCE_RESIDENT_LIMIT_MB=18432`: total reported Ollama residency cap.
 - `MOSAIC_RESOURCE_MIN_DISK_MB=2048`: minimum free storage for background work.
 - `MOSAIC_RESOURCE_BACKGROUND_CPU_PERCENT=80`: cold-load/background deferral threshold.

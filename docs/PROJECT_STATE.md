@@ -1,5 +1,26 @@
 # Project state
 
+## Integrated MVP follow-up — resource checks and Capture development
+
+Bounded isolated resource/English verification completed with normal development
+apps open. [Evidence and budget accounting](MVP_RESOURCE_ENGLISH_CAPTURE.md): owner
+resource API/auth PASS; idle 86.19 MiB / 0.32% mean CPU over 10 s; controlled
+background deferral/recovery PASS; Kokoro cold-worker/warm pipeline 5.126/0.256 s.
+Cold GPT-OSS/Qwen comparisons remain **BLOCKED by available resources**, not failed
+quality. Budgets unchanged, no forced load, no automatic selection, exclusive=false.
+Uncalibrated workspace overlap/in-flight reservation conservatism is documented.
+English style is briefer by default with explicit detail preserved; explicit Qwen
+reasoning off is capability-validated. No unmeasured LLM speedup is claimed.
+
+Per owner steering, independent [Capture development](CAPTURE.md) now provides bounded
+existing-WAV English transcription, private verbatim chunk artifacts, frame coverage,
+partial/cancel handling and local STT admission. Nonrepeating 32.625 s synthetic
+source processed in 1.898 s; repeated-source word completeness failed and stays a
+limitation. This is a file foundation, not complete microphone Capture or word-accuracy
+acceptance. 197 focused checks pass; final CI is recorded on dependent draft PR #11.
+Original audit data/services/model tags are preserved. No new model/dependency;
+PR #10/#11 draft, no merge/tag, all mandatory physical gates and Phase 11 NO-GO remain.
+
 ## Independent MVP Milestone 1 — implementation verified; live activation pending
 
 Owner approved independent resource development from recorded baseline `5a2f88c`.

@@ -18,7 +18,7 @@ class ChatRequest(BaseModel):
     voice_mode: bool = False
     voice_tools: bool = True
     voice_language: Literal["auto", "en", "hi", "hinglish"] = "auto"
-    reasoning: Literal["default", "low", "medium", "high"] = "default"
+    reasoning: Literal["default", "off", "low", "medium", "high"] = "default"
     message: str = Field(min_length=1, max_length=20_000)
     conversation_id: str | None = None
     model: str | None = Field(default=None, min_length=1, max_length=200)

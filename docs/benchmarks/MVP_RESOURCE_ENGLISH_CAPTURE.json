@@ -1,0 +1,208 @@
+{
+  "provenance": "Agent executed on 2026-12-05, isolated MVP worktree and disposable backend port 8002; synthetic data; normal owner development apps retained. No physical acceptance.",
+  "baseline_commit": "b8437c8",
+  "isolation": {
+    "production_and_acceptance_untouched": true,
+    "exclusive_ollama": false,
+    "model_downloads": 0,
+    "daemon_restarts": 0
+  },
+  "auth": {
+    "missing": 401,
+    "guest": 401
+  },
+  "idle": {
+    "seconds": 10,
+    "process_cpu_percent_mean": 0.32,
+    "process_cpu_percent_max": 2.3,
+    "rss_min_bytes": 90374144,
+    "rss_max_bytes": 90374144
+  },
+  "host_before": {
+    "available_bytes": 10933600256,
+    "memory_pressure": "normal",
+    "swap_used_bytes": 3678666752
+  },
+  "cold_chat": {
+    "gpt-oss:20b": {
+      "outcome": "blocked_by_resource_memory_budget",
+      "elapsed_seconds": 0.026455,
+      "model_load_seconds": null,
+      "prompt_seconds": null,
+      "generation_seconds": null,
+      "correctness": null
+    },
+    "qwen3:8b": {
+      "outcome": "blocked_by_resource_memory_budget",
+      "elapsed_seconds": 0.017075,
+      "model_load_seconds": null,
+      "prompt_seconds": null,
+      "generation_seconds": null,
+      "correctness": null
+    }
+  },
+  "budgets_gib": {
+    "reserve": 4,
+    "request_headroom": 0.5,
+    "qwen_model_total": 7,
+    "gpt_oss_model_total": 16,
+    "local_voice_worker": 1.5,
+    "qwen_cold_total": 11.5,
+    "gpt_oss_cold_total": 20.5
+  },
+  "kokoro": [
+    {
+      "http": 200,
+      "pipeline_seconds": 5.12621,
+      "audio_seconds": 2.9,
+      "synthesis_seconds": 0.20530933298869058,
+      "initialization_seconds": 4.892503542010672,
+      "worker_rss_bytes": 843513856,
+      "mlx_peak_bytes": 1203136906,
+      "fallback": false,
+      "clipped_samples": 0
+    },
+    {
+      "http": 200,
+      "pipeline_seconds": 0.256314,
+      "audio_seconds": 2.9,
+      "synthesis_seconds": 0.22255937498994172,
+      "initialization_seconds": 4.892503542010672,
+      "worker_rss_bytes": 845824000,
+      "mlx_peak_bytes": 1203136906,
+      "fallback": false,
+      "clipped_samples": 0
+    }
+  ],
+  "background": {
+    "scope": "separate disposable in-process backend, real installed Nomic and native host telemetry; logical fixture reservation, no memory stress",
+    "deferred": {
+      "http": 503,
+      "category": "resource_background_deferred",
+      "rows_before": 0,
+      "rows_after": 0
+    },
+    "recovery": {
+      "http": 201,
+      "status": "ready",
+      "elapsed_seconds": 0.772815,
+      "reservations": 0
+    }
+  },
+  "capture_repetition_fixture": {
+    "scope": "generated repeated English sentence, 24k-to-16k linear resampling; not microphone or physical quality acceptance",
+    "source_seconds": 34.8,
+    "elapsed_seconds": 2.868339,
+    "summary": {
+      "kind": "summary",
+      "status": "complete",
+      "category": null,
+      "chunks": 2,
+      "covered_frames": 556800,
+      "expected_frames": 556800,
+      "audio_coverage_complete": true,
+      "word_accuracy_verified": false,
+      "overlap_deduplicated": false,
+      "elapsed_seconds": 2.8651
+    },
+    "chunks": [
+      {
+        "sequence": 1,
+        "start_frame": 0,
+        "end_frame": 384000,
+        "transcription_seconds": 2.20122,
+        "contains_blue": true,
+        "contains_notebook": true,
+        "contains_number": true,
+        "word_count": 6
+      },
+      {
+        "sequence": 2,
+        "start_frame": 376000,
+        "end_frame": 556800,
+        "transcription_seconds": 0.660092,
+        "contains_blue": true,
+        "contains_notebook": true,
+        "contains_number": true,
+        "word_count": 6
+      }
+    ],
+    "minimum_available_bytes": 9725411328,
+    "pressures": [
+      "normal"
+    ],
+    "whisper_peak_rss_bytes": 905003008,
+    "reserved_bytes_after": 0,
+    "policy_exclusive": false,
+    "implementation_note": "Ran before sparse-transcript warning was added; word completeness failed."
+  },
+  "capture_nonrepeating_fixture": {
+    "scope": "generated nonrepeating English passage, 24k-to-16k linear resampling; not microphone or physical quality acceptance",
+    "source_seconds": 32.625,
+    "elapsed_seconds": 1.897636,
+    "summary": {
+      "kind": "summary",
+      "status": "complete",
+      "category": null,
+      "chunks": 2,
+      "covered_frames": 522000,
+      "expected_frames": 522000,
+      "audio_coverage_complete": true,
+      "word_accuracy_verified": false,
+      "overlap_deduplicated": false,
+      "sparse_chunks": 0,
+      "elapsed_seconds": 1.89321
+    },
+    "chunks": [
+      {
+        "sequence": 1,
+        "start_frame": 0,
+        "end_frame": 384000,
+        "transcription_seconds": 1.227153,
+        "keyword_hits": [
+          "library",
+          "notebook",
+          "garden",
+          "plants",
+          "water",
+          "students",
+          "table",
+          "friday"
+        ],
+        "word_count": 64
+      },
+      {
+        "sequence": 2,
+        "start_frame": 376000,
+        "end_frame": 522000,
+        "transcription_seconds": 0.662185,
+        "keyword_hits": [
+          "water",
+          "friday",
+          "sunlight",
+          "measurements"
+        ],
+        "word_count": 18
+      }
+    ],
+    "minimum_available_bytes": 10300686336,
+    "pressures": [
+      "normal"
+    ],
+    "whisper_peak_rss_bytes": 905101312,
+    "reserved_bytes_after": 0,
+    "policy_exclusive": false,
+    "synthetic_comparison": {
+      "source_normalized_words": 81,
+      "recognized_normalized_words_including_overlap": 82,
+      "nonmatching_blocks": 2,
+      "exact_match": false
+    }
+  },
+  "limitations": [
+    "No LLM cold/warm performance or correctness comparison possible under unchanged budgets.",
+    "GPU/CPU memory views overlap on unified memory; do not sum RSS and MLX peak.",
+    "Generated speech and frame coverage are not physical audio acceptance or general STT word accuracy.",
+    "Recorded file Capture only; no extended microphone capture, automatic deduplication, summarization or persistence into notes."
+  ]
+}

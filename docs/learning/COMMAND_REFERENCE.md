@@ -397,3 +397,14 @@ The first command selects resource regressions; the second is the single final
 cross-layer deterministic run, not a command to repeat after documentation edits.
 The last script checks indexed content: stage only intended files first. Never
 print credentials or copy acceptance/production `.env` into the worktree.
+
+
+## English and Capture follow-up commands
+
+From the MVP root: `PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_english_conversation.py backend/tests/test_capture.py`.
+Use `/reasoning off` only with an installed verified boolean-thinking model;
+GPT-OSS uses supported low/medium/high. Defaults and model selection remain unchanged.
+[Capture CLI invocation/requirements](../CAPTURE.md) requires explicit localhost,
+existing WAV and a new private output path, with token already in environment.
+Do not run cold-load comparisons until admission permits; no service restart or
+model download is part of these commands.

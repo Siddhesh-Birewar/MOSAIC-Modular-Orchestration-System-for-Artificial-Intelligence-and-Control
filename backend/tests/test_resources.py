@@ -211,3 +211,19 @@ def test_automatic_unload_cancellation_releases_inference_lock():
         with pytest.raises(asyncio.CancelledError):await task
         assert not m.inference_lock.locked() and not m.guard.locked()
     asyncio.run(check())
+
+
+def test_cold_requirements_include_reserve_workspace_and_other_reservations_once():
+    async def check():
+        m=manager(monitor=Monitor(available_bytes=int(20.5*1024*MIB)))
+        async with m.model('gpt-oss:20b','5m') as lease:
+            assert m.reservations[lease.identity]==int(16.5*1024*MIB)
+            # While loading, fresh available bytes may already reflect part of the
+            # allocation. Keeping the full estimate is deliberately conservative.
+            m.monitor.sample=replace(SAMPLE,available_bytes=10*1024*MIB)
+            assert m.memory_reason(m.monitor.read())=='resource_memory_budget'
+            lease.loaded()
+            assert m.reservations[lease.identity]==512*MIB
+            assert m.memory_reason(m.monitor.read()) is None
+        assert not m.reservations
+    asyncio.run(check())

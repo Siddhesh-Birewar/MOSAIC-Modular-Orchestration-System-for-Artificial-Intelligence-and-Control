@@ -331,3 +331,15 @@ logs, operation spans and automatic exporter setup. Do not pin/downgrade the own
 packages or enable cloud instrumentation to fix it. MOSAIC's authenticated resource
 API and sanitized tool audit are separate. Synthetic ambient-provider regression
 ensures health/auth requests do not reach the incompatible request-logger path.
+
+
+## No speculative budget reduction; file-first Capture
+
+**Current decisions:** keep lumped model estimates/reserve while their runtime/KV
+components are uncalibrated; document conservative in-flight double-buffering.
+Do not subtract overlapping unified-memory views or pick a faster model without
+measurements. Preserve default reasoning; explicit off requires verified local
+boolean capability. Capture reuses the 30-second endpoint and gives each local
+STT process its own reservation. Save verbatim overlap chunks in an explicitly
+requested private artifact; audio coverage cannot stand for word completeness.
+[Code/limits](phases/MVP_CAPTURE.md).

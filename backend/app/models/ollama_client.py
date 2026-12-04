@@ -93,14 +93,14 @@ class OllamaClient:
             raise OllamaResponseError("Ollama response must be a JSON object")
         return payload
 
-    async def thinking_levels(self, model: str) -> list[str]:
+    async def thinking_options(self, model: str) -> list[str | bool]:
         payload = await self._request("POST", "/api/show", json={"model":model})
         if payload.get("remote_host") or payload.get("remote_model"):
             return []
         if "thinking" in payload:
             metadata = payload["thinking"]
             values = metadata.get("values", []) if isinstance(metadata, dict) else []
-            return [value for value in values if value in ("low", "medium", "high")] if isinstance(values, list) else []
+            return [value for value in values if type(value) is bool or (isinstance(value,str) and value in ("low", "medium", "high"))] if isinstance(values, list) else []
         # Ollama 0.24 advertises the capability, but its ShowResponse has no
         # thinking.values field. GPT-OSS documents these three string levels.
         # Require native architecture + capability; a model tag alone is not proof.
@@ -109,7 +109,15 @@ class OllamaClient:
         if (isinstance(info, dict) and info.get("general.architecture") == "gpt-oss"
                 and isinstance(capabilities, list) and "thinking" in capabilities):
             return ["low", "medium", "high"]
+        # Legacy Ollama exposes Qwen3 boolean thinking through architecture/capability,
+        # not the newer thinking.values field. Never infer it from the tag alone.
+        if (isinstance(info, dict) and info.get('general.architecture') == 'qwen3'
+                and isinstance(capabilities,list) and 'thinking' in capabilities):
+            return [False, True]
         return []
+
+    async def thinking_levels(self, model: str) -> list[str]:
+        return [value for value in await self.thinking_options(model) if isinstance(value,str)]
 
     async def context_capacity(self, model: str) -> int | None:
         # No cache: switches or replacement digests must re-read current metadata.
@@ -185,7 +193,7 @@ class OllamaClient:
         messages: list[dict[str, Any]],
         keep_alive: str = "5m",
         tools: list[dict[str, Any]] | None = None,
-        think: str | None = None,
+        think: str | bool | None = None,
         context_window: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)

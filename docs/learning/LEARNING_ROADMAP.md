@@ -194,3 +194,11 @@ Study [the resource guide](phases/MVP_RESOURCE_FOUNDATION.md) after async lifecy
 and tool permissions: telemetry → budgets/reservations → cancellation → shared
 runtime ownership → safe background deferral. Implementation is tested; enabled
 policy/workload acceptance remains pending. This is not Phase 11 completion.
+
+
+## Bounded resource/English follow-up and Capture
+
+Study the [budget analysis](../MVP_RESOURCE_ENGLISH_CAPTURE.md), then
+[Capture guide](phases/MVP_CAPTURE.md): frame windows → authenticated STT → resource
+lease → private checkpoints → coverage versus accuracy. Cold model comparisons
+remain blocked; no forced load or automatic model switch. Microphone/physical gates stay.

@@ -266,6 +266,29 @@ class ResourceManager:
         sample = self.monitor.read()
         return sample.memory_pressure in {'warning', 'critical'} or self.memory_reason(sample) is not None
 
+    @asynccontextmanager
+    async def transcription(self) -> AsyncIterator[None]:
+        """Reserve a local cold voice-worker budget; never share Kokoro's identity."""
+        if not self.budgets.enabled:
+            yield
+            return
+        async with self.guard:
+            needed = self.budgets.voice_mb*MIB
+            sample = self.monitor.read()
+            reason = self.memory_reason(sample, needed)
+            if not reason and sample.memory_pressure != 'normal':
+                reason = 'resource_memory_pressure'
+            if reason:
+                self.deny(reason)
+            self.sequence += 1
+            identity = self.sequence
+            self.reservations[identity] = needed
+            self.counts['transcription_admitted'] += 1
+        try:
+            yield
+        finally:
+            self.reservations.pop(identity, None)
+
     async def refresh_models(self) -> list[dict]:
         try:
             async with asyncio.timeout(2):

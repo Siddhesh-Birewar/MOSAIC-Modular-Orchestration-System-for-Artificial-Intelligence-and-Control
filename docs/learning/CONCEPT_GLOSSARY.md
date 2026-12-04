@@ -326,3 +326,15 @@ exclusive daemon. **Deferral:** skip optional dispatch safely, preserving publis
 state/consent; it is not permission to retry actions. **TTL/keep_alive:** requested
 retention; an unload request is not instant proof of freed memory.
 [Worked formula and exercises](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Budget components and Capture coverage
+
+**Cold estimate:** total planned weights + KV/context + runtime, not just model file
+size. **KV cache:** saved attention keys/values that grow with context; conditional
+arithmetic is not measured allocation. **Double buffering:** conservative reservation
+may coexist with already allocated memory during a load. **Frame coverage:** every
+sample interval was submitted, with overlaps counted once. **Word coverage:** whether
+speech was actually recognized; it needs separate evidence. **Checkpoint artifact:**
+user-requested transcript, not a log. **Sparse hint:** low word density flags review,
+not proof of missed speech. [Worked examples](phases/MVP_CAPTURE.md).

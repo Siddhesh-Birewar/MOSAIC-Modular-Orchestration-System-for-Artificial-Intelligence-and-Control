@@ -483,8 +483,8 @@ class MosaicCLI:
                         raise VoiceError("Speed must be 0.5 to 2")
                     session.speed = value
                 elif name == "/reasoning":
-                    if argument and argument not in {"default","low","medium","high"}:
-                        raise VoiceError("Reasoning: default, low, medium, high (model support checked by backend)")
+                    if argument and argument not in {"default","off","low","medium","high"}:
+                        raise VoiceError("Reasoning: default, off, low, medium, high (model support checked by backend)")
                     if argument:
                         session.reasoning = argument
                 elif name == "/voice-tools":

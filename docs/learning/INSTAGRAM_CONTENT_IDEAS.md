@@ -248,3 +248,12 @@ unload a shared model; explain native pressure and why size_vram is not GPU usag
 Show real sampler timing only with its isolated-interpreter scope. Do not advertise
 unmeasured battery savings, voice speedups or production readiness.
 [Guide and rebuilding exercises](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Honest local-MVP demonstrations
+
+Show the 7 + 0.5 + 4 GiB admission formula and why available RAM doesn't prove an
+exact loading limit. Compare real cold-worker versus warm synthesis without claiming
+heard onset. Demonstrate a repeated-source transcription failure beside successful
+frame coverage; explain raw overlap versus silent deduplication. Use only generated
+speech and private disposable artifacts. [Capture exercises](phases/MVP_CAPTURE.md).

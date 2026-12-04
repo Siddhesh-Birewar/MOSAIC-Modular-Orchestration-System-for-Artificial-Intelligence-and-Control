@@ -115,7 +115,8 @@ async def transcribe(request: Request, response: Response, language: Literal["au
         decode_wav(bytes(data), microphone=True)
         started = time.monotonic()
         async with request.app.state.voice_lock:
-            result = await _connected(request, request.app.state.stt.transcribe(bytes(data), language))
+            async with request.app.state.resources.transcription():
+                result = await _connected(request, request.app.state.stt.transcribe(bytes(data), language))
         if request.app.state.policy.contains_secret(result.text):
             raise HTTPException(status_code=422,detail='Secret transcript withheld')
         response.headers["Cache-Control"] = "no-store"
