@@ -17,28 +17,28 @@ function contour(y,points){for(var i=1;i<points.length;i++){if(y>=points[i][0]){
 function hash(n){n=Math.imul(n,374761393);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
 function noise(v){var i=Math.floor(v),t=v-i;t=t*t*(3-2*t);return hash(i)*(1-t)+hash(i+1)*t;}
 function lensY(u){return 0.53+0.07*u+0.045*u*u;}
-function lensH(u){return 0.14*Math.pow(Math.max(0,1-u*u),0.58);}
+function lensH(u){return 0.14*Math.pow(Math.max(0,1-u*u),0.48);}
 function hairlineAt(x){var part=0.24,reach=x<part?Math.min(1,(part-x)/0.89):Math.min(1,(x-part)/0.55),curve=reach*reach*(3-2*reach);return x<part?1.22-0.48*curve:1.22-0.27*curve;}
 function build(){
 grains=[];layers=[[],[],[]];seed=98231;
 var ratio=Math.max(1,Math.min(3.5,Math.pow(S/130,2)));
-var headWidth=[[1.40,0.055],[1.32,0.32],[1.17,0.53],[0.93,0.63],[0.65,0.67],[0.37,0.68],[0.12,0.69],[-0.08,0.64],[-0.31,0.55],[-0.52,0.40],[-0.67,0.22],[-0.72,0.07]];
-var headDepth=[[1.40,0.04],[1.32,0.30],[1.17,0.49],[0.93,0.61],[0.55,0.675],[0.25,0.655],[-0.08,0.60],[-0.36,0.52],[-0.56,0.39],[-0.68,0.20],[-0.72,0.06]];
+var headWidth=[[1.40,0.055],[1.32,0.32],[1.17,0.53],[0.93,0.63],[0.65,0.67],[0.37,0.68],[0.12,0.69],[-0.08,0.64],[-0.31,0.55],[-0.50,0.42],[-0.63,0.28],[-0.71,0.16],[-0.75,0.045]];
+var headDepth=[[1.40,0.04],[1.32,0.30],[1.17,0.49],[0.93,0.61],[0.55,0.675],[0.25,0.655],[-0.08,0.60],[-0.36,0.52],[-0.56,0.39],[-0.68,0.20],[-0.75,0.045]];
 for(var i=0;i<Math.round(14500*ratio);i++){
-var yy=-0.72+rnd()*2.12,a=rnd()*Math.PI*2,x=Math.cos(a),z=Math.sin(a);
+var yy=-0.75+rnd()*2.15,a=rnd()*Math.PI*2,x=Math.cos(a),z=Math.sin(a);
 var halfWidth=contour(yy,headWidth),halfDepth=contour(yy,headDepth);
 var xx=x*halfWidth,depth=z*halfDepth-0.015*Math.max(0,-yy);
-var lensU=(Math.abs(xx)-0.31)/0.29,lensV=Math.abs(lensU)<1?(yy-lensY(lensU))/Math.max(0.01,lensH(lensU)):2;
+var lensU=(Math.abs(xx)-0.33)/0.27,lensV=Math.abs(lensU)<1?(yy-lensY(lensU))/Math.max(0.01,lensH(lensU)):2;
 var fade=z>0&&Math.abs(lensU)<0.97&&Math.abs(lensV)<0.94?0.025:1;
 grain(xx,yy,depth,x,yy>0.98?0.7:yy<-0.58?-0.5:0,z,fade,0);}
-for(var j=0;j<Math.round(2800*ratio);j++){var t=rnd()*Math.PI*2,v=rnd(),ny=-0.65-v*0.57,rad=0.315+0.055*v*v;grain(Math.cos(t)*rad,ny,Math.sin(t)*(0.245+0.055*v)-0.16,Math.cos(t),0.1,Math.sin(t),1,0);}
-for(var k=0;k<Math.round(4700*ratio);k++){var th=rnd()*Math.PI*2,u=rnd(),shoulder=u*u*(3-2*u),width=0.37+0.77*shoulder,shoulderY=-1.18-u*0.34;grain(Math.cos(th)*width,shoulderY,Math.sin(th)*(0.30+0.10*u)-0.14,Math.cos(th)*0.55,0.4+0.35*u,Math.sin(th),1-0.55*Math.pow(u,3),0);}
+for(var j=0;j<Math.round(2800*ratio);j++){var t=rnd()*Math.PI*2,v=rnd(),ny=-0.65-v*0.51,rad=0.315+0.075*v*v;grain(Math.cos(t)*rad,ny,Math.sin(t)*(0.245+0.055*v)-0.16,Math.cos(t),0.1,Math.sin(t),1,0);}
+for(var k=0;k<Math.round(4700*ratio);k++){var th=rnd()*Math.PI*2,u=rnd(),shoulder=u*u*(3-2*u),width=0.39+0.75*shoulder,shoulderY=-1.12-u*0.34;grain(Math.cos(th)*width,shoulderY,Math.sin(th)*(0.30+0.10*u)-0.14,Math.cos(th)*0.55,0.4+0.35*u,Math.sin(th),1-0.55*Math.pow(u,3),0);}
 for(var side=-1;side<=1;side+=2){
-for(var n=0;n<Math.round(2900*ratio);n++){var u=rnd()*1.94-0.97,v=rnd()*1.88-0.94,gx=side*(0.31+0.29*u),gy=lensY(u)+lensH(u)*v,gz=0.76-0.05*u*u+(rnd()-0.5)*0.009;grain(gx,gy,gz,0,0,1,0.95,1);}
-for(var n2=0;n2<Math.round(1600*ratio);n2++){var a2=rnd()*Math.PI*2,radial=1+(rnd()-0.5)*0.06,ru=Math.cos(a2)*radial,fx=side*(0.31+0.29*ru),fy=lensY(ru)+lensH(ru)*Math.sin(a2)*radial;grain(fx,fy,0.77-0.05*ru*ru+(rnd()-0.5)*0.012,Math.cos(a2)*0.2,Math.sin(a2)*0.25,1,1,2);}
+for(var n=0;n<Math.round(2900*ratio);n++){var u=rnd()*1.94-0.97,v=rnd()*1.88-0.94,gx=side*(0.33+0.27*u),gy=lensY(u)+lensH(u)*v,gz=0.76-0.05*u*u+(rnd()-0.5)*0.009;grain(gx,gy,gz,0,0,1,0.95,1);}
+for(var n2=0;n2<Math.round(1600*ratio);n2++){var a2=rnd()*Math.PI*2,radial=1+(rnd()-0.5)*0.06,ru=Math.cos(a2)*radial,fx=side*(0.33+0.27*ru),fy=lensY(ru)+lensH(ru)*Math.sin(a2)*radial;grain(fx,fy,0.77-0.05*ru*ru+(rnd()-0.5)*0.012,Math.cos(a2)*0.2,Math.sin(a2)*0.25,1,1,2);}
 for(var arm=0;arm<Math.round(620*ratio);arm++){var q=rnd(),ax=side*(0.59+0.16*q)+(rnd()-0.5)*0.01,ay=0.645-0.15*q+(rnd()-0.5)*0.015,az=0.72-1.02*q;grain(ax,ay,az,side*0.6,0.2,0.7,1,q>0.78?1:2);}
 for(var h=0;h<Math.round(140*ratio);h++){grain(side*(0.60+(rnd()-0.5)*0.035),0.64+(rnd()-0.5)*0.035,0.72+(rnd()-0.5)*0.02,0,0,1,1,2);}}
-for(var b=0;b<Math.round(520*ratio);b++){var bx=(rnd()*2-1)*0.04,by=0.50+0.055*(1-Math.pow(bx/0.04,2))+(rnd()-0.5)*0.012;grain(bx,by,0.775+(rnd()-0.5)*0.014,0,0,1,1,2);}
+for(var b=0;b<Math.round(520*ratio);b++){var bx=(rnd()*2-1)*0.055,by=0.50+0.055*(1-Math.pow(bx/0.055,2))+(rnd()-0.5)*0.012;grain(bx,by,0.775+(rnd()-0.5)*0.014,0,0,1,1,2);}
 for(var es=-1;es<=1;es+=2){for(var ei=0;ei<Math.round(850*ratio);ei++){var ey=rnd()*2-1;var ea=rnd()*Math.PI*2;var er=Math.sqrt(Math.max(0,1-ey*ey));var en=er*Math.cos(ea);var ez=er*Math.sin(ea);var ex=es*(0.715+0.115*en+0.020*ey);var eY=0.285+ey*0.225;var eZ=-0.045+ez*0.105-0.035*ey;var hollow=Math.exp(-Math.pow((ey-0.10)/0.55,2)-Math.pow(en/0.72,2));if(ez>0)eZ-=hollow*0.035;grain(ex,eY,eZ,es*en,ey,ez,0.91-hollow*0.21,0);}}
 var hairWidth=[[1.48,0.09],[1.39,0.38],[1.23,0.61],[1.02,0.76],[0.77,0.86],[0.32,0.99],[-0.18,1.03],[-0.53,0.95],[-0.75,0.76],[-0.90,0.46]];
 var hairDepth=[[1.48,0.12],[1.39,0.38],[1.23,0.61],[1.02,0.72],[0.77,0.73],[0.32,0.68],[-0.18,0.63],[-0.53,0.54],[-0.75,0.42],[-0.90,0.30]];
@@ -59,8 +59,8 @@ grains[grains.length-1].hairTone=0.55*noise(flow*25)+0.30*noise(flow*62)+0.15*no
 for(var sweep=0;sweep<Math.round(1700*ratio);sweep++){
 var bx=-0.69+rnd()*1.38,base=hairlineAt(bx);
 var band=Math.pow(rnd(),1.6)*0.19,by=base+band,br=contour(by,hairWidth),bz=contour(by,hairDepth)*Math.sqrt(Math.max(0,1-bx*bx/(br*br)))-0.035;
-grain(bx+(rnd()-0.5)*0.012,by+(rnd()-0.5)*0.009,bz,-bx*0.4,0.25,0.9,0.79*(1-0.25*band/0.19),3);
-grains[grains.length-1].hairLight=0.34*(1-band/0.19);
+grain(bx+(rnd()-0.5)*0.012,by+(rnd()-0.5)*0.009,bz,-bx*0.4,0.25,0.9,0.60*(1-0.25*band/0.19),3);
+grains[grains.length-1].hairLight=0.20*(1-band/0.19);
 }
 for(var fiber=0;fiber<360;fiber++){
 var startAngle=0.20+rnd()*2.74,startY=-0.45+rnd()*1.80,length=0.12+rnd()*0.30,travel=(startY>0.72?0.20:0.07)*(startAngle>1.23?1:-1),steps=12+Math.floor(rnd()*20);
