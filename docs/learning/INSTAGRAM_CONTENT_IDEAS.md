@@ -188,3 +188,9 @@ loader's incorrect 1536 × 1536 expectation for this artifact. Contrast upstream
 compatibility failure, not an OCR accuracy/speed success; redact local paths.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Create a synthetic debugging lesson: same friendly model name, different architecture and runner. Show why BF16 versus Q8 is a precision choice rather than a loader fix. Explain pinned hashes, HEAD size checks, measured versus estimated RAM and a reversible separate-tag trial. Label all proposed results unverified.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

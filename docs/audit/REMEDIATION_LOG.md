@@ -62,3 +62,11 @@ failed-source isolation, cleanup and healthy backend. No production change;
 added six deterministic OCR contract cases. Focused combined result: 91 passed,
 1 optional skip. No merge/tag/Phase 11. See
 [diagnosis](PHASE_10_9_2_OCR_INVESTIGATION.md).
+
+## Phase 10.9.3 Stage 1 — 2026-12-04
+
+Compared official current and retained native artifact metadata; verified
+0.24.0 native registration and 0.15.5 config requirement. Checked only the
+candidate blob HEAD; no weight GET or inference. Prepared a separate-tag
+candidate, resource estimate and rollback. The owner approval gate remains
+pending. [Evidence and proposal](PHASE_10_9_3_OCR_RECOVERY.md).

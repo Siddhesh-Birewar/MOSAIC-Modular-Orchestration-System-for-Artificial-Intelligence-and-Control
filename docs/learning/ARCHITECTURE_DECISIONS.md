@@ -234,3 +234,9 @@ justified fix. Prefer owner-reviewed upstream runtime/artifact compatibility
 work. Do not relabel the model architecture or edit weights to bypass loading.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Proposed, not executed:** keep 0.24.0 and import native glmocr BF16 separately. Current BF16/latest and Q8_0 use glm4, so precision changes alone are not justified. Use explicit renderer/parser metadata on local creation; a later shared-alias promotion needs its own approval. Avoid proxying or rewriting working application code.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

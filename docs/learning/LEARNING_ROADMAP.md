@@ -142,3 +142,9 @@ runner load and atomic index publication. Explain why a capability label does
 not establish runtime compatibility. OCR accuracy/warm timing remain blocked.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Study why a mutable model tag and a pinned blob hash answer different questions. Read the native-engine and create API source links in the proposal before approving a runtime change.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

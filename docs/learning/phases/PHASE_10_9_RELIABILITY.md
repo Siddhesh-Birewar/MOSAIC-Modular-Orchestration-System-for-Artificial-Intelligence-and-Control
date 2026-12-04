@@ -236,3 +236,33 @@ attention width may differ from embedding width. Educational content: contrast
 a capability check with an execution check, using only synthetic images and
 fixed diagnostic categories. Consult the report for exact commands, source
 links, alternatives, measurement provenance and remaining owner actions.
+
+### Phase 10.9.3 — Stage 1 compatibility research
+
+**Verified research, not implementation or acceptance:** the current official
+BF16/latest and Q8_0 tags use split glm4 artifacts. The older integrated native
+glmocr BF16 blob remains available from the official registry (HEAD only),
+2,219,298,752 bytes; retained config requires 0.15.5. Existing 0.24.0 source
+registers the native engine. Native load and OCR accuracy are not yet tested.
+
+The problem and architecture follow the 10.9.2 diagnosis. New prerequisites are
+mutable tags, SHA-256 artifact pinning, registry manifests, integrated/split
+vision formats and conditional KV-cache arithmetic. No dependency or algorithm
+was added. Chronology: compare live manifests, inspect version-pinned source,
+verify metadata/config hashes and HEAD sizes, preserve installed identities,
+prepare separate-tag import/rollback and stop for explicit owner approval.
+
+Current-runtime/native BF16 is the proposed smallest change. Current Q8_0 is not
+an architecture correction; newest-runtime installation expands regression
+scope without proof. Estimated small-image memory is 4–6 GiB, not a benchmark.
+The full [proposal](../../audit/PHASE_10_9_3_OCR_RECOVERY.md) records source
+functions, exact bytes/hashes, version evidence, upstream repetition risks,
+installation API fields, two approval scopes, security and rollback. Existing
+model/index/privacy/approval policies remain; all physical gates stay open.
+
+Exercise: calculate a one-sequence F16 KV cache at 4096 and 131072 tokens, then
+explain why those numbers exclude vision activations. Rebuild a metadata-only
+artifact comparison without downloading a weight body. Educational content:
+compare capability, architecture, declared support and measured execution.
+Base ea38173, draft PR #10, no merge/tag/Phase 11. No past choice, experiment,
+benchmark or recovery result has been invented.

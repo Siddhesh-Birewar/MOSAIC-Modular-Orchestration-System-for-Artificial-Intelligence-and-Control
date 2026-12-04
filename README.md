@@ -242,3 +242,7 @@ The [targeted OCR investigation](docs/audit/PHASE_10_9_2_OCR_INVESTIGATION.md)
 records an installed GLM-OCR/Ollama tensor-load incompatibility. OCR acceptance
 is blocked pending a separately authorized compatible runtime/artifact pair;
 verified Phase 10.9.1 RAG behavior is preserved. No timeout workaround was added.
+
+The [Phase 10.9.3 recovery proposal](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
+retains Ollama 0.24.0 and proposes a pinned native OCR artifact under a separate
+tag. It awaits owner authorization; no recovered OCR success is claimed.

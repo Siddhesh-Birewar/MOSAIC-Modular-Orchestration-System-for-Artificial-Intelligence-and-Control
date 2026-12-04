@@ -181,3 +181,12 @@ Separate OCR diagnostic remains FAIL: tags/show succeed, OCR chat fails after
 28.178 s with knowledge_model_unavailable (503 mapping). Prior timeout 504 is
 also retained. Exact upstream cause remains unconfirmed; see the targeted report.
 No full release or physical acceptance is implied by the twelve live RAG passes.
+
+## Phase 10.9.3 proposed first authorization
+
+Review the [concrete native candidate proposal](PHASE_10_9_3_OCR_RECOVERY.md).
+First scope: one pinned official 2,219,298,752-byte download, new separate tag,
+standalone cold/warm recognition and existing GPT-OSS/Nomic smoke checks.
+Current tags/runtime remain unchanged. The later MOSAIC integration decision
+requires explicit approval because OCR currently hardcodes a shared alias.
+No download, installation or inference has occurred in Stage 1.

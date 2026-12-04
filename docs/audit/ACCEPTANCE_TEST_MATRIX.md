@@ -92,3 +92,12 @@ broad runner repetition or production-service change occurred. Old modified
 live_acceptance reports stay preserved as historical evidence. See
 [the current report](PHASE_10_9_1_RAG_REMEDIATION.md) for OCR investigation and timing limits.
 Physical release gates remain open; Phase 11 remains NO-GO.
+
+## Phase 10.9.3 Stage 1 only
+
+Official manifests, native config minimum version, blob HEAD size, source engine
+registration and unchanged installed model identities were verified without
+inference. Recovery extraction, exact text/numbers, two-page attribution,
+keyword/semantic/hybrid retrieval, cited RAG, cold/warm timing and smoke tests
+remain **NOT EXECUTED — authorization pending**. No historical REVIEW/SKIP was
+cleared. [Proposed gate sequence](PHASE_10_9_3_OCR_RECOVERY.md).

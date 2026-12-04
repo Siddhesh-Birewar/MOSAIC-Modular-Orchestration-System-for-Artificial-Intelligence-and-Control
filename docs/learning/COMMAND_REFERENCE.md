@@ -285,3 +285,9 @@ probe only when no legitimate inference is active. It prints fixed categories
 and times, never arbitrary upstream content. No pull/restart command is implied.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+The proposal lists version-supported local blob upload/create operations, but Stage 1 executed only metadata GET/HEAD and source reads. Do not run ollama pull against a mutable bf16/latest tag as an assumed correction. No installation command is authorized yet; later rollback uses supported tag copy/removal operations, never shared-blob deletion.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

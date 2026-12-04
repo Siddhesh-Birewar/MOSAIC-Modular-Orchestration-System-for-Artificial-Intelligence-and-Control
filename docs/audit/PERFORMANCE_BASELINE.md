@@ -71,3 +71,11 @@ audible onset was captured. Package E made a prompt-only brevity change; no
 before-and-after LLM latency or output-length series was collected. Run the
 same prompts, model, language and playback mode on a supervised disposable
 backend using this revision before claiming a performance improvement.
+
+## Phase 10.9.3 Stage 1 — estimates, no new benchmark
+
+Native candidate weight payload: 2,219,298,752 bytes. Planning budget: 4–6 GiB
+for small synthetic images, not measured peak memory. Conditional F16 KV-cache
+arithmetic gives 256 MiB for one 4096-token sequence. Actual cache dtype,
+activation overhead, load/inference time and cold/warm residency remain pending
+an approved trial. [Provenance and assumptions](PHASE_10_9_3_OCR_RECOVERY.md).

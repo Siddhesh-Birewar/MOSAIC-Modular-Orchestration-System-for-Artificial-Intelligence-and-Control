@@ -290,3 +290,9 @@ upstream runtime/artifact remains pending owner review. Earlier 504/28.178 s
 errors lack raw upstream evidence and are not retroactively attributed.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Current split glm4 incompatibility remains open. A pinned official native glmocr artifact is a credible first correction candidate for the existing runtime. Old native manifest lookup by digest returned 404, while official weight HEAD and retained config succeeded. No successful solution is claimed before load, exact recognition and end-to-end citation gates.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

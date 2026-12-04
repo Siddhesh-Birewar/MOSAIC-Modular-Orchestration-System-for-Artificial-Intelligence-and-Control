@@ -1,0 +1,274 @@
+{
+  "stage": "1 research only; owner authorization pending",
+  "date": "2026-12-04",
+  "starting_commit": "ea381735cb717bdb96d79a2bbd8da4a71b2fd802",
+  "runtime": {
+    "version": "0.24.0"
+  },
+  "machine": "arm64",
+  "ram_bytes": 25769803776,
+  "available_ram_bytes_snapshot": 10631790592,
+  "residency": [],
+  "installed_model_baseline": [
+    {
+      "name": "gpt-oss:20b",
+      "digest": "a0b38d0b19f7c5dd3589e5e6598edfed41c81969d73f9e4774011c1328e9dad8",
+      "size": 13793442617
+    },
+    {
+      "name": "nomic-embed-text:latest",
+      "digest": "8688dbc0926c1dfdc1b8b7489034e1fedb06f6ac66472dd2d7f0ed6d7d23ba29",
+      "size": 274303158
+    },
+    {
+      "name": "glm-ocr:latest",
+      "digest": "5d3a868749a403d148ef4fe502f066622cdebaa1054c663ba52865a8d1885724",
+      "size": 2655026798
+    }
+  ],
+  "official_current": {
+    "latest": {
+      "url": "https://registry.ollama.ai/v2/library/glm-ocr/manifests/latest",
+      "http": 200,
+      "manifest_sha256": "89d735dd9c07791953756edd275e5501464df61288b1cd5486c5c50c8c058b32",
+      "runner": "llamacpp",
+      "config": {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "digest": "sha256:cf3ed78794b5d112b9b82eeb0d155e43b4048d3bee5ba92200db84b551ad9aed",
+        "size": 173
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:33a72e292f125d9fb0e5b6aeb049fb35f6529d250059385ecf50d843e0e08809",
+          "size": 1786007360,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:713115ee2f749a4c03627c29ccf71900ed63f219b0c79b562eac15d6d08bcb7b",
+          "size": 869018176,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "size": 13,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:ae40a217c1c4002e9358f0f6597a349acaace0cfb95dc53db7ce646d57a56271",
+          "size": 18,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        }
+      ],
+      "declared_config_and_layer_bytes": 2655025740
+    },
+    "bf16": {
+      "url": "https://registry.ollama.ai/v2/library/glm-ocr/manifests/bf16",
+      "http": 200,
+      "manifest_sha256": "89d735dd9c07791953756edd275e5501464df61288b1cd5486c5c50c8c058b32",
+      "runner": "llamacpp",
+      "config": {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "digest": "sha256:cf3ed78794b5d112b9b82eeb0d155e43b4048d3bee5ba92200db84b551ad9aed",
+        "size": 173
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:33a72e292f125d9fb0e5b6aeb049fb35f6529d250059385ecf50d843e0e08809",
+          "size": 1786007360,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:713115ee2f749a4c03627c29ccf71900ed63f219b0c79b562eac15d6d08bcb7b",
+          "size": 869018176,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "size": 13,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:ae40a217c1c4002e9358f0f6597a349acaace0cfb95dc53db7ce646d57a56271",
+          "size": 18,
+          "from": "dhiltgen/glm-ocr:bf16-llamacpp"
+        }
+      ],
+      "declared_config_and_layer_bytes": 2655025740
+    },
+    "q8_0": {
+      "url": "https://registry.ollama.ai/v2/library/glm-ocr/manifests/q8_0",
+      "http": 200,
+      "manifest_sha256": "6e5935a916fc8d6878a67c60c2b99648f54e10b4a4af4cbbfb2c308953000e5f",
+      "runner": "llamacpp",
+      "config": {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "digest": "sha256:ed01de6ff6852a225f6a9ee58bf38076e8c6b7e3a69e0a942986900c9338e625",
+        "size": 174
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:573c8850da0126266ba1e63a0ad8253a1257ad82f99295820fc84cfa43bead97",
+          "size": 950669120,
+          "from": "dhiltgen/glm-ocr:q8_0-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:713115ee2f749a4c03627c29ccf71900ed63f219b0c79b562eac15d6d08bcb7b",
+          "size": 869018176,
+          "from": "dhiltgen/glm-ocr:q8_0-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "size": 13,
+          "from": "dhiltgen/glm-ocr:q8_0-llamacpp"
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:ae40a217c1c4002e9358f0f6597a349acaace0cfb95dc53db7ce646d57a56271",
+          "size": 18,
+          "from": "dhiltgen/glm-ocr:q8_0-llamacpp"
+        }
+      ],
+      "declared_config_and_layer_bytes": 1819687501,
+      "tensor_metadata": {
+        "url": "https://ollama.com/library/glm-ocr:q8_0/blobs/573c8850da01",
+        "name": "blk.0.attn_output.weight",
+        "shape": [
+          2048,
+          1536
+        ],
+        "inference_tested": false
+      }
+    }
+  },
+  "native_candidate": {
+    "official_blob_url": "https://registry.ollama.ai/v2/library/glm-ocr/blobs/sha256:65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e",
+    "expected_sha256": "65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e",
+    "head": {
+      "status": 200,
+      "content_length": "2219298752",
+      "content_type": "application/octet-stream",
+      "host": "registry.ollama.ai",
+      "redirect_statuses": []
+    },
+    "bytes": 2219298752,
+    "already_cached": false,
+    "proposed_tag": "mosaic-glm-ocr:native-bf16-10-9-3",
+    "manifest_reference": "https://registry.ollama.ai/v2/dhiltgen/glm-ocr/manifests/bf16-ggml",
+    "config": {
+      "http": 200,
+      "config": {
+        "model_format": "gguf",
+        "model_family": "glmocr",
+        "model_families": [
+          "glmocr"
+        ],
+        "model_type": "1.1B",
+        "file_type": "F16",
+        "renderer": "glm-ocr",
+        "parser": "glm-ocr",
+        "requires": "0.15.5",
+        "architecture": "amd64",
+        "os": "linux",
+        "rootfs": {
+          "type": "layers",
+          "diff_ids": [
+            "sha256:65493e1f85b9ea4ba3ed793515fde13cbdbea7d74ad2c662b566b146eab0081e",
+            "sha256:ae40a217c1c4002e9358f0f6597a349acaace0cfb95dc53db7ce646d57a56271"
+          ]
+        }
+      },
+      "config_hash_matches": true
+    },
+    "native_q8_alternative": {
+      "bytes": 1588187104,
+      "expected_sha256": "24ca1840804a2aa3faeb2cadf31f628ec8bd48393cf1938c414f0e6cda81914a",
+      "config": {
+        "http": 200,
+        "config": {
+          "model_format": "gguf",
+          "model_family": "glmocr",
+          "model_families": [
+            "glmocr"
+          ],
+          "model_type": "1.1B",
+          "file_type": "Q8_0",
+          "renderer": "glm-ocr",
+          "parser": "glm-ocr",
+          "requires": "0.15.5",
+          "architecture": "amd64",
+          "os": "linux",
+          "rootfs": {
+            "type": "layers",
+            "diff_ids": [
+              "sha256:24ca1840804a2aa3faeb2cadf31f628ec8bd48393cf1938c414f0e6cda81914a",
+              "sha256:ae40a217c1c4002e9358f0f6597a349acaace0cfb95dc53db7ce646d57a56271"
+            ]
+          }
+        },
+        "config_hash_matches": true
+      }
+    },
+    "downloaded": false,
+    "installed": false,
+    "inference_tested": false
+  },
+  "research_summary": {
+    "latest_release": {
+      "tag_name": "v0.40.21",
+      "published_at": "2026-12-04T03:20:31Z",
+      "html_url": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+      "ocr_release_notes": []
+    },
+    "installed_model_identities_unchanged": true,
+    "required_model_download_bytes": 2219298752,
+    "native_bf16_weight_gib": 2.0668830275535583,
+    "f16_kv_bytes_per_token_per_sequence": 65536,
+    "f16_kv_at_4096_tokens_bytes": 268435456,
+    "runtime_version_unchanged": true
+  },
+  "limits": [
+    "Metadata GET/HEAD and source research only; no model weight GET, installation, inference or daemon restart.",
+    "Candidate weight checksum will be verified only after owner-authorized download.",
+    "Historical library manifest lookup by full and short digest returned 404; official blob HEAD and retained maintainer metadata succeeded.",
+    "An early config metadata fetch was non-JSON and aborted; later bounded config fetches succeeded with verified digests.",
+    "Memory budget is an estimate, not a measured peak.",
+    "Original live_acceptance modifications and untracked cd preserved."
+  ],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/model/models/glmocr/model.go",
+      "sha256": "4bf5130baa6adecd46b500a9f8aaed5b434de51071e15345f64cc0fb2120086a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/fs/ggml/ggml.go",
+      "sha256": "f24353a319df834c09a7754db82324f14a439b590f668c28301dff0233db9f44"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/api/types.go",
+      "sha256": "beb061872d6976c89f7f20776ed549f1112abdafdbd68bf75d05653f1d6e8394"
+    }
+  ],
+  "stage_1_validation": {
+    "ocr_contract_tests_passed": 6,
+    "seconds": 0.16,
+    "local_links": "PASS",
+    "json": "PASS",
+    "whitespace": "PASS",
+    "indexed_credential_artifact_scan": {
+      "names": 221,
+      "findings": 0
+    },
+    "new_model_tests_executed": false
+  }
+}

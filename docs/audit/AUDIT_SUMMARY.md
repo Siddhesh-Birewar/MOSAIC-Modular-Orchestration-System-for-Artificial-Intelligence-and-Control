@@ -78,3 +78,11 @@ Phase 10.5 supersedes the original shared-database and guest capability findings
 It adds exclusive persistent ownership and isolated guest chat. The prior report
 above remains evidence for its named commits. The current verdict remains NO-GO.
 [Phase 10.5 closure and verification](PHASE_10_5_CLOSURE.md)
+
+## Phase 10.9.3 Stage 1 proposal — not a recovery PASS
+
+Metadata-only research identified a pinned official native BF16 artifact for
+an existing-runtime trial. No model/daemon/application change was made. Native
+compatibility, recognition, page retrieval/citations and cold/warm benchmarks
+remain unverified. [Approval scope and research](PHASE_10_9_3_OCR_RECOVERY.md).
+PR #10 stays draft; physical acceptance and Phase 11 NO-GO are unchanged.

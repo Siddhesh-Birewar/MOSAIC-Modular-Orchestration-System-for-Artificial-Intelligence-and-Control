@@ -237,3 +237,12 @@ were not captured. Owner-authorized runtime/artifact compatibility work and
 successful OCR page/retrieval/citation verification remain required. See
 [full evidence, source explanation and regression tests](PHASE_10_9_2_OCR_INVESTIGATION.md).
 All original findings and physical owner gates remain preserved.
+
+## OCR-01 Stage 1 recovery research — 2026-12-04
+
+Still **OPEN**. A native `glmocr` BF16 official blob is available (HEAD only),
+2,219,298,752 bytes; retained config requires 0.15.5 and the existing 0.24.0
+source registers that native engine. Current official BF16/latest/Q8_0 tags
+use the incompatible split `glm4` path. Separate-tag import is proposed; no
+model body was downloaded, installed or tested. All original findings persist.
+[Candidate, shared-alias gate and rollback](PHASE_10_9_3_OCR_RECOVERY.md).

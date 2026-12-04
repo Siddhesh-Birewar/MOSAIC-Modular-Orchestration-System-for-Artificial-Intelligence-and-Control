@@ -246,3 +246,9 @@ cannot load that artifact. **Cold failure vs warm inference:** a failed load
 has no successful resident inference time to benchmark.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Immutable artifact identity:** a full SHA-256 identifies expected bytes even when latest/bf16 tags move. **Integrated vision vs split projector:** native glmocr contains its vision tensors; current glm4 artifacts use a separate projector. **Declared minimum runtime:** metadata describes a support floor, not proof of successful execution on every machine.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

@@ -504,3 +504,9 @@ trials. Do not compare the two elapsed numbers as an optimization result.
 Available RAM snapshots are not peak-memory measurements or OOM proof.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Not measured:** no new load/inference/cold/warm timing. Native weights are 2.067 GiB; an estimated 4–6 GiB small-image budget includes uncertain runtime overhead. Conditional F16 KV math gives 16 layers × 8 KV heads × 128 × K/V × 2 bytes = 64 KiB/token, 256 MiB at 4096 tokens. This is planning arithmetic, not observed peak memory.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

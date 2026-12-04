@@ -1,5 +1,16 @@
 # Project state
 
+## Phase 10.9.3 — compatibility research, authorization pending
+
+Stage 1 found an official native `glmocr` BF16 blob still available by pinned
+SHA-256: 2,219,298,752 bytes, declared minimum Ollama 0.15.5. Current 0.24.0
+registers its native engine. This is an untested recovery candidate, not a
+verified fix. Current official BF16/latest remain the failing split `glm4`
+payloads; current Q8_0 also uses that architecture. No model body, installation,
+inference, alias change or restart was performed. See the
+[separate-tag proposal and rollback](audit/PHASE_10_9_3_OCR_RECOVERY.md).
+Stage 2 awaits explicit owner approval. PR #10 stays draft; Phase 11 NO-GO.
+
 ## Current targeted OCR investigation — 2026-12-04
 
 Phase 10.9.2 confirmed an upstream model/runtime incompatibility: installed

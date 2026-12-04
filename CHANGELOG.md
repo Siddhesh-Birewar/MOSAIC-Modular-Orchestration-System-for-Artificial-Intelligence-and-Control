@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 10.9.3 compatibility research
+
+- Compare current official OCR artifacts with a pinned native `glmocr` candidate
+  supported by the existing runtime; record exact sizes and metadata provenance.
+- Prepare separate-tag import, memory estimates, rollback and targeted acceptance
+  gates. Download, installation and inference remain unapproved and unexecuted.
+
 ## Unreleased — Phase 10.9.2 OCR investigation
 
 - Reproduce the installed GLM-OCR/Ollama tensor-shape load incompatibility with

@@ -545,3 +545,9 @@ application fix, replacement or broad acceptance repeat was made. Base eeb6a60,
 audit branch, draft PR #10; this follow-up is unreleased.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+**Verified:** compared current official manifests, historical blob metadata, retained maintainer configs and version-pinned runtime source. Official native weight HEAD returned 200 with 2,219,298,752 bytes; no body fetched. An early non-JSON config fetch aborted, then bounded retries succeeded. Historical manifest lookup returned 404 despite available weight metadata. Prepared the owner-gated separate-tag trial; no inference or restart.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.

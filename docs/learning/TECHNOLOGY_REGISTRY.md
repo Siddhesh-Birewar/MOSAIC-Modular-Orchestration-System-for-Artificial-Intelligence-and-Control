@@ -178,3 +178,9 @@ blob hashes match the manifest. No dependency/model was installed. httpx mock
 transport exercises the existing request contract without inference.
 
 Source files, commands, measurements, limitations and owner exit criteria: [evidence report](../audit/PHASE_10_9_2_OCR_INVESTIGATION.md). Phase 11 remains NO-GO.
+
+## Phase 10.9.3 — Stage 1 compatibility research
+
+Native glmocr registration is present in 0.24.0; retained config declares requires=0.15.5 and renderer/parser glm-ocr. Current official tags use split glm4/llama.cpp. These architecture names describe different loading paths. Native data remains a candidate, not an Apple Silicon compatibility result. No software/model installed.
+
+[Research, source links and approval gates](../audit/PHASE_10_9_3_OCR_RECOVERY.md). Phase 11 remains NO-GO.
