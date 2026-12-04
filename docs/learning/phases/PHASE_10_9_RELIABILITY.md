@@ -185,3 +185,15 @@ leaving source unchanged, then explain why keyword works and semantic must
 request explicit refresh. Content idea: show source freshness versus vector
 compatibility as two independent properties. Full decisions, commands, security
 and remaining limits: [targeted report](../../audit/PHASE_10_9_1_RAG_REMEDIATION.md).
+
+### Phase 10.9.1 live evidence after supervised restart
+
+Twelve targeted checks passed on verified new PID 78419, including scoped
+semantic/hybrid retrieval and both correct below-23-percent answers with
+research.pdf page-1 citations matched to the original PDF. Index/source table
+snapshots were unchanged. A separate disposable OCR chat-stage failure remains
+open; metadata discovery succeeded, and its exact upstream cause is unknown.
+See the targeted report for 60.951/11.975 s individual RAG timings and the
+failed 28.178 s OCR trial. These are software observations, not physical
+benchmarks. No new source code or dependency was needed in this follow-up.
+The original modified runner reports remain untouched.

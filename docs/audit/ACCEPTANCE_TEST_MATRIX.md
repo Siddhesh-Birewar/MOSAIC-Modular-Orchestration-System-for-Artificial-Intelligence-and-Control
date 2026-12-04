@@ -70,3 +70,15 @@ REVIEW items and supervised restart SKIP. Previous deterministic knowledge
 tests cover OCR, citation validation, unknown IDs and prompt-injection tool
 denial. Their physical or real-model aspects remain pending as stated in the
 [live report](LIVE_ACCEPTANCE_REPORT.md).
+
+## Phase 10.9.1 targeted live verification completed
+
+New disposable PID 78419 has verified source/startup/DB provenance for `3a6852c`
+and exposes embedding_compatibility. Twelve targeted checks passed: both scoped
+project semantic/hybrid paths, compatibility, original research.pdf page-1
+evidence and correct cited ordinary/streamed RAG answers below 23 percent.
+Read-only index/source table snapshots matched before/after. No index mutation,
+broad runner repetition or production-service change occurred. Old modified
+live_acceptance reports stay preserved as historical evidence. See
+[the current report](PHASE_10_9_1_RAG_REMEDIATION.md) for OCR investigation and timing limits.
+Physical release gates remain open; Phase 11 remains NO-GO.

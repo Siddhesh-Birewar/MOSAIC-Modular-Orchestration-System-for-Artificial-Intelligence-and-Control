@@ -1,0 +1,96 @@
+{
+  "tested_commit": "3a6852c313206648280117086ef22a84e6ed9b5b",
+  "backend_pid": 78419,
+  "source_newer_than_start": [],
+  "scope": "targeted only; no strict broad runner",
+  "results": [
+    {
+      "name": "project 1 compatibility",
+      "status": "PASS",
+      "embedding_compatibility": "compatible",
+      "stale": false,
+      "keyword": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "project 1 semantic",
+      "status": "PASS",
+      "http": 200,
+      "results": 6,
+      "scope_ok": true,
+      "seconds": 25.436
+    },
+    {
+      "name": "project 1 hybrid",
+      "status": "PASS",
+      "http": 200,
+      "results": 6,
+      "scope_ok": true,
+      "seconds": 0.267
+    },
+    {
+      "name": "project 2 compatibility",
+      "status": "PASS",
+      "embedding_compatibility": "compatible",
+      "stale": false,
+      "keyword": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "project 2 semantic",
+      "status": "PASS",
+      "http": 200,
+      "results": 6,
+      "scope_ok": true,
+      "seconds": 0.246
+    },
+    {
+      "name": "project 2 hybrid",
+      "status": "PASS",
+      "http": 200,
+      "results": 6,
+      "scope_ok": true,
+      "seconds": 0.248
+    },
+    {
+      "name": "ordinary embedding compatibility",
+      "status": "PASS",
+      "compatibility": "compatible"
+    },
+    {
+      "name": "research PDF retrieved page one",
+      "status": "PASS",
+      "http": 200,
+      "page_one_matches": 1
+    },
+    {
+      "name": "original synthetic PDF page one supports threshold",
+      "status": "PASS",
+      "original_file_present": true
+    },
+    {
+      "name": "ordinary RAG answer",
+      "status": "PASS",
+      "http": 200,
+      "seconds": 60.951,
+      "threshold_correct": true,
+      "research_page_one_citations": 1,
+      "inline_citations": true
+    },
+    {
+      "name": "streamed",
+      "status": "PASS",
+      "http": 200,
+      "seconds": 11.975,
+      "threshold_correct": true,
+      "research_page_one_citations": 1,
+      "inline_citations": true
+    },
+    {
+      "name": "indexes and stored source evidence unchanged",
+      "status": "PASS"
+    }
+  ]
+}

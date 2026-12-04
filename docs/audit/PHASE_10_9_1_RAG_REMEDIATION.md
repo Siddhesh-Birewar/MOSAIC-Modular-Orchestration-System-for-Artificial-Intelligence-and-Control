@@ -114,3 +114,68 @@ confirms the process still serves older imported code. A second supervised
 restart was requested with new PID evidence. The strict runner and soil-moisture
 inference were not repeated against this stale process. Live PASS remains
 pending; historical generated reports stay untouched.
+
+## Targeted live follow-up — 2026-12-04
+
+The owner restored the original fixture environment and restarted port 8001.
+PID 78419 is the new loopback listener, holds the expected acceptance DB and
+backend ownership lock, runs from the repository backend directory, and started
+after every current app source file. No app source was newer than startup.
+Health returned ok; the new embedding_compatibility field is present. This
+provides runtime/source provenance for tested application revision `3a6852c`.
+Port 8000 was not accessed or modified. The owner confirms acceptance CLI closed.
+
+**Targeted result: 12 PASS, 0 REVIEW.** Both projects report stale=false and
+embedding_compatibility=compatible with keyword/semantic/hybrid availability.
+Each semantic and hybrid request returned six results strictly in its selected
+project. Project 1 semantic took 25.436 s and hybrid 0.267 s; Project 2 semantic
+0.246 s and hybrid 0.248 s. The first model-loading conditions differ; these
+are individual elapsed samples, not comparative performance evidence.
+
+Ordinary knowledge reports compatible embeddings. Hybrid retrieval of the
+indexed soil-moisture question found research.pdf page 1. The original synthetic
+PDF page was independently extracted and supports irrigation below 23 percent.
+Both POST /chat and POST /chat/stream returned the correct below-23-percent
+answer with a genuine model-reference citation to that same document/page.
+Ordinary request elapsed 60.951 s; stream completion 11.975 s. These exclude
+physical audio and are not a controlled warm/cold benchmark. Ollama /api/ps
+reported the resident GPT-OSS effective context_length=8192 during inference.
+No raw model answer or private content was logged.
+
+Before/after read-only hashes of document, embedding, page, chunk, project-source,
+symbol and project tables matched exactly. No reindex or refresh was performed.
+Only the two synthetic test conversation records were created and deleted.
+The malformed PDF and original fixture records were preserved.
+
+Raw content-free evidence: [targeted live results](phase_10_9_1_targeted_live.json).
+The old 51 PASS/9 REVIEW live_acceptance artifacts remain untouched. Per the
+owner's narrowed scope, the broad strict runner was not repeated. These 12
+checks do not supersede physical audio, Music, endpoint cancellation or other
+release gates. Phase 11 remains NO-GO.
+
+## Separate OCR diagnostic — still failing
+
+Ran the existing cached raster-only PDF integration once in a new temporary
+database after targeted RAG completed. No fixture document was added or
+reindexed. Instrumentation measured only endpoint/model/timing/category and
+never images or recognized text. `/api/tags` returned in 0.103 s and
+`/api/show` for glm-ocr returned in 0.019 s. The OCR `/api/chat` failed after
+28.178 s with knowledge_model_unavailable (the service's HTTP 503 mapping).
+The trial outcome was FAIL. This differs from the prior 60-second HTTP 504
+knowledge_model_timeout; both failures are retained as real evidence.
+
+The failure is localized to the OCR chat stage before embeddings, not model
+discovery, raster extraction or the GPT-OSS RAG context verifier. The existing
+request wrapper merges HTTP/transport/invalid-response failures into the same
+category, so this instrumentation does not prove which upstream condition
+occurred. It did not capture a raw upstream body, and no driver/OOM/root-cause
+claim is made. Available memory/swap snapshots are in
+[OCR diagnostic](phase_10_9_1_ocr_diagnostic.json); they are observations, not
+proof of memory exhaustion. No larger timeout, new model, repeated broad test,
+service restart or security change was attempted.
+
+Follow-up: capture a content-free upstream HTTP status/transport category at
+the knowledge client boundary before the next owner-controlled OCR trial.
+Then distinguish service rejection, response format, model execution and
+resource pressure before changing runtime policy. OCR acceptance remains OPEN.
+No physical release gate is bypassed by the successful targeted RAG checks.
