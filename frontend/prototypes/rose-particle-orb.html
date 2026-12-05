@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSAIC — Rose particle orb</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030203;color:#f7c6dd;font-family:system-ui,sans-serif;text-align:center;display:grid;place-items:center;min-height:100vh}.orb-stage{width:min(100%,720px);background:#030203;position:relative;overflow:hidden}canvas{display:block;width:100%;height:auto}.word{font-size:13px;letter-spacing:6px;padding:0 0 12px;color:#ffe4f2}#status{font-size:11px;letter-spacing:2px;color:#c184a3;padding-bottom:24px}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 16px 20px}button{font:inherit;font-size:13px;color:#e7c2d6;background:#171016;border:1px solid #4b3041;border-radius:8px;padding:9px 14px;cursor:pointer}button[aria-pressed=true]{color:#fff0f8;background:#512d43;border-color:#c184a3}button:focus-visible{outline:2px solid #ffe4f2;outline-offset:3px}.note{font-size:12px;color:#af8d9f;padding:0 20px 20px}
+</style>
+</head>
+<body>
+<main class="orb-stage">
+<canvas id="orb" width="720" height="480" aria-label="Animated rose pink particle sphere"></canvas>
+<div class="word">M O S A I C</div><div id="status" role="status">LISTENING</div>
+<div class="controls" aria-label="Simulated voice state">
+<button type="button" data-mode="idle" aria-pressed="false">Idle</button>
+<button type="button" data-mode="listening" aria-pressed="true">Listening</button>
+<button type="button" data-mode="thinking" aria-pressed="false">Thinking</button>
+<button type="button" data-mode="speaking" aria-pressed="false">Speaking</button>
+</div>
+<div class="note">Visual prototype · simulated voice states · no microphone access</div>
+</main>
+<script>
+// Standalone adaptation of the user-approved ChatGPT interactive preview.
+// Preserve the original seeded particles, palette, projection and motion.
+// No network, dependencies, microphone or backend integration.
+const c=document.getElementById('orb'),g=c.getContext('2d');
+let mode='listening',amp=.045,speed=.25;
+const amplitude={idle:.012,listening:.075,thinking:.04,speaking:.115};
+const velocity={idle:.07,listening:.25,thinking:.7,speaking:.32};
+function setMode(next){
+  if(!Object.hasOwn(amplitude,next))return;
+  mode=next;
+  document.getElementById('status').textContent=mode.toUpperCase();
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  if(reduced.matches&&!document.hidden){amp=amplitude[mode];speed=velocity[mode];draw(0);}
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+let seed=41;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const particles=Array.from({length:8000},()=>{
+  let y=rand()*2-1,a=rand()*Math.PI*2,r=Math.sqrt(1-y*y),rad=.81+.19*Math.pow(rand(),.25);
+  return{x:Math.cos(a)*r*rad,y:y*rad,z:Math.sin(a)*r*rad,p:rand()*6.28,s:rand()}
+});
+let last=0,angle=0,t=0,frame=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function draw(dt){
+  t+=dt;
+  amp+=(amplitude[mode]-amp)*.045;
+  speed+=(velocity[mode]-speed)*.04;
+  angle+=dt*speed;
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='#030203';g.fillRect(0,0,720,480);
+  const cx=360,cy=235,R=174;
+  let halo=g.createRadialGradient(cx,cy,20,cx,cy,214);
+  halo.addColorStop(0,'rgba(207,87,151,.09)');
+  halo.addColorStop(.65,'rgba(172,56,116,.05)');
+  halo.addColorStop(1,'transparent');
+  g.fillStyle=halo;g.fillRect(0,0,720,480);
+  g.globalCompositeOperation='lighter';
+  let ca=Math.cos(angle),sa=Math.sin(angle);
+  for(const p of particles){
+    let x=p.x*ca-p.z*sa,z=p.x*sa+p.z*ca,y=p.y;
+    let wave=Math.sin(9*y+5*x+t*2.5)*Math.cos(z*5-t*.7);
+    let r=R*(1+amp*wave+amp*.32*Math.sin(t*4+p.p));
+    let f=1/(1-z*.14);
+    let px=cx+x*r*f,py=cy+y*r*f;
+    let ribbon=Math.pow(.5+.5*Math.sin(x*5+y*4-z*3+t*.85),7);
+    let light=(.12+.58*ribbon+.11*(z+1)/2)*(.65+.35*p.s);
+    let size=.65+p.s*1.1+ribbon*.6;
+    g.fillStyle='rgba(255,'+Math.floor(125+80*ribbon)+','+Math.floor(186+48*ribbon)+','+light+')';
+    g.fillRect(px,py,size,size);
+  }
+  g.globalCompositeOperation='source-over';
+}
+function render(ms){
+  frame=0;
+  if(document.hidden||reduced.matches)return;
+  if(ms-last>=32){const dt=last?Math.min(.06,(ms-last)/1000):0;last=ms;draw(dt)}
+  frame=requestAnimationFrame(render);
+}
+function syncAnimation(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;last=0;
+  if(document.hidden)return;
+  if(reduced.matches){draw(0);return;}
+  frame=requestAnimationFrame(render);
+}
+document.addEventListener('visibilitychange',syncAnimation);
+reduced.addEventListener('change',syncAnimation);
+draw(0);syncAnimation();
+</script>
+</body>
+</html>

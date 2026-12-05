@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/* Design tokens. Dark is the default; light is an optional theme. The rose accent comes from the approved orb. */
+:root,
+[data-theme='dark'] {
+  --background: #08090b;
+  --surface: #111318;
+  --elevated: #191b21;
+  --border: #282b32;
+  --foreground: #f0f1f3;
+  --muted-foreground: #92959f;
+  --accent: #e6a2c5;
+  --accent-highlight: #f7d6e8;
+  --accent-foreground: #1d0f18;
+  --success: #8fcba0;
+  --warning: #e3c27a;
+  --danger: #e58a8a;
+  --focus-ring: #f7d6e8;
+}
+
+[data-theme='light'] {
+  --background: #f6f5f7;
+  --surface: #ffffff;
+  --elevated: #efedf1;
+  --border: #dcd8e0;
+  --foreground: #17181c;
+  --muted-foreground: #62666f;
+  --accent: #b5557d;
+  --accent-highlight: #7a2f56;
+  --accent-foreground: #ffffff;
+  --success: #2f7a4a;
+  --warning: #7d5f15;
+  --danger: #a53b3b;
+  --focus-ring: #7a2f56;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-highlight: var(--accent-highlight);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus-ring: var(--focus-ring);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
