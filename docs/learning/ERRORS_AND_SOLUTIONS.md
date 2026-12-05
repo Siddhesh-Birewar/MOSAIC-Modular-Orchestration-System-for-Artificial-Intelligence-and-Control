@@ -470,3 +470,7 @@ Queued voice waits were outside _connected, CLI transcription lacked a matching
 request tag, and run-finally ignored still-live transport threads. Pre-fix tests
 failed; register before waiting, tag/control-cancel on interrupt and retain error
 until cleanup. [Regressions](../../backend/tests/test_lifecycle_cancellation.py).
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

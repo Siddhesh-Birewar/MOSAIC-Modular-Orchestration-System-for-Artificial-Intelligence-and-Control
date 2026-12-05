@@ -299,3 +299,7 @@ owner data, private paths or tokens. No frontend demo is claimed in this increme
 With a fake provider, show a lock-held request refusing to start after cancellation;
 contrast cancel_requested with resources_released and explain idle guards. Never
 substitute a simulation for a claim of microphone or native app recovery.
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

@@ -694,3 +694,7 @@ Synthetic affected 88 passed/10.13 s plus 11 stream/CLI/contract checks/1.55 s.
 These are runner times, not hardware/voice performance. Read-only port-8003 status
 healthy/STT ready, local pressure normal with Capture preflight headroom at sampling.
 No recording, inference or benchmark was run; physical results remain pending.
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

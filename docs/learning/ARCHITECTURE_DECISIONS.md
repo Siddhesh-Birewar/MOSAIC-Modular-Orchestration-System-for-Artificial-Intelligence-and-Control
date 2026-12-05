@@ -391,3 +391,7 @@ Move existing _connected around voice lock/admission scopes; preserve serializat
 and resource checks. Use a fresh transcription session tag and existing cancel API.
 Retain error while transport/capture is still releasing. No second registry or
 shortened inference deadline. [Code](../../backend/app/api/voice.py).
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

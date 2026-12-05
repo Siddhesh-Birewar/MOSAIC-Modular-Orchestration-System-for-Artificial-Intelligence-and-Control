@@ -458,3 +458,7 @@ paths and credentials are intentionally supplied outside repository documentatio
 uses the private existing port-8003 environment and a new disposable session.
 Do not auto-start the microphone, source production credentials or restart services.
 The guide distinguishes queued backend deployment from this local-controller check.
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

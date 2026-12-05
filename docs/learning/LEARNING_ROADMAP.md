@@ -236,3 +236,7 @@ No new phase, frontend code or mandatory gate waiver.
 
 [Guide](phases/MVP_LIFECYCLE_RELIABILITY.md): request registration → queue lock →
 admission lease → cancellation/finally → truthful idle → separate physical proof.
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

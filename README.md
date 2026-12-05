@@ -327,3 +327,7 @@ The inline selector affects this process only. Keep the actual `.env`, Ollama,
 original tags and port 8000 unchanged. [Targeted Stage 3 verification](docs/audit/PHASE_10_9_3_OCR_RECOVERY.md)
 passed; the old default artifact still has the documented runtime incompatibility.
 No more OCR development is planned in this acceptance task.
+
+## I01 integration foundation (2026-12-05)
+
+Isolated branch `integration/mosaic-desktop-mvp` combines backend e5b71a7 with approved frontend 6e2db1e in `frontend/particle-preview`. A constrained same-origin adapter connects only health, authentication evidence, Ollama discovery and resources; other workspaces remain previews. See [I01 integration record](docs/integration/I01_FOUNDATION.md). PR #10/#11 remain drafts; Phase 11 remains NO-GO. No merge or release tag.

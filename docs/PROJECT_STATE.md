@@ -685,3 +685,7 @@ Separate OCR diagnostic remains FAIL: tags/show succeed, OCR chat fails after
 28.178 s with knowledge_model_unavailable (503 mapping). Prior timeout 504 is
 also retained. Exact upstream cause remains unconfirmed; see the targeted report.
 No full release or physical acceptance is implied by the twelve live RAG passes.
+
+## I01 integration foundation (2026-12-05)
+
+Isolated branch `integration/mosaic-desktop-mvp` combines backend e5b71a7 with approved frontend 6e2db1e in `frontend/particle-preview`. A constrained same-origin adapter connects only health, authentication evidence, Ollama discovery and resources; other workspaces remain previews. See [I01 integration record](integration/I01_FOUNDATION.md). PR #10/#11 remain drafts; Phase 11 remains NO-GO. No merge or release tag.

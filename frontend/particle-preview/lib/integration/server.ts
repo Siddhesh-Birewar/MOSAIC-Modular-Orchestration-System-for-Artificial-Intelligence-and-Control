@@ -1,0 +1,83 @@
+/** Server-only credential boundary. No generic forwarding or mutation routes. */
+import type { Failure, Model, Resources, Result, Snapshot } from './types';
+export interface Config {
+    backend: string;
+    frontend: string;
+    token: string;
+}
+const local = (value: string) => {
+    const u = new URL(value);
+    if (u.protocol !== 'http:' || !['127.0.0.1', '[::1]', 'localhost'].includes(u.hostname) || u.username || u.password || u.search || u.hash || u.pathname !== '/')
+        throw Error('Invalid local origin');
+    return u.origin;
+};
+export function configuration(env: NodeJS.ProcessEnv = process.env): Config {
+    return { backend: local(env.MOSAIC_BACKEND_ORIGIN || 'http://127.0.0.1:8000'), frontend: local(env.MOSAIC_FRONTEND_ORIGIN || 'http://127.0.0.1:3140'), token: env.MOSAIC_API_TOKEN || '' };
+}
+export function allowed(request: Request, config: Config): boolean {
+    const origin = request.headers.get('origin');
+    const site = request.headers.get('sec-fetch-site');
+    return request.method === 'GET' && request.headers.get('host') === new URL(config.frontend).host && (!origin || origin === config.frontend) && (!site || site === 'same-origin') && request.headers.get('x-mosaic-client') === 'i01' && !request.headers.has('authorization');
+}
+const object = (v: unknown): Record<string, unknown> => {
+    if (!v || typeof v !== 'object' || Array.isArray(v))
+        throw Error('Invalid response');
+    return v as Record<string, unknown>;
+};
+const number = (v: unknown): number | null => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+const boolean = (v: unknown): boolean | null => typeof v === 'boolean' ? v : null;
+export const decodeHealth = (v: unknown): {
+    status: 'ok';
+} => { if (object(v).status !== 'ok')
+    throw Error('Invalid health'); return { status: 'ok' }; };
+export function decodeModels(v: unknown): Model[] {
+    const rows = object(v).models;
+    if (!Array.isArray(rows) || rows.length > 1024)
+        throw Error('Invalid models');
+    return rows.map(row => { const r = object(row); const name = typeof r.name === 'string' ? r.name : r.model; if (typeof name !== 'string' || name.length > 256)
+        throw Error('Invalid model'); return { name, loaded: boolean(r.loaded), size: number(r.size) }; });
+}
+export function decodeResources(v: unknown): Resources {
+    const r = object(v), h = object(r.host), p = object(r.policy), residency = object(r.residency);
+    return { host: { total_bytes: number(h.total_bytes), available_bytes: number(h.available_bytes), cpu_percent: typeof h.cpu_percent === 'number' && h.cpu_percent <= 100 ? number(h.cpu_percent) : null, disk_free_bytes: number(h.disk_free_bytes), backend_rss_bytes: number(h.backend_rss_bytes), memory_pressure: ['normal', 'warning', 'critical', 'unknown'].includes(String(h.memory_pressure)) ? String(h.memory_pressure) : 'unknown' }, active_model_requests: number(r.active_model_requests), reserved_bytes: number(r.reserved_bytes), last_reason: typeof r.last_reason === 'string' && /^resource_[a-z_]{1,80}$/.test(r.last_reason) ? r.last_reason : null, policy_enabled: boolean(p.enabled), residency_available: boolean(residency.available) };
+}
+export async function collect(config: Config, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<Snapshot> {
+    async function get<T>(path: '/health' | '/health/ollama' | '/models' | '/resources', decode: (v: unknown) => T): Promise<Result<T>> {
+        if (path === '/resources' && !config.token)
+            return { ok: false, reason: 'missing_credential' };
+        try {
+            const response = await fetcher(config.backend + path, { cache: 'no-store', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]), headers: path === '/resources' ? { Authorization: `Bearer ${config.token}` } : {} });
+            if (!response.ok) {
+                let reason: Failure = response.status === 401 ? 'unauthorized' : response.status === 403 ? 'forbidden' : response.status === 429 ? 'resource_deferred' : 'unavailable';
+                // Inspect only a bounded error code; never return backend error bodies or messages.
+                const raw = await response.text();
+                if (raw.length < 4096) {
+                    try {
+                        const value = JSON.parse(raw);
+                        if (/^resource_[a-z_]+$/.test(value.code || value.detail || ''))
+                            reason = 'resource_deferred';
+                        else if (response.status === 503 && value.detail === 'Requested API capability is disabled')
+                            reason = 'capability_disabled';
+                    }
+                    catch { }
+                }
+                return { ok: false, reason };
+            }
+            const raw = await response.text();
+            if (raw.length > 512 * 1024)
+                return { ok: false, reason: 'protocol' };
+            try {
+                return { ok: true, data: decode(JSON.parse(raw)) };
+            }
+            catch {
+                return { ok: false, reason: 'protocol' };
+            }
+        }
+        catch (e) {
+            return { ok: false, reason: signal.aborted ? 'cancelled' : e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'timeout' : 'unavailable' };
+        }
+    }
+    const [health, runtime, models, resources] = await Promise.all([get('/health', decodeHealth), get('/health/ollama', decodeHealth), get('/models', decodeModels), get('/resources', decodeResources)]);
+    const authentication = resources.ok ? 'authenticated' : resources.reason === 'missing_credential' ? 'missing' : resources.reason === 'unauthorized' ? 'rejected' : resources.reason === 'forbidden' ? 'forbidden' : resources.reason === 'capability_disabled' ? 'disabled' : 'unknown';
+    return { contract: '1.0.1', mode: 'live', sampledAt: new Date().toISOString(), health, runtime, models, resources, authentication, capabilities: { discovery: models.ok, resources: resources.ok } };
+}

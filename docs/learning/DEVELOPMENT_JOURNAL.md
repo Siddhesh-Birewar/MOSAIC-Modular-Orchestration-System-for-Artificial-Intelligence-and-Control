@@ -793,3 +793,7 @@ From `80bcb09`, reproduced queue/idle and missing-tag interrupt defects; fixed
 existing voice scopes/CLI only. Nine new regressions; 88 affected and 11 additional
 stream/CLI/contract checks pass. Contract 1.0.1 refreshed. No service restart, real
 recording/model/native action or Priority 2 tuning. [Evidence](../BACKEND_LIFECYCLE.md).
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

@@ -289,3 +289,7 @@ proxy or bridge. [Exporter](../../scripts/export_frontend_contract.py).
 Existing asyncio tasks/locks/context managers and HTTPX cancellation control;
 thread liveness guards idle in VoiceSession.run. UUID correlation reuses existing
 voice cancellation protocol; no dependency/model/desktop transport introduced.
+
+## I01 integration foundation (2026-12-05)
+
+See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.

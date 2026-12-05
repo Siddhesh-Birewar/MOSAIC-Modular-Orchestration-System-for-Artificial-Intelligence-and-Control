@@ -116,3 +116,7 @@ owner recovery checks remain pending; Phase 11 is blocked.
   — canonical library/tasks and targeted owner import/export verified; physical release gates open.
 
 - [Independent MVP: Priority 1 lifecycle](phases/MVP_LIFECYCLE_RELIABILITY.md) — targeted fixes verified; deployment/physical gates open.
+
+## Integration foundation
+
+[I01: connection/auth/health/resources](phases/I01_INTEGRATION_FOUNDATION.md) records the verified backend/frontend source provenance, constrained local transport, focused fixture tests and pending owner-environment acceptance. Phase 11 remains NO-GO.
