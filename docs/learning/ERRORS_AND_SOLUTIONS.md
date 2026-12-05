@@ -506,12 +506,12 @@ enabled but no grant is issued, before any conversation submission. The unlock e
 does not contact the backend. A later grant failure would return `chat_locked`; a bad
 frontend origin returns `forbidden`; a backend credential mismatch returns `unauthorized`.
 
-The generic unlock rejection intentionally collapses exact-passphrase mismatch and the
-five-per-minute limit (and a full grant registry). The owner diagnostic contains no
-credential and cannot separate those internal causes. A new disposable fixture verified
-environment propagation, paired frontend/backend operation, locked state after refresh,
-successful grant, explicit revocation denial, and no credential logging; the frontend
-session unit test separately covers expiry denial. The first fixture
+The generic unlock rejection intentionally collapses missing/invalid/overlong code,
+exact-passphrase mismatch, the five-per-minute limit and a full grant registry. The owner
+diagnostic contains no credential and cannot separate those internal causes. A new
+disposable fixture verified environment propagation, paired frontend/backend operation,
+locked state after refresh, successful grant, explicit revocation denial and no credential
+logging; the frontend session unit test separately covers expiry denial. The first fixture
 run aborted on occupied fixed port(s); it stopped before starting children or touching the
 listener. Switching the test helper to free loopback ports let it pass. During this
 follow-up, one rerun used the host system Python, which lacked the declared `uvicorn`

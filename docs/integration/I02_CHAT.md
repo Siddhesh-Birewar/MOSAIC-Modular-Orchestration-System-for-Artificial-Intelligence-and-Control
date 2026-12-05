@@ -31,11 +31,12 @@ The owner reported that the separate Qwen3 1.7B frontend acceptance displayed
 unlock exchange**, before any private conversation operation or chat/model submission.
 The route returns it only when private chat is configured as enabled but the grant function
 returns no session. The configured passphrase must be a distinct server-side value of at
-least 32 characters, and the supplied text is compared byte-for-byte. The grant code also
-returns no session after five rejected attempts in a minute or when its bounded registry is
-full. Existing responses intentionally combine these causes. No sanitized log from the
-owner run distinguishes a mistyped/different passphrase from the rate limit, so that
-sub-cause cannot be proven without asking for or logging the credential.
+least 32 characters; the supplied code must be a string no longer than 256 characters and
+is compared byte-for-byte. The grant code also returns no session after five rejected
+attempts in a minute or when its bounded registry is full. Existing responses intentionally
+combine these causes. No sanitized log from the owner run distinguishes a missing/invalid
+code, a mistyped/different passphrase, the rate limit or registry capacity, so that
+sub-cause cannot be proven without credential-bearing diagnostics.
 
 This code is not emitted by the later chat operation: an absent, expired or revoked grant
 returns `chat_locked`; a rejected backend bearer credential returns `unauthorized`; a
