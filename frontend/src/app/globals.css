@@ -1,49 +1,60 @@
 @import 'tailwindcss';
 
-/* Design tokens. Dark is the default; light is an optional theme. The rose accent comes from the approved orb. */
+/* Design tokens. Dark is the default; light is an optional theme. Rose and plum come from the approved orb and avatar. */
 :root,
 [data-theme='dark'] {
-  --background: #08090b;
-  --surface: #111318;
-  --elevated: #191b21;
-  --border: #282b32;
-  --foreground: #f0f1f3;
-  --muted-foreground: #92959f;
-  --accent: #e6a2c5;
-  --accent-highlight: #f7d6e8;
+  --background: #080609;
+  --surface: #140d15;
+  --elevated: #211620;
+  --plum: #392331;
+  --border: rgb(236 162 200 / 0.14);
+  --foreground: #f7f0f5;
+  --muted-foreground: #b6a5b1;
+  --accent: #eca2c8;
+  --accent-vivid: #ff8fbd;
+  --accent-highlight: #ffd1e5;
   --accent-foreground: #1d0f18;
+  --champagne: #e5c378;
   --success: #8fcba0;
-  --warning: #e3c27a;
+  --warning: #e5c378;
   --danger: #e58a8a;
-  --focus-ring: #f7d6e8;
+  --focus-ring: #ffd1e5;
+  --glass-edge: rgb(255 209 229 / 0.13);
 }
 
 [data-theme='light'] {
   --background: #f6f5f7;
   --surface: #ffffff;
   --elevated: #efedf1;
+  --plum: #e9dfe6;
   --border: #dcd8e0;
   --foreground: #17181c;
   --muted-foreground: #62666f;
   --accent: #b5557d;
+  --accent-vivid: #a1456d;
   --accent-highlight: #7a2f56;
   --accent-foreground: #ffffff;
+  --champagne: #7d5f15;
   --success: #2f7a4a;
   --warning: #7d5f15;
   --danger: #a53b3b;
   --focus-ring: #7a2f56;
+  --glass-edge: rgb(23 24 28 / 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
+  --color-plum: var(--plum);
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-vivid: var(--accent-vivid);
   --color-accent-highlight: var(--accent-highlight);
   --color-accent-foreground: var(--accent-foreground);
+  --color-champagne: var(--champagne);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -65,6 +76,55 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Atmospheric lighting behind the whole shell. Static gradients only, so it costs no per-frame compositing. */
+.atmosphere {
+  background:
+    radial-gradient(60% 55% at 18% 14%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(55% 60% at 88% 92%, color-mix(in oklab, var(--plum) 80%, transparent), transparent 72%),
+    var(--background);
+}
+
+/* Soft rose light that sits behind the avatar so the particles separate from the background. */
+.avatar-light {
+  background: radial-gradient(
+    closest-side at 50% 46%,
+    color-mix(in oklab, var(--accent) 20%, transparent),
+    color-mix(in oklab, var(--plum) 45%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* Translucent glass. Blur is limited to navigation, floating controls and contextual panels. */
+.glass,
+.glass-strong {
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 18px 48px rgb(0 0 0 / 0.32);
+}
+
+.glass {
+  background: color-mix(in oklab, var(--elevated) 56%, transparent);
+}
+
+.glass-strong {
+  background: color-mix(in oklab, var(--elevated) 76%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* Users who reduce transparency get solid surfaces with the same edges and shadows. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--elevated);
+  }
 }
 
 :focus-visible {

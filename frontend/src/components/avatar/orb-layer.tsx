@@ -57,9 +57,9 @@ function layerStyle(
       height: COMPACT_SIZE.height,
       zIndex: 40,
       borderRadius: 16,
-      border: '1px solid var(--border)',
-      background: 'var(--surface)',
-      boxShadow: '0 18px 48px rgb(0 0 0 / 0.35)',
+      border: 'none',
+      background: 'transparent',
+      boxShadow: 'none',
     };
   }
   if (!slotRect) return { display: 'none' };

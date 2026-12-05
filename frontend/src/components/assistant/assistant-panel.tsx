@@ -24,7 +24,7 @@ export function AssistantPanel() {
   }
 
   return (
-    <aside aria-label="Assistant" className="flex w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-surface p-4">
+    <aside aria-label="Assistant" className="glass m-3 flex w-80 shrink-0 flex-col gap-4 overflow-y-auto rounded-3xl p-4">
       <div className="h-72 shrink-0 overflow-hidden rounded-lg border border-border bg-background">
         <AssistantSlot className="h-full" />
       </div>

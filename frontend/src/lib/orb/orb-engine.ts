@@ -379,9 +379,9 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       glDpr = dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
-    S = Math.min(W * 0.29, H * 0.245);
+    S = Math.min(W * 0.31, H * 0.27);
     CX = W / 2;
-    CY = H * 0.43;
+    CY = H * 0.45;
     if (forceBuild || !grains.length || Math.abs(S - oldS) > 0.01) {
       build();
     } else {

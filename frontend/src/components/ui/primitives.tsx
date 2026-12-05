@@ -11,7 +11,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 py-5">
+    <header className="flex flex-wrap items-end justify-between gap-4 px-8 pt-8 pb-5">
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
         {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
@@ -35,7 +35,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn('rounded-lg border border-border bg-surface p-4', className)}>
+    <section className={cn('rounded-2xl border border-border/70 bg-surface/60 p-5', className)}>
       {title || actions ? (
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">

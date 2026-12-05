@@ -13,10 +13,10 @@ export function Toolbar() {
   const { notificationsOpen } = state;
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5">
+    <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-2">
       <Button
         size="sm"
-        className="min-w-56 justify-start"
+        className="glass min-w-64 justify-start rounded-full"
         onClick={() => dispatch({ type: 'setCommandPalette', open: true })}
         aria-keyshortcuts="Control+K Meta+K"
       >
@@ -69,7 +69,7 @@ function NotificationsMenu() {
     <section
       id="notifications-menu"
       aria-label="Notifications"
-      className="absolute right-0 z-50 mt-2 w-80 rounded-lg border border-border bg-surface p-3 shadow-xl"
+      className="glass-strong absolute right-0 z-50 mt-2 w-80 rounded-2xl p-3"
     >
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-medium text-foreground">Notifications</h2>
