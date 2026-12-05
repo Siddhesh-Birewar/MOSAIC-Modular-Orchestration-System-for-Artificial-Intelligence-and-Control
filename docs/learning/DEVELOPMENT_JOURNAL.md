@@ -800,4 +800,4 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 
 ## I02 local text chat (2026-12-05)
 
-[Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The owner reported Qwen3 8B was safely deferred on memory admission before inference; real-model acceptance remains blocked.
+[Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The owner reported Qwen3 8B was safely deferred on memory admission before inference; real-model acceptance remains blocked. Frontend and documentation follow-up commit `9535ff7` is pushed as work in progress only.

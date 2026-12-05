@@ -35,7 +35,7 @@ Exact Host/Origin, custom client/grant headers, no wildcard CORS, no cookies/sto
 ## 16. Testing
 For this follow-up, `pnpm run test:integration` passed **19 tests**, `pnpm run typecheck` passed, and `pnpm run build` passed. Earlier I02 backend text-only/compatibility, real HTTP CRUD/cancellation/recovery and browser fixture checks are separate implementation evidence. No new browser screenshot or real inference is claimed; the owner-reported model request is blocked before inference.
 ## 17. Git milestones
-Stay on integration/mosaic-desktop-mvp. Main and original frontend/backend branches are untouched. PR #10/#11 remain draft, Phase 11 NO-GO. Record the focused follow-up commit after verification; no completion tag or merge while manual real-model acceptance is outstanding.
+Stay on integration/mosaic-desktop-mvp. Main and original frontend/backend branches are untouched. Focused frontend/resource follow-up commit `9535ff7`; PR #10/#11 remain draft, Phase 11 NO-GO. Push as work in progress only; no completion tag or merge while manual real-model acceptance is outstanding.
 ## 18. Limitations
 Latest 50 conversation summaries; bounded history payload; no rename/archive API, text reasoning preferences only default, no voice/microphone/playback/Capture/tools/plugins/automation. Single-process development grant registry; restart/reload locks the browser and worker sharing is not supported. Markdown is a safe subset, not a full HTML renderer. Backend currently does not return required or denial-time available bytes; no frontend estimate substitutes for them. The 7 GiB cold budget remains uncalibrated on Apple Silicon.
 ## 19. Rebuilding exercises

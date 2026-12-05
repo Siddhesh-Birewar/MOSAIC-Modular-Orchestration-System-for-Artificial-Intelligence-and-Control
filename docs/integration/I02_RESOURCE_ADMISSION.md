@@ -1,7 +1,8 @@
 # I02 resource admission — owner acceptance result and focused investigation
 
-Date: 2026-12-05 · Branch: `integration/mosaic-desktop-mvp` · Local-only, read-only
-inspection; no model load or inference was performed during this investigation.
+Date: 2026-12-05 · Branch: `integration/mosaic-desktop-mvp` · Frontend/documentation
+implementation commit: `9535ff7`. Local-only, read-only inspection; no model load
+or inference was performed during this investigation.
 
 ## Owner-reported acceptance result
 
