@@ -21,6 +21,12 @@ physical/rendering performance measurement was run. Audit of all workspaces,
 broad responsive/accessibility review and owner acceptance remain open. This is work in progress;
 do not merge or tag it. See [frontend polish learning guide](learning/phases/FRONTEND_POLISH.md).
 
+Follow-up visual review removed the remaining tinted atmosphere/backdrop gradients;
+the app and presence backgrounds now compute to solid black. The renderer canvas
+and its model/disc styles were left untouched. The updated [black-background
+preview](learning/phases/screenshots/frontend-polish-black-background.png) is
+captured from the synthetic local fixture.
+
 ## Priority 1 lifecycle — code verified; deployment and physical gates open
 
 Continues `80bcb09`: queued voice operations now register before lock/admission

@@ -866,20 +866,14 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
   .ambient-disc-footer { align-items: flex-start; flex-direction: column; }
 }
 
-/* Shared production readability and conversation layout tokens. */
+/* Keep the page and presence backdrop solid black without changing the renderer. */
 .mosaic-app {
   min-height: 0;
-  background:
-    radial-gradient(ellipse 70% 88% at 13% 44%, #6b294225 0%, transparent 72%),
-    linear-gradient(105deg, #21151e 0%, #1a1118 25%, #130e13 50%, #0c0a0d 75%, #09090b 100%);
+  background: #000;
 }
-.presence-zone, .app-main { background: transparent; }
-.presence-zone::before {
-  background:
-    radial-gradient(ellipse at 28% 64%, #30201818 0, transparent 56%),
-    radial-gradient(ellipse at 72% 42%, #cf57970b 0, transparent 64%);
-}
-.presence-zone::after { background: linear-gradient(0deg, #08080862 0%, transparent 25%, transparent 78%, #08080820 100%); }
+.presence-zone, .app-main { background: #000; }
+.presence-zone::before, .presence-zone::after, .presence-zone .presence-atmosphere { background: none; }
+.mosaic-app.orb-mode .presence-zone::before { background: none; }
 .app-main, .screen-content, .topbar { background-color: transparent; background-image: none; }
 
 body { font-size: var(--text-ui); }

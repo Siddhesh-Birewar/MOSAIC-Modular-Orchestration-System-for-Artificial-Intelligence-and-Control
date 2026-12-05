@@ -804,3 +804,9 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## Frontend production polish (2026-12-05, in progress)
 
 Starting from I02 checkpoint `dad1466`, a separate worktree adds shared gradient/type tokens and chat draft recovery, empty-row suppression, error states, Markdown/code controls and contextual actions. TypeScript/build passed, 19 Node tests passed, and synthetic fixture HTTP/browser checks passed. Full workspace and owner checks remain pending. [20-topic guide](phases/FRONTEND_POLISH.md).
+
+Follow-up visual review found a residual pink cast in the presence backdrop. The
+CSS page/presence backgrounds are now solid black and backdrop/atmosphere gradients
+are cleared; the avatar and particle canvas rules were not changed. A browser
+computed-style check returned black for the app and presence backgrounds, and the
+updated screenshot is recorded in the phase guide.

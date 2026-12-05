@@ -67,7 +67,9 @@ model details, contextual actions, and confirmation. A browser pass found that
 draft recovery appeared during active generation; the view now hides it until the
 turn is no longer busy. Menu actions gained explicit accessible labels. The I02
 fixture gained distinct alternate loopback ports after the default frontend port
-was found occupied.
+was found occupied. A later browser review reported a remaining pink tint. The
+page and presence backgrounds were changed to solid black and CSS backdrop and
+atmosphere backgrounds were cleared; renderer/canvas styles stayed unchanged.
 
 ## 10. Important source
 
@@ -108,7 +110,8 @@ to start. No backend code was modified for that environment issue.
 
 TypeScript and production build completed. Browser checks observed progressive
 fixture text and a responsive screenshot at the available 505 px wide viewport.
-A matching 1440×900 chat before/after screenshot pair is archived below. No
+A matching 1440×900 chat before/after screenshot pair and a current black-background
+browser capture are archived below. No
 before/after frame profile, layout benchmark, network-latency benchmark or
 particle performance measurement was taken. Rendering performance remains pending.
 
@@ -129,7 +132,10 @@ checks on 3143/18086. A baseline build at `dad1466` also passed, and its fixture
 HTTP suite plus empty-chat browser view ran on 3144/18087. Browser checks verified a successful synthetic turn, visible
 composer clearing, no duplicate user row, safe literal HTML, resource deferral,
 draft restore, Stop plus history refresh, action menu and Escape-dismissed delete
-dialog. These do not prove real inference or hardware performance.
+dialog. A follow-up production build passed; browser computed styles reported
+`rgb(0, 0, 0)` for the app and presence backgrounds, with no background image, and
+the particle canvas retained its 691×633 browser geometry. These do not prove real
+inference or hardware performance.
 
 ## 17. Git evidence
 
@@ -147,6 +153,8 @@ remain open. No full-screen, half-width or expanded/collapsed-navigation campaig
 was completed. Existing model/runtime limitations and I02 owner acceptance remain.
 
 Desktop chat screenshots (synthetic fixture; 1440×900): [checkpoint before](screenshots/frontend-polish-before.png), [polished after](screenshots/frontend-polish-after.png).
+
+Current solid-black background preview (synthetic fixture): [browser capture](screenshots/frontend-polish-black-background.png).
 
 ## 19. Rebuilding exercises
 
