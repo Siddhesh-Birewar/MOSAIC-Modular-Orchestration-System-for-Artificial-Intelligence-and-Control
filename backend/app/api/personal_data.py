@@ -107,10 +107,10 @@ async def list_notes(request: Request, q: str | None = Query(default=None, max_l
     with request.app.state.database.transaction() as conn:
         if q:
             pattern = f"%{q}%"
-            rows = conn.execute("SELECT * FROM notes WHERE title LIKE ? OR content LIKE ? OR category LIKE ? ORDER BY updated_at DESC LIMIT ? OFFSET ?",
+            rows = conn.execute("SELECT n.* FROM notes n JOIN personal_note_metadata m ON m.note_id=n.id WHERE m.archived=0 AND (title LIKE ? OR content LIKE ? OR category LIKE ?) ORDER BY updated_at DESC LIMIT ? OFFSET ?",
                                 (pattern, pattern, pattern, limit, offset)).fetchall()
         else:
-            rows = conn.execute("SELECT * FROM notes ORDER BY updated_at DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+            rows = conn.execute("SELECT n.* FROM notes n JOIN personal_note_metadata m ON m.note_id=n.id WHERE m.archived=0 ORDER BY updated_at DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
     return {"notes": [_row(row) for row in rows]}
 
 

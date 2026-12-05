@@ -184,7 +184,7 @@ class KnowledgeService:
             item=self.document(document_id)
             if self.collection(item['collection_id']).get('managed_project_id')!=project_id:raise KnowledgeError('project_collection_scope',403)
             if collections and item['collection_id'] not in collections: raise KnowledgeError('collection_mismatch',403)
-        clauses=["d.status='ready'",'EXISTS (SELECT 1 FROM knowledge_collections kc WHERE kc.id=d.collection_id AND kc.managed_project_id IS ?)'];args=[project_id]
+        clauses=["d.status='ready'","NOT EXISTS (SELECT 1 FROM personal_note_documents nd LEFT JOIN personal_note_metadata nm ON nm.note_id=nd.note_id WHERE nd.document_id=d.id AND (nm.note_id IS NULL OR nm.archived=1 OR nm.revision!=nd.note_revision))",'EXISTS (SELECT 1 FROM knowledge_collections kc WHERE kc.id=d.collection_id AND kc.managed_project_id IS ?)'];args=[project_id]
         for field,values in [('d.collection_id',collections),('d.id',documents)]:
             if values:
                 clauses.append(field+' IN ('+','.join('?' for _ in values)+')');args.extend(values)

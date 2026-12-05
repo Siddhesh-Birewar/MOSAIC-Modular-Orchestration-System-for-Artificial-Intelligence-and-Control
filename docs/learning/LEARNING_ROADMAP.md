@@ -216,3 +216,10 @@ linguistic review. First physical 2–3 minute case remains pending.
 [New 20-topic guide](phases/MVP_CAPTURE_PROCESSING.md): immutable source/hash →
 cleaned surface → coverage/uncertainty → notes revisions/export → admitted local
 proposals. Physical lifecycle PASS is separate from recognition/grammar acceptance.
+
+## Personal knowledge/productivity study order
+
+[Guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md): schema migration/triggers →
+Capture provenance/idempotency → exact FTS → optional admitted vectors → revision
+conflicts → explicit approval → existing one-shot scheduler/inbox. Rebuild with
+fictional notes first; native/physical and production gates remain separate.

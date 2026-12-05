@@ -1,5 +1,22 @@
 # Project state
 
+## Personal knowledge and productivity — implemented; owner deployment pending
+
+From `80b1400`, the independent MVP branch now reuses notes/learning subjects,
+KnowledgeService and the scheduler for approved Capture imports, source/revision
+links, tags/timestamps, search/edit/archive/export and linked tasks/reminders.
+Schema 6 backfills legacy notes and preserves old API writes. CRUD/keywords/tasks
+need no LLM. Optional embeddings require explicit indexing and active resource policy;
+AI proposals and reminders require separate explicit approval before activation.
+One-shot notifications stay in the existing local inbox; no native delivery claim.
+[API, commands and limits](PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+25 new synthetic tests; affected selection **268 passed, 1 integration deselected**
+(18.04 s). No owner data imported, model invoked or existing backend migrated/restarted.
+Actual import/delivery, semantic model quality and all prior recognition/cancellation/
+physical gates remain pending. PR #10/#11 draft; Phase 11 NO-GO; no merge or tag.
+
+
 ## Capture processing and notes — implemented; recognition and intelligence gates open
 
 Owner confirmed first physical lifecycle PASS: 122.2 s, 17 chunks, full frame coverage

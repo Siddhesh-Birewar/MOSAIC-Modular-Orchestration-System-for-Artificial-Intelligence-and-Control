@@ -361,3 +361,13 @@ content changes outside narrow grammar. **Owner edit:** explicit revision that
 keeps raw/cleaned history and flags differences. **Annotation accounting:** retain
 a raw reference while omitting nonspeech markers from reading prose.
 [Worked implementation](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal knowledge/productivity concepts
+
+**Idempotent import:** retrying the same approved Capture revision/payload returns
+one canonical note. **Revision conflict:** an old edit receives 409 rather than
+silently replacing a newer edit. **FTS token intersection:** all requested whole
+words must occur, without LLM inference. **Proposal versus activation:** stored
+AI task text has no scheduling authority. **Source attestation:** an owner supplies
+checkpoint/digest links; that does not prove missing speech was recognized.
+[Implementation](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).

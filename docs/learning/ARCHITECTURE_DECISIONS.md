@@ -365,3 +365,13 @@ every source/annotation once; strict lexical checks preserve content/numbers/ter
 Large grammar changes need owner edits. Keyword topic headings organize full text,
 never summarize it. Do not overwrite owner-edited notes with later formatting.
 [Implementation](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Canonical personal library and approved notifications (current choice)
+
+[Library](../../backend/app/personal/library.py) extends canonical notes through
+companion tables/triggers so old and new APIs agree. Explicit semantic indexing
+keeps save/search usable without model RAM. [Tasks.approve](../../backend/app/personal/tasks.py)
+binds a disabled existing Notify definition before enabling it. Edits revoke the
+grant; generic automation routes cannot bypass the task. This avoids duplicate
+storage/background loops; inbox delivery is narrower than native notifications.
+[Trade-offs](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).

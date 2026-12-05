@@ -268,3 +268,11 @@ regex check ordered lexical changes; JSON exclusive-create/fsync preserves revis
 html/Markdown escaping keeps exports inert. Existing FastAPI/Pydantic/HTTPX/Ollama
 and ApplicationPolicy provide bounded local proposals. No new dependencies, model,
 notes DB, frontend or automatic scheduler integration. [Guide](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal library/productivity — existing dependencies
+
+SQLite FTS5 unicode61 indexes whole tokens; JSON metadata and triggers keep legacy
+notes compatible. SHA-256 supplies import fingerprints, not authenticity/accuracy.
+Pydantic rejects extra activation fields/naive dates. Existing asyncio scheduler
+and notification store persist approved one-shot reminders. No new dependency,
+model, daemon or OS-notification service. [Code guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).

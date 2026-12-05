@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — personal knowledge and productivity
+
+- Reuse canonical notes/subjects with schema-6 metadata, revisions and exact keyword
+  search; add explicit Capture import with source digests/checkpoint links.
+- Add authenticated library edit/archive/export and opt-in resource-admitted
+  semantic/hybrid retrieval; invalidate stale note indexes on legacy/new edits.
+- Add note-linked local tasks and explicit AI-proposal approval; approved one-shot
+  reminders reuse the existing scheduler/inbox and are revoked by edits/completion.
+- Verify migration/restart, guest denial, inference-independent CRUD/search,
+  scoped embeddings, cancellation and no approval bypass. No real owner notes
+  imported, services restarted or native notifications claimed; gates stay open.
+
+
 ## Unreleased — Capture transcript processing and structured notes
 
 - Record first physical lifecycle/pause/resume PASS separately from recognition

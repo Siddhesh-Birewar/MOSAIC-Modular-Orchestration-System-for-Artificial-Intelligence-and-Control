@@ -437,3 +437,18 @@ separately accounted for, not silently treated as recognized speech. Guarded loc
 formatting deferred at memory budget; preserve all deterministic artifacts and raw
 source. Reject proposed number/negation/term loss or collapsed repeats.
 [Scoped evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## Personal library tests — confirmed setup failures, resolved
+
+Schema-6 upgrade invalidated old schema-5 assertions; one synthetic schema-1 DB
+omitted subjects that actual schema 1 includes. Corrected fixture/assertions and
+verified legacy backfill/FKs. Two reminder tests used a token differing from their
+reused inbox helper; fixture alignment fixed them without relaxing auth. Existing
+TestClient deprecation remains. [Tests](../../backend/tests/test_personal_productivity.py).
+Semantic resource rejection and disabled-scheduler denial are deliberate deferrals,
+not reasons to force-load a model or activate an unapproved reminder.
+
+A final negative-path probe confirmed a rejected AI task could be marked complete
+without prior approval. Guard completion by AI origin plus missing approval, not
+only the `proposed` state; the rejected-state regression now covers this path. No
+reminder was executed by the failed synthetic probe.

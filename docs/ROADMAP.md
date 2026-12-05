@@ -4,6 +4,13 @@
 
 ## Approved independent MVP development sequence
 
+Personal knowledge/productivity is now implemented and tested on the existing MVP
+branch: approved Capture notes → canonical library → linked tasks → explicitly
+approved one-shot inbox reminders. This reuses existing stores/scheduler and does
+not declare native delivery, production acceptance or dashboard implementation.
+[Current contract and pending deployment](PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+
 Owner approved independent Milestone 1 resource implementation in an isolated
 worktree on `codex/mvp-resource-foundation`, from baseline `5a2f88c`, in dependent
 draft PR #11. [Implemented scope and pending activation](RESOURCES.md).

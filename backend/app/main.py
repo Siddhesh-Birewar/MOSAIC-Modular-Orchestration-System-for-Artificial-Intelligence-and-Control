@@ -16,6 +16,9 @@ from app.api.guest import router as guest_router
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
+from app.api.personal_library import router as library_router
+from app.personal.library import Library
+from app.personal.tasks import Tasks
 from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
 from app.api.capture_notes import router as capture_notes_router
@@ -137,6 +140,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
                 enabled=config.automation_enabled and bool(config.api_token),
                 resources=app.state.resources,
             )
+            app.state.library=Library(app.state.database,app.state.knowledge,app.state.policy)
+            app.state.tasks=Tasks(app.state.database,app.state.library,app.state.automation,app.state.policy)
             cleanup.push_async_callback(app.state.automation.close)
             app.state.resources.start()
             app.state.automation.start()
@@ -170,6 +175,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(intelligence_router)
     app.include_router(tools_router)
     app.include_router(personal_data_router)
+    app.include_router(library_router)
     app.include_router(voice_router)
     app.include_router(capture_notes_router)
     app.include_router(knowledge_router)

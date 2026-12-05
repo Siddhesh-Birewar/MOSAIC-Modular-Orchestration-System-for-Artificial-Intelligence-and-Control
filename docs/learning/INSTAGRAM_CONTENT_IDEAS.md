@@ -277,3 +277,11 @@ an annotation being accounted for rather than lost; reject a fluent summary that
 drops a repeated phrase. Explain why lifecycle PASS, lexical preservation and speech
 completeness are different claims. Never display private owner transcripts.
 [Exercises](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal knowledge/productivity demos
+
+Use fictional Capture notes to show source-linked revisions, exact search while the
+LLM is busy, a rejected stale edit, and a proposed task that cannot schedule until
+approved. Explain why persistent inbox publication is not proof of a human seeing
+an OS notification. Never display real notes, tokens or private paths.
+[Technical guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).

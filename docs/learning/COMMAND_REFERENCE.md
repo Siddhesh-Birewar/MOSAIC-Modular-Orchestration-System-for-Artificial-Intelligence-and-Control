@@ -428,3 +428,12 @@ Enhance requires an updated approved disposable backend and owner token already 
 environment; it does not restart services or bypass admission. Owner edits enter via
 private `--text-file`, avoiding personal corrections in shell arguments. Existing
 notes API remains unchanged; no automatic import/task execution.
+
+## Approved Capture-to-library import
+
+From the isolated MVP worktree, use existing Python and `PYTHONPATH=backend:.`.
+`python scripts/import_capture_notes.py --help` is read-only. Actual import requires
+a reviewed bundle, matching owner token in the terminal environment and explicit
+`--approve`; it must target a separately authorized backend running the new code.
+[Exact command and limits](../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-after-a-supervised-isolated-deployment).
+No deployment/restart or real owner import was performed for this increment.

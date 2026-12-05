@@ -64,6 +64,13 @@ def scheduler(request: Request):
     return request.app.state.automation
 
 
+def unmanaged(request: Request,identity: str) -> None:
+    # Task completion/approval cannot be bypassed through generic automation edits.
+    with request.app.state.database.transaction() as conn:
+        if conn.execute('SELECT 1 FROM personal_tasks WHERE automation_id=?',(identity,)).fetchone():
+            raise HTTPException(409,'Use the linked personal task to approve or change this reminder')
+
+
 @router.get('/automations')
 async def listing(request: Request):
     return {'automations': scheduler(request).store.list()}
@@ -149,6 +156,7 @@ async def info(identity: UUID, request: Request):
 
 @router.put('/automations/{identity}')
 async def edit(identity: UUID, body: Update, request: Request):
+    unmanaged(request,str(identity))
     service = scheduler(request)
     service.require_owner()
     view = service.store.edit(str(identity), body.definition, body.revision)
@@ -158,6 +166,7 @@ async def edit(identity: UUID, body: Update, request: Request):
 
 @router.put('/automations/{identity}/enable')
 async def enable(identity: UUID, body: Revision, request: Request):
+    unmanaged(request,str(identity))
     service = scheduler(request)
     service.require_owner()
     view = service.store.enable(str(identity), body.revision, True)
@@ -176,6 +185,7 @@ async def disable(identity: UUID, body: Revision, request: Request):
 
 @router.delete('/automations/{identity}', status_code=204)
 async def remove(identity: UUID, revision: int, request: Request):
+    unmanaged(request,str(identity))
     service = scheduler(request)
     service.require_owner()
     view = service.store.enable(str(identity), revision, False)
@@ -188,6 +198,7 @@ async def remove(identity: UUID, revision: int, request: Request):
 
 @router.post('/automations/{identity}/run', status_code=202)
 async def run(identity: UUID, body: Revision, request: Request):
+    unmanaged(request,str(identity))
     return scheduler(request).manual(str(identity), body.revision)
 
 

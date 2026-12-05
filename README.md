@@ -1,5 +1,13 @@
 # MOSAIC
 
+[Personal knowledge and productivity](docs/PERSONAL_KNOWLEDGE_PRODUCTIVITY.md) now
+connects explicitly approved Capture notes to the existing notes library, with
+provenance/revisions, subjects/tags, keyword search, optional admitted semantic
+indexing, Markdown export and linked local tasks. Reminders use explicit approval
+and the existing scheduler/inbox. Basic operations need no LLM. Synthetic tests pass;
+owner deployment/import and delivery acceptance remain pending; PR #10/#11 draft.
+
+
 Capture first physical lifecycle/pause/resume passed; recognition remains open.
 [Source-linked cleaned transcripts and editable notes](docs/CAPTURE_PROCESSING.md)
 preserve raw evidence; local grammar processing defers when resources are unavailable.

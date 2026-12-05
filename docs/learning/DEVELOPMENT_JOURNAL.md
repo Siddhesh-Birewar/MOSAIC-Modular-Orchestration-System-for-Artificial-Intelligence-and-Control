@@ -757,3 +757,14 @@ cleaned/notes revisions, coverage/uncertainty, explicit edits/export and tool-fr
 local formatting. Actual private bundle: 15 meaningful + 2 annotations, raw bytes
 unchanged. One guarded inference request deferred at resource_memory_budget;
 no load/retry, zero reservations. 214 affected checks passed. [Evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## 2026-12-05 — personal knowledge/productivity (current verification)
+
+From `80b1400`, inspected/reused notes, subjects, memory, KnowledgeService and
+scheduler; added schema-6 metadata/history/FTS, explicit approved Capture import,
+scoped optional embeddings, linked tasks and revision-bound notification approval.
+Legacy migration assertions/incomplete fixture and mismatched test-helper token
+failed initially; corrected test setup, not security. Final affected selection:
+268 passed, 1 integration deselected, 18.04 s. No real import/model/service changes.
+PR #11 remains dependent draft; all prior open gates retained.
+[Chronology, files and limits](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).

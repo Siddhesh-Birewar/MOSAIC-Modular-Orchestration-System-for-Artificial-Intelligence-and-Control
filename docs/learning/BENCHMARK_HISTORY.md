@@ -670,3 +670,11 @@ checks pass, raw unchanged. One real formatting admission returns resource_memor
 zero reservations, lock released; no model inference or quality benchmark. Focused
 214 tests pass (8.77 s). Final deterministic CI evidence is on draft PR #11.
 [Content-free record](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## Personal knowledge/productivity — 2026-12-05 synthetic checks
+
+25 new tests are included in the final affected 268 passed, 1 integration deselected
+in 18.04 s. Temporary SQLite, fake models and controlled scheduler clock only.
+These are test-run durations, not user latency, semantic quality, wall-clock reminder
+accuracy or physical notification benchmarks. No new inference/voice/OCR measurements.
+[Scope](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#14-experiments-and-measurements).
