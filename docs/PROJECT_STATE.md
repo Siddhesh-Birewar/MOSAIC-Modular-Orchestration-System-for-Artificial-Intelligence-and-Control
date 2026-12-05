@@ -85,3 +85,7 @@ Set `MOSAIC_DB_PATH` to a private local file in ignored `.env`, configure a stro
 ```
 
 Create a conversation or note through an authenticated API call, stop the backend, restart it with the same `.env`, and retrieve the same record. Use disposable test content; do not place credentials or sensitive personal information in test records.
+
+## Frontend particle checkpoint (2026-12-05, work in progress)
+
+The downloaded visual implementation is preserved in `frontend/particle-preview/` on a dedicated branch based on `2212b86`. Existing v0 app, backend and prototypes remain intact. Exact download ancestry is unverified. TypeScript passed in the downloaded environment. Longer profiling and responsive verification are pending; no milestone completion, merge or tag.
