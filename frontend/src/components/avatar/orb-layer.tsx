@@ -12,6 +12,19 @@ import { cn } from '@/lib/cn';
 export const COMPACT_SIZE = { width: 232, height: 252 } as const;
 const DRAG_START_PX = 6;
 
+/**
+ * Pitch-black stage with a soft pink shadow cast from the face core. It lives on the canvas
+ * element rather than in the render loop because the engine clears to transparent, which
+ * keeps the compact orb floating over the app.
+ */
+const WORKSPACE_CANVAS_BACKGROUND =
+  'radial-gradient(ellipse 34% 40% at 50% 42%, rgba(255, 209, 227, 0.22), rgba(255, 209, 227, 0.07) 50%, #000 80%), #000';
+
+function canvasStyle(presentation: PresentationMode): CSSProperties | undefined {
+  if (presentation === 'orb') return undefined;
+  return { background: WORKSPACE_CANVAS_BACKGROUND };
+}
+
 interface OrbLayerProps {
   presentation: PresentationMode;
   voiceState: VoiceState;
@@ -200,6 +213,7 @@ export function OrbLayer({
         role="img"
         aria-label={`MOSAIC avatar. Current state: ${VOICE_STATE_LABELS[voiceState]}`}
         className="block size-full"
+        style={canvasStyle(presentation)}
       />
 
       {isCompact ? (
