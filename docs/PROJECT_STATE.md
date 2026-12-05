@@ -1,26 +1,151 @@
 # Project state
 
-## MVP-first sequence proposed — no implementation started
+## Priority 1 lifecycle — code verified; deployment and physical gates open
 
-[Short dependency roadmap and gate classification](ROADMAP.md#proposed-mvp-development-sequence--planning-only):
-resources → faster English voice → long-form Capture → structured notes/reminders/
-tasks → functional desktop → avatar → Hindi/Hinglish improvements. Relevant P0
-safety/recovery proof precedes affected integration; isolated independent work
-need not wait for every language/cosmetic gate. Proposed branch `codex/mvp-resource-foundation` with a dependent draft PR;
-not created. PR #10 draft, Phase 11 NO-GO,
-no main merge or release. No mandatory gate waived; no implementation/model change,
-restart or new audit/regression cycle. Prior all-physical-first scheduling is
-superseded only as work order, not acceptance requirements.
+Continues `80bcb09`: queued voice operations now register before lock/admission
+waits; CLI transcription has a session tag and best-effort interrupt cancel; stale
+transport cleanup retains error state rather than idle. Nine new deterministic
+regressions plus affected selection 88 passed (10.13 s), stream/CLI/contract 11
+passed (1.55 s). [Scope, evidence and one owner case](BACKEND_LIFECYCLE.md).
+Contract 1.0.1 retains 99 paths/132 operations and existing request formats.
+No owner service restart: port 8003 still runs `765421a`; queue fixes are not live
+there. Physical continuous Capture cancel can be checked independently; endpoint/
+transcription/thinking recovery and native approval/outcome gates remain open.
+No frontend/model/budget/performance/recognition changes. PR #10/#11 draft;
+Phase 11 NO-GO. Normal milestone CI results are recorded on PR #11.
 
-Owner confirmed attempt 2 completed **10 segments** and returned idle, capture
-reaped and releasing flags false. Spoken output was **Hindi, not Hinglish**;
-Hinglish STT and final language compliance fail. Acoustic quality and independent
-heard onset remain unverified. 93.375 s audio, 20.032484 s repair and 4 device
-underruns remain consolidated usability findings; diagnostics were recorded once.
-[Updated owner evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
-No separate physical case is launched during this sequence assessment. The next
-safety-evidence priority is existing endpoint-shutdown cancellation/recovery,
-not another language repeat; remaining native consent/approval and other gates stay.
+
+## Targeted acceptance and frontend contract — note review confirmed
+
+Current backend `765421a` runs in a newly isolated localhost port 8003 deployment.
+Actual schema-5 fixture upgraded to 6 with synthetic legacy data/FK checks intact;
+authenticated import/provenance/revisions/search/edit/export, stale 409 and one-shot
+inbox delivery/cancellation passed. Owner then explicitly approved personal Capture
+note import: revision 1, all 17 source links verified, search/history/private export
+passed and original files unchanged. No personal content/IDs/DBs/exports enter Git.
+Owner confirmed exported note content/source references match; personal note editing
+and real reminders were not performed. [Content-free acceptance record](PERSONAL_PRODUCTIVITY_ACCEPTANCE.md).
+
+[Integration contract 1.0.0](FRONTEND_BACKEND_CONTRACT.md) is source-generated from
+actual routes/requests/local events, with response/wire gaps identified. No app or
+frontend implementation changes; no competing API/CORS relaxation/desktop bridge.
+Focused export checks pass; full 771-test CI at `765421a` remains prior application
+evidence. New snapshot CI is recorded on draft PR #11. Existing 8000/8001/8002,
+Ollama/budgets/fixtures unchanged. PR #10/#11 draft; Phase 11 NO-GO and physical
+cancellation/recovery/native approval/multilingual/production gates remain open.
+
+
+## Personal knowledge and productivity — initial implementation evidence at 765421a
+
+From `80b1400`, the independent MVP branch now reuses notes/learning subjects,
+KnowledgeService and the scheduler for approved Capture imports, source/revision
+links, tags/timestamps, search/edit/archive/export and linked tasks/reminders.
+Schema 6 backfills legacy notes and preserves old API writes. CRUD/keywords/tasks
+need no LLM. Optional embeddings require explicit indexing and active resource policy;
+AI proposals and reminders require separate explicit approval before activation.
+One-shot notifications stay in the existing local inbox; no native delivery claim.
+[API, commands and limits](PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+25 new synthetic tests; affected selection **268 passed, 1 integration deselected**
+(18.04 s). No owner data imported, model invoked or existing backend migrated/restarted.
+Actual import/delivery, semantic model quality and all prior recognition/cancellation/
+physical gates remain pending. PR #10/#11 draft; Phase 11 NO-GO; no merge or tag.
+
+
+## Capture processing and notes — implemented; recognition and intelligence gates open
+
+Owner confirmed first physical lifecycle PASS: 122.2 s, 17 chunks, full frame coverage
+and successful cleanup. Private journal confirms acknowledged pause/resume/new epoch
+and a 31.553347 s captured wall gap; the owner reports paused test speech absent.
+Recognition defects remain: missing opening, technical/unit substitutions, uncertain
+boundary repeats and annotations; linguistic completeness unverified.
+[Content-free evidence](audit/CAPTURE_FIRST_PHYSICAL.md).
+
+[Separate processing/notes](CAPTURE_PROCESSING.md) now provides immutable raw
+references, cleaned transcript/notes revisions, paragraph/topic organization,
+uncertain-number/word flags, source coverage, owner edits and safe Markdown export.
+No summary, guessed missing speech, fuzzy dedupe, task execution or auto notes-DB
+mutation. Optional bounded local formatter reuses auth/policy/admission/locks and
+rejects content-changing proposals. Private derivatives: 15 meaningful blocks +
+2 annotation references, raw unchanged. One real resource path deferred with
+resource_memory_budget, zero reservations and released lock; grammar inference not
+claimed successful. 214 affected tests pass; final CI in draft PR #11.
+Existing services/fixtures/model budgets untouched. Cancellation, recognition,
+linguistic/production gates remain open; PR #10/#11 draft, Phase 11 NO-GO.
+
+## Capture Core implementation evidence — first physical case subsequently passed lifecycle
+
+Continued from `83aeb40` on the existing independent MVP branch/worktree. Continuous
+English microphone mode reuses the supervised worker with explicit start/pause/
+resume/stop/cancel, no silence endpoint, wall cap 30 min, bounded audio spool/queue,
+resource admission, fsynced raw timestamped transcripts, cancellation and versioned
+session/events. A shared microphone ownership lock prevents concurrent utterance/
+continuous recording. [Core/privacy/owner commands](CAPTURE_CORE.md).
+
+Raw transcripts are immutable; derived overlap removal requires matching whole
+segment times/text and verified shared PCM. Uncertain overlap stays visible. Actual
+repeated-source probe confirmed loss in raw Whisper output: seven identical copies
+became one in a long request; eight-second requests returned eight, so this is **not
+an accuracy fix**. Decoder/model unchanged; [content-free evidence](benchmarks/CAPTURE_CORE_REPETITION.json).
+170 affected checks pass, including accelerated 30-minute frames and process cleanup;
+this is not physical acceptance. Next owner gate: one 2–3 minute English session,
+including silence/pause/resume and word/number/repeat review. No real microphone
+opened by the agent. Cold model comparisons/English optimization deferred; budgets
+unchanged. Ports 8000/8001, acceptance data and shared Ollama untouched. PR #10/#11
+draft, Phase 11 NO-GO; no merge/tag or LLM note rewriting.
+
+## Integrated MVP follow-up — resource checks and Capture development
+
+Bounded isolated resource/English verification completed with normal development
+apps open. [Evidence and budget accounting](MVP_RESOURCE_ENGLISH_CAPTURE.md): owner
+resource API/auth PASS; idle 86.19 MiB / 0.32% mean CPU over 10 s; controlled
+background deferral/recovery PASS; Kokoro cold-worker/warm pipeline 5.126/0.256 s.
+Cold GPT-OSS/Qwen comparisons remain **BLOCKED by available resources**, not failed
+quality. Budgets unchanged, no forced load, no automatic selection, exclusive=false.
+Uncalibrated workspace overlap/in-flight reservation conservatism is documented.
+English style is briefer by default with explicit detail preserved; explicit Qwen
+reasoning off is capability-validated. No unmeasured LLM speedup is claimed.
+
+Per owner steering, independent [Capture development](CAPTURE.md) now provides bounded
+existing-WAV English transcription, private verbatim chunk artifacts, frame coverage,
+partial/cancel handling and local STT admission. Nonrepeating 32.625 s synthetic
+source processed in 1.898 s; repeated-source word completeness failed and stays a
+limitation. This is a file foundation, not complete microphone Capture or word-accuracy
+acceptance. 197 focused checks pass; final CI is recorded on dependent draft PR #11.
+Original audit data/services/model tags are preserved. No new model/dependency;
+PR #10/#11 draft, no merge/tag, all mandatory physical gates and Phase 11 NO-GO remain.
+
+## Independent MVP Milestone 1 — implementation verified; live activation pending
+
+Owner approved independent resource development from recorded baseline `5a2f88c`.
+Branch `codex/mvp-resource-foundation` uses a separate worktree; dependent draft
+PR #11 targets `audit/pre-phase-11-system-security`. Original dirty audit records,
+ports 8000/8001, acceptance data and shared model state remain untouched.
+
+[Resource foundation](RESOURCES.md): native macOS pressure, memory/CPU/storage and
+own-RSS telemetry; private dashboard contract; validated budgets; coordinated
+chat/embedding/OCR/Kokoro admission; opt-in owned-model retention/idle unloading;
+prepublication indexing deferral and optional condition-poll deferral. Defaults off;
+shared retention/eviction is not enabled. 360 focused checks pass (2 explicit real
+model integrations deselected); final deterministic results are in the learning guide.
+The initial local full suite passed 657 tests. A fresh-install CI logger API mismatch
+was reproduced and fixed by disabling native FastAPI request telemetry; 76 focused
+follow-up checks pass. Fresh CI status is in PR #11. No package/service change.
+Real workload/coexistence and enabled-policy acceptance remain pending. No release
+or live resource/memory improvement is claimed. Existing milestones/version unchanged.
+
+The [MVP-first sequence](ROADMAP.md#approved-independent-mvp-development-sequence)
+is approved for this resource foundation only. Faster English → Capture → structured
+notes/reminders/tasks → functional desktop → avatar → Hindi/Hinglish remain subsequent
+scoped work, not implemented here. Relevant safety proof precedes affected activation.
+PR #10 stays draft; Phase 11 NO-GO; no main merge/tag or waived acceptance.
+
+Owner Hinglish attempt 2 completed **10 segments** and returned idle; capture reaped,
+releasing flags false. Spoken output was **Hindi, not Hinglish**. STT and final
+language compliance fail; acoustic quality and independent heard onset remain
+unverified. 93.375 s audio, 20.032484 s repair and 4 underruns remain open.
+[Owner evidence](audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass).
+No separate language remediation/physical case was launched for this milestone.
 
 ## Hinglish initial report — two failed attempts (superseded by completion evidence)
 

@@ -2,7 +2,12 @@
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
+from uuid import uuid4
+from fastapi.responses import JSONResponse
+from app.api.tools import require_local_token
+from app.tools.base import ToolContext
+from app.tools.executor import ToolExecutionError
 
 from app.models.ollama_client import OllamaError
 
@@ -38,3 +43,13 @@ async def models(request: Request) -> dict[str, list[dict[str, Any]]]:
         return {"models": installed}
     except OllamaError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.get('/resources', dependencies=[Depends(require_local_token)])
+async def resources(request: Request):
+    try:
+        invocation = await request.app.state.tool_executor.invoke('system_resource_status', {},
+            ToolContext(str(uuid4()), request.app.state.tool_services))
+    except ToolExecutionError as exc:
+        raise HTTPException(status_code=exc.status_code or (403 if exc.category == 'permission_denied' else 503), detail=exc.category) from None
+    return JSONResponse(invocation.result['result'], headers={'Cache-Control':'no-store'})

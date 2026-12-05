@@ -2,6 +2,19 @@
 import httpx
 
 MESSAGES = {
+ 'resource_memory_pressure':'macOS memory pressure blocks new work; retry after other workloads settle.',
+ 'resource_memory_budget':'Insufficient reserved memory headroom; close optional workloads or use an explicitly selected installed smaller model.',
+ 'resource_telemetry_unavailable':'Resource measurements are unavailable; verify host telemetry before retrying.',
+ 'resource_background_pressure':'Background work is deferred under host pressure.',
+ 'resource_background_cpu':'Background work is deferred while the CPU is busy.',
+ 'resource_storage_budget':'Background work is deferred until sufficient local storage is available.',
+ 'resource_background_deferred':'Background work was deferred; retry explicitly when resources recover.',
+ 'resource_residency_unavailable':'Local model residency could not be verified; check the local runtime.',
+ 'resource_model_unmanaged':'This model has no approved resource-policy scope.',
+ 'resource_model_budget_unknown':'Configure a positive resource budget for this installed model before loading it.',
+ 'resource_residency_budget':'Model residency budget would be exceeded; do not unload shared models automatically.',
+ 'resource_cpu_busy':'New model loading is deferred while the CPU is busy.',
+
  'reasoning_mode_unsupported':'Use /reasoning default explicitly, or verify the installed model supports the selected level.',
  'project_collection_scope':'Project-managed evidence requires its authorized project context.',
  'collection_mismatch':'Document is outside the selected collection scope.',

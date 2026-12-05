@@ -2,10 +2,14 @@
 
 import json
 import time
+from contextlib import nullcontext
 from copy import deepcopy
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.resources import ResourceManager
 
 import httpx
 
@@ -65,6 +69,7 @@ class OllamaClient:
     def __init__(self, base_url: str, timeout: float = 120.0) -> None:
         self.base_url = local_http_url(base_url)
         self.timeout = timeout
+        self.resources: 'ResourceManager | None' = None
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         try:
@@ -88,14 +93,14 @@ class OllamaClient:
             raise OllamaResponseError("Ollama response must be a JSON object")
         return payload
 
-    async def thinking_levels(self, model: str) -> list[str]:
+    async def thinking_options(self, model: str) -> list[str | bool]:
         payload = await self._request("POST", "/api/show", json={"model":model})
         if payload.get("remote_host") or payload.get("remote_model"):
             return []
         if "thinking" in payload:
             metadata = payload["thinking"]
             values = metadata.get("values", []) if isinstance(metadata, dict) else []
-            return [value for value in values if value in ("low", "medium", "high")] if isinstance(values, list) else []
+            return [value for value in values if type(value) is bool or (isinstance(value,str) and value in ("low", "medium", "high"))] if isinstance(values, list) else []
         # Ollama 0.24 advertises the capability, but its ShowResponse has no
         # thinking.values field. GPT-OSS documents these three string levels.
         # Require native architecture + capability; a model tag alone is not proof.
@@ -104,7 +109,15 @@ class OllamaClient:
         if (isinstance(info, dict) and info.get("general.architecture") == "gpt-oss"
                 and isinstance(capabilities, list) and "thinking" in capabilities):
             return ["low", "medium", "high"]
+        # Legacy Ollama exposes Qwen3 boolean thinking through architecture/capability,
+        # not the newer thinking.values field. Never infer it from the tag alone.
+        if (isinstance(info, dict) and info.get('general.architecture') == 'qwen3'
+                and isinstance(capabilities,list) and 'thinking' in capabilities):
+            return [False, True]
         return []
+
+    async def thinking_levels(self, model: str) -> list[str]:
+        return [value for value in await self.thinking_options(model) if isinstance(value,str)]
 
     async def context_capacity(self, model: str) -> int | None:
         # No cache: switches or replacement digests must re-read current metadata.
@@ -153,21 +166,26 @@ class OllamaClient:
         tools: list[dict[str, Any]] | None = None,
         context_window: int | None = None,
     ) -> tuple[str, dict[str, Any]]:
-        body: dict[str, Any] = {
-            "model": model,
-            "messages": messages,
-            "stream": False,
-            "keep_alive": keep_alive,
-        }
-        if tools:
-            body["tools"] = tools
-        if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
-        payload = await self._request("POST", "/api/chat", json=body)
-        response = payload.get("message")
-        content = response.get("content") if isinstance(response, dict) else None
-        if not isinstance(content, str):
-            raise OllamaResponseError("Ollama chat response is malformed")
-        return content, payload
+        context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
+        async with context as lease:
+            keep_alive = lease.keep_alive if lease is not None else keep_alive
+            body: dict[str, Any] = {
+                "model": model,
+                "messages": messages,
+                "stream": False,
+                "keep_alive": keep_alive,
+            }
+            if tools:
+                body["tools"] = tools
+            if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
+            payload = await self._request("POST", "/api/chat", json=body)
+            if lease is not None:
+                lease.loaded()
+            response = payload.get("message")
+            content = response.get("content") if isinstance(response, dict) else None
+            if not isinstance(content, str):
+                raise OllamaResponseError("Ollama chat response is malformed")
+            return content, payload
 
     async def stream_chat(
         self,
@@ -175,99 +193,104 @@ class OllamaClient:
         messages: list[dict[str, Any]],
         keep_alive: str = "5m",
         tools: list[dict[str, Any]] | None = None,
-        think: str | None = None,
+        think: str | bool | None = None,
         context_window: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
-        started = time.monotonic()
-        accumulated_tool_calls: list[dict[str, Any]] = []
-        accumulated_tool_call_keys: dict[tuple[str, str | int], int] = {}
-        accumulated_content: list[str] = []
-        try:
-            async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
-                body: dict[str, Any] = {
-                    "model": model,
-                    "messages": messages,
-                    "stream": True,
-                    "keep_alive": keep_alive,
-                }
-                if think is not None:
-                    body["think"] = think
-                if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
-                if tools:
-                    body["tools"] = tools
-                async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:
-                    response.raise_for_status()
-                    async for line in response.aiter_lines():
-                        if not line:
-                            continue
-                        try:
-                            payload = json.loads(line)
-                        except json.JSONDecodeError as exc:
-                            raise OllamaResponseError("Ollama returned a malformed stream") from exc
-                        if not isinstance(payload, dict):
-                            raise OllamaResponseError("Ollama stream event must be an object")
-                        if payload.get("error"):
-                            raise OllamaInferenceError("Ollama could not complete the request")
-                        message = payload.get("message")
-                        # Keep reasoning fields private; only content is exposed to the user.
-                        content = message.get("content", "") if isinstance(message, dict) else ""
-                        if content and not isinstance(content, str):
-                            raise OllamaResponseError("Ollama returned malformed chat content")
-                        if content:
-                            accumulated_content.append(content)
-                        done = payload.get("done") is True
-                        tool_calls = message.get("tool_calls") if isinstance(message, dict) else None
-                        if tool_calls is not None and not isinstance(tool_calls, list):
-                            raise OllamaResponseError("Ollama returned malformed tool calls")
-                        if tool_calls:
-                            for call in tool_calls:
-                                if not isinstance(call, dict):
-                                    raise OllamaResponseError("Ollama returned malformed tool calls")
-                                function = call.get("function")
-                                function_index = function.get("index") if isinstance(function, dict) else None
-                                call_id = call.get("id")
-                                key = (
-                                    ("index", function_index) if isinstance(function_index, int)
-                                    else ("id", call_id) if isinstance(call_id, str) and call_id
-                                    else None
-                                )
-                                if key is not None and key in accumulated_tool_call_keys:
-                                    position = accumulated_tool_call_keys[key]
-                                    accumulated_tool_calls[position] = _merge_tool_value(
-                                        accumulated_tool_calls[position], call
+        context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
+        async with context as lease:
+            keep_alive = lease.keep_alive if lease is not None else keep_alive
+            started = time.monotonic()
+            accumulated_tool_calls: list[dict[str, Any]] = []
+            accumulated_tool_call_keys: dict[tuple[str, str | int], int] = {}
+            accumulated_content: list[str] = []
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout, trust_env=False) as client:
+                    body: dict[str, Any] = {
+                        "model": model,
+                        "messages": messages,
+                        "stream": True,
+                        "keep_alive": keep_alive,
+                    }
+                    if think is not None:
+                        body["think"] = think
+                    if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
+                    if tools:
+                        body["tools"] = tools
+                    async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:
+                        response.raise_for_status()
+                        async for line in response.aiter_lines():
+                            if not line:
+                                continue
+                            try:
+                                payload = json.loads(line)
+                            except json.JSONDecodeError as exc:
+                                raise OllamaResponseError("Ollama returned a malformed stream") from exc
+                            if not isinstance(payload, dict):
+                                raise OllamaResponseError("Ollama stream event must be an object")
+                            if payload.get("error"):
+                                raise OllamaInferenceError("Ollama could not complete the request")
+                            if lease is not None:
+                                lease.loaded()
+                            message = payload.get("message")
+                            # Keep reasoning fields private; only content is exposed to the user.
+                            content = message.get("content", "") if isinstance(message, dict) else ""
+                            if content and not isinstance(content, str):
+                                raise OllamaResponseError("Ollama returned malformed chat content")
+                            if content:
+                                accumulated_content.append(content)
+                            done = payload.get("done") is True
+                            tool_calls = message.get("tool_calls") if isinstance(message, dict) else None
+                            if tool_calls is not None and not isinstance(tool_calls, list):
+                                raise OllamaResponseError("Ollama returned malformed tool calls")
+                            if tool_calls:
+                                for call in tool_calls:
+                                    if not isinstance(call, dict):
+                                        raise OllamaResponseError("Ollama returned malformed tool calls")
+                                    function = call.get("function")
+                                    function_index = function.get("index") if isinstance(function, dict) else None
+                                    call_id = call.get("id")
+                                    key = (
+                                        ("index", function_index) if isinstance(function_index, int)
+                                        else ("id", call_id) if isinstance(call_id, str) and call_id
+                                        else None
                                     )
-                                else:
-                                    if key is not None:
-                                        accumulated_tool_call_keys[key] = len(accumulated_tool_calls)
-                                    accumulated_tool_calls.append(deepcopy(call))
-                        assistant_message = None
-                        if done and accumulated_tool_calls:
-                            final_message = message if isinstance(message, dict) else {"role": "assistant"}
-                            assistant_message = {
-                                key: value for key, value in final_message.items()
-                                if key not in ("thinking", "reasoning")
-                            }
-                            assistant_message["content"] = "".join(accumulated_content)
-                            assistant_message["tool_calls"] = deepcopy(accumulated_tool_calls)
-                        yield StreamEvent(
-                            content=content,
-                            metrics=payload if done else None,
-                            tool_calls=deepcopy(accumulated_tool_calls) if done and accumulated_tool_calls else None,
-                            assistant_message=assistant_message,
-                            done=done,
-                        )
-                        if done:
-                            return
-            raise OllamaResponseError("Ollama stream ended before completion")
-        except httpx.TimeoutException as exc:
-            raise OllamaTimeoutError("Ollama request timed out") from exc
-        except httpx.ConnectError as exc:
-            raise OllamaConnectionError("Could not connect to Ollama") from exc
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 404:
-                raise OllamaModelNotFoundError("Requested model is not available in Ollama") from exc
-            if exc.response.status_code >= 500:
-                raise OllamaInferenceError("Ollama could not complete the request") from exc
-            raise OllamaResponseError(f"Ollama returned HTTP {exc.response.status_code}") from exc
-        except httpx.HTTPError as exc:
-            raise OllamaConnectionError("Ollama stream was interrupted") from exc
+                                    if key is not None and key in accumulated_tool_call_keys:
+                                        position = accumulated_tool_call_keys[key]
+                                        accumulated_tool_calls[position] = _merge_tool_value(
+                                            accumulated_tool_calls[position], call
+                                        )
+                                    else:
+                                        if key is not None:
+                                            accumulated_tool_call_keys[key] = len(accumulated_tool_calls)
+                                        accumulated_tool_calls.append(deepcopy(call))
+                            assistant_message = None
+                            if done and accumulated_tool_calls:
+                                final_message = message if isinstance(message, dict) else {"role": "assistant"}
+                                assistant_message = {
+                                    key: value for key, value in final_message.items()
+                                    if key not in ("thinking", "reasoning")
+                                }
+                                assistant_message["content"] = "".join(accumulated_content)
+                                assistant_message["tool_calls"] = deepcopy(accumulated_tool_calls)
+                            yield StreamEvent(
+                                content=content,
+                                metrics=payload if done else None,
+                                tool_calls=deepcopy(accumulated_tool_calls) if done and accumulated_tool_calls else None,
+                                assistant_message=assistant_message,
+                                done=done,
+                            )
+                            if done:
+                                return
+                raise OllamaResponseError("Ollama stream ended before completion")
+            except httpx.TimeoutException as exc:
+                raise OllamaTimeoutError("Ollama request timed out") from exc
+            except httpx.ConnectError as exc:
+                raise OllamaConnectionError("Could not connect to Ollama") from exc
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code == 404:
+                    raise OllamaModelNotFoundError("Requested model is not available in Ollama") from exc
+                if exc.response.status_code >= 500:
+                    raise OllamaInferenceError("Ollama could not complete the request") from exc
+                raise OllamaResponseError(f"Ollama returned HTTP {exc.response.status_code}") from exc
+            except httpx.HTTPError as exc:
+                raise OllamaConnectionError("Ollama stream was interrupted") from exc

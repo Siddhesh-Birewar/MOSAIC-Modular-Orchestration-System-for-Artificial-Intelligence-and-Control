@@ -377,3 +377,84 @@ and safe /voice-status metrics, if available later, can add completion evidence
 without starting another turn.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation verification
+
+Run from the isolated MVP worktree root. Reuse the original existing venv;
+`PYTHONPATH` ensures imports use this checkout. No service or model calls are needed.
+
+```bash
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_resources.py backend/tests/test_resource_integrations.py
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml -m 'not integration'
+../MOSAIC/backend/.venv/bin/python -m compileall -q backend/app backend/tests scripts
+../MOSAIC/backend/.venv/bin/python -m pip check
+git diff --check
+../MOSAIC/backend/.venv/bin/python scripts/audit_repository.py
+```
+
+The first command selects resource regressions; the second is the single final
+cross-layer deterministic run, not a command to repeat after documentation edits.
+The last script checks indexed content: stage only intended files first. Never
+print credentials or copy acceptance/production `.env` into the worktree.
+
+
+## English and Capture follow-up commands
+
+From the MVP root: `PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_english_conversation.py backend/tests/test_capture.py`.
+Use `/reasoning off` only with an installed verified boolean-thinking model;
+GPT-OSS uses supported low/medium/high. Defaults and model selection remain unchanged.
+[Capture CLI invocation/requirements](../CAPTURE.md) requires explicit localhost,
+existing WAV and a new private output path, with token already in environment.
+Do not run cold-load comparisons until admission permits; no service restart or
+model download is part of these commands.
+
+
+## Continuous Capture commands and first physical gate
+
+[Exact isolated-backend and 3-minute commands](../CAPTURE_CORE.md#isolated-backend-setup-for-the-first-physical-case).
+Use a new private `*.capture/` directory and explicit localhost backend. CLI starts
+idle; `start`, `pause`, `resume`, `stop`, `cancel`, `status`. Pause acknowledgment
+means native input closed. Ctrl+C cancels, preserves completed raw text and waits
+for release. Default never retains unsuccessful audio after clean shutdown; opt in
+only if recovery requires it. No port 8000/8001 restart, LLM test or model download.
+
+
+## Capture processing commands
+
+[Exact create/enhance/edit/verify/export usage](../CAPTURE_PROCESSING.md). Create and
+export are local deterministic operations; choose new private `.capture/` outputs.
+Enhance requires an updated approved disposable backend and owner token already in
+environment; it does not restart services or bypass admission. Owner edits enter via
+private `--text-file`, avoiding personal corrections in shell arguments. Existing
+notes API remains unchanged; no automatic import/task execution.
+
+## Approved Capture-to-library import
+
+From the isolated MVP worktree, use existing Python and `PYTHONPATH=backend:.`.
+`python scripts/import_capture_notes.py --help` is read-only. Actual import requires
+a reviewed bundle, matching owner token in the terminal environment and explicit
+`--approve`; it must target a separately authorized backend running the new code.
+[Exact command and limits](../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-for-the-isolated-acceptance-backend).
+No deployment/restart or real owner import was performed for this increment.
+
+## Reproduce/check frontend contract
+
+From MVP worktree root, existing environment:
+
+```bash
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/export_frontend_contract.py
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/export_frontend_contract.py --check
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_frontend_contract.py
+```
+
+Export overwrites only the named contract snapshots; --check is read-only. No DB,
+worker, model or live service request. Private owner acceptance environment/export
+paths and credentials are intentionally supplied outside repository documentation.
+
+## Next independent cancellation case
+
+[One short owner Capture case](../BACKEND_LIFECYCLE.md#next-single-owner-case--continuous-capture-cancellation)
+uses the private existing port-8003 environment and a new disposable session.
+Do not auto-start the microphone, source production credentials or restart services.
+The guide distinguishes queued backend deployment from this local-controller check.

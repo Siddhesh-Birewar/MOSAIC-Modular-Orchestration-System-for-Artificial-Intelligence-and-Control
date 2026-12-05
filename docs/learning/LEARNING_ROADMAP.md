@@ -186,3 +186,53 @@ configuration with exec-time process environment. Reproduce one terminal display
 issue with a fake client rather than a microphone or real model.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Independent MVP resource study
+
+Study [the resource guide](phases/MVP_RESOURCE_FOUNDATION.md) after async lifecycle
+and tool permissions: telemetry → budgets/reservations → cancellation → shared
+runtime ownership → safe background deferral. Implementation is tested; enabled
+policy/workload acceptance remains pending. This is not Phase 11 completion.
+
+
+## Bounded resource/English follow-up and Capture
+
+Study the [budget analysis](../MVP_RESOURCE_ENGLISH_CAPTURE.md), then
+[Capture guide](phases/MVP_CAPTURE.md): frame windows → authenticated STT → resource
+lease → private checkpoints → coverage versus accuracy. Cold model comparisons
+remain blocked; no forced load or automatic model switch. Microphone/physical gates stay.
+
+
+## Capture Core study order
+
+[Updated 20-topic guide](phases/MVP_CAPTURE.md): process controls → bounded PCM
+queue/spool → fsync journal → cancellation → timestamp-safe overlap → separate
+linguistic review. First physical 2–3 minute case remains pending.
+
+
+## Capture processing study order
+
+[New 20-topic guide](phases/MVP_CAPTURE_PROCESSING.md): immutable source/hash →
+cleaned surface → coverage/uncertainty → notes revisions/export → admitted local
+proposals. Physical lifecycle PASS is separate from recognition/grammar acceptance.
+
+## Personal knowledge/productivity study order
+
+[Guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md): schema migration/triggers →
+Capture provenance/idempotency → exact FTS → optional admitted vectors → revision
+conflicts → explicit approval → existing one-shot scheduler/inbox. Rebuild with
+fictional notes first; native/physical and production gates remain separate.
+
+## Backend acceptance → desktop contract
+
+Read [targeted acceptance](../PERSONAL_PRODUCTIVITY_ACCEPTANCE.md), then
+[contract](../FRONTEND_BACKEND_CONTRACT.md): real legacy migration → explicit owner
+import → revisions/notifications → generated request definitions → runtime wire
+exceptions → local versus HTTP events → same-origin/auth desktop boundaries.
+No new phase, frontend code or mandatory gate waiver.
+
+## Priority 1 lifecycle study
+
+[Guide](phases/MVP_LIFECYCLE_RELIABILITY.md): request registration → queue lock →
+admission lease → cancellation/finally → truthful idle → separate physical proof.

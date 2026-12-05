@@ -381,3 +381,92 @@ UAT-02 consistency and UAT-05 voice-brevity concerns before fixes; do not repeat
 or infer a completed second attempt. No model/configuration/service changes.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource deferral is not proof of a crashed model
+
+**Current implementation:** `resource_memory_pressure`, budget/CPU/storage and
+telemetry/residency-unavailable categories deny/defer without raw upstream errors.
+Unknown measurements are not interpreted as healthy. Explicit retry follows
+recovery; no automatic alternate model, download or sensitive-action retry.
+Native sysctl flags are 1/2/4 (verified in XNU), not sequential enum values.
+No new live OOM claim or language fix. [Tests/limitations](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Confirmed fresh-install native telemetry incompatibility
+
+CI resolved FastAPI 0.165.1 + opentelemetry-api 1.46.0; request dispatch raised
+`TypeError: get_logger() takes 1 positional argument` inside FastAPI before MOSAIC
+handlers. Existing local 0.165.0 / 1.45.2 had passed. Simulating the new logger
+signature and a configured ambient provider reproduced the failure before fixing.
+Explicit native telemetry disablement prevents that path and ambient request
+instrumentation/export; 76 focused checks then pass. No package pin/downgrade or
+install. [CI failure evidence](https://github.com/Siddhesh-Birewar/MOSAIC-Modular-Orchestration-System-for-Artificial-Intelligence-and-Control/actions/runs/47405260315).
+[Primary call site](https://github.com/fastapi/fastapi/blob/0.165.1/fastapi/telemetry/_asgi.py).
+
+
+## Expected admission rejection and transcript completeness limit
+
+Both chat loads were blocked at unchanged cold budgets, not by an Ollama failure.
+The 7/16 GiB estimates include weights/KV/runtime but aren't calibrated component
+measurements. In-flight reservations can conservatively overlap memory already
+allocated; no unsafe subtraction was introduced. Repeated synthetic speech was
+collapsed by STT; no decoder cause is asserted. Capture preserves returned words,
+reports coverage/review hints and never invents missing speech. Wrong harness URL,
+reused fixture name, oversized neural request and one mistyped test path were
+corrected without changing application limits. [Recorded trials](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Capture completeness and bounded failure paths
+
+Focused synthetic Small evidence confirms repetition loss in raw provider output:
+seven identical sentences became one in a long request; smaller requests counted
+eight, so exact completeness is still unresolved. Do not blame application dedupe
+or claim an accuracy fix. Sparse/uncertain-overlap warnings are review hints only.
+Queue saturation, admission denial, invalid IPC and failed release stop safely;
+partial raw checkpoints remain. Test-fixture cleanup/short-startup timing mistakes
+were fixed without weakening native deadlines. [Evidence](../CAPTURE_CORE.md).
+
+
+## Lifecycle success does not resolve recognition uncertainty
+
+Owner reported missing opening/term/unit substitutions despite successful recording.
+Private journal confirms coarse one-segment-per-chunk timing; that cannot identify
+which repeated words lie inside .5 s overlap. Keep them. Whole annotations are
+separately accounted for, not silently treated as recognized speech. Guarded local
+formatting deferred at memory budget; preserve all deterministic artifacts and raw
+source. Reject proposed number/negation/term loss or collapsed repeats.
+[Scoped evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## Personal library tests — confirmed setup failures, resolved
+
+Schema-6 upgrade invalidated old schema-5 assertions; one synthetic schema-1 DB
+omitted subjects that actual schema 1 includes. Corrected fixture/assertions and
+verified legacy backfill/FKs. Two reminder tests used a token differing from their
+reused inbox helper; fixture alignment fixed them without relaxing auth. Existing
+TestClient deprecation remains. [Tests](../../backend/tests/test_personal_productivity.py).
+Semantic resource rejection and disabled-scheduler denial are deliberate deferrals,
+not reasons to force-load a model or activate an unapproved reminder.
+
+A final negative-path probe confirmed a rejected AI task could be marked complete
+without prior approval. Guard completion by AI origin plus missing approval, not
+only the `proposed` state; the rejected-state regression now covers this path. No
+reminder was executed by the failed synthetic probe.
+
+## Contract extraction and inbox docs — confirmed findings, corrected
+
+A direct `app.routes` APIRoute-only inventory initially returned no operations in
+this installed FastAPI: included routers are deferred. The exporter traverses
+original_router and fails visibly if unexpected inherited prefixes/dependencies
+need review. Generated path inventory is checked against OpenAPI. Prior library
+guide referenced `/automations/inbox`; actual route is `/notifications`, corrected
+without adding a duplicate endpoint. OpenAPI SSE/raw body/422/untyped gaps remain
+explicitly documented, not silently redefined. No production application defect
+or runtime failure is inferred from these documentation issues.
+
+## Confirmed cancellation scope and idle defects
+
+Queued voice waits were outside _connected, CLI transcription lacked a matching
+request tag, and run-finally ignored still-live transport threads. Pre-fix tests
+failed; register before waiting, tag/control-cancel on interrupt and retain error
+until cleanup. [Regressions](../../backend/tests/test_lifecycle_cancellation.py).

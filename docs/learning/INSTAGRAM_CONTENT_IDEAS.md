@@ -238,3 +238,64 @@ Explain model identity using a small binary-header read, not a filename guess.
 Never show real microphone recordings, .env, credentials or private conversations.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Resource foundation teaching ideas
+
+Use synthetic fixtures to show why 4 GiB reserve differs from available RAM;
+animate a cancellation-safe reservation; compare monitoring with permission to
+unload a shared model; explain native pressure and why size_vram is not GPU usage.
+Show real sampler timing only with its isolated-interpreter scope. Do not advertise
+unmeasured battery savings, voice speedups or production readiness.
+[Guide and rebuilding exercises](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Honest local-MVP demonstrations
+
+Show the 7 + 0.5 + 4 GiB admission formula and why available RAM doesn't prove an
+exact loading limit. Compare real cold-worker versus warm synthesis without claiming
+heard onset. Demonstrate a repeated-source transcription failure beside successful
+frame coverage; explain raw overlap versus silent deduplication. Use only generated
+speech and private disposable artifacts. [Capture exercises](phases/MVP_CAPTURE.md).
+
+
+## Capture Core educational demonstrations
+
+Use synthetic drivers to show pause releasing input and silence continuing capture;
+explain a bounded queue and cancellation during HTTP headers. Contrast exact shared
+sample-span dedupe with unsafe repeated-string deletion. Show seven→one versus
+smaller-window eight-count evidence without calling either exact accuracy. Explain
+why raw journals are private artifacts, never content for public diagnostic screenshots.
+[Exercises](phases/MVP_CAPTURE.md).
+
+
+## Capture notes education
+
+Show a synthetic wrong percentage and preserve/flag it instead of guessing a page
+count. Compare raw, cleaned and edited revisions with source links. Demonstrate
+an annotation being accounted for rather than lost; reject a fluent summary that
+drops a repeated phrase. Explain why lifecycle PASS, lexical preservation and speech
+completeness are different claims. Never display private owner transcripts.
+[Exercises](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal knowledge/productivity demos
+
+Use fictional Capture notes to show source-linked revisions, exact search while the
+LLM is busy, a rejected stale edit, and a proposed task that cannot schedule until
+approved. Explain why persistent inbox publication is not proof of a human seeing
+an OS notification. Never display real notes, tokens or private paths.
+[Technical guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Backend contract educational demos
+
+Use synthetic notes to demonstrate a real migration, stale 409 and one-shot inbox
+cancellation. Explain why SSE HTTP 200 can still contain an error; why EventSource
+is not a POST-with-bearer client; and why local Capture callbacks are not routes.
+Compare OpenAPI declarations with actual WAV/SSE wire behavior without displaying
+owner data, private paths or tokens. No frontend demo is claimed in this increment.
+
+## Cancellation demo
+
+With a fake provider, show a lock-held request refusing to start after cancellation;
+contrast cancel_requested with resources_released and explain idle guards. Never
+substitute a simulation for a claim of microphone or native app recovery.

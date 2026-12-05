@@ -8,6 +8,10 @@ import logging
 import os
 from pathlib import Path
 import time
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.resources import ResourceManager
 from uuid import uuid4
 
 from app.automation.actions import Actions
@@ -80,7 +84,8 @@ class Ownership:
 
 class Scheduler:
     def __init__(self, actions: Actions, approvals: ApprovalManager, timezone: str,
-                 *, clock: Callable[[], float] = time.time, enabled: bool = True) -> None:
+                 *, clock: Callable[[], float] = time.time, enabled: bool = True, resources: 'ResourceManager | None' = None) -> None:
+        self.resources = resources
         self.actions, self.db, self.approvals = actions, actions.db, approvals
         self.clock, self.enabled = clock, enabled
         self.store = Store(actions, clock, timezone)
@@ -153,6 +158,8 @@ class Scheduler:
             if isinstance(definition.trigger, Condition):
                 identity = row['id']
                 if identity not in self.polls and len(self.polls) < POLL_LIMIT:
+                    if self.resources and not self.resources.background_allowed():
+                        continue  # Leave next_due unchanged; retry next tick, never replay actions.
                     self.track(self.polls, identity, self.poll(row, definition, now))
             else:
                 self.schedule(row, definition, now)

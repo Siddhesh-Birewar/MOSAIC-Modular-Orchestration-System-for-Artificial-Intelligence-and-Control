@@ -13,6 +13,7 @@ from app.tools.builtin.system import (
     CpuUsageTool,
     DiskTool,
     MemoryTool,
+    ResourceStatusTool,
     OperatingSystemTool,
     RunningOllamaModelsTool,
     UptimeTool,
@@ -25,7 +26,7 @@ from app.projects.tool import ProjectReadTool,ProjectRegisterTool
 def build_registry() -> ToolRegistry:
     registry = ToolRegistry()
     for tool in (
-        CpuUsageTool(), MemoryTool(), BatteryTool(), DiskTool(), OperatingSystemTool(),
+        ResourceStatusTool(), CpuUsageTool(), MemoryTool(), BatteryTool(), DiskTool(), OperatingSystemTool(),
         UptimeTool(), RunningOllamaModelsTool(), ListDirectoryTool(), SearchFilesTool(),
         ReadTextFileTool(), FileMetadataTool(), LaunchApplicationTool(), IngestDocumentTool(),ProjectReadTool(),ProjectRegisterTool(),
     ):

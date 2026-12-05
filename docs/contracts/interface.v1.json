@@ -1,0 +1,1944 @@
+{
+  "application_version": "0.6.0",
+  "chat_sse": {
+    "content_type": "text/event-stream",
+    "events": {
+      "approval_required": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "approval_id",
+            "arguments",
+            "expires_in_seconds",
+            "tool_id"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "dynamic_keys_or_unpacks": true,
+          "literal_keys": [
+            "conversation_id",
+            "metrics",
+            "model",
+            "source",
+            "tool_calls"
+          ]
+        },
+        {
+          "dynamic_keys_or_unpacks": true,
+          "literal_keys": [
+            "conversation_id",
+            "metrics",
+            "model",
+            "tool_calls"
+          ]
+        }
+      ],
+      "error": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "detail"
+          ]
+        }
+      ],
+      "speech_segment": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "language",
+            "safety",
+            "segment_id",
+            "sequence",
+            "text"
+          ]
+        }
+      ],
+      "start": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "conversation_id",
+            "model",
+            "turn_id"
+          ]
+        }
+      ],
+      "token": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "text"
+          ]
+        }
+      ],
+      "tool_failure": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "category",
+            "tool_id"
+          ]
+        }
+      ],
+      "tool_outcome": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "status",
+            "tool_id"
+          ]
+        }
+      ],
+      "voice_warning": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "category",
+            "recovery"
+          ]
+        }
+      ]
+    },
+    "route": "POST /chat/stream"
+  },
+  "contract_version": "1.0.1",
+  "generation": "Definitions only; no startup, service requests or owner data. Regenerate after changes.",
+  "limitations": [
+    "OpenAPI has loose or absent schemas for untyped responses and raw/SSE bodies.",
+    "Runtime access annotations are derived from dependencies; permissions require separate runtime checks.",
+    "Literal return/event key inventories omit dynamic payloads and are not strict response schemas.",
+    "Voice/Capture callback events are local Python interfaces, not network subscriptions.",
+    "Generated contract version does not change runtime application version or release status."
+  ],
+  "local_capture_event": {
+    "properties": {
+      "data": {
+        "additionalProperties": true,
+        "title": "Data",
+        "type": "object"
+      },
+      "elapsed_seconds": {
+        "title": "Elapsed Seconds",
+        "type": "number"
+      },
+      "kind": {
+        "title": "Kind",
+        "type": "string"
+      },
+      "sequence": {
+        "title": "Sequence",
+        "type": "integer"
+      },
+      "session_id": {
+        "title": "Session Id",
+        "type": "string"
+      },
+      "version": {
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "version",
+      "session_id",
+      "sequence",
+      "kind",
+      "elapsed_seconds",
+      "data"
+    ],
+    "title": "CaptureEvent",
+    "type": "object"
+  },
+  "local_voice_event": {
+    "properties": {
+      "amplitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Amplitude"
+      },
+      "elapsed_seconds": {
+        "title": "Elapsed Seconds",
+        "type": "number"
+      },
+      "kind": {
+        "title": "Kind",
+        "type": "string"
+      },
+      "phonemes": {
+        "default": null,
+        "title": "Phonemes",
+        "type": "null"
+      },
+      "playback_seconds": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Playback Seconds"
+      },
+      "segment_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Segment Id"
+      },
+      "state": {
+        "enum": [
+          "idle",
+          "listening",
+          "transcribing",
+          "thinking",
+          "speaking",
+          "cancelling",
+          "error"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "visemes": {
+        "default": null,
+        "title": "Visemes",
+        "type": "null"
+      }
+    },
+    "required": [
+      "kind",
+      "state",
+      "elapsed_seconds"
+    ],
+    "title": "VoiceEvent",
+    "type": "object"
+  },
+  "operations": [
+    {
+      "access": "owner_bearer",
+      "function": "list_approvals",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "approvals"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/approvals",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 87
+    },
+    {
+      "access": "owner_bearer",
+      "function": "decide_approval",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "id",
+            "state"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/approvals/{approval_id}/decision",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 96
+    },
+    {
+      "access": "owner_bearer",
+      "function": "audit_history",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "events"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/audit",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 124
+    },
+    {
+      "access": "owner_bearer",
+      "function": "listing",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "automations"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/automations",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 74
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/automations",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 120
+    },
+    {
+      "access": "owner_bearer",
+      "function": "approvals",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "approvals"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/automations/approvals",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 132
+    },
+    {
+      "access": "owner_bearer",
+      "function": "decide",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/automations/approvals/{identity}/decision",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 137
+    },
+    {
+      "access": "owner_bearer",
+      "function": "preview",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "conditional",
+            "occurrences",
+            "timezone"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/automations/preview",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 84
+    },
+    {
+      "access": "owner_bearer",
+      "function": "proposal",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/automations/propose",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 98
+    },
+    {
+      "access": "owner_bearer",
+      "function": "all_runs",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "runs"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/automations/runs",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 127
+    },
+    {
+      "access": "owner_bearer",
+      "function": "cancel",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/automations/runs/{identity}/cancel",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 142
+    },
+    {
+      "access": "owner_bearer",
+      "function": "status",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/automations/status",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 79
+    },
+    {
+      "access": "owner_bearer",
+      "function": "templates",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "templates"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/automations/templates",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 104
+    },
+    {
+      "access": "owner_bearer",
+      "function": "template",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "definition",
+            "requires_confirmation"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/automations/templates/preview",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 109
+    },
+    {
+      "access": "owner_bearer",
+      "function": "remove",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/automations/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 186
+    },
+    {
+      "access": "owner_bearer",
+      "function": "info",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/automations/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 151
+    },
+    {
+      "access": "owner_bearer",
+      "function": "edit",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/automations/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 157
+    },
+    {
+      "access": "owner_bearer",
+      "function": "disable",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/automations/{identity}/disable",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 177
+    },
+    {
+      "access": "owner_bearer",
+      "function": "enable",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/automations/{identity}/enable",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 167
+    },
+    {
+      "access": "owner_bearer",
+      "function": "run",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/automations/{identity}/run",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 199
+    },
+    {
+      "access": "owner_bearer",
+      "function": "history",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "runs"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/automations/{identity}/runs",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 205
+    },
+    {
+      "access": "owner_bearer",
+      "function": "format_transcript",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "model",
+            "review_required",
+            "source_id",
+            "text",
+            "validation"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/capture/format",
+      "response_model": false,
+      "source": "backend/app/api/capture_notes.py",
+      "source_line": 29
+    },
+    {
+      "access": "owner_bearer",
+      "function": "chat",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/chat",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 240
+    },
+    {
+      "access": "owner_bearer",
+      "function": "stream_chat",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/chat/stream",
+      "response_model": false,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 310
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_conversations",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "conversations"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/conversations",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 224
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_conversation",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/conversations",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 169
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_conversation",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/conversations/{conversation_id}",
+      "response_model": false,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 231
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get_conversation",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/conversations/{conversation_id}",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 176
+    },
+    {
+      "access": "owner_bearer",
+      "function": "set_conversation_model",
+      "literal_return_shapes": [],
+      "method": "PATCH",
+      "path": "/conversations/{conversation_id}",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 193
+    },
+    {
+      "access": "owner_bearer",
+      "function": "reset_conversation",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/conversations/{conversation_id}/reset",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 184
+    },
+    {
+      "access": "guest_bearer",
+      "function": "chat",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/guest/chat",
+      "response_model": true,
+      "source": "backend/app/api/guest.py",
+      "source_line": 28
+    },
+    {
+      "access": "public_local",
+      "function": "health",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "status"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/health",
+      "response_model": true,
+      "source": "backend/app/api/health.py",
+      "source_line": 21
+    },
+    {
+      "access": "public_local",
+      "function": "ollama_health",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "status"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/health/ollama",
+      "response_model": true,
+      "source": "backend/app/api/health.py",
+      "source_line": 26
+    },
+    {
+      "access": "owner_bearer",
+      "function": "collections",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "collections"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/knowledge/collections",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 55
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_collection",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/knowledge/collections",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 62
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_collection",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/knowledge/collections/{collection_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 96
+    },
+    {
+      "access": "owner_bearer",
+      "function": "rename_collection",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/knowledge/collections/{collection_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 73
+    },
+    {
+      "access": "owner_bearer",
+      "function": "documents",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "documents"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/knowledge/documents",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 105
+    },
+    {
+      "access": "owner_bearer",
+      "function": "add_document",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/knowledge/documents",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 143
+    },
+    {
+      "access": "owner_bearer",
+      "function": "from_path",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/knowledge/documents/from-path",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 116
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_document",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/knowledge/documents/{document_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 165
+    },
+    {
+      "access": "owner_bearer",
+      "function": "document",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/knowledge/documents/{document_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 154
+    },
+    {
+      "access": "owner_bearer",
+      "function": "rename_document",
+      "literal_return_shapes": [],
+      "method": "PATCH",
+      "path": "/knowledge/documents/{document_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 87
+    },
+    {
+      "access": "owner_bearer",
+      "function": "replace_document",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/knowledge/documents/{document_id}",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 148
+    },
+    {
+      "access": "owner_bearer",
+      "function": "reindex",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/knowledge/documents/{document_id}/reindex",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 159
+    },
+    {
+      "access": "owner_bearer",
+      "function": "search",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/knowledge/search",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 170
+    },
+    {
+      "access": "owner_bearer",
+      "function": "status",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": true,
+          "literal_keys": [
+            "encrypted_at_rest",
+            "fts5",
+            "indexing_active",
+            "manual_acceptance",
+            "models",
+            "original_files_retained"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/knowledge/status",
+      "response_model": false,
+      "source": "backend/app/api/knowledge.py",
+      "source_line": 182
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_subjects",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "subjects"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/learning/subjects",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 155
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_subject",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/learning/subjects",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 143
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_subject",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/learning/subjects/{subject_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 242
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get_subject",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/learning/subjects/{subject_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 162
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_subject",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/learning/subjects/{subject_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 169
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_topic",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/learning/subjects/{subject_id}/topics",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 179
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_topics",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "topics"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/learning/topics",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 194
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_topic",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/learning/topics/{topic_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 233
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get_topic",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/learning/topics/{topic_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 207
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_topic",
+      "literal_return_shapes": [],
+      "method": "PATCH",
+      "path": "/learning/topics/{topic_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 214
+    },
+    {
+      "access": "owner_bearer",
+      "function": "import_capture",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/library/capture-imports",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 40
+    },
+    {
+      "access": "owner_bearer",
+      "function": "listing",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "notes"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/library/notes",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 43
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/library/notes",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 37
+    },
+    {
+      "access": "owner_bearer",
+      "function": "search",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "mode",
+            "results"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/library/notes/search",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 52
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/library/notes/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 58
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/library/notes/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 61
+    },
+    {
+      "access": "owner_bearer",
+      "function": "archive",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/library/notes/{identity}/archive",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 64
+    },
+    {
+      "access": "owner_bearer",
+      "function": "export",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/library/notes/{identity}/export",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 73
+    },
+    {
+      "access": "owner_bearer",
+      "function": "revisions",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "revisions"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/library/notes/{identity}/revisions",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 70
+    },
+    {
+      "access": "owner_bearer",
+      "function": "index",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/library/notes/{identity}/semantic-index",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 78
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_memories",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "memories"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/memories",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 260
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_memory",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/memories",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 251
+    },
+    {
+      "access": "owner_bearer",
+      "function": "search_memories",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "memories"
+          ]
+        },
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "memories"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/memories/search",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 267
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_memory",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/memories/{memory_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 295
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get_memory",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/memories/{memory_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 278
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_memory",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/memories/{memory_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 285
+    },
+    {
+      "access": "public_local",
+      "function": "models",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "models"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/models",
+      "response_model": true,
+      "source": "backend/app/api/health.py",
+      "source_line": 35
+    },
+    {
+      "access": "public_local",
+      "function": "running_models",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "models"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/models/running",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 725
+    },
+    {
+      "access": "public_local",
+      "function": "model_availability",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "allowed",
+            "installed",
+            "loaded",
+            "model"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/models/{model_name}/availability",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 733
+    },
+    {
+      "access": "owner_bearer",
+      "function": "unload_model",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "model",
+            "status"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/models/{model_name}/unload",
+      "response_model": true,
+      "source": "backend/app/api/intelligence.py",
+      "source_line": 745
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_notes",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "notes"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/notes",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 104
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_note",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/notes",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 95
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_note",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/notes/{note_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 134
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get_note",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/notes/{note_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 117
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_note",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/notes/{note_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 124
+    },
+    {
+      "access": "owner_bearer",
+      "function": "inbox",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "notifications"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/notifications",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 212
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/notifications/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 222
+    },
+    {
+      "access": "owner_bearer",
+      "function": "read",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/notifications/{identity}/read",
+      "response_model": false,
+      "source": "backend/app/api/automation.py",
+      "source_line": 217
+    },
+    {
+      "access": "owner_bearer",
+      "function": "inspect_permissions",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/permissions",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 119
+    },
+    {
+      "access": "owner_bearer",
+      "function": "listing",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "plugins"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/plugins",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 24
+    },
+    {
+      "access": "owner_bearer",
+      "function": "audit",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "events"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/plugins/audit",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 35
+    },
+    {
+      "access": "owner_bearer",
+      "function": "configured",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "config_error",
+            "server_ids",
+            "transport"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/plugins/configured",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 29
+    },
+    {
+      "access": "owner_bearer",
+      "function": "invoke",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/plugins/invoke",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 42
+    },
+    {
+      "access": "owner_bearer",
+      "function": "info",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/plugins/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 55
+    },
+    {
+      "access": "owner_bearer",
+      "function": "cancel",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "cancelled"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/plugins/{identity}/cancel",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 97
+    },
+    {
+      "access": "owner_bearer",
+      "function": "disable",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/plugins/{identity}/disable",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 70
+    },
+    {
+      "access": "owner_bearer",
+      "function": "enable",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/plugins/{identity}/enable",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 65
+    },
+    {
+      "access": "owner_bearer",
+      "function": "health",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/plugins/{identity}/health",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 91
+    },
+    {
+      "access": "owner_bearer",
+      "function": "permissions",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/plugins/{identity}/permissions",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 75
+    },
+    {
+      "access": "owner_bearer",
+      "function": "grant",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/plugins/{identity}/permissions",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 81
+    },
+    {
+      "access": "owner_bearer",
+      "function": "refresh",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/plugins/{identity}/refresh",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 86
+    },
+    {
+      "access": "owner_bearer",
+      "function": "register",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/plugins/{identity}/register",
+      "response_model": false,
+      "source": "backend/app/api/plugins.py",
+      "source_line": 60
+    },
+    {
+      "access": "owner_bearer",
+      "function": "tasks",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "tasks"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/productivity/tasks",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 85
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_task",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/productivity/tasks",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 82
+    },
+    {
+      "access": "owner_bearer",
+      "function": "task",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/productivity/tasks/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 92
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_task",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/productivity/tasks/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 95
+    },
+    {
+      "access": "owner_bearer",
+      "function": "approve",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/productivity/tasks/{identity}/approve",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 98
+    },
+    {
+      "access": "owner_bearer",
+      "function": "cancel",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/productivity/tasks/{identity}/cancel",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 104
+    },
+    {
+      "access": "owner_bearer",
+      "function": "complete",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/productivity/tasks/{identity}/complete",
+      "response_model": false,
+      "source": "backend/app/api/personal_library.py",
+      "source_line": 101
+    },
+    {
+      "access": "owner_bearer",
+      "function": "listing",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "projects"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/projects",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 31
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/projects",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 36
+    },
+    {
+      "access": "owner_bearer",
+      "function": "remove",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/projects/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 56
+    },
+    {
+      "access": "owner_bearer",
+      "function": "get",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/projects/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 42
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update",
+      "literal_return_shapes": [],
+      "method": "PATCH",
+      "path": "/projects/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 45
+    },
+    {
+      "access": "owner_bearer",
+      "function": "git",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/projects/{identity}/git/{operation}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 75
+    },
+    {
+      "access": "owner_bearer",
+      "function": "github",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/projects/{identity}/github/{resource}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 79
+    },
+    {
+      "access": "owner_bearer",
+      "function": "index",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/projects/{identity}/index",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 66
+    },
+    {
+      "access": "owner_bearer",
+      "function": "relationships",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "relationships",
+            "scope"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/projects/{identity}/relationships",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 98
+    },
+    {
+      "access": "owner_bearer",
+      "function": "search",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/projects/{identity}/search",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 72
+    },
+    {
+      "access": "owner_bearer",
+      "function": "status",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/projects/{identity}/status",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 69
+    },
+    {
+      "access": "owner_bearer",
+      "function": "summary",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/projects/{identity}/summary",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 89
+    },
+    {
+      "access": "owner_bearer",
+      "function": "symbols",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "match",
+            "symbols"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/projects/{identity}/symbols",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 83
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_records",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": true,
+          "literal_keys": []
+        }
+      ],
+      "method": "GET",
+      "path": "/projects/{identity}/{resource}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 116
+    },
+    {
+      "access": "owner_bearer",
+      "function": "add_record",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/projects/{identity}/{resource}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 149
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_record",
+      "literal_return_shapes": [],
+      "method": "DELETE",
+      "path": "/projects/{identity}/{resource}/{record_id}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 155
+    },
+    {
+      "access": "owner_bearer",
+      "function": "edit_record",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/projects/{identity}/{resource}/{record_id}",
+      "response_model": false,
+      "source": "backend/app/api/projects.py",
+      "source_line": 152
+    },
+    {
+      "access": "owner_bearer",
+      "function": "resources",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/resources",
+      "response_model": false,
+      "source": "backend/app/api/health.py",
+      "source_line": 48
+    },
+    {
+      "access": "public_local",
+      "function": "list_tools",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "tools"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/tools",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 51
+    },
+    {
+      "access": "owner_bearer",
+      "function": "invoke_tool",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/tools/invoke",
+      "response_model": true,
+      "source": "backend/app/api/tools.py",
+      "source_line": 56
+    },
+    {
+      "access": "owner_bearer",
+      "function": "cancel",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "cancelled_requests"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/voice/cancel/{session_id}",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 66
+    },
+    {
+      "access": "owner_bearer",
+      "function": "status",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "active_provider",
+            "capabilities",
+            "language_quality_verified",
+            "last_synthesis",
+            "max_recording_seconds",
+            "recordings_retained",
+            "stt",
+            "stt_ready",
+            "timing_support",
+            "tts",
+            "worker"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/voice/status",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 80
+    },
+    {
+      "access": "owner_bearer",
+      "function": "synthesize",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/voice/synthesize",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 156
+    },
+    {
+      "access": "owner_bearer",
+      "function": "transcribe",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "language",
+            "language_source",
+            "requested_language",
+            "segments",
+            "text",
+            "transcription_seconds",
+            "validation"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/voice/transcribe",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 107
+    },
+    {
+      "access": "owner_bearer",
+      "function": "voices",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "voices"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/voice/voices",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 94
+    },
+    {
+      "access": "owner_bearer",
+      "function": "warmup",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/voice/warmup",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 141
+    }
+  ],
+  "source_sha256": {
+    "backend/app/api/__init__.py": "d93b5f927d5548a8ac36fcb08ff9ea4d61844066f86244c9564b8b01c01428b4",
+    "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
+    "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
+    "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
+    "backend/app/api/health.py": "5a8cb57761f04ca5db3ac1d0e56b5f3aa92cb1e9526fad94fb140fb2a8a353b5",
+    "backend/app/api/intelligence.py": "b61302a95984262d36f570e17c82bec40bcd40075dd28ca662709ca3cc23984f",
+    "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
+    "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
+    "backend/app/api/personal_library.py": "f154da587ce12b8ef584a8c5dcd5e4439f290db0f434b930c9fabf7e764c5e7f",
+    "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
+    "backend/app/api/projects.py": "fc3e6aaeafb55be868686f23e725e655f61e39f4feeab277d5ad250dab979712",
+    "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
+    "backend/app/api/voice.py": "1e9cebe39055052c164521b68fd4f689eeb6acc41f458f6dcdf02ba8e1d295a8",
+    "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
+    "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
+    "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
+    "backend/app/personal/contracts.py": "caf836731891462dd57bb10948d7bea6f019febfa5de828219d33f90dbab1c65",
+    "backend/app/personal/library.py": "d230eb9761cba37f215ce9a2270b98e456a79c4f3bee2ab3f3d3605a3ab6545d",
+    "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
+    "backend/app/personal/tasks.py": "55d821a9a1c7965f51a78132b73c0514b8f10f154f2931a04c4f4b628220dd6b",
+    "backend/app/schemas.py": "6819b0c2c1a01872e6495ef23fbf65daf28204c70667e7e2550ec94a6e46f21d",
+    "backend/app/security/auth.py": "7d3ef865aceb285ad0ce79d60338896a082ae0a50426179a8ad7d295ab9d8b79",
+    "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",
+    "backend/app/voice/diagnostics.py": "fe49ab8022aa5c16d23b7ed9a3320c82f23729410a4f5c9f4ebd7e29dfd3dfed",
+    "scripts/export_frontend_contract.py": "56b1360d70b914a3f6a5749be76898dcf6091287974bb9b080e7159053020cc4",
+    "scripts/voice.py": "65247b944772a51f8a073c03c74f743caea1d0871cf90df35a711895f4b043d5"
+  },
+  "voice_diagnostic_categories": {
+    "audio_limit": "Generated audio exceeds the validated limit",
+    "cancelled": "Voice operation was cancelled",
+    "invalid_ipc": "Neural worker returned invalid protocol data",
+    "memory_limit": "Voice memory admission or allocation failed",
+    "queue_full": "Neural synthesis queue is full",
+    "restart_limit": "Neural worker restart budget is exhausted",
+    "synthesis_failure": "Neural synthesis failed",
+    "timeout": "Voice operation timed out",
+    "unavailable": "Offline voice assets or interpreter are unavailable",
+    "worker_exit": "Neural worker exited"
+  }
+}

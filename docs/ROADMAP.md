@@ -1,11 +1,38 @@
 # Roadmap
 
-## Proposed MVP development sequence — planning only
+<a id="proposed-mvp-development-sequence--planning-only"></a>
 
-Latest owner strategy: English-first MVP development may be separated from final
-acceptance. **No implementation or branch is created in this assessment.**
+## Approved independent MVP development sequence
+
+Targeted library acceptance now runs independently on private port 8003; the
+owner-approved Capture import and final human note review are confirmed.
+[Desktop contract](FRONTEND_BACKEND_CONTRACT.md) documents current backend/wire
+capabilities and same-origin/bridge gaps. Frontend is developed independently in
+v0; no frontend/prototype code is part of this branch or acceptance increment.
+
+
+Personal knowledge/productivity is now implemented and tested on the existing MVP
+branch: approved Capture notes → canonical library → linked tasks → explicitly
+approved one-shot inbox reminders. This reuses existing stores/scheduler and does
+not declare native delivery, production acceptance or dashboard implementation.
+[Current contract and pending deployment](PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+
+Owner approved independent Milestone 1 resource implementation in an isolated
+worktree on `codex/mvp-resource-foundation`, from baseline `5a2f88c`, in dependent
+draft PR #11. [Implemented scope and pending activation](RESOURCES.md).
 Priority changes work order, not failed/unverified statuses or mandatory gates.
 PR #10 stays draft; Phase 11 remains NO-GO; main/releases remain unchanged.
+
+Resource foundation now has bounded live API/idle/background/synthesis evidence;
+cold chat comparisons remain resource-blocked with unchanged safeguards. English
+controls and independent continuous Capture Core are in draft development; no physical microphone,
+production or phase-completion claim. [Current results](MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+Capture has first physical lifecycle/pause/resume PASS with recognition still open;
+source-linked processing/notes now work deterministically and defer local grammar
+when admission is unavailable. This is not a production/Phase 11 acceptance waiver.
+[Current evidence](audit/CAPTURE_FIRST_PHYSICAL.md).
 
 ### Remaining findings by development impact
 
@@ -64,11 +91,10 @@ modules do not depend on all multilingual acceptance being finished.
 
 ### Branch and release boundary
 
-A proposed **codex/mvp-resource-foundation** branch can build on the reviewed audit
-stack in an isolated worktree/disposable data, with a separate dependent draft PR;
-no merge of unfinished PR #10 into main is needed. No branch is created now.
-Resource scope overlaps Phase 11 work: the branch name is not a waiver, and a
-scoped MVP implementation go-ahead is still needed after this sequence review.
+The approved **codex/mvp-resource-foundation** branch builds on the recorded audit
+stack in an isolated worktree/disposable data, with dependent draft PR #11; no
+merge of unfinished PR #10 into main is needed. Resource implementation approval
+does not clear Phase 11 or approve live integration with owner services.
 Keep unverified privileged paths disabled in any proposed preview. Do not alter
 production/owner services or shared model settings for experiments without approval.
 All existing mandatory gates remain required for production/phase completion;

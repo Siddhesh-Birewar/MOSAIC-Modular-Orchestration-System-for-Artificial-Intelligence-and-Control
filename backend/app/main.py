@@ -1,6 +1,7 @@
 """FastAPI application entry point."""
 
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 import asyncio
 import sqlite3
 from fastapi import FastAPI, Request
@@ -15,8 +16,12 @@ from app.api.guest import router as guest_router
 from app.api.health import router as health_router
 from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
+from app.api.personal_library import router as library_router
+from app.personal.library import Library
+from app.personal.tasks import Tasks
 from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
+from app.api.capture_notes import router as capture_notes_router
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as projects_router
 from app.api.plugins import router as plugins_router
@@ -29,6 +34,7 @@ from app.knowledge.service import KnowledgeService
 from app.knowledge.types import KnowledgeError, Limits
 from app.voice.providers import MacOSTTS, WhisperCpp
 from app.voice.neural import KokoroWorker, VoiceEngine
+from app.resources import ResourceManager, HostMonitor
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.database import Database
@@ -74,6 +80,14 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             cleanup.callback(app.state.database.close)
             app.state.conversations = ConversationStore(app.state.database)
             app.state.inference_lock = asyncio.Lock()
+            app.state.resources = ResourceManager(config.resources, app.state.ollama,
+                app.state.inference_lock, set(config.allowed_models) | {config.embedding_model, config.ocr_model},
+                HostMonitor(str(Path(config.database_path).parent)))
+            if config.resources.enabled:
+                app.state.resources.monitor.read()  # Prime CPU interval without loading models.
+            cleanup.push_async_callback(app.state.resources.close)
+            if isinstance(app.state.ollama, OllamaClient):
+                app.state.ollama.resources = app.state.resources
             app.state.voice_lock = asyncio.Lock()
             app.state.voice_requests = {}
             app.state.voice_cancelled_sessions = {}
@@ -82,12 +96,13 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
                 warmup=config.neural_warmup, timeout=config.neural_timeout,
                 idle_seconds=config.neural_idle_seconds, queue_size=config.neural_queue_size,
                 min_available_mb=config.neural_min_available_mb)
+            app.state.neural.resources = app.state.resources
             cleanup.push_async_callback(app.state.neural.close)
             app.state.voice_engine = VoiceEngine(app.state.neural, config.tts_provider, config.tts_fallback)
             app.state.tts = app.state.voice_engine if config.tts_provider == "kokoro" else MacOSTTS()
             app.state.file_access = FileAccess(config.allowed_roots)
             app.state.knowledge = KnowledgeService(app.state.database,
-                LocalKnowledgeModels(config.ollama_url,config.embedding_model,ocr_model=config.ocr_model),app.state.policy,app.state.inference_lock,
+                LocalKnowledgeModels(config.ollama_url,config.embedding_model,ocr_model=config.ocr_model,resources=app.state.resources),app.state.policy,app.state.inference_lock,
                 Limits(chunk_tokens=config.knowledge_chunk_tokens,overlap_tokens=config.knowledge_overlap_tokens,
                        batch_size=config.knowledge_batch_size,context_tokens=config.knowledge_context_tokens))
             app.state.projects=Projects(app.state.knowledge,app.state.file_access,config.github_enabled,config.github_token)
@@ -104,6 +119,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             cleanup.push_async_callback(app.state.plugins.close)
             app.state.audit.persist = app.state.plugins.record
             app.state.tool_services = {
+                "resources": app.state.resources,
                 "plugins": app.state.plugins,
                 "policy": app.state.policy,
                 "file_access": app.state.file_access,
@@ -122,12 +138,20 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
                 Actions(app.state.database, app.state.policy, app.state.tool_executor, app.state.tool_services),
                 app.state.approvals, config.automation_timezone,
                 enabled=config.automation_enabled and bool(config.api_token),
+                resources=app.state.resources,
             )
+            app.state.library=Library(app.state.database,app.state.knowledge,app.state.policy)
+            app.state.tasks=Tasks(app.state.database,app.state.library,app.state.automation,app.state.policy)
             cleanup.push_async_callback(app.state.automation.close)
+            app.state.resources.start()
             app.state.automation.start()
             yield
 
-    app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan)
+    # MOSAIC exposes only explicit, authenticated local diagnostics. Ambient OTel
+    # providers/exporter variables must not activate request logging or tracing.
+    app = FastAPI(title="MOSAIC API", version="0.6.0", lifespan=lifespan,
+        telemetry={'tracing':False, 'metrics':False, 'logs':False,
+                   'operation_spans':False, 'auto_configure':False})
     app.add_middleware(LocalHTTPBoundary)
 
     @app.exception_handler(KnowledgeError)
@@ -151,7 +175,9 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(intelligence_router)
     app.include_router(tools_router)
     app.include_router(personal_data_router)
+    app.include_router(library_router)
     app.include_router(voice_router)
+    app.include_router(capture_notes_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)

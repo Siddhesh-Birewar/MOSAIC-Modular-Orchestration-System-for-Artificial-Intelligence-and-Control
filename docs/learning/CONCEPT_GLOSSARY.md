@@ -314,3 +314,77 @@ text while STT still fails. **Terminology/style versus script:** allowed charact
 scripts do not prove acronym retention, natural Hinglish or concise output.
 
 [Owner provenance, source functions and limits](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md). Findings only; PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation concepts
+
+**Pressure:** native OS stress signal, distinct from free bytes. **Reservation:**
+in-process planned headroom; it does not allocate/protect physical pages.
+**Residency:** models reported loaded by Ollama; not an exact GPU working set.
+**Ownership:** only this backend's cold-loaded names on an operator-declared
+exclusive daemon. **Deferral:** skip optional dispatch safely, preserving published
+state/consent; it is not permission to retry actions. **TTL/keep_alive:** requested
+retention; an unload request is not instant proof of freed memory.
+[Worked formula and exercises](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Budget components and Capture coverage
+
+**Cold estimate:** total planned weights + KV/context + runtime, not just model file
+size. **KV cache:** saved attention keys/values that grow with context; conditional
+arithmetic is not measured allocation. **Double buffering:** conservative reservation
+may coexist with already allocated memory during a load. **Frame coverage:** every
+sample interval was submitted, with overlaps counted once. **Word coverage:** whether
+speech was actually recognized; it needs separate evidence. **Checkpoint artifact:**
+user-requested transcript, not a log. **Sparse hint:** low word density flags review,
+not proof of missed speech. [Worked examples](phases/MVP_CAPTURE.md).
+
+
+## Continuous Capture concepts
+
+**Epoch:** contiguous recording interval; pause creates a wall-time gap and resume
+starts another epoch. **Backpressure:** a full bounded work queue stops capture
+instead of silently dropping samples. **Raw/derived view:** exact STT evidence
+versus a separately recorded conservative overlap display. **Fsync checkpoint:**
+flush a completed record before deleting its owned audio; abrupt power/disk failure
+still needs recovery. **Linguistic completeness:** recognized words match speech;
+frame submission cannot prove it. [Examples](phases/MVP_CAPTURE.md).
+
+
+## Source-linked notes concepts
+
+**Source ID:** stable raw chunk reference, not proof of accurate recognition.
+**Lexical coverage:** conservative word/order/number retention versus saved text.
+**Linguistic completeness:** source speech was faithfully recognized; separate and
+still unverified. **Proposal:** admitted local formatting candidate, rejected if
+content changes outside narrow grammar. **Owner edit:** explicit revision that
+keeps raw/cleaned history and flags differences. **Annotation accounting:** retain
+a raw reference while omitting nonspeech markers from reading prose.
+[Worked implementation](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal knowledge/productivity concepts
+
+**Idempotent import:** retrying the same approved Capture revision/payload returns
+one canonical note. **Revision conflict:** an old edit receives 409 rather than
+silently replacing a newer edit. **FTS token intersection:** all requested whole
+words must occur, without LLM inference. **Proposal versus activation:** stored
+AI task text has no scheduling authority. **Source attestation:** an owner supplies
+checkpoint/digest links; that does not prove missing speech was recognized.
+[Implementation](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Contract and acceptance concepts
+
+**Definition snapshot:** versioned API descriptions exported without running the
+application lifecycle. **Wire format:** actual bytes/media type/events, which can
+be richer than generated OpenAPI. **Same-origin:** browser scheme/host/port must
+match; localhost alone does not grant cross-origin access. **Local callback:** an
+in-process event, not an HTTP subscription. **Owner acceptance:** explicit review
+of meaningful behavior; synthetic success does not close physical delivery gates.
+[Reference](../FRONTEND_BACKEND_CONTRACT.md).
+
+## Lifecycle scope concepts
+
+**Queued cancellation:** the request is tracked while waiting, so cancelled work
+cannot start after capacity frees. **Admission lease:** reserved resources released
+on every exit. **Truthful idle:** cleanup has completed, not just that an exception
+returned. [Guide](phases/MVP_LIFECYCLE_RELIABILITY.md).

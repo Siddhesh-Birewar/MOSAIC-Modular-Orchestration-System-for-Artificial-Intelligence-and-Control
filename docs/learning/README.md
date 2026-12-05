@@ -48,6 +48,12 @@ Benchmark numbers are samples with conditions, not promises.
 
 Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed complete. Phases 7–10 have implementation drafts awaiting combined manual acceptance; they are not released milestones.
 
+- [Independent MVP: resource foundation](phases/MVP_RESOURCE_FOUNDATION.md) — implementation tested, live activation pending; no Phase 11 completion.
+
+- [Independent MVP: Capture foundation](phases/MVP_CAPTURE.md) — file + continuous English Core; first physical microphone/word-accuracy acceptance pending.
+
+- [Independent MVP: Capture processing and notes](phases/MVP_CAPTURE_PROCESSING.md) — source-linked derivatives; local grammar resource-deferred, recognition gates open.
+
 ## Required phase coverage and review
 
 Every guide uses these 20 numbered subjects: problem, necessity, prerequisites,
@@ -105,3 +111,8 @@ owner recovery checks remain pending; Phase 11 is blocked.
 [UAT-10 native microphone recovery](phases/UAT_10_CAPTURE_RECOVERY.md) explains the verified native stall, per-utterance process supervision, synthetic recovery tests and pending physical acceptance.
 
 [Phase 10.9 reliability](phases/PHASE_10_9_RELIABILITY.md) covers tool exposure, approvals, background audio, input parsing, timing and remaining owner gates in all 20 topics. It is unreleased and does not authorize Phase 11.
+
+- [Independent MVP: personal knowledge/productivity](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md)
+  — canonical library/tasks and targeted owner import/export verified; physical release gates open.
+
+- [Independent MVP: Priority 1 lifecycle](phases/MVP_LIFECYCLE_RELIABILITY.md) — targeted fixes verified; deployment/physical gates open.

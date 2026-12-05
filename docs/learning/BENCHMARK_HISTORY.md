@@ -604,3 +604,93 @@ these overlapping clocks are not summed or called a controlled model comparison.
 The duplicated report is one update, not another trial.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+
+## Independent resource foundation measurements
+
+**Current verification, isolated worktree:** affected selection 360 passed / 2
+integration cases deselected in 17.85 s; final deterministic suite 657 passed / 2
+deselected in 36.46 s, one preexisting deprecation warning. Read-only HostMonitor
+microcheck: 10 reads after priming, median 0.030 ms, max 0.060 ms; native pressure
+normal, memory/CPU/storage/own-RSS available. No services or model inference.
+**Not measured:** live idle RSS/energy, concurrent development workloads, peak
+model memory, pressure recovery, enabled eviction or audible onset. Default model
+budgets are planning assumptions. The prior 88.792 s RAG observation is retained
+for later performance work, not a new OCR investigation.
+[Conditions and source](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Fresh-install failure and focused compatibility recovery
+
+Resource commit `2c6cd5a`: remote deterministic job failed **280 / 377 passed / 2
+deselected**, 39.16 s, before advisory stage. Traceback shows upstream native logger
+signature incompatibility, not a resource/performance result. Synthetic reproduction
+failed once before correction; post-correction focused selection **76 passed**,
+1.41 s, with existing deprecation warning. Native FastAPI telemetry explicitly off;
+no installed package changes. Latest CI result is linked from PR #11 checks.
+
+
+## Bounded MVP live measurements — 2026-12-05
+
+[Full conditions/content-free numbers](../MVP_RESOURCE_ENGLISH_CAPTURE.md) and
+[JSON record](../benchmarks/MVP_RESOURCE_ENGLISH_CAPTURE.json). Ten-second process
+idle: 0.32% mean CPU, 86.19 MiB RSS; native pressure normal. GPT-OSS/Qwen cold
+comparisons blocked by headroom, load/prompt/generation/quality unmeasured, no retries.
+Kokoro new-worker pipeline 5.126210 s vs warm 0.256314 s, both 2.9 s generated
+speech; actual synthesis 0.205309/0.222559 s. Neither is audible-onset evidence.
+Logical reservation deferral 503/0 rows → recovery 201/ready/0.772815 s/0 reservations.
+Capture repeated 34.8 s source: word completeness failed despite full frame coverage.
+Nonrepeating 32.625 s: 1.897636 s, 2 chunks, peak Whisper RSS 905,101,312 bytes,
+no word deletions after number-format/overlap accounting, no physical accuracy claim.
+197 affected checks (6.46 s), then 15 Capture safety checks (0.35 s) after transport
+hardening. Latest deterministic CI is on draft PR #11. No model-performance comparison,
+GPU-utilization measurement or sustained-workload guarantee is inferred.
+
+
+## Capture Core focused synthetic evidence
+
+[Measurement JSON](../benchmarks/CAPTURE_CORE_REPETITION.json), existing Small and
+unchanged flags, installed macOS generated voice: single 3.315375 s source → one
+occurrence, 0.926549 s; seven repeated copies/23.207625 s → one occurrence,
+0.630798 s; same source in three ≤8 s requests → eight occurrences, 2.252064 s.
+Zero reservations remained. These are request timings, not controlled cold/warm,
+physical onset or accuracy PASS. Actual decoder cause remains unconfirmed.
+Final affected selection: 170 passed (12.07 s); 34 Core-specific checks passed
+after the final interface/transport changes (7.23 s). Newest deterministic/targeted results are on PR #11.
+Accelerated 30-minute frame/silence tests are not a 30-minute physical recording.
+
+
+## Capture physical review and processing verification — 2026-12-05
+
+Owner physical lifecycle: 122.2 s/17 chunks, full frames and reaped worker. Private
+journal: pause 63.645649 s, recording 95.076205 s, captured wall gap 31.553347 s.
+No new STT/LLM/audio latency inference. Recognition/linguistic completeness OPEN.
+Private deterministic output: 15 meaningful blocks + 2 annotations, coverage/lexical
+checks pass, raw unchanged. One real formatting admission returns resource_memory_budget,
+zero reservations, lock released; no model inference or quality benchmark. Focused
+214 tests pass (8.77 s). Final deterministic CI evidence is on draft PR #11.
+[Content-free record](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## Personal knowledge/productivity — 2026-12-05 synthetic checks
+
+25 new tests are included in the final affected 268 passed, 1 integration deselected
+in 18.04 s. Temporary SQLite, fake models and controlled scheduler clock only.
+These are test-run durations, not user latency, semantic quality, wall-clock reminder
+accuracy or physical notification benchmarks. No new inference/voice/OCR measurements.
+[Scope](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#14-experiments-and-measurements).
+
+## Targeted library acceptance/contract — 2026-12-05
+
+Actual new localhost deployment: schema 5→6/FK/auth PASS, one approved synthetic
+inbox notification, zero cancelled deliveries after due time. Personal import was
+explicitly owner-approved: 17 source links match, originals unchanged. No model
+inference or latency/physical notification benchmark. Contract 1.0.0 exports 99
+paths/132 operations; 3 focused checks passed (1.29 s). Test duration is not user
+latency. Prior 771-test CI is reused for unchanged app code; new CI is on PR #11.
+
+## Priority 1 verification — no latency claim
+
+Synthetic affected 88 passed/10.13 s plus 11 stream/CLI/contract checks/1.55 s.
+These are runner times, not hardware/voice performance. Read-only port-8003 status
+healthy/STT ready, local pressure normal with Capture preflight headroom at sampling.
+No recording, inference or benchmark was run; physical results remain pending.

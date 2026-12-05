@@ -311,3 +311,83 @@ authorization, not a semantic bypass by renaming a branch. Reuse verified eviden
 and focused checks; do not restart broad audits for documentation updates.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+
+## Resource foundation — opt-in coordination, explicit ownership
+
+**Current decision:** inject one ResourceManager into existing adapters; use
+reservations and existing inference lock, not a new service. Keep shared-daemon
+retention unchanged and never adopt preexisting models. Exclusive flag is an
+operator assertion requiring dedicated-runtime verification before activation.
+Return safe deferral codes before index publication; retry optional condition
+polls without replaying actions. [Rationale/limits](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Explicitly disable ambient native request telemetry
+
+Confirmed CI logger-call incompatibility exposed implicit FastAPI instrumentation.
+Use application-level `telemetry` configuration to disable native tracing, metrics,
+logs, operation spans and automatic exporter setup. Do not pin/downgrade the owner's
+packages or enable cloud instrumentation to fix it. MOSAIC's authenticated resource
+API and sanitized tool audit are separate. Synthetic ambient-provider regression
+ensures health/auth requests do not reach the incompatible request-logger path.
+
+
+## No speculative budget reduction; file-first Capture
+
+**Current decisions:** keep lumped model estimates/reserve while their runtime/KV
+components are uncalibrated; document conservative in-flight double-buffering.
+Do not subtract overlapping unified-memory views or pick a faster model without
+measurements. Preserve default reasoning; explicit off requires verified local
+boolean capability. Capture reuses the 30-second endpoint and gives each local
+STT process its own reservation. Save verbatim overlap chunks in an explicitly
+requested private artifact; audio coverage cannot stand for word completeness.
+[Code/limits](phases/MVP_CAPTURE.md).
+
+
+## Continuous Core: one input owner, raw evidence and strict derived overlap
+
+Use existing worker cleanup/reaping, separate no-silence-endpoint loop and one
+microphone lease for new utterance/Core workers. Bound queue to four; stop on
+backpressure. Flush/fsync owned audio before STT, raw text before deleting success.
+Default pending-audio cleanup, explicit recovery retention; crash leftovers require
+manual cleanup. Dedupe only exact whole segment times/text with matching shared PCM,
+never raw words or fuzzy suffix matches. Versioned content-free events stay separate
+from private transcript reads. [Source/trade-offs](phases/MVP_CAPTURE.md).
+
+
+## Raw evidence first, format proposals second
+
+Keep source/hash references and immutable derivative revisions in private artifacts,
+not another notes database. Reuse existing model/HTTP auth/policy/admission/locks;
+no conversation, tools, memory/RAG or automatic tasks in formatting. Coverage counts
+every source/annotation once; strict lexical checks preserve content/numbers/terms.
+Large grammar changes need owner edits. Keyword topic headings organize full text,
+never summarize it. Do not overwrite owner-edited notes with later formatting.
+[Implementation](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Canonical personal library and approved notifications (current choice)
+
+[Library](../../backend/app/personal/library.py) extends canonical notes through
+companion tables/triggers so old and new APIs agree. Explicit semantic indexing
+keeps save/search usable without model RAM. [Tasks.approve](../../backend/app/personal/tasks.py)
+binds a disabled existing Notify definition before enabling it. Edits revoke the
+grant; generic automation routes cannot bypass the task. This avoids duplicate
+storage/background loops; inbox delivery is narrower than native notifications.
+[Trade-offs](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Source-derived contract, no new runtime API (current choice)
+
+[export_frontend_contract.build](../../scripts/export_frontend_contract.py) reads
+OpenAPI/dependencies and source AST plus actual VoiceEvent/CaptureEvent dataclasses.
+It never enters lifespan. Keep untyped response/schema gaps visible rather than
+inventing a duplicate typed architecture. Same-origin transport stays unchanged;
+a hosted v0 preview needs future reviewed desktop integration, not permissive CORS.
+Native callbacks are not fictional HTTP endpoints. [Reference](../FRONTEND_BACKEND_CONTRACT.md).
+
+## Register before waiting, keep idle truthful
+
+Move existing _connected around voice lock/admission scopes; preserve serialization
+and resource checks. Use a fresh transcription session tag and existing cancel API.
+Retain error while transport/capture is still releasing. No second registry or
+shortened inference deadline. [Code](../../backend/app/api/voice.py).

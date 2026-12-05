@@ -11,10 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'backend')]
 
 
-def main() -> None:
+def record() -> None:
     from scripts.voice import AudioDevice
     from app.voice.audio import VoiceError
     config = json.loads(sys.stdin.buffer.readline(1024))
+    if isinstance(config,dict) and config.get('mode')=='continuous':
+        from app.voice.continuous import native_capture
+        def packet(value):
+            sys.stdout.write(json.dumps(value,separators=(',',':'))+'\n');sys.stdout.flush()
+        native_capture(config,AudioDevice._driver(),packet)
+        return
     if not isinstance(config, dict) or set(config) != {'microphone', 'threshold', 'silence_seconds'}:
         raise ValueError()
     if config['microphone'] is not None and (type(config['microphone']) is not int or config['microphone'] < 0):
@@ -46,6 +52,17 @@ def main() -> None:
         send({'kind':'error', 'category':'no_speech' if str(exc).startswith('No speech detected') else 'capture_failed'})
     except KeyboardInterrupt:
         pass
+
+
+def main() -> None:
+    from app.security.file_lock import acquire_file_lock
+    directory=Path.home()/'.cache/mosaic-voice'
+    directory.mkdir(mode=0o700,parents=True,exist_ok=True)
+    if directory.is_symlink():raise ValueError()
+    # Shared by utterance and continuous modes; OS ownership ends on worker exit.
+    fd=acquire_file_lock(directory/'microphone.lock')
+    try:record()
+    finally:os.close(fd)
 
 
 if __name__ == '__main__':

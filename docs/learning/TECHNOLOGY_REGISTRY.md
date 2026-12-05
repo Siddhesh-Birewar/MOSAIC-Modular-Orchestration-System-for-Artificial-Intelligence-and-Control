@@ -230,3 +230,62 @@ budget; no model or runtime was changed. Canonical terminal echo explains the
 reproduced visible-marker display while the normalized status command dispatches.
 
 [Owner evidence, local inspection, primary sources and limits](../audit/PHYSICAL_HINDI_STT_OBSERVATION.md). PR #10 draft; Phase 11 NO-GO.
+
+
+## Resource foundation — existing dependencies only
+
+Python ctypes reads XNU pressure through sysctlbyname with no writable value;
+psutil supplies nonblocking CPU/memory and own-RSS metrics; shutil supplies storage;
+asyncio/contextlib supply cancellation-safe leases. Existing HTTPX/Ollama methods
+report residency and request unload. No package/model install. Reported model size
+is not GPU utilization. [Code and caveats](phases/MVP_RESOURCE_FOUNDATION.md).
+
+
+## Capture and English control follow-up
+
+Existing wave/JSONL/os exclusive-create/fsync provide bounded PCM reads and private
+checkpoints; existing HTTPX authenticates local sequential uploads with redirects
+disabled per request. Whisper Small remains installed/configured; no new package,
+model, decoder or frontend. Existing NumPy was used only to resample generated
+synthetic verification audio. Local Qwen3 legacy capability metadata admits boolean
+think=false; GPT-OSS levels remain separate. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Capture Core implementation tools
+
+Existing threading/queue/selectors for independent control, recording and bounded
+STT work; existing HTTPX asyncio transport for cancellable request headers/body.
+Existing file-lock helper protects new microphone workers. Whisper JSON `offsets`
+are milliseconds; optional validated segment spans are returned without changing
+flags/model. wave/json/fsync remain the private artifact path. No new dependencies.
+[Whisper primary source](https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/cli.cpp).
+
+
+## Capture processing — existing libraries only
+
+Python hashlib ties derivatives to exact raw bytes; difflib SequenceMatcher and
+regex check ordered lexical changes; JSON exclusive-create/fsync preserves revisions;
+html/Markdown escaping keeps exports inert. Existing FastAPI/Pydantic/HTTPX/Ollama
+and ApplicationPolicy provide bounded local proposals. No new dependencies, model,
+notes DB, frontend or automatic scheduler integration. [Guide](phases/MVP_CAPTURE_PROCESSING.md).
+
+## Personal library/productivity — existing dependencies
+
+SQLite FTS5 unicode61 indexes whole tokens; JSON metadata and triggers keep legacy
+notes compatible. SHA-256 supplies import fingerprints, not authenticity/accuracy.
+Pydantic rejects extra activation fields/naive dates. Existing asyncio scheduler
+and notification store persist approved one-shot reminders. No new dependency,
+model, daemon or OS-notification service. [Code guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Integration reference — existing introspection tools
+
+Existing FastAPI OpenAPI, inspect/ast/hashlib/json and Pydantic TypeAdapter generate
+versioned sanitized snapshots. New FastAPI deferred included routers are traversed
+without entering app lifespan. No new schema generator dependency, frontend package,
+proxy or bridge. [Exporter](../../scripts/export_frontend_contract.py).
+
+## Lifecycle follow-up — existing tools
+
+Existing asyncio tasks/locks/context managers and HTTPX cancellation control;
+thread liveness guards idle in VoiceSession.run. UUID correlation reuses existing
+voice cancellation protocol; no dependency/model/desktop transport introduced.

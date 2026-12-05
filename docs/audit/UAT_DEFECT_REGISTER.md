@@ -378,3 +378,13 @@ OCR acceptance remains acknowledged. Do not reopen OCR or repeat successful
 retrieval checks solely to investigate this sample. See
 [provenance and classification](PERFORMANCE_BASELINE.md). Original UAT findings
 and mandatory physical acceptance gates are retained.
+
+
+## Capture-specific follow-up — original UAT entries preserved
+
+First physical Capture lifecycle/pause/resume PASS; [scoped evidence](CAPTURE_FIRST_PHYSICAL.md).
+Capture recognition findings stay OPEN: technical-word substitution, page-count/unit
+substitution, absent opening, coarse-time boundary repetition attribution and
+annotation handling. Linguistic completeness against original speech remains
+unverified. Separate processing annotates these; it does not repair or pass STT.
+Cancellation/interruption/production gates and all original UAT/OBS findings remain.

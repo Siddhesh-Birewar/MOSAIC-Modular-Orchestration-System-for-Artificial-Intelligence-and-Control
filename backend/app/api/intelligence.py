@@ -128,7 +128,10 @@ def _translate_error(exc: OllamaError) -> HTTPException:
 
 
 async def _prepare_model(ollama: OllamaClient, model: str, managed_models: tuple[str, ...]) -> None:
-    """Unload another MOSAIC-managed model before inference to limit memory use."""
+    """Keep legacy switching only when the opt-in resource policy is disabled."""
+    resources = getattr(ollama, 'resources', None)
+    if resources is not None and resources.budgets.enabled:
+        return  # Opt-in controller never adopts/evicts another process's resident models.
     for running in await ollama.running_models():
         loaded_name = _model_name(running)
         if loaded_name in managed_models and loaded_name != model:
@@ -330,12 +333,13 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
     think = None
     if body.voice_mode and body.reasoning != "default":
         try:
-            supported = await ollama.thinking_levels(conversation.model)
+            supported = (await ollama.thinking_options(conversation.model) if body.reasoning == 'off'
+                         else await ollama.thinking_levels(conversation.model))
         except OllamaError as exc:
             raise _translate_error(exc) from exc
-        if body.reasoning not in supported:
+        if (body.reasoning != 'off' and body.reasoning not in supported) or (body.reasoning == 'off' and not any(value is False for value in supported)):
             raise HTTPException(status_code=422, detail="Selected reasoning mode is not advertised by the installed model")
-        think = body.reasoning
+        think = False if body.reasoning == 'off' else body.reasoning
 
     async def events():
         started = time.monotonic()
@@ -365,6 +369,11 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 if body.voice_mode:
                     messages[0]["content"] += ("\nVoice conversation: answer naturally and concisely, without repeated introductions or decorative emojis. "
                         "Use minimal formatting. Explain at length when the user requests it. Preserve teaching accuracy and tool safety.")
+                    if resolve_language(body.message,body.voice_language) == 'en':
+                        messages[0]['content'] += (" For ordinary English conversation, prefer one or two short complete sentences "
+                            "and lead with the answer. Avoid an unsolicited tutorial, summary or follow-up question. "
+                            "This is a default style, not a word limit: when the user requests detail, examples, code, "
+                            "steps or a longer explanation, give the necessary complete answer. Never omit safety or uncertainty.")
                     messages[0]["content"] += " " + voice_instruction(resolve_language(body.message,body.voice_language))
                     if evidence:messages[0]['content']+=' Begin the document answer with a valid [K#] citation label in text; it is removed before speech.'
                     if not body.voice_tools:
@@ -425,7 +434,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     if orchestration_remaining <= 0:
                         yield _sse("error", {"detail": "Orchestration time limit reached"})
                         return
-                    options = {"think":think} if think else {}
+                    options = {"think":think} if think is not None else {}
                     if evidence:options['context_window']=await _rag_window(ollama,model)
                     stream = ollama.stream_chat(
                         model, messages, request.app.state.settings.keep_alive, tools=definitions, **options

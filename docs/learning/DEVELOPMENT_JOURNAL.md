@@ -687,3 +687,109 @@ production requirements and cosmetic work, and proposed a dependent MVP branch.
 No new branch, service operation, model comparison or test cycle was started.
 
 [Completion source](../audit/PHYSICAL_HINGLISH_ATTEMPTS.md#attempt-2-completion-update--one-event-no-recognition-pass); [short dependency roadmap](../ROADMAP.md#proposed-mvp-development-sequence--planning-only). PR #10 draft, Phase 11 NO-GO.
+
+## Independent MVP resource foundation — increment 1
+
+Owner approved implementation from 5a2f88c in isolated codex/mvp-resource-foundation.
+Inspected existing Kokoro memory floor/idle lifecycle, Ollama APIs/inference lock,
+index floors and scheduler. Added read-only native pressure and nonblocking CPU
+telemetry, startup budgets and authenticated dashboard resource status through
+the registered tool executor. Policy primitives are deterministic tested, not yet
+wired into operations at this increment. 57 focused checks pass. No daemon/model,
+active fixture or production port was modified; no model downloaded.
+
+
+## Independent resource foundation — connected increment
+
+**Current verification:** extended existing adapters, neural floor/worker, index
+publication and scheduler; no replacement subsystem. Cold/resident reservations,
+optional owned-model retention/idle maintenance and background deferral are wired.
+360 affected tests passed, then 657 deterministic tests passed (2 explicit model
+integrations deselected); compile/diff/privacy checks accompany the commit.
+Only a read-only host sampler microcheck ran outside mocks; no services/models or
+acceptance data were modified. [Implementation/evidence](phases/MVP_RESOURCE_FOUNDATION.md).
+Dedicated daemon/live coexistence remain pending; defaults off, PR #11 draft.
+
+
+## Fresh-install CI compatibility follow-up
+
+**Current verification:** CI for `2c6cd5a` installed FastAPI 0.165.1 and OpenTelemetry
+API 1.46.0. 280 tests failed / 377 passed: native FastAPI telemetry called the logger
+with positional arguments rejected by the new keyword-only API. Local existing
+versions were 0.165.0 / 1.45.2. A synthetic configured-provider regression reproduced
+the TypeError before correction. Disabled native tracing/metrics/logging/auto-export
+explicitly at app construction; existing tool audit and private resource API remain.
+76 focused follow-up tests pass (1.41 s). No dependency installation/service restart;
+CI rerun evidence lives in PR #11 checks. This is not a new broad acceptance cycle.
+
+
+## Bounded live work with normal development apps retained
+
+**Current verification:** disposable port 8002, no .env/acceptance data; resource
+auth/idle checked, both cold chat loads safely denied. Owner directed no retries/
+closing apps, unchanged budgets and independent Capture. Background logical
+reservation deferred safely and recovered with actual Nomic; generated Kokoro
+cold-worker/warm timings measured. Added explicit Qwen off/English style controls,
+then existing-WAV Capture and local STT admission. Repeated synthetic source lost
+repetitions; kept it failed, added review warning. One nonrepeating source covered
+all frames/words with a number format and expected overlap difference. No physical
+pass, automatic selection or unmeasured LLM speedup. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Continuous Capture Core — current implementation evidence
+
+Extended the existing worker with a separate continuous mode, preserving utterance
+VAD. Added explicit controls, pause-release/resume epochs, shared microphone lock,
+30-minute wall cap, bounded spool/queue, raw timestamps and versioned session/events.
+Reused backend STT configuration/resources and added cancellable HTTP plus private
+partial recovery. Agent opened no real microphone and touched no production service.
+Focused installed Small probe: seven synthetic identical copies collapsed to one
+before application deduplication; ≤8 s windows gave eight, not exact seven. Keep
+accuracy unverified; no decoder/model/budget changes. [Details](../CAPTURE_CORE.md).
+
+
+## First physical review and source-linked notes increment
+
+**Owner-reported:** lifecycle success/recognition defects. **Private journal verification:**
+122.2 s, 17 chunks, pause/resume with new epoch and 31.553347 s captured wall gap,
+cleanup complete; no transcript copied into repository. Built separate deterministic
+cleaned/notes revisions, coverage/uncertainty, explicit edits/export and tool-free
+local formatting. Actual private bundle: 15 meaningful + 2 annotations, raw bytes
+unchanged. One guarded inference request deferred at resource_memory_budget;
+no load/retry, zero reservations. 214 affected checks passed. [Evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).
+
+## 2026-12-05 — personal knowledge/productivity (current verification)
+
+From `80b1400`, inspected/reused notes, subjects, memory, KnowledgeService and
+scheduler; added schema-6 metadata/history/FTS, explicit approved Capture import,
+scoped optional embeddings, linked tasks and revision-bound notification approval.
+Legacy migration assertions/incomplete fixture and mismatched test-helper token
+failed initially; corrected test setup, not security. Final affected selection:
+268 passed, 1 integration deselected, 18.04 s. No real import/model/service changes during that implementation increment.
+PR #11 remains dependent draft; all prior open gates retained.
+[Chronology, files and limits](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## 2026-12-05 — bounded acceptance and integration reference (current verification)
+
+Started only a new private port 8003 backend at `765421a`; actual parent DB code
+created schema 5 and current startup migrated to 6 with retained synthetic note/FKs.
+Synthetic import/edit/revision/search/export and explicitly approved one-shot inbox
+notification/cancel checks passed. Owner then authorized personal reviewed-note
+import; 17 checkpoint references/history/search/private export matched, original
+files unchanged. Personal content/IDs stay outside Git; final human review subsequently confirmed.
+Documented actual `/notifications` route (prior guide incorrectly said
+`/automations/inbox`). Added definition-only contract exporter and 3 focused tests;
+99 paths/132 operations, no lifespan/model/DB calls. New FastAPI deferred routers
+needed traversal via original_router; an initial direct APIRoute scan was empty,
+which was diagnosed before artifact publication. No application fix/restart/audit.
+
+Owner subsequently confirmed the private exported note content and source references
+match. This closes this note-export review only, not recognition/native/physical or
+production release gates.
+
+## 2026-12-05 — Priority 1 targeted lifecycle
+
+From `80bcb09`, reproduced queue/idle and missing-tag interrupt defects; fixed
+existing voice scopes/CLI only. Nine new regressions; 88 affected and 11 additional
+stream/CLI/contract checks pass. Contract 1.0.1 refreshed. No service restart, real
+recording/model/native action or Priority 2 tuning. [Evidence](../BACKEND_LIFECYCLE.md).

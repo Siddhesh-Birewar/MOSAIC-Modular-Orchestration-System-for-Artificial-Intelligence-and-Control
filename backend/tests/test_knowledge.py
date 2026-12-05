@@ -394,7 +394,7 @@ def test_vector_persistence_restart_and_migration_preserve_personal_data(tmp_pat
         second.app.state.knowledge.models=Models()
         assert search(second,cid).json()['results'][0]['document_id']==doc['id']
         assert second.get('/notes',headers=AUTH).json()['notes'][0]['content']=='A retained note.'
-        assert second.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==5
+        assert second.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==6
 
 
 def test_query_budgets_no_cross_scope_history_or_memories(client):
@@ -512,10 +512,12 @@ def test_existing_schema_one_upgrade_preserves_owner_note(tmp_path):
     old.execute('CREATE TABLE notes(id TEXT PRIMARY KEY,title TEXT,content TEXT,category TEXT,created_at TEXT,updated_at TEXT)')
     old.execute("INSERT INTO notes VALUES('synthetic-id','Study','Retain this synthetic note',NULL,'before','before')")
     old.execute('CREATE TABLE conversation_messages(conversation_id TEXT,seq INTEGER,role TEXT,content TEXT)')
+    # Real schema 1 includes subjects; the metadata FK requires this legacy table.
+    old.execute('CREATE TABLE subjects(id TEXT PRIMARY KEY,name TEXT,description TEXT,created_at TEXT,updated_at TEXT)')
     old.execute('PRAGMA user_version=1');old.commit();old.close()
     upgraded=Database(path)
     assert upgraded.connection.execute('SELECT content FROM notes').fetchone()[0]=='Retain this synthetic note'
-    assert upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==5
+    assert upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==6
     assert upgraded.connection.execute('SELECT count(*) FROM knowledge_fts').fetchone()[0]==0
     upgraded.close()
 

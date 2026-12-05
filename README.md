@@ -1,10 +1,45 @@
 # MOSAIC
 
+[Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
+queued voice work, tags interrupted transcription and keeps unresolved transport
+cleanup out of idle. Deterministic checks pass; existing services were not restarted.
+One short physical Capture cancellation case is prepared; all other gates remain.
+
+
+[Frontend/backend contract 1.0.1](docs/FRONTEND_BACKEND_CONTRACT.md) now includes
+sanitized source-generated API/event references, auth and current desktop limits.
+No frontend code changed. [Targeted library acceptance](docs/PERSONAL_PRODUCTIVITY_ACCEPTANCE.md)
+passed on a new private port 8003 deployment; the owner explicitly approved personal
+Capture import and confirmed its export. Existing physical/release gates remain.
+
+
+[Personal knowledge and productivity](docs/PERSONAL_KNOWLEDGE_PRODUCTIVITY.md) now
+connects explicitly approved Capture notes to the existing notes library, with
+provenance/revisions, subjects/tags, keyword search, optional admitted semantic
+indexing, Markdown export and linked local tasks. Reminders use explicit approval
+and the existing scheduler/inbox. Basic operations need no LLM. Synthetic tests pass;
+isolated deployment/import/inbox checks passed; native delivery gates remain open. PR #10/#11 draft.
+
+
+Capture first physical lifecycle/pause/resume passed; recognition remains open.
+[Source-linked cleaned transcripts and editable notes](docs/CAPTURE_PROCESSING.md)
+preserve raw evidence; local grammar processing defers when resources are unavailable.
+
+[Capture Core](docs/CAPTURE_CORE.md) adds explicit continuous English microphone
+controls, bounded spool and durable raw checkpoints; the first 2–3 minute physical
+case now has lifecycle evidence linked above. No model-budget reduction, decoder tuning or release-gate waiver.
+
+Independent MVP work now includes [bounded resource/English evidence](docs/MVP_RESOURCE_ENGLISH_CAPTURE.md)
+and a [file-based English Capture foundation](docs/CAPTURE.md). Cold chat comparisons
+remain resource-blocked; no automatic model switch or physical acceptance is claimed.
+
 Latest Hinglish evidence: STT failed; attempt 2 completed 10 segments and returned
 idle, but the owner heard Hindi rather than Hinglish. Acoustic quality and human
 heard onset remain unverified; 4 device underruns and long speech/repair are tracked.
-[Evidence](docs/audit/PHYSICAL_HINGLISH_ATTEMPTS.md). An [MVP-first roadmap](docs/ROADMAP.md#proposed-mvp-development-sequence--planning-only)
-is proposed without implementation or waived gates. PR #10 draft; Phase 11 NO-GO.
+[Evidence](docs/audit/PHYSICAL_HINGLISH_ATTEMPTS.md). An [MVP-first roadmap](docs/ROADMAP.md#approved-independent-mvp-development-sequence)
+now has an independent [resource foundation](docs/RESOURCES.md) in dependent draft
+PR #11. Policy defaults off pending isolated live activation; no gates are waived.
+PR #10 draft; Phase 11 NO-GO.
 
 Hindi physical acceptance remains partial: recognition was inaccurate despite an
 accepted preview and appropriate Hindi reply. Configured STT is Whisper Small

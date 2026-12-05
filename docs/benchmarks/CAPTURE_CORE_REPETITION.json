@@ -1,0 +1,52 @@
+{
+  "provenance": "focused synthetic installed macOS-voice fixture, existing Whisper Small, unchanged decoding, guarded local inference only; no microphone/backend/daemon/model modifications",
+  "synthetic_sentence_seconds": 3.315375,
+  "source_sentence_copies": 7,
+  "runs": [
+    {
+      "case": "single_utterance",
+      "source_seconds": 3.315375,
+      "requests": 1,
+      "elapsed_seconds": 0.926549,
+      "notebook_occurrences": 1,
+      "words_per_request": [
+        6
+      ],
+      "timestamp_segments_per_request": [
+        1
+      ]
+    },
+    {
+      "case": "repeated_long_window",
+      "source_seconds": 23.207625,
+      "requests": 1,
+      "elapsed_seconds": 0.630798,
+      "notebook_occurrences": 1,
+      "words_per_request": [
+        6
+      ],
+      "timestamp_segments_per_request": [
+        1
+      ]
+    },
+    {
+      "case": "same_audio_8_second_windows",
+      "source_seconds": 23.207625,
+      "requests": 3,
+      "elapsed_seconds": 2.252064,
+      "notebook_occurrences": 8,
+      "words_per_request": [
+        16,
+        18,
+        12
+      ],
+      "timestamp_segments_per_request": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "reservations_after": 0,
+  "decoder_root_cause": "not confirmed; no logs or decoder changes"
+}

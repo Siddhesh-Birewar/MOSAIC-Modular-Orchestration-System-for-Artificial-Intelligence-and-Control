@@ -268,11 +268,23 @@ class VoiceSession:
             self.eos = getattr(self.device,"last_speech_end_at",None) or self.capture_finished
             self.metrics["endpoint_wait_seconds"] = self.capture_finished-self.eos
             self.change("transcribing")
-            response = self.cli.client.post(
-                f"{self.cli.backend_url}/voice/transcribe", content=audio,
-                params={"language": "hi" if self.language == "hinglish" else self.language},
-                headers={**self.cli._auth_headers(), "Content-Type": "audio/wav"},
-            )
+            transcription_session = str(uuid4())
+            try:
+                response = self.cli.client.post(
+                    f"{self.cli.backend_url}/voice/transcribe", content=audio,
+                    params={"language": "hi" if self.language == "hinglish" else self.language},
+                    headers={**self.cli._auth_headers(), "Content-Type": "audio/wav",
+                             "X-Voice-Session": transcription_session},
+                )
+            except BaseException:
+                # HTTP interruption closes the transport; explicitly retire any
+                # registered/queued backend work too. Never retry transcription.
+                try:
+                    self.cli.client.post(f"{self.cli.backend_url}/voice/cancel/{transcription_session}",
+                        headers=self.cli._auth_headers(), timeout=2)
+                except Exception:
+                    pass
+                raise
             audio = b""
             response.raise_for_status()
             transcript = response.json()
@@ -546,4 +558,6 @@ class VoiceSession:
         finally:
             self.continuous = False
             capture = getattr(self.device, 'capture', None)
-            self.change('error' if capture is not None and capture.process is not None else 'idle')
+            releasing = (capture is not None and capture.process is not None) or any(
+                thread.is_alive() for thread in self.pending_threads)
+            self.change('error' if releasing else 'idle')

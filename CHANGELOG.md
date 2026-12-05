@@ -1,5 +1,90 @@
 # Changelog
 
+## Unreleased — Priority 1 lifecycle reliability
+
+- Register voice queue waits before cancellation/disconnect monitoring; preserve
+  provider serialization and transcription resource leases on active cancellation.
+- Tag utterance transcription and send a bounded best-effort cancel on interruption;
+  never retry a turn. Keep error rather than idle while transport cleanup is pending.
+- Add 9 deterministic regressions; affected 88 + 11 stream/CLI/contract checks pass.
+- Refresh backward-compatible contract 1.0.1; prepare one continuous Capture cancel
+  case. Existing services/data untouched; deployment/physical gates remain open.
+
+
+## Unreleased — targeted library acceptance and desktop contract
+
+- Verify actual schema-5→6 migration, private auth, source-linked import/edit/export,
+  stale-write rejection and real-time one-shot inbox delivery/cancellation on new
+  isolated port 8003; preserve all existing services/fixtures and resource defaults.
+- Import owner-reviewed Capture notes only after explicit approval; verify 17 source
+  references, history, search/export and unchanged originals without committing data.
+- Add deterministic contract 1.0.0 exporter/snapshots from real definitions: 99 paths,
+  132 operations, auth classification, SSE and local Voice/Capture event shapes.
+- Document raw media/OpenAPI gaps, revisions/approvals/error/deferral and same-origin
+  desktop constraints; correct inbox documentation to `/notifications`.
+- No backend application or frontend changes, model loading or release-gate waiver.
+
+
+## Unreleased — personal knowledge and productivity
+
+- Reuse canonical notes/subjects with schema-6 metadata, revisions and exact keyword
+  search; add explicit Capture import with source digests/checkpoint links.
+- Add authenticated library edit/archive/export and opt-in resource-admitted
+  semantic/hybrid retrieval; invalidate stale note indexes on legacy/new edits.
+- Add note-linked local tasks and explicit AI-proposal approval; approved one-shot
+  reminders reuse the existing scheduler/inbox and are revoked by edits/completion.
+- Verify migration/restart, guest denial, inference-independent CRUD/search,
+  scoped embeddings, cancellation and no approval bypass. No real owner notes
+  imported, services restarted or native notifications claimed; gates stay open.
+
+
+## Unreleased — Capture transcript processing and structured notes
+
+- Record first physical lifecycle/pause/resume PASS separately from recognition
+  defects and unverified linguistic completeness; never commit personal transcripts.
+- Add private revisioned cleaned transcripts/notes, uncertainty/source coverage,
+  explicit edits and escaped Markdown exports while preserving raw bytes.
+- Add bounded owner-only local formatting proposals with shared admission/policy,
+  no tools and conservative content/number/term/repetition checks.
+- Preserve deterministic notes when memory admission defers grammar processing.
+  Existing release/cancellation/recognition gates remain; no merge or release.
+
+## Unreleased — Capture Core
+
+- Add supervised continuous English microphone mode: explicit controls, silence-safe
+  recording, 30-minute wall cap, bounded spool/queue and durable private transcripts.
+- Preserve Whisper segment offsets; deduplicate only a derived whole-segment prefix
+  with matching source times/text/shared audio. Raw repetition evidence stays intact.
+- Add cancellable local transport, resource checks, microphone ownership and
+  partial-checkpoint inspection. Audio retention is opt-in after clean shutdown.
+- Investigate repeated-source loss upstream without decoder/model changes; linguistic
+  completeness and first physical case remain open. PR #10/#11 draft; no release.
+
+## Unreleased — bounded English interaction and Capture foundation
+
+- Verify isolated resource/auth/idle/synthesis and controlled background recovery;
+  keep unchanged cold budgets and record blocked model comparisons/component limits.
+- Prefer brief English voice answers while preserving requested detail; support
+  explicit capability-validated Qwen reasoning off, with no automatic model switch.
+- Add bounded existing-WAV English Capture, private verbatim checkpoint artifacts,
+  audio-frame coverage/review warnings and local transcription resource admission.
+- Record failed repeated-speech completeness separately from a successful synthetic
+  nonrepeating path. Microphone/physical/production gates remain open; no release.
+
+## Unreleased — independent MVP resource foundation
+
+- Add private, content-free host/model telemetry and validated optional budgets.
+- Reuse registered system tools/executor for dashboard resource status.
+- Preserve existing defaults and separate shared-daemon control from monitoring.
+- Coordinate chat/embedding/OCR/Kokoro admission; optionally shorten owned-model
+  retention and request idle/pressure unloading on a dedicated daemon only.
+- Defer indexing before publication and optional condition polls under pressure;
+  preserve due notifications, approvals, cancellation and existing memory floors.
+- Disable native FastAPI request telemetry/auto-export to preserve local privacy
+  and avoid the confirmed fresh-install OpenTelemetry logger API incompatibility.
+- Synthetic safety verification passes; policy/live coexistence remain unverified.
+  Defaults off, dependent draft PR #11; no release or Phase 11 GO.
+
 ## Unreleased — physical voice HTTP and terminal reliability
 
 - Recognize native GPT-OSS reasoning levels on legacy Ollama metadata, preserving
