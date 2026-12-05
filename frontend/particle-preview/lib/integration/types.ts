@@ -14,6 +14,7 @@ export interface Model {
 }
 export interface Resources {
     host: {
+        sampled_at: number | null;
         total_bytes: number | null;
         available_bytes: number | null;
         cpu_percent: number | null;
@@ -23,6 +24,7 @@ export interface Resources {
     };
     active_model_requests: number | null;
     reserved_bytes: number | null;
+    reserve_bytes: number | null;
     last_reason: string | null;
     policy_enabled: boolean | null;
     residency_available: boolean | null;

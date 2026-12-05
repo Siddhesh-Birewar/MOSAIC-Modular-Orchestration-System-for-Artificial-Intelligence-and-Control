@@ -1,5 +1,12 @@
 # MOSAIC
 
+I02 owner-supervised Qwen3 8B acceptance was safely deferred by
+`resource_memory_budget` before inference. Treat this as successful resource
+protection with real-model acceptance still blocked; see the
+[admission investigation](docs/integration/I02_RESOURCE_ADMISSION.md). The frontend
+now explains the deferral and reports the latest host memory sample without claiming
+it was captured at denial time. Budgets and backend policy remain unchanged.
+
 [Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
 queued voice work, tags interrupted transcription and keeps unresolved transport
 cleanup out of idle. Deterministic checks pass; existing services were not restarted.

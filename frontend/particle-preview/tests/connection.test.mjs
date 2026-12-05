@@ -4,7 +4,7 @@ import { configuration, allowed, collect, decodeResources } from '../lib/integra
 import { BackendProvider, DemoProvider, ConnectionError } from '../lib/integration/providers.ts'
 const token = 'disposable-test-credential-not-owner-token-12345'
 const config = { backend: 'http://127.0.0.1:18081', frontend: 'http://127.0.0.1:3140', token }
-const resource = { host: { total_bytes: 123456, available_bytes: null, cpu_percent: 12.5, disk_free_bytes: 987, backend_rss_bytes: null, memory_pressure: 'unknown' }, policy: { enabled: false }, residency: { available: false }, active_model_requests: 0, reserved_bytes: 0, last_reason: 'resource_cpu_busy' }
+const resource = { host: { sampled_at: 1700000000, total_bytes: 123456, available_bytes: null, cpu_percent: 12.5, disk_free_bytes: 987, backend_rss_bytes: null, memory_pressure: 'unknown' }, policy: { enabled: false, reserve_bytes: 4096 }, residency: { available: false }, active_model_requests: 0, reserved_bytes: 0, last_reason: 'resource_cpu_busy' }
 const reply = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'Content-Type': 'application/json' } })
 const fetcher = (resourceStatus = 200) => async (url, init) => {
   assert.equal(init.redirect, 'error'); assert.equal(init.cache, 'no-store')
@@ -24,6 +24,7 @@ test('authenticated snapshot uses only I01 endpoints and preserves unavailable m
   const value = await collect(config, new AbortController().signal, fetcher())
   assert.equal(value.authentication, 'authenticated'); assert.deepEqual(value.models.data, [{ name: 'fixture:1', loaded: true, size: 321 }])
   assert.equal(value.resources.data.host.available_bytes, null); assert.equal(value.resources.data.host.total_bytes, 123456)
+  assert.equal(value.resources.data.host.sampled_at, 1700000000); assert.equal(value.resources.data.reserve_bytes, 4096)
   assert.equal(value.resources.data.last_reason, 'resource_cpu_busy'); assert.equal(JSON.stringify(value).includes(token), false)
 })
 test('missing, invalid, denied and disabled credentials never become demo', async () => {
@@ -43,8 +44,8 @@ test('outage, recovery, timeout, cancellation and malformed responses are explic
   assert.equal((await collect(config, signal, async () => reply({code:'resource_cpu_busy'},503))).resources.reason, 'resource_deferred')
 })
 test('unknown telemetry is not fabricated; negative or nonfinite values remain unavailable', () => {
-  const result = decodeResources({ ...resource, host: { ...resource.host, cpu_percent: 999, disk_free_bytes: -1, backend_rss_bytes: Infinity } })
-  assert.equal(result.host.cpu_percent, null); assert.equal(result.host.disk_free_bytes, null); assert.equal(result.host.backend_rss_bytes, null)
+  const result = decodeResources({ ...resource, host: { ...resource.host, sampled_at: Infinity, cpu_percent: 999, disk_free_bytes: -1, backend_rss_bytes: Infinity }, policy: { enabled: false, reserve_bytes: -1 } })
+  assert.equal(result.host.sampled_at, null); assert.equal(result.host.cpu_percent, null); assert.equal(result.host.disk_free_bytes, null); assert.equal(result.host.backend_rss_bytes, null); assert.equal(result.reserve_bytes, null)
 })
 test('demo is explicit; real client does not fall back', async () => {
   assert.equal((await new DemoProvider().snapshot()).mode, 'demo')

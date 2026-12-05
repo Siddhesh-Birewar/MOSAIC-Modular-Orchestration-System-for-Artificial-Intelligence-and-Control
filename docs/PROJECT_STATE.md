@@ -1,5 +1,22 @@
 # Project state
 
+## I02 resource admission — protection passed; real-model acceptance blocked
+
+**Owner-reported:** the actual MacBook Air M4 Qwen3 8B attempt authenticated and
+submitted a message, then returned `resource_memory_budget` before inference. The
+frontend retained the message; no stream completion occurred. Read-only inspection
+found a **11.5 GiB** cold admission threshold (7 GiB model estimate + 0.5 GiB request
+allowance + 4 GiB system reserve), while nearby host snapshots showed 7.30–7.48 GiB
+available. The backend does not retain exact denial-time required/available bytes.
+Installed Qwen metadata was read without loading; no Apple Silicon peak calibration
+exists. Budgets, floors, shared models and backend policy are unchanged.
+
+The frontend now explains resource deferrals with latest available memory and
+protected headroom, while labeling the required value and denial-time sample as
+unreported. Read-only refresh does not retry inference. See the
+[full calculation and limitations](integration/I02_RESOURCE_ADMISSION.md). I02
+real-model acceptance remains blocked; this does not authorize I03 or a merge/tag.
+
 ## Priority 1 lifecycle — code verified; deployment and physical gates open
 
 Continues `80bcb09`: queued voice operations now register before lock/admission

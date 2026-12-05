@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — I02 resource admission clarity
+
+- Record the owner-reported Qwen3 8B resource deferral as successful protection but
+  blocked real-model acceptance; document the 11.5 GiB cold threshold and uncalibrated
+  estimates without changing backend policy.
+- Replace the small internal resource code with a readable glass-style explanation,
+  latest available-memory sample, protected headroom and an explicit unavailable
+  requirement when the backend omits denial-time bytes. Refresh remains read-only.
+- Add focused frontend decoder/copy checks. No model was loaded or inference retried.
+
 ## Unreleased — Priority 1 lifecycle reliability
 
 - Register voice queue waits before cancellation/disconnect monitoring; preserve

@@ -477,4 +477,4 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 
 ## I02 local text chat (2026-12-05)
 
-[Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+[Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). `resource_memory_budget` correctly stopped cold Qwen admission; the frontend now explains the condition and avoids presenting unavailable denial-time bytes as measured facts.

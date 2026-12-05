@@ -291,6 +291,19 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
 .message-from-user .message-body p { color: #f2f0eb; }
 .user-message-avatar { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; border-radius: 50%; background: #302018; color: #e9d7c7; font-family: var(--font-display); font-size: 9px; }
 .conversation-footnote { margin-top: auto; padding: 10px 0 0; color: #85817b; font-size: 8px; }
+.resource-deferred { display: grid; gap: 12px; margin-top: 14px; padding: 15px 17px; border-left: 1px solid #d993b65c; border-radius: 0 16px 16px 0; background: linear-gradient(112deg, #ffffff0d, #cf57970a 58%, #ffffff04); box-shadow: inset 0 1px #ffffff0a, 0 12px 32px #0003; backdrop-filter: blur(18px); }
+.resource-deferred-copy { display: grid; gap: 6px; }
+.resource-deferred-eyebrow { color: #d4a4bb; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; }
+.resource-deferred h2 { margin: 0; color: #f0eee9; font-family: var(--font-display); font-size: 17px; font-weight: 400; letter-spacing: -.025em; }
+.resource-deferred p { max-width: 720px; margin: 0; color: #bab5af; font-size: 12px; line-height: 1.65; }
+.resource-deferred-metrics { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+.resource-deferred-metrics > div { display: grid; gap: 4px; }
+.resource-deferred-metrics dt { color: #8f8a84; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.resource-deferred-metrics dd { margin: 0; color: #e1ded8; font-size: 12px; }
+.resource-deferred-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; color: #89847e; font-size: 10px; }
+.resource-deferred-refresh { padding: 6px 10px; border: 1px solid #ffffff20; border-radius: 999px; background: #ffffff08; color: #e6e2dc; font: inherit; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.resource-deferred-refresh:hover:not(:disabled) { border-color: #ffffff38; background: #ffffff12; }
+.resource-deferred-refresh:disabled { opacity: .55; cursor: wait; }
 .empty-chat { margin: 0; color: #a6a29c; font-family: var(--font-display); font-size: 19px; }
 
 .work-content { padding-bottom: 17px; }

@@ -1,0 +1,37 @@
+'use client';
+import { useConnection } from '@/components/integration/connection';
+import { formatGiB, resourceDeferralCopy } from '@/lib/chat/resource-deferred';
+
+export function ResourceDeferredNotice({ error, model }: { error: string; model: string }) {
+    const connection = useConnection();
+    const copy = resourceDeferralCopy(error);
+    if (!copy) return null;
+    const resources = connection.snapshot?.resources.ok ? connection.snapshot.resources.data : null;
+    const host = resources?.host;
+    const available = host?.available_bytes ?? null;
+    const sampledAt = host?.sampled_at;
+    const sampleTime = sampledAt == null ? null : new Date(sampledAt * 1000);
+    const sampleLabel = sampleTime && Number.isFinite(sampleTime.getTime())
+      ? `Host sample ${sampleTime.toISOString().slice(11, 16)} UTC`
+      : 'Latest host sample';
+    const reserve = resources?.reserve_bytes ?? null;
+
+    return <section className="resource-deferred" role="alert" aria-live="assertive">
+      <div className="resource-deferred-copy">
+        <span className="resource-deferred-eyebrow">REQUEST PAUSED · LOCAL SAFETY CHECK</span>
+        <h2>{copy.title}{model ? ` · ${model}` : ''}</h2>
+        <p>{copy.explanation} Your message remains visible in this view; no answer was produced and no automatic retry was started.</p>
+      </div>
+      <dl className="resource-deferred-metrics">
+        <div><dt>Memory required</dt><dd>Not reported by backend</dd></div>
+        <div><dt>Available memory · {sampleLabel}</dt><dd>{formatGiB(available)}</dd></div>
+        {reserve !== null && <div><dt>Protected headroom</dt><dd>{formatGiB(reserve)}</dd></div>}
+      </dl>
+      <div className="resource-deferred-footer">
+        <span>The latest reading may differ from the value at deferral time.</span>
+        <button type="button" className="resource-deferred-refresh" onClick={connection.refresh} disabled={connection.pending}>
+          {connection.pending ? 'Refreshing…' : 'Refresh reading'}
+        </button>
+      </div>
+    </section>;
+}

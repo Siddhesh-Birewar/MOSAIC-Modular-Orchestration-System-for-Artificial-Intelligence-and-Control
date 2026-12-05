@@ -123,4 +123,4 @@ owner recovery checks remain pending; Phase 11 is blocked.
 
 ## I02 local text chat (2026-12-05)
 
-[Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+[Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The owner-reported real-model attempt was safely deferred before inference; acceptance remains blocked.
