@@ -124,3 +124,9 @@ owner recovery checks remain pending; Phase 11 is blocked.
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+
+## Frontend production polish — separate work in progress
+
+[20-topic frontend polish guide](phases/FRONTEND_POLISH.md) records the focused
+chat lifecycle and shared design-token implementation on the dedicated feature
+branch. Full workspace, performance and owner checks remain pending.

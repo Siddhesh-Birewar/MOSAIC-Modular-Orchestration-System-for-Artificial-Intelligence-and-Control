@@ -34,6 +34,17 @@ Incremental fatal UTF-8 decoding tolerates arbitrary network splits and CRLF fra
 
 Tokens are batched every 50ms. Avatar and halo renderer elements are memoized independently; their geometry, materials, mask and animation sources are unchanged. Actual lifecycle maps thinking/responding to the thinking visual, never speaking; deferred/error/disconnected/cancelled are explicitly labeled. Both microphone controls and getUserMedia activation are disabled in I02. Stop invalidates the local generation epoch before aborting, sends an authenticated stop for the active request, and aborts the upstream stream. Component cleanup also aborts. Cancellation is a request and does not prove physical/audio acceptance.
 
+## Frontend polish follow-up (work in progress)
+
+The separate [`feature/mosaic-ui-production-polish`](../learning/phases/FRONTEND_POLISH.md)
+branch starts from verified `dad1466`. It keeps the same contract, session gate,
+providers and backend routes. Visible composer text clears on submission; the
+controller retains a page-memory draft until canonical success and exposes Restore
+draft after deferral, error or cancellation. Explicit refresh replaces optimistic
+rows from backend history, and empty assistant text is not rendered. Resource codes
+receive readable copy without fabricated metrics. Full workspace review, owner
+inference and rendering profiling remain pending.
+
 ## Focused verification
 
 Executed focused checks:
@@ -52,6 +63,10 @@ Commands from repository root:
 - `node --experimental-strip-types --test frontend/particle-preview/tests/chat.test.mjs`
 - `npm --prefix frontend/particle-preview run build`
 - `python scripts/acceptance/i02_local_check.py` (optional `--serve` for isolated browser verification; only its synthetic fixture unlock is public in source).
+
+The fixture also accepts `MOSAIC_I02_FRONTEND_PORT` and
+`MOSAIC_I02_BACKEND_PORT` for two distinct, unused loopback ports. It refuses an
+occupied port and does not terminate unrelated listeners.
 
 ## Exact owner-supervised real-model test
 

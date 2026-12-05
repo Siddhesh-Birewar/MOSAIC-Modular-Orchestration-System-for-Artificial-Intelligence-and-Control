@@ -13,11 +13,11 @@ function useController() {
     } | null>(null);
     const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
     const [dataMode, setDataMode] = useState(demo);
-    const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false);
+    const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false), [draft, setDraft] = useState<string | null>(null);
     const stop = useCallback(() => { const a = active.current; if (!a)
         return; generation.current++; a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
     useEffect(() => { const controller = new AbortController(); void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal }).then(r => r.json()).then(v => setEnabled(v.enabled === true)).catch(() => { }); return () => controller.abort(); }, []);
-    useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); const epoch = generation.current; if (demo || capability.current)
+    useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
         void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
             setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
         void active.current.provider.stop(active.current.id).catch(() => { }); }; }, [demo, stop, synthetic, real]);
@@ -31,6 +31,8 @@ function useController() {
             if (epoch === generation.current) {
                 setCurrent(row);
                 setMessages(row.messages);
+                setError('');
+                setPhase('idle');
             }
         }
     }
@@ -122,6 +124,7 @@ function useController() {
     async function send(text: string): Promise<boolean> {
         if (dataMode !== demo || lock.current || !text.trim())
             return false;
+        setDraft(text);
         if (!demo && !unlocked) {
             setError('Unlock private chat before sending.');
             return false;
@@ -143,7 +146,7 @@ function useController() {
         active.current = { controller, id, provider };
         let row = current, answer = '', timer: ReturnType<typeof setTimeout> | undefined, complete = false;
         const base: Message[] = [...(row?.messages || []), { role: 'user', content: text }];
-        const flush = () => { if (epoch === generation.current && !controller.signal.aborted)
+        const flush = () => { if (epoch === generation.current && !controller.signal.aborted && answer)
             setMessages([...base, { role: 'assistant', content: answer }]); };
         try {
             if (!row) {
@@ -152,7 +155,7 @@ function useController() {
                     return false;
                 setCurrent(row);
             }
-            setMessages([...base, { role: 'assistant', content: '' }]);
+            setMessages(base);
             for await (const event of provider.send(row.id, text, id, controller.signal)) {
                 if (epoch !== generation.current || controller.signal.aborted)
                     break;
@@ -185,11 +188,13 @@ function useController() {
                 return false;
             setHistory(rows);
             setPhase('idle');
+            setDraft(null);
             return true;
         }
         catch (e) {
             if (epoch === generation.current && !controller.signal.aborted) {
                 const reason = e instanceof Error ? e.message : 'backend_error';
+                setMessages([...base, ...(answer ? [{ role: 'assistant' as const, content: answer }] : [])]);
                 setError(reason + ' · Input retained. Refresh history before an explicit retry.');
                 setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
             }
@@ -204,7 +209,8 @@ function useController() {
             }
         }
     }
-    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, stop, refresh, unlock, relock, select, fresh, mutate, send };
+    function clearDraft() { setDraft(null); }
+    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

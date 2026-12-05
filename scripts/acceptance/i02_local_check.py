@@ -18,7 +18,13 @@ PUBLIC_FIXTURE_UNLOCK='i02-disposable-browser-unlock-not-an-owner-secret-12345'
 
 def main() -> None:
     parser=argparse.ArgumentParser();parser.add_argument('--serve',action='store_true');args=parser.parse_args()
-    for port in [18083,3140]:
+    backend_port=int(os.environ.get('MOSAIC_I02_BACKEND_PORT','18083'))
+    frontend_port=int(os.environ.get('MOSAIC_I02_FRONTEND_PORT','3140'))
+    if backend_port == frontend_port or any(not 1024 <= port <= 65535 for port in [backend_port,frontend_port]):
+        parser.error('fixture ports must be distinct TCP ports from 1024 through 65535')
+    frontend_origin=f'http://127.0.0.1:{frontend_port}'
+    backend_origin=f'http://127.0.0.1:{backend_port}'
+    for port in [backend_port,frontend_port]:
         with socket.socket() as sock:
             sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
             sock.bind(('127.0.0.1',port))
@@ -26,11 +32,11 @@ def main() -> None:
     children=[];cap=''
     with tempfile.TemporaryDirectory(prefix='mosaic-i02-') as temp, tempfile.TemporaryFile(mode='w+') as logs:
         marker=Path(temp)/'cancel'
-        env=dict(os.environ,PYTHONPATH=str(ROOT/'backend')+os.pathsep+str(ROOT),MOSAIC_I02_FIXTURE_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_I02_CANCEL_MARKER=str(marker),MOSAIC_BACKEND_ORIGIN='http://127.0.0.1:18083',MOSAIC_FRONTEND_ORIGIN='http://127.0.0.1:3140',NEXT_TELEMETRY_DISABLED='1')
-        def request(path: str, data: dict|None=None, session: str='', origin: str='http://127.0.0.1:3140'):
+        env=dict(os.environ,PYTHONPATH=str(ROOT/'backend')+os.pathsep+str(ROOT),MOSAIC_I02_FIXTURE_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_I02_CANCEL_MARKER=str(marker),MOSAIC_BACKEND_ORIGIN=backend_origin,MOSAIC_FRONTEND_ORIGIN=frontend_origin,NEXT_TELEMETRY_DISABLED='1')
+        def request(path: str, data: dict|None=None, session: str='', origin: str=frontend_origin):
             h={'X-Mosaic-Client':'i02','Origin':origin,**({'X-Mosaic-Session':session} if session else {})}
             if data is not None:h['Content-Type']='application/json'
-            req=urllib.request.Request('http://127.0.0.1:3140'+path,data=json.dumps(data).encode() if data is not None else None,headers=h)
+            req=urllib.request.Request(frontend_origin+path,data=json.dumps(data).encode() if data is not None else None,headers=h)
             try:
                 with urllib.request.urlopen(req,timeout=15) as r:
                     raw=r.read().decode();return r.status,json.loads(raw) if r.headers.get_content_type()=='application/json' else raw
@@ -38,15 +44,15 @@ def main() -> None:
         def operation(op: str,**data):
             return request('/api/chat/operation',{'op':op,'requestId':str(uuid4()),**data},cap)
         try:
-            api=subprocess.Popen([sys.executable,'-m','uvicorn','scripts.acceptance.i02_backend_fixture:app','--host','127.0.0.1','--port','18083','--no-access-log','--log-level','warning'],cwd=ROOT,env=env,stdout=logs,stderr=logs);children.append(api)
+            api=subprocess.Popen([sys.executable,'-m','uvicorn','scripts.acceptance.i02_backend_fixture:app','--host','127.0.0.1','--port',str(backend_port),'--no-access-log','--log-level','warning'],cwd=ROOT,env=env,stdout=logs,stderr=logs);children.append(api)
             for _ in range(100):
                 try:
-                    with urllib.request.urlopen('http://127.0.0.1:18083/health',timeout=2) as response:
+                    with urllib.request.urlopen(backend_origin+'/health',timeout=2) as response:
                         if response.status==200:break
                 except OSError:pass
                 time.sleep(.1)
             else:raise RuntimeError('I02 backend readiness failed')
-            web=subprocess.Popen(['node','node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3140'],cwd=ROOT/'frontend/particle-preview',env=env,stdout=logs,stderr=logs);children.append(web)
+            web=subprocess.Popen(['node','node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',str(frontend_port)],cwd=ROOT/'frontend/particle-preview',env=env,stdout=logs,stderr=logs);children.append(web)
             for _ in range(100):
                 try:
                     if request('/api/chat/session')[0]==200:break
@@ -88,7 +94,7 @@ def main() -> None:
             logs.flush();logs.seek(0);content=logs.read();assert token not in content and unlock not in content
             print('I02 HTTP passed: locked history, unlock, CRUD/model/context, stream completion, deferral, disconnect, cancellation producer close, recovery, no credential logging.',flush=True)
             if args.serve:
-                print('Synthetic I02 browser fixture ready at http://127.0.0.1:3140; no owner models or databases.',flush=True)
+                print(f'Synthetic I02 browser fixture ready at {frontend_origin}; no owner models or databases.',flush=True)
                 while True:time.sleep(1)
         finally:
             for child in reversed(children):

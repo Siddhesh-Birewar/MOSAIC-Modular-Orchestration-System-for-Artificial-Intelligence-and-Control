@@ -297,3 +297,6 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+## Frontend polish follow-up — existing stack only
+
+Reuses React 19, TypeScript, Next.js, CSS, Fetch and the current I02 fixture. No new runtime package, renderer, service, model or backend integration was introduced. [Source and checks](phases/FRONTEND_POLISH.md).

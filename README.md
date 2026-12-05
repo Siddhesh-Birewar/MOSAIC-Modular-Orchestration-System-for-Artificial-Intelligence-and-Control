@@ -1,5 +1,11 @@
 # MOSAIC
 
+The integrated frontend's dedicated [production-polish track](docs/learning/phases/FRONTEND_POLISH.md)
+is in progress on `feature/mosaic-ui-production-polish`, based on I02 checkpoint
+`dad1466`. It improves the shared atmosphere and functional chat lifecycle while
+preserving the approved presence rendering. Deterministic frontend checks pass;
+full workspace review and owner real-model acceptance remain pending.
+
 [Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
 queued voice work, tags interrupted transcription and keeps unresolved transport
 cleanup out of idle. Deterministic checks pass; existing services were not restarted.

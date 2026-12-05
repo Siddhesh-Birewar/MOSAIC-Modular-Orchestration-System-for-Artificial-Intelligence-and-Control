@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — frontend chat production polish (work in progress)
+
+- Add continuous root atmosphere and shared typography/readability tokens while
+  preserving the pink particle portrait, orb morph, silver halo and render loops.
+- Improve integrated chat streaming, message hierarchy, safe Markdown/code copy,
+  model detail disclosure, explicit error/deferred states and recoverable drafts.
+- Move supported destructive actions into a contextual menu and require a native
+  keyboard-dismissible confirmation dialog; remove unsupported rename/archive UI.
+- Add focused chat view-model tests and allow the disposable I02 fixture to use
+  alternate loopback ports when defaults are occupied.
+- TypeScript/build and 19 frontend tests pass. Owner inference, complete workspace
+  audit, performance profiling and full acceptance remain open; no merge/tag.
+
 ## Unreleased — Priority 1 lifecycle reliability
 
 - Register voice queue waits before cancellation/disconnect monitoring; preserve

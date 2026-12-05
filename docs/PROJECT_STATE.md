@@ -1,5 +1,26 @@
 # Project state
 
+## Frontend production polish — focused implementation in progress
+
+The dedicated `feature/mosaic-ui-production-polish` worktree starts at verified
+integration checkpoint `dad1466`. Shared root gradient/typography tokens and the
+I02 chat view/state were updated without changing the approved avatar, orb, halo,
+backend contract or transport. Chat now clears the visible composer at submission,
+retains a recoverable internal draft, suppresses blank assistant rows, presents
+resource/cancellation/error states, provides safe Markdown/code-copy UI, model
+details and contextual destructive actions with native confirmation.
+
+Frontend TypeScript and production build pass; 19 focused Node tests pass. The
+isolated I02 fixture passed its HTTP suite and browser checks on alternate
+loopback ports because 3140 was already occupied. Browser checks covered a
+synthetic completed stream, resource deferral, draft restore, Stop/history
+reconciliation, responsive chat layout and Escape dismissal of the delete dialog.
+The 1440×900 chat before/after pair is archived in
+`docs/learning/phases/screenshots/`. No real-model inference or
+physical/rendering performance measurement was run. Audit of all workspaces,
+broad responsive/accessibility review and owner acceptance remain open. This is work in progress;
+do not merge or tag it. See [frontend polish learning guide](learning/phases/FRONTEND_POLISH.md).
+
 ## Priority 1 lifecycle — code verified; deployment and physical gates open
 
 Continues `80bcb09`: queued voice operations now register before lock/admission

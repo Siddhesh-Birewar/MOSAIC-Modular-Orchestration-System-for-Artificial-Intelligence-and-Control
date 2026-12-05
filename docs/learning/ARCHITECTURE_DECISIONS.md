@@ -399,3 +399,6 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+## Frontend polish follow-up — 2026-12-05
+
+Keep provider, server proxy and backend contract unchanged. Clear the visible composer immediately, retain the submitted draft in page state, and replace optimistic rows from canonical history only on explicit success/refresh. Use a safe React Markdown subset and CSS tokens instead of new dependencies. This branch changes no avatar/orb/halo renderer. [Evidence and limits](phases/FRONTEND_POLISH.md).

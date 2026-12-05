@@ -478,3 +478,6 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+## Frontend fixture and state defects — 2026-12-05
+
+A Node listener already occupied fixture port 3140, so the fixture now supports distinct alternate loopback ports and never stops unrelated processes. Host Python 3.13.9 failed importing an existing backend module (`TypeError: 'function' object is not subscriptable`); the project's Python 3.14.5 environment ran the fixture. A browser pass also exposed draft recovery during active generation; the notice is now shown only after the turn is no longer busy. [Details](phases/FRONTEND_POLISH.md).

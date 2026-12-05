@@ -466,3 +466,6 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+## Frontend production polish checks (2026-12-05)
+
+From `frontend/particle-preview`: `pnpm run typecheck`, `pnpm run test:integration`, `pnpm run build`. From repository root, `PYTHONPATH=backend:. python scripts/acceptance/i02_local_check.py --serve` starts the disposable browser fixture. Set distinct unused loopback `MOSAIC_I02_FRONTEND_PORT` and `MOSAIC_I02_BACKEND_PORT` to avoid occupied defaults. See [20-topic guide](phases/FRONTEND_POLISH.md).

@@ -396,3 +396,6 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.
+## Frontend chat terms
+
+**Optimistic user row:** the local pending message shown before canonical retrieval. **Recoverable draft:** the submitted text kept in page state until success or explicit restoration. **Canonical history:** messages reloaded from the backend and used to replace local optimism. **Safe Markdown subset:** React-rendered headings/lists/code and HTTP(S) links without raw HTML execution. [Source guide](phases/FRONTEND_POLISH.md).
