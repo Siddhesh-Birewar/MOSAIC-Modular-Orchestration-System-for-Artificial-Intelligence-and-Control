@@ -595,3 +595,11 @@ models (including legacy native Qwen3); GPT-OSS requires its supported levels.
 Existing defaults/Stable and fresh approvals are unchanged. No automatic model
 selection or verified LLM speedup is claimed. [Live limits/budgets](MVP_RESOURCE_ENGLISH_CAPTURE.md);
 [file-based Capture development](CAPTURE.md) does not extend microphone limits.
+
+
+## Independent Capture Core
+
+[Continuous English Capture](CAPTURE_CORE.md) has separate explicit controls and
+wall cap; conversational VAD/utterance limits are unchanged. Both modes share a
+worker microphone ownership lock. Segment offsets are returned by transcription
+when valid, without new decoding flags. Initial physical verification is pending.

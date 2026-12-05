@@ -1,8 +1,13 @@
 # MOSAIC Capture — English WAV foundation
 
+Continuous microphone Core is now implemented with physical acceptance pending.
+See [controls, privacy, stable interface and first owner case](CAPTURE_CORE.md).
+The file-mode details below remain valid; the earlier file-only development boundary
+has been superseded by the explicitly approved Core increment.
+
 This first development increment transcribes an **existing, explicitly selected**
-mono 16 kHz PCM16 WAV (up to 30 minutes). Continuous microphone Capture is **not
-implemented or accepted**; existing supervised microphone limits/release gates remain.
+mono 16 kHz PCM16 WAV (up to 30 minutes). Continuous microphone acceptance is **pending**; the separate Core mode reuses
+supervised cleanup while ordinary voice limits/release gates remain.
 No new model, dependency, LLM generation, summarization, notes indexing or tool action.
 The backend must already have the installed local Whisper executable/model configured.
 

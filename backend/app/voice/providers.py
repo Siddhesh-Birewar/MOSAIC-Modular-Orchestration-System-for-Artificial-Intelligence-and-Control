@@ -3,6 +3,7 @@
 import asyncio
 from dataclasses import dataclass
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -16,9 +17,33 @@ from app.voice.audio import MAX_AUDIO_BYTES, VoiceError, decode_wav
 
 
 @dataclass(frozen=True)
+class TranscriptSpan:
+    start: float
+    end: float
+    text: str
+
+
+@dataclass(frozen=True)
 class Transcript:
     text: str
     language: str | None
+    segments: tuple[TranscriptSpan, ...] = ()
+
+
+def transcript_spans(segments: list[dict], duration: float) -> tuple[TranscriptSpan, ...]:
+    """Whisper JSON offsets are milliseconds. Missing/invalid times stay unavailable."""
+    result=[];last=0.0
+    if len(segments)>512:return ()
+    for segment in segments:
+        offsets=segment.get('offsets')
+        if not isinstance(offsets,dict):return ()
+        start,end=offsets.get('from'),offsets.get('to')
+        if any(type(value) not in (int,float) or not math.isfinite(value) for value in (start,end)):return ()
+        start,end=start/1000,end/1000
+        if not 0<=start<end<=duration+.05 or start<last:return ()
+        result.append(TranscriptSpan(start,min(end,duration),segment['text']))
+        last=end
+    return tuple(result)
 
 
 @dataclass(frozen=True)
@@ -79,7 +104,7 @@ class WhisperCpp:
                 and Path(self.model).is_absolute() and Path(self.model).is_file())
 
     async def transcribe(self, audio: bytes, language: str) -> Transcript:
-        decode_wav(audio, microphone=True)
+        decoded = decode_wav(audio, microphone=True)
         if language not in {"auto", "en", "hi"}:
             raise VoiceError("Language must be auto, en, or hi")
         if not self.ready:
@@ -105,7 +130,7 @@ class WhisperCpp:
                 detected = payload.get("result", {}).get("language")
                 if len(text) > 20000:
                     raise VoiceError("Transcription exceeds text limit")
-                return Transcript(text, detected if isinstance(detected, str) else None)
+                return Transcript(text, detected if isinstance(detected, str) else None,transcript_spans(segments,decoded.duration))
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 raise VoiceError("Local transcription returned invalid output") from exc
 

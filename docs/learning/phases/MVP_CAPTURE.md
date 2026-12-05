@@ -1,142 +1,156 @@
-# Independent MVP — bounded English Capture foundation
+# Independent MVP — Capture file foundation and continuous Core
 
-**Current implementation/verification**, 2026-12-05, on the existing resource branch;
-not a released phase. [Measurements and failed trials](../../MVP_RESOURCE_ENGLISH_CAPTURE.md)
-are separate from owner physical acceptance. PR #10/#11 draft, Phase 11 NO-GO.
+**Current implementation/verification**, not a released phase. File foundation:
+`83aeb40`. Continuous Core follows on the same independent MVP branch. PR #10/#11
+draft, Phase 11 NO-GO; first 2–3 minute physical microphone case **pending**.
 
 ## 1. Problem
 
-The existing voice turn accepts at most 30 seconds. A longer recording needs bounded
-processing without losing source positions or silently claiming complete notes.
+Long dictation needs continuous input, bounded processing and evidence of what
+was actually recognized. Existing conversational silence endpointing is unsuitable.
 
 ## 2. Necessity
 
-Capture prepares long-form English dictation before later structured notes. First
-support an explicitly chosen WAV; do not change supervised microphone behavior yet.
+Raw Capture must work before structured notes. Never turn missing speech into
+invented words or claim audio coverage is linguistic completeness.
 
 ## 3. Prerequisites
 
-Learn PCM frames/sample rate, overlapping windows, iterators, HTTP authentication,
-async resource leases, cancellation and the difference between coverage and accuracy.
+PCM frames, sample rate, iterators, process supervision, async cancellation,
+producer/consumer queues, resource leases, HTTP auth and crash checkpoints.
 
 ## 4. Technologies
 
-Existing Python wave/json/os/dataclasses and HTTPX. Existing Whisper.cpp Small via
-the authenticated endpoint. No dependency, decoder tuning or model change.
+Existing wave/json/os/fsync, threading/queue/selectors, HTTPX, existing sounddevice
+and Whisper.cpp Small. No package, model, decoder or shared-daemon change.
 
 ## 5. Selection rationale
 
-Stream one small window rather than holding a long recording in RAM. Reuse the
-endpoint's 30-second/2-MB validation, language checks and child cleanup.
+Reuse the isolated worker and bounded terminate/kill/reap implementation. Keep
+backend STT and its 30-second/2-MB validation. Python session/events are UI-independent.
 
 ## 6. Alternatives and trade-offs
 
-No unbounded upload, bigger microphone cap, forced model, LLM rewrite or silent
-word deduplication. Half-second overlap helps boundaries but can repeat a word;
-keep that ambiguity visible instead of guessing intended meaning.
+No chaining silence-ended utterances, unbounded recording in memory, larger API
+uploads, forced models, fuzzy text removal or LLM reconstruction. Eight-second
+continuous windows cost more STT startups than 24-second file windows but reduce
+checkpoint delay and repetitive-source exposure. No accuracy guarantee follows.
 
 ## 7. Architecture and data flow
 
-Explicit WAV → WavChunks → sequential localhost /voice/transcribe?language=en →
-validation → private JSONL chunk checkpoint → final frame-coverage summary.
-ResourceManager.transcription reserves local-worker headroom inside the voice lock.
-No conversation, tool action, note indexing or cloud request is involved.
+Explicit CLI start → supervised continuous native input → bounded PCM IPC → private
+spool → sequential authenticated English STT → fsynced raw transcript → remove owned
+successful audio. Controls and UI events contain no transcript. Pause releases input;
+stop drains work with a 30-second deadline; cancel closes input/transport and retains completed raw evidence.
 
 ## 8. Algorithms and mathematics
 
-24-second windows, 0.5-second overlap at 16 kHz: 384,000 frames/window and 8,000
-overlap frames. Next start = previous end − overlap. Validate ordered contiguous
-coverage; do not sum overlap twice. At most 30 minutes input, streamed. A sparse
-hint below 0.5 recognized words/s on a ≥10-second chunk requires review, not invented
-words or proof the speaker was talking continuously.
+16 kHz PCM16 mono: 32,000 bytes/s. Default Core window 8 s = 128,000 frames;
+overlap .5 s = 8,000 frames. Frame offset excludes pause time; wall offset includes
+it. Queue four slots plus one active and bounded tail/refused work; backpressure
+stops instead of dropping. Dedupe only exact whole-prefix segments matching global
+bounds/text inside shared hash-verified audio; raw text never changes. All other
+repetitions stay. Chunk times are not word alignment.
 
 ## 9. Chronological implementation
 
-After safe chat-load rejection, completed resource/synthesis/background checks and
-explicit English controls. Owner directed independent Capture despite blocked model
-comparisons. Added the WAV iterator/private writer, local transport and STT lease;
-then fake-transport tests and two synthetic live fixtures. Repeated source collapsed;
-added a sparse review hint. A nonrepeating source retained the words with a number
-format change and explicit overlap. No microphone or physical playback trial.
+First built explicit file Capture at `83aeb40`, retaining a repeated-source failure.
+For Core, inspected supervisor/VAD/provider; added separate continuous worker mode,
+shared microphone ownership, session journal, cancellable transport and command loop.
+Preserved valid Whisper JSON segment offsets without changing decoding flags.
+Added synthetic driver/process/30-minute-frame/HTTP tests. Focused real installed
+Small probe confirmed repeated-source collapse upstream, before deduplication.
+Physical microphone tests were not run by the agent.
 
 ## 10. Important code
 
-[capture.py](../../../backend/app/capture.py): `Chunk`, `WavChunks`, `capture`.
-[CLI](../../../scripts/capture.py): `run_capture`, `main`.
-[resources.py](../../../backend/app/resources.py): `ResourceManager.transcription`.
-[voice API](../../../backend/app/api/voice.py): `transcribe`, `_connected`.
-[Tests](../../../backend/tests/test_capture.py) cover these boundaries.
+- [ContinuousSupervisor/native_capture](../../../backend/app/voice/continuous.py).
+- [CaptureSession/CaptureEvent/inspect_session](../../../backend/app/capture_session.py).
+- [overlap_view/timed_segments](../../../backend/app/capture_overlap.py).
+- [WhisperCpp/transcript_spans](../../../backend/app/voice/providers.py).
+- [CaptureTransport](../../../scripts/capture_transport.py) and [CLI](../../../scripts/capture.py).
+- Existing [file reader/writer](../../../backend/app/capture.py) remains separate.
 
 ## 11. Communication
 
-Owner token stays in HTTP headers; language is explicitly en. The backend applies
-validation and resource admission before launching Whisper. Leases release in
-finally, including disconnect/cancellation. Returned text is never a tool instruction.
+Strict JSON control/PCM IPC, heartbeat and shutdown deadlines. Microphone child
+inherits no token/startup hooks; parent EOF ends a hung child's process. HTTP stays
+local, authenticated, bounded and cancellable during response headers/body. Session
+version/cursors support future desktop use without adding frontend or privileged API.
 
 ## 12. Commands
 
-From the MVP root with the existing venv and explicit disposable backend/token,
-use the command in [CAPTURE.md](../../CAPTURE.md). Focused tests:
-`PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_capture.py`.
-No automatic service startup, .env reading, model download or audio conversion.
+[Core setup/first owner commands](../../CAPTURE_CORE.md) isolate port 8002 and data;
+explicit start/pause/resume/stop/cancel. [File command](../../CAPTURE.md) remains valid.
+Focused tests from MVP root use existing venv and `PYTHONPATH=backend:.`:
+`../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_continuous_capture.py backend/tests/test_capture_transport.py backend/tests/test_capture_overlap.py`.
+No automatic service restart/model download. Do not post tokens or private transcripts.
 
 ## 13. Errors and solutions
 
-Repeated synthetic speech produced missing repetitions: mechanics completed but
-word completeness failed. Retain raw text, mark review and avoid decoder/model
-changes. Empty/wrong-script/invalid text, admission, HTTP, truncated input or changed
-source stops with a partial artifact. Existing-file/symlink output is never replaced.
-A fixture URL/name mistake and an oversized TTS request were corrected in the
-harness only; see the evidence report, not a new application defect register.
+Resource rejection/slow STT stops safely with partial raw checkpoints. Unclean
+worker release never reports completed. Truncated journal inspection retains complete
+lines and never edits artifacts. An accelerated fake initially failed to mark its
+own finally/reaped state; corrected the fixture, not safety. A .25 s deadline raced
+interpreter startup; the fixture got a realistic 1.5 s session cap, production limits
+unchanged. One repeated-source synthetic probe remains inaccurate; no fabricated fix.
 
 ## 14. Performance evidence
 
-Nonrepeating generated 32.625 s WAV → 1.897636 s total, two chunks; backend STT
-1.227153/0.662185 s, observed Whisper peak RSS 905,101,312 bytes, normal pressure,
-zero remaining reservations. File cache coldness was not controlled. Source alignment
-had no deletions, `nine`→`9` and an expected overlap `Friday`. Repeated fixture 34.8 s
-→ 2.868339 s but missing repeated words; never call that accuracy PASS.
-This does not prove microphone quality, general STT completeness or audible latency.
+File synthetic nonrepeating 32.625 s → 1.897636 s (historical current-branch record).
+Core investigation: installed macOS synthetic 3.315375 s sentence recognized once;
+seven identical copies/23.207625 s recognized once (0.630798 s). Three ≤8 s windows
+returned eight occurrences (2.252064 s), **not exact seven**. This supports loss before
+application dedupe and smaller-window mitigation only. Decoder cause unconfirmed.
+[Content-free record](../../benchmarks/CAPTURE_CORE_REPETITION.json).
+Accelerated 30-minute silence frames prove bounded mechanics, not physical runtime
+or linguistic accuracy. No new English LLM or audible-onset benchmark.
 
-## 15. Security
+## 15. Security and privacy
 
-Only explicit local input/output; private 0600 exclusive-create artifact. No default
-filesystem grants, shell commands, credentials/transcripts in diagnostics, redirects,
-cloud origin, model fallback or implicit persistent notes. A transcript artifact is
-intentionally private content, not a diagnostic log. Source audio stays unchanged.
+Private 0700 session / 0600 exclusive-create journal/audio, explicit owner token,
+no shell/model text execution or raw diagnostics. Raw transcript is user-requested
+private content, not a log. Remove successful owned spool after fsync; default cleanup
+removes pending spool, opt-in retention allows recovery. Abrupt crashes can leave
+owned private audio; manual recovery/cleanup, never a sweeper deleting user sources.
+A shared lock covers new utterance/Core workers. Existing owner clients must still
+be closed for acceptance. New resource admission never lowers configured margins.
 
 ## 16. Testing
 
-Fake HTTP tests cover 75-second input with bounded uploads, overlap/order, cancellation,
-partial results, scripts, auth, redirects even with a redirect-enabled injected client,
-secret echo rejection, FIFO/truncation and existing/symlink output. Resource tests
-prove reject-before-worker and lease cleanup without confusing Kokoro's identity.
-197 affected checks passed; 15 Capture checks passed after transport hardening.
-Final deterministic CI results are in PR #11; no repeated broad live acceptance.
+Fake native driver and disposable real processes cover silence, pause closure,
+resume epochs, auto wall cap, native stalls, parent loss, IPC validation and credential
+exclusion. Fake HTTP proves immediate cancellation, no redirects, safe categories,
+known-secret withholding (including escaped JSON). Session tests prove partial
+transcripts, backpressure, resource rejection, truncated journal inspection and
+full 30-minute frame flow. Raw/derived repetition tests retain genuine repeats.
+Final focused/CI evidence is recorded in draft PR #11. Physical tests remain distinct.
 
 ## 17. Git evidence
 
-Built from `b8437c8` on `codex/mvp-resource-foundation` in the isolated worktree.
-See `git log b8437c8..HEAD` and dependent draft PR #11 for final commits. No merge,
-tag or roadmap percentage increase. Original audit branch/dirty records preserved.
+Baseline `83aeb40`, `codex/mvp-resource-foundation`, isolated worktree; use
+`git log 83aeb40..HEAD` for final Core commit. Dependent draft PR #11 targets audit
+branch. No merge, release tag, roadmap-percentage increase or Phase 11 GO.
 
 ## 18. Limitations
 
-File-first foundation, not continuous microphone Capture. Only PCM16 mono 16 kHz;
-no automatic conversion/resume/summary/overlap merge. Silence can cause partial stops.
-Coverage proves processed frames, not every word. Disk failure may leave a partial
-last JSONL line. Existing I/O timeouts and between-chunk deadline bound requests;
-no promise of immediate cancellation of arbitrary OS disk stalls.
+No word-alignment certainty or linguistic completeness guarantee, no summarization,
+translation, decoder tuning, auto resume, recovery UI or frontend. Current transcript
+review and retained-audio recovery are manual. Abrupt crashes lose uncheckpointed
+audio (up to a window); disk errors may leave a partial final JSONL line. Native
+privacy/release, pause exclusion and 2–3 minute word coverage await the owner.
 
 ## 19. Rebuild exercises
 
-Generate a synthetic 75-second WAV, inspect start/end frames, then cancel during
-chunk two and prove chunk one remains. Make a fake server return 503 or redirect;
-prove one request and no secret/error text in the artifact. Compare raw text with
-known source words without silently changing the saved transcript.
+Simulate 150 seconds of silence; prove capture continues without speech inference.
+Cancel while HTTP headers hang and prove the task closes. Fill the STT queue and
+prove recording stops without skipped frames. Match exact shared timestamps, then
+move a genuine repeated sentence outside overlap and prove it remains. Inspect a
+truncated journal without changing bytes. Never stress production memory/hardware.
 
 ## 20. Educational content
 
-Show why a long WAV need not consume large RAM; explain overlap, frame coverage
-versus semantic coverage, literal transcripts versus generated notes, and why safe
-rejection/partial status is better evidence than a fabricated complete result.
+Show why silence is a user control rather than a dictation endpoint; explain PCM
+versus transcript coverage, fsync checkpoints, bounded queues, strict overlap evidence
+and raw versus derived views. Present the seven→one/eight repetition experiment
+honestly. Use generated fixtures and never publish private session files.

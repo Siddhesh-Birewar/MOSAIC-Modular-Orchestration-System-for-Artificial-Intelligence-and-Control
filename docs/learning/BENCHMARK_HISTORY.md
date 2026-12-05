@@ -645,3 +645,16 @@ no word deletions after number-format/overlap accounting, no physical accuracy c
 197 affected checks (6.46 s), then 15 Capture safety checks (0.35 s) after transport
 hardening. Latest deterministic CI is on draft PR #11. No model-performance comparison,
 GPU-utilization measurement or sustained-workload guarantee is inferred.
+
+
+## Capture Core focused synthetic evidence
+
+[Measurement JSON](../benchmarks/CAPTURE_CORE_REPETITION.json), existing Small and
+unchanged flags, installed macOS generated voice: single 3.315375 s source → one
+occurrence, 0.926549 s; seven repeated copies/23.207625 s → one occurrence,
+0.630798 s; same source in three ≤8 s requests → eight occurrences, 2.252064 s.
+Zero reservations remained. These are request timings, not controlled cold/warm,
+physical onset or accuracy PASS. Actual decoder cause remains unconfirmed.
+Final affected selection: 170 passed (12.07 s); 34 Core-specific checks passed
+after the final interface/transport changes (7.23 s). Newest deterministic/targeted results are on PR #11.
+Accelerated 30-minute frame/silence tests are not a 30-minute physical recording.

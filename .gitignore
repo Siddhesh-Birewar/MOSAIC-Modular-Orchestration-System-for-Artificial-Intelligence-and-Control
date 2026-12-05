@@ -32,3 +32,6 @@ voice-models/
 # Automation scheduler ownership file
 *.automation.lock
 *.backend.lock
+
+# Explicit private Capture session directories
+*.capture/

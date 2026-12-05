@@ -50,7 +50,7 @@ Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed c
 
 - [Independent MVP: resource foundation](phases/MVP_RESOURCE_FOUNDATION.md) — implementation tested, live activation pending; no Phase 11 completion.
 
-- [Independent MVP: Capture foundation](phases/MVP_CAPTURE.md) — existing-WAV English path; microphone/word-accuracy acceptance pending.
+- [Independent MVP: Capture foundation](phases/MVP_CAPTURE.md) — file + continuous English Core; first physical microphone/word-accuracy acceptance pending.
 
 ## Required phase coverage and review
 

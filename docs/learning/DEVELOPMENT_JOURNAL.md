@@ -734,3 +734,15 @@ then existing-WAV Capture and local STT admission. Repeated synthetic source los
 repetitions; kept it failed, added review warning. One nonrepeating source covered
 all frames/words with a number format and expected overlap difference. No physical
 pass, automatic selection or unmeasured LLM speedup. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Continuous Capture Core — current implementation evidence
+
+Extended the existing worker with a separate continuous mode, preserving utterance
+VAD. Added explicit controls, pause-release/resume epochs, shared microphone lock,
+30-minute wall cap, bounded spool/queue, raw timestamps and versioned session/events.
+Reused backend STT configuration/resources and added cancellable HTTP plus private
+partial recovery. Agent opened no real microphone and touched no production service.
+Focused installed Small probe: seven synthetic identical copies collapsed to one
+before application deduplication; ≤8 s windows gave eight, not exact seven. Keep
+accuracy unverified; no decoder/model/budget changes. [Details](../CAPTURE_CORE.md).

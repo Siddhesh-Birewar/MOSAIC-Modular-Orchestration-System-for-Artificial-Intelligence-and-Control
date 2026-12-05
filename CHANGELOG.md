@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Capture Core
+
+- Add supervised continuous English microphone mode: explicit controls, silence-safe
+  recording, 30-minute wall cap, bounded spool/queue and durable private transcripts.
+- Preserve Whisper segment offsets; deduplicate only a derived whole-segment prefix
+  with matching source times/text/shared audio. Raw repetition evidence stays intact.
+- Add cancellable local transport, resource checks, microphone ownership and
+  partial-checkpoint inspection. Audio retention is opt-in after clean shutdown.
+- Investigate repeated-source loss upstream without decoder/model changes; linguistic
+  completeness and first physical case remain open. PR #10/#11 draft; no release.
+
 ## Unreleased — bounded English interaction and Capture foundation
 
 - Verify isolated resource/auth/idle/synthesis and controlled background recovery;

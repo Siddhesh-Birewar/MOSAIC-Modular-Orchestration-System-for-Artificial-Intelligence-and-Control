@@ -415,3 +415,14 @@ collapsed by STT; no decoder cause is asserted. Capture preserves returned words
 reports coverage/review hints and never invents missing speech. Wrong harness URL,
 reused fixture name, oversized neural request and one mistyped test path were
 corrected without changing application limits. [Recorded trials](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Capture completeness and bounded failure paths
+
+Focused synthetic Small evidence confirms repetition loss in raw provider output:
+seven identical sentences became one in a long request; smaller requests counted
+eight, so exact completeness is still unresolved. Do not blame application dedupe
+or claim an accuracy fix. Sparse/uncertain-overlap warnings are review hints only.
+Queue saturation, admission denial, invalid IPC and failed release stop safely;
+partial raw checkpoints remain. Test-fixture cleanup/short-startup timing mistakes
+were fixed without weakening native deadlines. [Evidence](../CAPTURE_CORE.md).

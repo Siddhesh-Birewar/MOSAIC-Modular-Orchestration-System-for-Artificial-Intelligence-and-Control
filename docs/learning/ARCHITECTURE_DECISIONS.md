@@ -343,3 +343,14 @@ boolean capability. Capture reuses the 30-second endpoint and gives each local
 STT process its own reservation. Save verbatim overlap chunks in an explicitly
 requested private artifact; audio coverage cannot stand for word completeness.
 [Code/limits](phases/MVP_CAPTURE.md).
+
+
+## Continuous Core: one input owner, raw evidence and strict derived overlap
+
+Use existing worker cleanup/reaping, separate no-silence-endpoint loop and one
+microphone lease for new utterance/Core workers. Bound queue to four; stop on
+backpressure. Flush/fsync owned audio before STT, raw text before deleting success.
+Default pending-audio cleanup, explicit recovery retention; crash leftovers require
+manual cleanup. Dedupe only exact whole segment times/text with matching shared PCM,
+never raw words or fuzzy suffix matches. Versioned content-free events stay separate
+from private transcript reads. [Source/trade-offs](phases/MVP_CAPTURE.md).

@@ -117,11 +117,12 @@ async def transcribe(request: Request, response: Response, language: Literal["au
         async with request.app.state.voice_lock:
             async with request.app.state.resources.transcription():
                 result = await _connected(request, request.app.state.stt.transcribe(bytes(data), language))
-        if request.app.state.policy.contains_secret(result.text):
+        if request.app.state.policy.contains_secret(result.text) or any(request.app.state.policy.contains_secret(span.text) for span in getattr(result,'segments',())):
             raise HTTPException(status_code=422,detail='Secret transcript withheld')
         response.headers["Cache-Control"] = "no-store"
         issue = language_issue(result.text, language, result.language)
         return {"text": result.text, "language": result.language, "requested_language":language,
+                "segments":[asdict(span) for span in getattr(result,'segments',())],
                 "language_source":"detected" if language == "auto" else "selected",
                 "validation":{"accepted":issue is None, "category":issue, "scripts":script_counts(result.text)},
                 "transcription_seconds": round(time.monotonic() - started, 6)}

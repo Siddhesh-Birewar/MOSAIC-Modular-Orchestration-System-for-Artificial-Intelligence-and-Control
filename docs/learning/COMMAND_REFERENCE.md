@@ -408,3 +408,13 @@ GPT-OSS uses supported low/medium/high. Defaults and model selection remain unch
 existing WAV and a new private output path, with token already in environment.
 Do not run cold-load comparisons until admission permits; no service restart or
 model download is part of these commands.
+
+
+## Continuous Capture commands and first physical gate
+
+[Exact isolated-backend and 3-minute commands](../CAPTURE_CORE.md#isolated-backend-setup-for-the-first-physical-case).
+Use a new private `*.capture/` directory and explicit localhost backend. CLI starts
+idle; `start`, `pause`, `resume`, `stop`, `cancel`, `status`. Pause acknowledgment
+means native input closed. Ctrl+C cancels, preserves completed raw text and waits
+for release. Default never retains unsuccessful audio after clean shutdown; opt in
+only if recovery requires it. No port 8000/8001 restart, LLM test or model download.

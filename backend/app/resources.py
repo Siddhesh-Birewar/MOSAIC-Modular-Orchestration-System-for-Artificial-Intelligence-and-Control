@@ -414,7 +414,9 @@ class ResourceManager:
             pass
         return {'host':asdict(self.monitor.read()),
                 'policy':{'enabled':self.budgets.enabled,'exclusive_ollama':self.budgets.exclusive_ollama,
-                          'reserve_bytes':self.budgets.reserve_mb*MIB,'resident_limit_bytes':self.budgets.resident_limit_mb*MIB,
+                          'reserve_bytes':self.budgets.reserve_mb*MIB,
+                          'local_voice_budget_bytes':self.budgets.voice_mb*MIB,
+                          'minimum_storage_bytes':self.budgets.min_disk_mb*MIB,'resident_limit_bytes':self.budgets.resident_limit_mb*MIB,
                           'background_cpu_percent':self.budgets.background_cpu_percent,
                           'idle_seconds':self.budgets.idle_seconds,'poll_seconds':self.budgets.poll_seconds},
                 'residency':{'available':self.residency_available,

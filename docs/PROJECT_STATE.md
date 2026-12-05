@@ -1,5 +1,26 @@
 # Project state
 
+## Capture Core — implemented; initial physical case pending
+
+Continued from `83aeb40` on the existing independent MVP branch/worktree. Continuous
+English microphone mode reuses the supervised worker with explicit start/pause/
+resume/stop/cancel, no silence endpoint, wall cap 30 min, bounded audio spool/queue,
+resource admission, fsynced raw timestamped transcripts, cancellation and versioned
+session/events. A shared microphone ownership lock prevents concurrent utterance/
+continuous recording. [Core/privacy/owner commands](CAPTURE_CORE.md).
+
+Raw transcripts are immutable; derived overlap removal requires matching whole
+segment times/text and verified shared PCM. Uncertain overlap stays visible. Actual
+repeated-source probe confirmed loss in raw Whisper output: seven identical copies
+became one in a long request; eight-second requests returned eight, so this is **not
+an accuracy fix**. Decoder/model unchanged; [content-free evidence](benchmarks/CAPTURE_CORE_REPETITION.json).
+170 affected checks pass, including accelerated 30-minute frames and process cleanup;
+this is not physical acceptance. Next owner gate: one 2–3 minute English session,
+including silence/pause/resume and word/number/repeat review. No real microphone
+opened by the agent. Cold model comparisons/English optimization deferred; budgets
+unchanged. Ports 8000/8001, acceptance data and shared Ollama untouched. PR #10/#11
+draft, Phase 11 NO-GO; no merge/tag or LLM note rewriting.
+
 ## Integrated MVP follow-up — resource checks and Capture development
 
 Bounded isolated resource/English verification completed with normal development

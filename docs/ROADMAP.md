@@ -12,7 +12,7 @@ PR #10 stays draft; Phase 11 remains NO-GO; main/releases remain unchanged.
 
 Resource foundation now has bounded live API/idle/background/synthesis evidence;
 cold chat comparisons remain resource-blocked with unchanged safeguards. English
-controls and independent file-based Capture are in draft development; no microphone,
+controls and independent continuous Capture Core are in draft development; no physical microphone,
 production or phase-completion claim. [Current results](MVP_RESOURCE_ENGLISH_CAPTURE.md).
 
 ### Remaining findings by development impact

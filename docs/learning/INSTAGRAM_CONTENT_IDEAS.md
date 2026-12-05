@@ -257,3 +257,13 @@ exact loading limit. Compare real cold-worker versus warm synthesis without clai
 heard onset. Demonstrate a repeated-source transcription failure beside successful
 frame coverage; explain raw overlap versus silent deduplication. Use only generated
 speech and private disposable artifacts. [Capture exercises](phases/MVP_CAPTURE.md).
+
+
+## Capture Core educational demonstrations
+
+Use synthetic drivers to show pause releasing input and silence continuing capture;
+explain a bounded queue and cancellation during HTTP headers. Contrast exact shared
+sample-span dedupe with unsafe repeated-string deletion. Show seven→one versus
+smaller-window eight-count evidence without calling either exact accuracy. Explain
+why raw journals are private artifacts, never content for public diagnostic screenshots.
+[Exercises](phases/MVP_CAPTURE.md).

@@ -202,3 +202,10 @@ Study the [budget analysis](../MVP_RESOURCE_ENGLISH_CAPTURE.md), then
 [Capture guide](phases/MVP_CAPTURE.md): frame windows → authenticated STT → resource
 lease → private checkpoints → coverage versus accuracy. Cold model comparisons
 remain blocked; no forced load or automatic model switch. Microphone/physical gates stay.
+
+
+## Capture Core study order
+
+[Updated 20-topic guide](phases/MVP_CAPTURE.md): process controls → bounded PCM
+queue/spool → fsync journal → cancellation → timestamp-safe overlap → separate
+linguistic review. First physical 2–3 minute case remains pending.

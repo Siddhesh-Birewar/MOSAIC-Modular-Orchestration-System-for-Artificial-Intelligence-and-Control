@@ -249,3 +249,13 @@ disabled per request. Whisper Small remains installed/configured; no new package
 model, decoder or frontend. Existing NumPy was used only to resample generated
 synthetic verification audio. Local Qwen3 legacy capability metadata admits boolean
 think=false; GPT-OSS levels remain separate. [Evidence](../MVP_RESOURCE_ENGLISH_CAPTURE.md).
+
+
+## Capture Core implementation tools
+
+Existing threading/queue/selectors for independent control, recording and bounded
+STT work; existing HTTPX asyncio transport for cancellable request headers/body.
+Existing file-lock helper protects new microphone workers. Whisper JSON `offsets`
+are milliseconds; optional validated segment spans are returned without changing
+flags/model. wave/json/fsync remain the private artifact path. No new dependencies.
+[Whisper primary source](https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/cli.cpp).

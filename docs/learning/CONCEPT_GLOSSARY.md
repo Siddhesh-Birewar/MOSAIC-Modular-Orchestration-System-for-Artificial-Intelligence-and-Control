@@ -338,3 +338,14 @@ sample interval was submitted, with overlaps counted once. **Word coverage:** wh
 speech was actually recognized; it needs separate evidence. **Checkpoint artifact:**
 user-requested transcript, not a log. **Sparse hint:** low word density flags review,
 not proof of missed speech. [Worked examples](phases/MVP_CAPTURE.md).
+
+
+## Continuous Capture concepts
+
+**Epoch:** contiguous recording interval; pause creates a wall-time gap and resume
+starts another epoch. **Backpressure:** a full bounded work queue stops capture
+instead of silently dropping samples. **Raw/derived view:** exact STT evidence
+versus a separately recorded conservative overlap display. **Fsync checkpoint:**
+flush a completed record before deleting its owned audio; abrupt power/disk failure
+still needs recovery. **Linguistic completeness:** recognized words match speech;
+frame submission cannot prove it. [Examples](phases/MVP_CAPTURE.md).
