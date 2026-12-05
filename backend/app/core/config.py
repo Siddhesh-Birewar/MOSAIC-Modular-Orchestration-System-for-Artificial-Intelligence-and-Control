@@ -2,10 +2,31 @@
 
 from dataclasses import dataclass, field
 import os
+from collections.abc import Mapping
+from types import MappingProxyType
 
 from app.resources import ResourceBudgets
 from app.database import default_database_path
 from app.security.local_service import local_model_name
+
+
+@dataclass(frozen=True)
+class ModelRuntimeProfile:
+    """Per-model request limits; an empty Settings profile keeps legacy behavior."""
+
+    context_window: int
+    max_output_tokens: int
+    prompt_safety_tokens: int = 512
+
+    def __post_init__(self) -> None:
+        if type(self.context_window) is not int or not 512 <= self.context_window <= 1_000_000:
+            raise ValueError("Invalid model context window")
+        if type(self.max_output_tokens) is not int or self.max_output_tokens < 1:
+            raise ValueError("Invalid model output limit")
+        if type(self.prompt_safety_tokens) is not int or self.prompt_safety_tokens < 0:
+            raise ValueError("Invalid model prompt safety margin")
+        if self.max_output_tokens + self.prompt_safety_tokens >= self.context_window:
+            raise ValueError("Model profile leaves no prompt capacity")
 
 
 @dataclass(frozen=True)
@@ -54,9 +75,18 @@ class Settings:
     knowledge_overlap_tokens: int = 75
     knowledge_batch_size: int = 8
     knowledge_context_tokens: int = 2400
+    model_profiles: Mapping[str, ModelRuntimeProfile] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         local_model_name(self.ocr_model)
+        if not isinstance(self.model_profiles, Mapping) or len(self.model_profiles) > 64:
+            raise ValueError("Invalid model runtime profile map")
+        profiles = dict(self.model_profiles)
+        for name, profile in profiles.items():
+            local_model_name(name)
+            if not isinstance(profile, ModelRuntimeProfile):
+                raise ValueError("Invalid model runtime profile")
+        object.__setattr__(self, "model_profiles", MappingProxyType(profiles))
 
     @classmethod
     def from_env(cls) -> "Settings":

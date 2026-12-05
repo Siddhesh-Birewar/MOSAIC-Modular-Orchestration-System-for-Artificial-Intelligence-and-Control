@@ -297,3 +297,15 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Local psutil/macOS available memory and Ollama metadata were inspected read-only; no model load or Apple Silicon peak calibration was performed.
+
+
+## Lightweight calibration tools (2026-12-05)
+
+- **Ollama on owner host:** CLI version `0.24.0`; `qwen3:1.7b` is local Q4_K_M,
+  digest `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`, size
+  1,359,293,444 bytes. It was verified by metadata reads, not loaded.
+- **ModelRuntimeProfile:** source-local settings map for context, output and prompt margin.
+  The candidate entry is injected only by the isolated owner runner.
+- **macOS `vm_stat`:** fixed read-only command used to sample compressor pages and
+  pageout/swapout counters. Interval deltas are measurements; compressed memory is not
+  added to backend RSS or Ollama's reported GPU allocation.

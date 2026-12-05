@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — isolated Qwen3 1.7B calibration preparation
+
+- Install and verify the official `qwen3:1.7b` Q4_K_M artifact by full digest, size,
+  architecture and published context. No inference or model load was performed.
+- Add a profile only to the isolated I02 owner harness: 3,072 MiB provisional estimate,
+  4,096 context, 128 output tokens, prompt-capacity guard and explicit request options.
+- Add content-free one-minute/two-second calibration telemetry and a single
+  owner-confirmed request path with admission preflight and cancellation cleanup checks.
+- Defer two existing class annotations so focused tests collect under the repository's
+  supported Python 3.13 environment.
+- The one-minute baseline passed: 8.19 GiB minimum available, normal pressure, CPU
+  20.0–21.3%, no resident model or reservations. Real allocation/performance and I02
+  frontend acceptance remain pending. Qwen3 8B, GPT-OSS 20B and production defaults are unchanged.
+- Focused verification passed 102 tests with one existing framework telemetry integration
+  skipped; model allocation and inference have not been exercised.
+
 ## Unreleased — I02 resource admission clarity
 
 - Record the owner-reported Qwen3 8B resource deferral as successful protection but

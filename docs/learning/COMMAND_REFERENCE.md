@@ -466,3 +466,27 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Owner Qwen3 acceptance returned a safe pre-inference deferral; only focused frontend checks are appropriate until host headroom is restored.
+
+
+## Isolated Qwen3 calibration (owner-supervised)
+
+Run from the repository root. The model pull was authorized and completed; do not repeat
+it merely to read the repo. The preflight command runs health, metadata and resource reads
+for one minute and exits without inference:
+
+```sh
+PYTHONPATH=backend python scripts/acceptance/i02_owner.py --model qwen3:1.7b --preflight-only
+```
+
+For a future one-shot cold calibration, use `--calibrate`. After the fresh baseline, the
+runner asks for the exact phrase `LOAD QWEN3:1.7B ONCE`; otherwise it exits without sending
+inference. It sends one fixed calibration prompt, keeps output to 128 tokens, and prints
+numeric metrics only. After successful calibration, separate frontend acceptance uses:
+
+```sh
+PYTHONPATH=backend python scripts/acceptance/i02_owner.py --serve --model qwen3:1.7b
+```
+
+Use a new chat, explicitly select the candidate, then enter the approved I02 prompt once.
+The calibration and frontend acceptance commands have not been run. They never unload
+shared models or automatically retry. Full details: [calibration procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).

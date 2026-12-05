@@ -478,3 +478,21 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). `resource_memory_budget` correctly stopped cold Qwen admission; the frontend now explains the condition and avoids presenting unavailable denial-time bytes as measured facts.
+
+
+## 2026-12-05 — isolated model calibration preparation
+
+**Verified preflight setup failure:** the first runner tried fixed port 18082 and received
+macOS `EADDRINUSE`. It did not stop or contact the existing listener. The runner was
+changed to select available loopback ports, then the one-minute read-only preflight passed.
+
+**Verified test collection failure:** Python 3.13 evaluated annotations in class scope
+where methods named `list` shadowed the builtin type in
+[`automation/store.py`](../../backend/app/automation/store.py) and
+[`conversations.py`](../../backend/app/conversations.py). Adding deferred annotations
+resolved collection without changing application behavior. The first retry then passed
+focused tests; the final test run is recorded in the calibration report. No model inference
+was involved in either failure.
+
+**Pending:** model allocation, cancellation during a real load, and generation performance
+have not been measured. Do not infer them from the passing memory preflight.

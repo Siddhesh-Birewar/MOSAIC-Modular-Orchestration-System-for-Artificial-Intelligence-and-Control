@@ -145,6 +145,28 @@ async def _rag_window(ollama: OllamaClient, model: str) -> int:
     return 8192
 
 
+def _enforce_model_prompt_budget(messages: list[dict[str, str]], profile: Any | None) -> None:
+    if profile is None:
+        return
+    estimated = sum(estimated_tokens(str(item.get('content', ''))) for item in messages)
+    prompt_limit = profile.context_window - profile.max_output_tokens - profile.prompt_safety_tokens
+    if estimated > prompt_limit:
+        raise KnowledgeError('model_prompt_context_budget', 413)
+
+
+async def _model_request_options(ollama: OllamaClient, settings: Any, model: str,
+                                messages: list[dict[str, str]], evidence: Evidence | None) -> dict[str, int]:
+    profile = settings.model_profiles.get(model)
+    _enforce_model_prompt_budget(messages, profile)
+    options: dict[str, int] = {}
+    if profile is not None:
+        options = {'context_window': profile.context_window, 'num_predict': profile.max_output_tokens}
+    if evidence is not None:
+        evidence_window = await _rag_window(ollama, model)
+        options['context_window'] = min(options.get('context_window', evidence_window), evidence_window)
+    return options
+
+
 def _messages(
     request: Request, conversation: Conversation, message: str, model: str | None = None, *, include_memories: bool = True
 ) -> list[dict[str, str]]:
@@ -267,8 +289,16 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
                     answer=insufficient_notice(resolve_language(body.message,body.voice_language))
                 else:
                     await _prepare_model(ollama, model, request.app.state.settings.allowed_models)
+                    request_options = await _model_request_options(
+                        ollama, request.app.state.settings, model, messages, evidence
+                    )
                     answer, raw_metrics = await ollama.chat(model,messages,request.app.state.settings.keep_alive,
-                        **({'context_window':await _rag_window(ollama,model)} if evidence else {}))
+                        **request_options)
+                    profile = request.app.state.settings.model_profiles.get(model)
+                    if profile is not None:
+                        raw_metrics = {**raw_metrics,
+                            'effective_context_window_tokens': request_options.get('context_window'),
+                            'max_output_tokens': profile.max_output_tokens}
                 if evidence:answer=evidence.validate(answer)
                 answer = policy.output(answer,body.message)
                 if not evidence and action_requested(body.message):
@@ -282,6 +312,10 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
         raise HTTPException(status_code=429, detail='Local inference is busy') from None
     metrics = InferenceMetrics.from_ollama(raw_metrics)
     metrics.total_duration_seconds = round(time.monotonic() - started, 6)
+    profile = request.app.state.settings.model_profiles.get(model)
+    if profile is not None:
+        metrics.effective_context_window_tokens = raw_metrics.get('effective_context_window_tokens')
+        metrics.max_output_tokens = profile.max_output_tokens
     logger.info("Chat completed")
     return ChatResponse(
         conversation_id=conversation.id,
@@ -438,6 +472,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 tool_execution_seconds = 0.0
                 final_metrics: dict[str, Any] = {}
                 completed = False
+                effective_context_window: int | None = None
 
                 for _iteration in range(request.app.state.settings.max_tool_iterations):
                     orchestration_remaining = request.app.state.settings.max_orchestration_seconds - (time.monotonic() - started)
@@ -445,7 +480,11 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         yield _sse("error", {"detail": "Orchestration time limit reached"})
                         return
                     options = {"think":think} if think is not None else {}
-                    if evidence:options['context_window']=await _rag_window(ollama,model)
+                    request_options = await _model_request_options(
+                        ollama, request.app.state.settings, model, messages, evidence
+                    )
+                    options.update(request_options)
+                    effective_context_window = request_options.get('context_window')
                     stream = ollama.stream_chat(
                         model, messages, request.app.state.settings.keep_alive, tools=definitions, **options
                     )
@@ -671,6 +710,10 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     round(first_chunk_at - started, 6) if first_chunk_at is not None else None
                 )
                 metrics.total_duration_seconds = round(time.monotonic() - started, 6)
+                profile = request.app.state.settings.model_profiles.get(model)
+                if profile is not None:
+                    metrics.effective_context_window_tokens = effective_context_window
+                    metrics.max_output_tokens = profile.max_output_tokens
                 request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), "".join(answer),**({"project_id":body.project_id} if body.project_context else {}))
                 if body.voice_mode:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""

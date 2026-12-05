@@ -22,6 +22,8 @@ class InferenceMetrics:
     input_tokens: int | None = None
     output_tokens: int | None = None
     generation_tokens_per_second: float | None = None
+    effective_context_window_tokens: int | None = None
+    max_output_tokens: int | None = None
 
     @classmethod
     def from_ollama(cls, payload: dict[str, Any]) -> "InferenceMetrics":

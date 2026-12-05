@@ -396,3 +396,17 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Here “available memory” is an OS estimate, “required” means the source-derived admission threshold, and neither is a measured model peak.
+
+
+## Lightweight model calibration concepts (2026-12-05)
+
+**Artifact size:** bytes stored for the GGUF model; it is not a runtime memory peak.
+**KV cache:** per-layer key/value history used by attention; at Qwen3 1.7B, 4K context
+and assumed FP16 values, the metadata dimensions imply 448 MiB.
+**Provisional model allowance:** 3,072 MiB assigned to the candidate until a cold-load
+measurement can calibrate weights, cache and runtime overhead.
+**Prompt safety margin:** estimated input is capped below the 4,096 context window to leave
+128 output tokens and 512 tokens for wrapper/tokenizer uncertainty.
+**Unified-memory views:** host availability, process RSS and Ollama's size_vram can overlap;
+report them separately and never sum them as independent physical allocations.
+[Guide](phases/I02_LIGHTWEIGHT_MODEL.md).

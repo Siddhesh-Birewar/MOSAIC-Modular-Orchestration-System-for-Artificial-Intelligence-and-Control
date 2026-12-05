@@ -307,3 +307,7 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Safe educational idea: explain why a readable resource deferral should separate latest available memory, a backend-supplied requirement and an unmeasured peak.
+
+19. **A 1.4 GB model is not a 1.4 GB runtime.** Derive the 448 MiB 4K KV cache, add a
+    clearly provisional runtime allowance, and show the fresh 8.19 GiB host preflight.
+    State that no model load or inference benchmark has been measured.

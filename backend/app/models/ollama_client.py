@@ -165,6 +165,7 @@ class OllamaClient:
         keep_alive: str = "5m",
         tools: list[dict[str, Any]] | None = None,
         context_window: int | None = None,
+        num_predict: int | None = None,
     ) -> tuple[str, dict[str, Any]]:
         context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
         async with context as lease:
@@ -177,7 +178,14 @@ class OllamaClient:
             }
             if tools:
                 body["tools"] = tools
-            if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
+            options: dict[str, int] = {}
+            if context_window is not None:
+                options['num_ctx'] = context_window
+                options['num_predict'] = num_predict if num_predict is not None else 2048
+            elif num_predict is not None:
+                options['num_predict'] = num_predict
+            if options:
+                body['options'] = options
             payload = await self._request("POST", "/api/chat", json=body)
             if lease is not None:
                 lease.loaded()
@@ -195,6 +203,7 @@ class OllamaClient:
         tools: list[dict[str, Any]] | None = None,
         think: str | bool | None = None,
         context_window: int | None = None,
+        num_predict: int | None = None,
     ) -> AsyncIterator[StreamEvent]:
         context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
         async with context as lease:
@@ -213,7 +222,14 @@ class OllamaClient:
                     }
                     if think is not None:
                         body["think"] = think
-                    if context_window is not None:body['options']={'num_ctx':context_window,'num_predict':2048}
+                    options: dict[str, int] = {}
+                    if context_window is not None:
+                        options['num_ctx'] = context_window
+                        options['num_predict'] = num_predict if num_predict is not None else 2048
+                    elif num_predict is not None:
+                        options['num_predict'] = num_predict
+                    if options:
+                        body['options'] = options
                     if tools:
                         body["tools"] = tools
                     async with client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:

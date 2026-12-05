@@ -7,6 +7,13 @@ protection with real-model acceptance still blocked; see the
 now explains the deferral and reports the latest host memory sample without claiming
 it was captured at denial time. Budgets and backend policy remain unchanged.
 
+An isolated Qwen3 1.7B Q4_K_M profile is now installed and prepared for owner-supervised
+calibration: 4,096-token context, 128-token output limit and a clearly provisional
+3,072 MiB cold-model estimate. The one-minute preflight passed at 8.19 GiB minimum
+available memory with normal pressure; **no inference or model load was performed**.
+Calibration and the separate real-model I02 acceptance remain pending. See the
+[lightweight calibration record](docs/integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+
 [Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
 queued voice work, tags interrupted transcription and keeps unresolved transport
 cleanup out of idle. Deterministic checks pass; existing services were not restarted.

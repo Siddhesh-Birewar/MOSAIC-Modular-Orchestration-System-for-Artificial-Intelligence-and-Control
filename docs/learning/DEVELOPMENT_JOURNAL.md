@@ -801,3 +801,20 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The owner reported Qwen3 8B was safely deferred on memory admission before inference; real-model acceptance remains blocked. Frontend and documentation follow-up commit `9535ff7` is pushed as work in progress only.
+
+
+## 2026-12-05 — Qwen3 1.7B calibration preparation
+
+**Owner-approved actions:** pulled `qwen3:1.7b`; verified full digest, exact 1,359,293,444-byte
+artifact, Q4_K_M quantization, Qwen3 architecture and 40,960 metadata context without
+loading it. Added a candidate profile only to the isolated owner app, with `num_ctx=4096`,
+`num_predict=128`, an estimated prompt cap and provisional 3,072 MiB model allowance.
+Production defaults and the existing Qwen3 8B/GPT-OSS budgets are unchanged.
+
+**Current verification:** the fresh one-minute preflight had three samples with
+8.197/8.224/8.191 GiB available, normal pressure, 20.0/20.8/21.3% CPU and zero
+pageout/swapout delta. No model was loaded or requested. The initial fixed-port attempt
+aborted cleanly because port 18082 was occupied; the retry used a free loopback port.
+The focused suite passed 102 tests with one existing framework telemetry test skipped.
+Real model memory, generation and separate frontend acceptance remain pending. See the
+[calibration evidence](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).

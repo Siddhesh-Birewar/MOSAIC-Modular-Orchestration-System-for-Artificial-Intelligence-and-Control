@@ -1,5 +1,7 @@
 """SQLite-backed conversation lifecycle and context selection."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import uuid4

@@ -1,5 +1,5 @@
 """Focused I02 safety gate; deterministic stream, no model or device services."""
-from app.core.config import Settings
+from app.core.config import ModelRuntimeProfile, Settings
 from app.main import create_app
 from app.resources import ResourceBudgets
 from app.models.ollama_client import StreamEvent
@@ -10,8 +10,10 @@ class TextRuntime(FakeOllama):
     def __init__(self):
         super().__init__()
         self.definitions = None
-    async def stream_chat(self, model, messages, keep_alive='5m', tools=None):
+    async def stream_chat(self, model, messages, keep_alive='5m', tools=None, think=None,
+                          context_window=None, num_predict=None):
         self.definitions = tools
+        self.runtime_options = {'context_window':context_window,'num_predict':num_predict}
         self.calls.append(messages)
         yield StreamEvent(content='Safe text response.')
         yield StreamEvent(done=True,tool_calls=[])
@@ -45,3 +47,76 @@ def test_text_only_requires_resource_policy_and_rejects_other_modalities():
     with TestClient(create_app(settings(),TextRuntime()),headers=AUTH_HEADERS) as client:
         for field,value in [('voice_mode',True),('rag',True),('project_context',True),('reasoning','high'),('text_only','true')]:
             assert client.post('/chat/stream',json={'message':'hello','text_only':True,field:value}).status_code==422
+
+
+def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_context():
+    from app.resources import HostSample
+    runtime=TextRuntime()
+    profile=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512)
+    configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
+        allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':profile},neural_warmup=False,
+        automation_enabled=False,allowed_roots=(),allowed_applications=(),
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+    class ReadyMonitor:
+        def read(self):
+            return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
+                swap_used_bytes=0,cpu_percent=1,disk_free_bytes=100*1024**3,
+                memory_pressure='normal',pressure_source='test')
+    with TestClient(create_app(configured,runtime),headers=AUTH_HEADERS) as client:
+        client.app.state.resources.monitor=ReadyMonitor()
+        async def installed():return [{'name':'qwen3:1.7b'}]
+        runtime.list_models=installed
+        response=client.post('/chat/stream',json={'message':'Reply with exactly CALIBRATION OK.',
+            'text_only':True,'model':'qwen3:1.7b'})
+        assert response.status_code==200 and 'event: done' in response.text
+        assert runtime.runtime_options=={'context_window':4096,'num_predict':128}
+        done=[line for line in response.text.splitlines() if line.startswith('data:')][-1]
+        assert 'effective_context_window_tokens' in done
+
+
+def test_isolated_light_model_profile_rejects_prompt_overflow_before_model_request():
+    from app.core.config import ModelRuntimeProfile
+    from app.resources import HostSample
+    runtime=TextRuntime()
+    configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
+        allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':ModelRuntimeProfile(4096,128,512)},
+        neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+    class ReadyMonitor:
+        def read(self):
+            return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
+                swap_used_bytes=0,cpu_percent=1,disk_free_bytes=100*1024**3,
+                memory_pressure='normal',pressure_source='test')
+    async def installed():return [{'name':'qwen3:1.7b'}]
+    runtime.list_models=installed
+    with TestClient(create_app(configured,runtime),headers=AUTH_HEADERS) as client:
+        client.app.state.resources.monitor=ReadyMonitor()
+        response=client.post('/chat/stream',json={'message':'é'*12000,'text_only':True,'model':'qwen3:1.7b'})
+        assert 'model_prompt_context_budget' in response.text
+        assert runtime.calls==[]
+
+
+def test_isolated_light_model_profile_rejects_accumulated_conversation_context():
+    from app.core.config import ModelRuntimeProfile
+    from app.resources import HostSample
+    runtime=TextRuntime()
+    configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
+        allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':ModelRuntimeProfile(4096,128,512)},
+        neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+    class ReadyMonitor:
+        def read(self):
+            return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
+                swap_used_bytes=0,cpu_percent=1,disk_free_bytes=100*1024**3,
+                memory_pressure='normal',pressure_source='test')
+    async def installed():return [{'name':'qwen3:1.7b'}]
+    runtime.list_models=installed
+    with TestClient(create_app(configured,runtime),headers=AUTH_HEADERS) as client:
+        client.app.state.resources.monitor=ReadyMonitor()
+        first=client.post('/chat/stream',json={'message':'a'*6500,'text_only':True,'model':'qwen3:1.7b'})
+        assert 'event: done' in first.text
+        conversation=client.get('/conversations').json()['conversations'][0]['id']
+        second=client.post('/chat/stream',json={'message':'a'*6500,'text_only':True,
+            'model':'qwen3:1.7b','conversation_id':conversation})
+        assert 'model_prompt_context_budget' in second.text
+        assert len(runtime.calls)==1

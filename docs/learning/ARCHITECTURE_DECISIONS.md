@@ -399,3 +399,14 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Decision: keep admission thresholds unchanged because the observed deferral was protective and there is no cold-load calibration evidence.
+
+
+## Isolate a provisional lightweight model profile (2026-12-05)
+
+Keep `Settings.model_profiles` empty by default. The owner harness supplies a temporary
+Qwen3 1.7B profile and adds its 3,072 MiB estimate to a copied resource map, while the
+4 GiB reserve and 512 MiB request budget remain enforced. Set `num_ctx` per request and
+reject accumulated prompts before dispatch. This makes context explicit without changing
+the production primary model or existing model budgets. The 3 GiB estimate includes a
+calculated 448 MiB FP16 KV cache at 4K and about 1,328 MiB unmeasured runtime margin;
+only cold-load measurement can calibrate it. [Trade-offs](phases/I02_LIGHTWEIGHT_MODEL.md).

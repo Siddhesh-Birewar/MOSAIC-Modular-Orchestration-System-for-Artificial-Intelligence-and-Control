@@ -33,6 +33,17 @@ def test_list_models_and_chat_with_mocked_responses(monkeypatch):
     asyncio.run(check())
 
 
+def test_chat_forwards_explicit_profile_context_and_output_limit(monkeypatch):
+    sent=[]
+    async def handle(self,method,url,**kwargs):
+        sent.append(kwargs['json'])
+        return httpx.Response(200,json={'message':{'content':'bounded'},'eval_count':1},request=httpx.Request(method,url))
+    monkeypatch.setattr(httpx.AsyncClient,'request',handle)
+    asyncio.run(OllamaClient('http://127.0.0.1:11434').chat('qwen3:1.7b',
+        [{'role':'user','content':'Reply with exactly CALIBRATION OK.'}],context_window=4096,num_predict=128))
+    assert sent[0]['options']=={'num_ctx':4096,'num_predict':128}
+
+
 def test_connection_failure(monkeypatch):
     async def fail(self, method, url, **kwargs):
         raise httpx.ConnectError("refused")
@@ -137,6 +148,33 @@ def test_stream_chunks_separate_reasoning_and_close_on_cancel(monkeypatch):
         assert state["closed"] is True
 
     asyncio.run(check())
+
+
+def test_stream_forwards_explicit_profile_context_and_output_limit(monkeypatch):
+    sent=[]
+    class Response:
+        def raise_for_status(self):return None
+        async def aiter_lines(self):
+            yield json.dumps({'message':{'content':'I02 OK'},'done':False})
+            yield json.dumps({'done':True,'eval_count':2,'eval_duration':1_000_000_000})
+    class StreamContext:
+        async def __aenter__(self):return Response()
+        async def __aexit__(self,*args):return None
+    class FakeAsyncClient:
+        def __init__(self,**kwargs):pass
+        async def __aenter__(self):return self
+        async def __aexit__(self,*args):return None
+        def stream(self,*args,**kwargs):
+            sent.append(kwargs['json'])
+            return StreamContext()
+    monkeypatch.setattr('app.models.ollama_client.httpx.AsyncClient',FakeAsyncClient)
+    async def check():
+        events=[event async for event in OllamaClient('http://127.0.0.1:11434').stream_chat(
+            'qwen3:1.7b',[{'role':'user','content':'Reply with exactly I02 OK.'}],
+            context_window=4096,num_predict=128)]
+        assert events[-1].done
+    asyncio.run(check())
+    assert sent[0]['options']=={'num_ctx':4096,'num_predict':128}
 
 
 def test_incomplete_stream_is_reported(monkeypatch):

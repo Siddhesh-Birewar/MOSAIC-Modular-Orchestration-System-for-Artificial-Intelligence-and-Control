@@ -1,5 +1,7 @@
 """SQLite state transitions shared by the scheduler and authenticated API."""
 
+from __future__ import annotations
+
 import json
 from uuid import uuid4
 

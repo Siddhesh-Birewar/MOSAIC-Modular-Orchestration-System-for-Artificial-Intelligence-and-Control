@@ -702,3 +702,18 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 ## I02 local text chat (2026-12-05)
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The Qwen attempt was denied before load; it contributes no model peak, latency, generation or quality measurement, so the 7 GiB estimate remains uncalibrated.
+
+
+## Qwen3 1.7B owner preflight — 2026-12-05 (no inference)
+
+A one-minute baseline ran after the approved artifact pull, with no resident Ollama model,
+active request or reservation. Three samples at 30-second intervals measured available
+memory 8.197/8.224/8.191 GiB, normal macOS pressure, CPU 20.0/20.8/21.3%, compressed
+memory 4.245/4.243/4.243 GiB and swap used 3.005 GiB. Pageout/swapout deltas were zero.
+Backend RSS was 94.69–96.02 MiB and is a separate overlapping view, not an extra charge
+against available memory. Minimum available memory exceeded the 7.5 GiB base cold threshold
+by 0.691 GiB; there were no active reservations.
+
+This verifies only preflight host state. Candidate model load, memory peak, TTFT, total
+generation, token count/rate and instruction following are **pending / not measured**.
+See [the full measurement and procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
