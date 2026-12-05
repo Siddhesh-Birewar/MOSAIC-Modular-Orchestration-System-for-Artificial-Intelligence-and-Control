@@ -1,5 +1,9 @@
 # Architecture decisions for learners
 
+## 2026-12-05 — single renderer for avatar and rose orb
+**Current prototype decision:** use the approved avatar WebGL2 point renderer for both forms and preserve the orb reference seed, projection, wave and ribbon equations. This avoids two concurrent particle renderers. Keep Canvas 2D as a fallback. See [source](../../frontend/prototypes/avatar-orb-integration.html) and [guide](phases/PHASE_05A_ORB_INTEGRATION.md).
+
+
 This explains the decisions in [DECISIONS.md](../DECISIONS.md) and the source.
 **Recorded** means an existing decision/PR states it. Alternatives below are
 **reconstructed comparisons**, unless explicitly described as evaluated; they are not

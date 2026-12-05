@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Avatar/orb integration prototype
+The standalone [avatar/orb prototype](frontend/prototypes/avatar-orb-integration.html) transforms the approved particle avatar into the seeded rose orb and back, with simulated voice states. Serve `frontend/prototypes` on localhost to preview it. This is frontend-only prototype work; Phase 5 dashboard remains deferred.
+
+
 Modular Orchestration System for Artificial Intelligence and Control.
 
 A local-first personal AI assistant.

@@ -1,5 +1,8 @@
 # Technology registry
 
+## Phase 5A prototype renderer
+The standalone [avatar/orb prototype](../../frontend/prototypes/avatar-orb-integration.html) uses browser WebGL2 point sprites and typed arrays with a Canvas 2D fallback. It adds no package or backend dependency.
+
 Roles below are verified from source/configuration. Selection explanations come from
 existing decisions or are reconstructed engineering explanations. Dependency ranges are
 requirements, not proof of every installed version; see

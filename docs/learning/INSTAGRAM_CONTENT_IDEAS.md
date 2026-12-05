@@ -1,5 +1,8 @@
 # Instagram content ideas
 
+## Phase 5A prototype idea
+Show the unchanged seeded rose orb reference beside the reversible single-renderer transformation. Explain that the browser test is simulated voice state only, with no microphone or backend connection.
+
 These are proposed educational pieces, not published posts or measured audience results.
 Explain one concept per piece, show synthetic examples, and cite the source revision.
 Review terminal screens for tokens, private paths, messages and database content before

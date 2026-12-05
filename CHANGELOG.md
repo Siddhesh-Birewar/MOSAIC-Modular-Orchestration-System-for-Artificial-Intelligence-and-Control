@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — rose orb avatar integration prototype
+- Added a standalone reversible morph from the approved pink particle avatar into the approved seeded rose orb, with compact rendering and simulated idle, listening, thinking, speaking, transcribing and error states. The source orb and avatar references are unchanged.
+
+
 ## v0.6.0 — Phase 6 Voice Intelligence (2026-11-28)
 - Closed practical-use acceptance after owner-reported English/Hindi/Hinglish and voice system-tool tests. Recommended existing Small multilingual, GPT-OSS 20B, Kokoro language voices, low reasoning and tools-on; preview remains optional.
 - Recorded the controlled 9.495 s Hindi comparison: Base 0.905 s total/0.638 s internal with lost intent/wrong English; Small 3.268 s/3.124 s with Hindi/intent retained and phonetic errors. No generalized accuracy guarantee.

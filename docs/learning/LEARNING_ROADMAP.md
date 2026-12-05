@@ -1,5 +1,9 @@
 # Learning roadmap
 
+## Phase 5A visual prototype
+The [avatar/orb integration guide](phases/PHASE_05A_ORB_INTEGRATION.md) is an optional study path. Its branch is a prototype and does not close deferred Phase 5.
+
+
 Study in dependency order. The checkpoints below are study goals, not new product phases.
 Use disposable synthetic examples; never export your real database into a tutorial.
 

@@ -1,5 +1,8 @@
 # Concept glossary
 
+## Phase 5A particle terms
+**Carrier grain:** one of 8,000 existing avatar particles that remains visible as the seeded orb. **Morph target:** a continuous position blend between the avatar rest motion and the approved orb projection; see `animate` in the [standalone prototype](../../frontend/prototypes/avatar-orb-integration.html).
+
 - **Modular monolith:** one deployed backend with separate internal modules.
   [main.py](../../backend/app/main.py) connects them.
 - **API / HTTP:** a structured interface and request/response protocol. A route such as

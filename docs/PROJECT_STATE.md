@@ -1,5 +1,9 @@
 # Project state
 
+## Rose orb avatar integration prototype — 2026-12-05
+A standalone reversible avatar-to-orb prototype is available at `frontend/prototypes/avatar-orb-integration.html` on `feature/rose-orb-avatar-integration`. It reuses the approved WebGL2 avatar, preserves the source orb seed and currents, and simulates six voice states. Browser smoke passed in WebGL2 and Canvas fallback. Manual appearance acceptance and longer resource testing remain pending. This does not change the deferred Phase 5 milestone, backend, capture work, or release status.
+
+
 ## Current milestone
 Phase 6 — Voice Intelligence is complete for the owner-accepted practical configuration,
 release v0.6.0, roadmap milestone 50%. Phase 5 dashboard/humanoid remains deferred with

@@ -1,5 +1,8 @@
 # Errors and solutions
 
+## Phase 5A orb integration
+**Current verification:** the first integrated frame loop computed orb waves for every expanded avatar grain, reducing a short sample to about 49 FPS. Orb math now runs only while morphing or compact; the same short WebGL2 sample returned about 60 FPS. This does not establish sustained hardware performance.
+
 This is an evidence-backed troubleshooting record, not a list of imagined incidents.
 Historical entries are supported by tagged project state, PR descriptions and named fixes.
 Explanations marked reconstructed describe why code works, not a witnessed old failure.

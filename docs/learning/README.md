@@ -1,5 +1,8 @@
 # Learn MOSAIC
 
+## Phase 5A integration prototype
+[Avatar to rose orb](phases/PHASE_05A_ORB_INTEGRATION.md) is a separate frontend prototype. Its manual visual acceptance is pending; Phase 5 remains deferred.
+
 MOSAIC is both a local AI assistant and a project you can study and rebuild. Start with
 [the learning roadmap](LEARNING_ROADMAP.md), then read a phase guide with the code open.
 You do not need to understand every library before beginning.

@@ -1,5 +1,9 @@
 # Benchmark history
 
+## 2026-12-05 — avatar/orb integration short browser sample
+**Current verification:** headless Chrome, 900×700 CSS viewport, DPR 2, 120 requestAnimationFrame intervals per steady state: WebGL2 expanded 60.0 FPS and compact 60.0 FPS; Canvas fallback expanded 33.3 FPS and compact 60.0 FPS. Compact draws 8,000 seeded orb carriers; expanded retains the avatar grain count. Short samples do not establish sustained FPS or memory stability.
+
+
 Each entry states provenance and conditions. These records were consolidated 2026-11-26.
 No new benchmark was run for the documentation-only update. Missing audio/hardware timing
 is deliberately left unmeasured. Test runtimes are not application benchmarks.

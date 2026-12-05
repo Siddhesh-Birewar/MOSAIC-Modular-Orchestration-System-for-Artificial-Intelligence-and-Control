@@ -1,5 +1,8 @@
 # Command reference
 
+## Phase 5A prototype preview and smoke
+From repository root: `python3 -m http.server 5176 --bind 127.0.0.1 --directory frontend/prototypes`; in another terminal run `node frontend/prototypes/avatar-orb-integration.smoke.mjs`. Set `MOSAIC_DISABLE_WEBGL=1` for the Canvas 2D fallback test.
+
 Commands below describe the current branch. Run from the repository root unless stated
 otherwise. They are instructions for deliberate use, not a record that every command ran.
 Use existing environments where available; do not reinstall packages or download weights

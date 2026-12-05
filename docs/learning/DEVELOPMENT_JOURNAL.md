@@ -1,5 +1,9 @@
 # Development journal
 
+## 2026-12-05 — rose orb integration prototype
+**Current verification:** fetched orb commit `70e66e5`, ran the source locally, created a separate branch, and browser-tested WebGL2 and fallback transitions. See [the Phase 5A guide](phases/PHASE_05A_ORB_INTEGRATION.md). **Pending:** owner visual acceptance and sustained device benchmarks.
+
+
 Entries before 2026-11-26 are reconstructed from Git and recorded verification, not
 contemporaneous notes. Commit dates establish order between commits, not the exact
 sequence of edits inside a commit. No private conversation text is reproduced here.
