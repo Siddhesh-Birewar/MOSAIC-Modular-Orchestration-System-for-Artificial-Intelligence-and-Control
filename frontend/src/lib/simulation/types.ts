@@ -200,7 +200,7 @@ export interface Receipt {
   id: string;
   at: string;
   tool: string;
-  outcome: 'simulated-success' | 'rejected' | 'partial-failure';
+  outcome: 'simulated-success' | 'rejected' | 'partial-failure' | 'awaiting-approval' | 'failed' | 'submitted';
   detail: string;
 }
 
@@ -222,10 +222,10 @@ export interface Settings {
 }
 
 export interface ActiveStream {
+  turnId: string;
   conversationId: string;
   messageId: string;
-  fullText: string;
-  shownLength: number;
+  prompt: string;
 }
 
 export interface MosaicState {

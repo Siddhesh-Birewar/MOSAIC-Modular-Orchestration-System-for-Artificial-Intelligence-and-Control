@@ -1,10 +1,12 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
+import { describeApiError, MosaicApiError } from '../contract/errors';
+import { createMockProvider } from '../contract/mock-provider';
+import type { MosaicProvider } from '../contract/provider';
 import { createInitialState, mosaicReducer, type MosaicAction } from './reducer';
 import type { MosaicState } from './types';
 
-const STREAM_INTERVAL_MS = 40;
 const CAPTURE_INTERVAL_MS = 1000;
 
 interface SimulationContextValue {
@@ -19,16 +21,37 @@ export function createId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function messageForFailure(error: unknown): string {
+  if (error instanceof MosaicApiError) return describeApiError(error.kind);
+  return describeApiError('transport');
+}
+
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(mosaicReducer, undefined, createInitialState);
-  const isStreaming = state.stream !== null;
+  const provider: MosaicProvider = useMemo(() => createMockProvider(), []);
+  const stream = state.stream;
   const isCapturing = state.capture.status === 'recording' || state.capture.status === 'paused';
 
   useEffect(() => {
-    if (!isStreaming) return;
-    const timer = window.setInterval(() => dispatch({ type: 'streamTick' }), STREAM_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [isStreaming]);
+    if (!stream) return;
+    const controller = new AbortController();
+    const { turnId, conversationId, prompt } = stream;
+
+    provider
+      .streamChat(
+        { message: prompt, conversation_id: conversationId },
+        {
+          signal: controller.signal,
+          onEvent: (event) => dispatch({ type: 'streamEvent', turnId, event }),
+        },
+      )
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        dispatch({ type: 'streamFailed', turnId, message: messageForFailure(error) });
+      });
+
+    return () => controller.abort();
+  }, [stream, provider]);
 
   useEffect(() => {
     if (!isCapturing) return;

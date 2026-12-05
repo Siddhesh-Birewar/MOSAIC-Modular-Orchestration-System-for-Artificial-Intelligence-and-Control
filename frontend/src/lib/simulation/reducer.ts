@@ -3,31 +3,27 @@ import {
   initialActiveConversationId,
   initialAutomations,
   initialCaptureSessions,
-  initialConversations,
   initialDocuments,
   initialMemories,
-  initialNotes,
-  initialNotifications,
   initialPlugins,
   initialProjects,
   initialReceipts,
   initialSettings,
-  initialTasks,
 } from './fixtures';
+import { createMockSnapshot } from './view-adapters';
+import type { WireStreamEvent } from '../contract/wire';
 import type {
   CaptureSession,
   ChatMessage,
   Conversation,
   MosaicState,
   PresentationMode,
+  Receipt,
   Settings,
   Task,
   ViewId,
   VoiceState,
 } from './types';
-import { simulatedReply } from './simulated-reply';
-
-const STREAM_CHARACTERS_PER_TICK = 4;
 
 export type MosaicAction =
   | { type: 'navigate'; view: ViewId }
@@ -48,7 +44,8 @@ export type MosaicAction =
   | { type: 'regenerate'; conversationId: string; assistantMessageId: string }
   | { type: 'editUserMessage'; conversationId: string; messageId: string; text: string; assistantMessageId: string }
   | { type: 'stopGeneration' }
-  | { type: 'streamTick' }
+  | { type: 'streamEvent'; turnId: string; event: WireStreamEvent }
+  | { type: 'streamFailed'; turnId: string; message: string }
   | { type: 'captureStart'; title: string }
   | { type: 'capturePause' }
   | { type: 'captureResume' }
@@ -76,6 +73,7 @@ export type MosaicAction =
   | { type: 'updateSettings'; patch: Partial<Settings> };
 
 export function createInitialState(): MosaicState {
+  const snapshot = createMockSnapshot();
   return {
     view: 'home',
     presentation: 'workspace',
@@ -86,19 +84,19 @@ export function createInitialState(): MosaicState {
     voiceState: 'listening',
     simulatedLevel: 0.5,
     activeConversationId: initialActiveConversationId,
-    conversations: initialConversations,
+    conversations: snapshot.conversations,
     stream: null,
     capture: { status: 'idle', title: '', elapsedSeconds: 0, capturedSeconds: 0, limitSeconds: CAPTURE_LIMIT_SECONDS },
     captureSessions: initialCaptureSessions,
-    tasks: initialTasks,
+    tasks: snapshot.tasks,
     memories: initialMemories,
-    notes: initialNotes,
+    notes: snapshot.notes,
     documents: initialDocuments,
     projects: initialProjects,
     automations: initialAutomations,
     plugins: initialPlugins,
     receipts: initialReceipts,
-    notifications: initialNotifications,
+    notifications: snapshot.notifications,
     settings: initialSettings,
   };
 }
@@ -115,32 +113,143 @@ function mapMessage(messages: ChatMessage[], id: string, update: (message: ChatM
   return messages.map((message) => (message.id === id ? update(message) : message));
 }
 
-function startStreaming(
-  state: MosaicState,
-  conversationId: string,
-  assistantMessageId: string,
-  prompt: string,
-): MosaicState {
+/** Turn identity is derived from the assistant message, so the reducer stays pure. */
+export function turnIdFor(assistantMessageId: string): string {
+  return `turn-${assistantMessageId}`;
+}
+
+/** Adds the placeholder assistant message and records a pending turn. The effect in the store performs the request. */
+function beginTurn(state: MosaicState, conversationId: string, assistantMessageId: string, prompt: string): MosaicState {
   const assistant: ChatMessage = { id: assistantMessageId, role: 'assistant', content: '', status: 'streaming', citations: [] };
-  const fullText = simulatedReply(prompt, state.settings.responseDetail);
-  const shouldFail = /\bfail\b/i.test(prompt);
-  if (shouldFail) {
-    const failed: ChatMessage = {
-      ...assistant,
-      status: 'error',
-      content: 'The simulated response failed. No real model was called. Try again to replay the preview.',
-    };
-    return {
-      ...state,
-      conversations: mapConversation(state.conversations, conversationId, (c) => ({ ...c, messages: [...c.messages, failed] })),
-      voiceState: 'error',
-    };
-  }
   return {
     ...state,
     conversations: mapConversation(state.conversations, conversationId, (c) => ({ ...c, messages: [...c.messages, assistant] })),
-    stream: { conversationId, messageId: assistantMessageId, fullText, shownLength: 0 },
+    stream: { turnId: turnIdFor(assistantMessageId), conversationId, messageId: assistantMessageId, prompt },
     voiceState: 'thinking',
+  };
+}
+
+function receiptFor(state: MosaicState, turnId: string, tool: string, outcome: Receipt['outcome'], detail: string): Receipt {
+  return {
+    id: `${turnId}-rc-${state.receipts.length + 1}`,
+    at: 'Just now',
+    tool,
+    outcome,
+    detail,
+  };
+}
+
+const TOOL_OUTCOME_DETAIL: Record<string, string> = {
+  launch_requested: 'Launch request submitted. The window and playback are not verified.',
+  apple_event_returned_success: 'Apple-event returned success. Audible playback is not verified.',
+};
+
+function applyStreamEvent(state: MosaicState, event: WireStreamEvent): MosaicState {
+  const stream = state.stream;
+  if (!stream) return state;
+  const { conversationId, messageId, turnId } = stream;
+  const updateAssistant = (update: (m: ChatMessage) => ChatMessage): Conversation[] =>
+    mapConversation(state.conversations, conversationId, (c) => ({ ...c, messages: mapMessage(c.messages, messageId, update) }));
+
+  switch (event.event) {
+    case 'start':
+      return { ...state, voiceState: 'thinking' };
+    case 'token':
+      return {
+        ...state,
+        voiceState: 'speaking',
+        conversations: updateAssistant((m) => ({ ...m, content: m.content + event.text })),
+      };
+    case 'approval_required':
+      return {
+        ...state,
+        voiceState: 'awaiting-tool-approval',
+        receipts: [
+          receiptFor(
+            state,
+            turnId,
+            event.tool_id,
+            'awaiting-approval',
+            `Waiting for a fresh decision. Expires in ${event.expires_in_seconds} seconds. Nothing ran.`,
+          ),
+          ...state.receipts,
+        ],
+      };
+    case 'tool_failure':
+      return {
+        ...state,
+        receipts: [
+          receiptFor(state, turnId, event.tool_id, 'failed', `Failed (${event.category}). Nothing is reported as successful.`),
+          ...state.receipts,
+        ],
+      };
+    case 'tool_outcome':
+      return {
+        ...state,
+        receipts: [
+          receiptFor(
+            state,
+            turnId,
+            event.tool_id,
+            'submitted',
+            TOOL_OUTCOME_DETAIL[event.status] ?? `Status reported: ${event.status}.`,
+          ),
+          ...state.receipts,
+        ],
+      };
+    case 'speech_segment':
+    case 'voice_warning':
+      return state;
+    case 'done': {
+      const proposal = event.automation_proposal;
+      const proposedTask: Task[] = proposal
+        ? [
+            {
+              id: `t-${turnId}`,
+              title: proposal.text.slice(0, 80),
+              kind: 'task',
+              priority: 'medium',
+              due: 'Proposed',
+              dueGroup: 'none',
+              status: 'proposed',
+              project: null,
+              tags: [],
+              recurrence: 'None',
+              source: 'AI proposal from chat (needs approval)',
+            },
+          ]
+        : [];
+      return {
+        ...state,
+        stream: null,
+        voiceState: 'idle',
+        conversations: updateAssistant((m) => ({ ...m, status: 'complete' })),
+        tasks: [...proposedTask, ...state.tasks],
+      };
+    }
+    case 'error':
+      return {
+        ...state,
+        stream: null,
+        voiceState: 'error',
+        conversations: updateAssistant((m) => ({ ...m, status: 'error', content: m.content || event.detail })),
+      };
+    default:
+      return state;
+  }
+}
+
+function failStream(state: MosaicState, turnId: string, message: string): MosaicState {
+  const stream = state.stream;
+  if (!stream || stream.turnId !== turnId) return state;
+  return {
+    ...state,
+    stream: null,
+    voiceState: 'error',
+    conversations: mapConversation(state.conversations, stream.conversationId, (c) => ({
+      ...c,
+      messages: mapMessage(c.messages, stream.messageId, (m) => ({ ...m, status: 'error', content: m.content || message })),
+    })),
   };
 }
 
@@ -235,7 +344,7 @@ export function mosaicReducer(state: MosaicState, action: MosaicAction): MosaicS
 
     case 'sendMessage': {
       const text = action.text.trim();
-      if (!text) return state;
+      if (!text || state.stream) return state;
       const userMessage: ChatMessage = { id: action.userMessageId, role: 'user', content: text, status: 'complete', citations: [] };
       const withUser: MosaicState = {
         ...state,
@@ -245,7 +354,7 @@ export function mosaicReducer(state: MosaicState, action: MosaicAction): MosaicS
           messages: [...c.messages, userMessage],
         })),
       };
-      return startStreaming(withUser, action.conversationId, action.assistantMessageId, text);
+      return beginTurn(withUser, action.conversationId, action.assistantMessageId, text);
     }
     case 'regenerate': {
       const conversation = state.conversations.find((c) => c.id === action.conversationId);
@@ -260,7 +369,7 @@ export function mosaicReducer(state: MosaicState, action: MosaicAction): MosaicS
           messages: c.messages.slice(0, index),
         })),
       };
-      return startStreaming(trimmed, action.conversationId, action.assistantMessageId, previousUser.content);
+      return beginTurn(trimmed, action.conversationId, action.assistantMessageId, previousUser.content);
     }
     case 'editUserMessage': {
       const text = action.text.trim();
@@ -275,42 +384,27 @@ export function mosaicReducer(state: MosaicState, action: MosaicAction): MosaicS
           messages: c.messages.slice(0, index).concat({ ...c.messages[index], content: text }),
         })),
       };
-      return startStreaming(edited, action.conversationId, action.assistantMessageId, text);
+      return beginTurn(edited, action.conversationId, action.assistantMessageId, text);
     }
     case 'stopGeneration': {
       if (!state.stream) return state;
-      const { conversationId, messageId, shownLength, fullText } = state.stream;
-      const partial = fullText.slice(0, shownLength);
+      const { conversationId, messageId } = state.stream;
       return {
         ...state,
         stream: null,
         voiceState: 'cancelled',
         conversations: mapConversation(state.conversations, conversationId, (c) => ({
           ...c,
-          messages: mapMessage(c.messages, messageId, (m) => ({ ...m, content: partial, status: 'cancelled' })),
+          messages: mapMessage(c.messages, messageId, (m) => ({ ...m, status: 'cancelled' })),
         })),
       };
     }
-    case 'streamTick': {
-      if (!state.stream) return state;
-      const shownLength = Math.min(state.stream.fullText.length, state.stream.shownLength + STREAM_CHARACTERS_PER_TICK);
-      const content = state.stream.fullText.slice(0, shownLength);
-      const finished = shownLength >= state.stream.fullText.length;
-      const { conversationId, messageId } = state.stream;
-      return {
-        ...state,
-        stream: finished ? null : { ...state.stream, shownLength },
-        voiceState: finished ? 'idle' : 'speaking',
-        conversations: mapConversation(state.conversations, conversationId, (c) => ({
-          ...c,
-          messages: mapMessage(c.messages, messageId, (m) => ({
-            ...m,
-            content,
-            status: finished ? 'complete' : 'streaming',
-          })),
-        })),
-      };
+    case 'streamEvent': {
+      if (state.stream?.turnId !== action.turnId) return state;
+      return applyStreamEvent(state, action.event);
     }
+    case 'streamFailed':
+      return failStream(state, action.turnId, action.message);
 
     case 'captureStart':
       if (state.capture.status !== 'idle') return state;
