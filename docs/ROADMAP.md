@@ -15,6 +15,11 @@ cold chat comparisons remain resource-blocked with unchanged safeguards. English
 controls and independent continuous Capture Core are in draft development; no physical microphone,
 production or phase-completion claim. [Current results](MVP_RESOURCE_ENGLISH_CAPTURE.md).
 
+Capture has first physical lifecycle/pause/resume PASS with recognition still open;
+source-linked processing/notes now work deterministically and defer local grammar
+when admission is unavailable. This is not a production/Phase 11 acceptance waiver.
+[Current evidence](audit/CAPTURE_FIRST_PHYSICAL.md).
+
 ### Remaining findings by development impact
 
 - **Critical safety/reliability blockers (P0):** missing physical endpoint-shutdown/

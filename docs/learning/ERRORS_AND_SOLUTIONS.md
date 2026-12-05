@@ -426,3 +426,14 @@ or claim an accuracy fix. Sparse/uncertain-overlap warnings are review hints onl
 Queue saturation, admission denial, invalid IPC and failed release stop safely;
 partial raw checkpoints remain. Test-fixture cleanup/short-startup timing mistakes
 were fixed without weakening native deadlines. [Evidence](../CAPTURE_CORE.md).
+
+
+## Lifecycle success does not resolve recognition uncertainty
+
+Owner reported missing opening/term/unit substitutions despite successful recording.
+Private journal confirms coarse one-segment-per-chunk timing; that cannot identify
+which repeated words lie inside .5 s overlap. Keep them. Whole annotations are
+separately accounted for, not silently treated as recognized speech. Guarded local
+formatting deferred at memory budget; preserve all deterministic artifacts and raw
+source. Reject proposed number/negation/term loss or collapsed repeats.
+[Scoped evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).

@@ -418,3 +418,13 @@ idle; `start`, `pause`, `resume`, `stop`, `cancel`, `status`. Pause acknowledgme
 means native input closed. Ctrl+C cancels, preserves completed raw text and waits
 for release. Default never retains unsuccessful audio after clean shutdown; opt in
 only if recovery requires it. No port 8000/8001 restart, LLM test or model download.
+
+
+## Capture processing commands
+
+[Exact create/enhance/edit/verify/export usage](../CAPTURE_PROCESSING.md). Create and
+export are local deterministic operations; choose new private `.capture/` outputs.
+Enhance requires an updated approved disposable backend and owner token already in
+environment; it does not restart services or bypass admission. Owner edits enter via
+private `--text-file`, avoiding personal corrections in shell arguments. Existing
+notes API remains unchanged; no automatic import/task execution.

@@ -1,5 +1,9 @@
 # MOSAIC Capture Core — continuous English dictation
 
+First owner case subsequently passed lifecycle/pause/resume; recognition remains
+open. [Verified metadata and findings](audit/CAPTURE_FIRST_PHYSICAL.md).
+[Separate cleaned/structured notes](CAPTURE_PROCESSING.md) never changes raw text.
+
 Implemented on `codex/mvp-resource-foundation` after `83aeb40`, in the existing
 isolated worktree. **Physical microphone acceptance is pending**. PR #10/#11 stay
 draft; all existing release gates and Phase 11 NO-GO remain. No LLM rewriting,

@@ -1,6 +1,27 @@
 # Project state
 
-## Capture Core — implemented; initial physical case pending
+## Capture processing and notes — implemented; recognition and intelligence gates open
+
+Owner confirmed first physical lifecycle PASS: 122.2 s, 17 chunks, full frame coverage
+and successful cleanup. Private journal confirms acknowledged pause/resume/new epoch
+and a 31.553347 s captured wall gap; the owner reports paused test speech absent.
+Recognition defects remain: missing opening, technical/unit substitutions, uncertain
+boundary repeats and annotations; linguistic completeness unverified.
+[Content-free evidence](audit/CAPTURE_FIRST_PHYSICAL.md).
+
+[Separate processing/notes](CAPTURE_PROCESSING.md) now provides immutable raw
+references, cleaned transcript/notes revisions, paragraph/topic organization,
+uncertain-number/word flags, source coverage, owner edits and safe Markdown export.
+No summary, guessed missing speech, fuzzy dedupe, task execution or auto notes-DB
+mutation. Optional bounded local formatter reuses auth/policy/admission/locks and
+rejects content-changing proposals. Private derivatives: 15 meaningful blocks +
+2 annotation references, raw unchanged. One real resource path deferred with
+resource_memory_budget, zero reservations and released lock; grammar inference not
+claimed successful. 214 affected tests pass; final CI in draft PR #11.
+Existing services/fixtures/model budgets untouched. Cancellation, recognition,
+linguistic/production gates remain open; PR #10/#11 draft, Phase 11 NO-GO.
+
+## Capture Core implementation evidence — first physical case subsequently passed lifecycle
 
 Continued from `83aeb40` on the existing independent MVP branch/worktree. Continuous
 English microphone mode reuses the supervised worker with explicit start/pause/

@@ -267,3 +267,13 @@ sample-span dedupe with unsafe repeated-string deletion. Show seven→one versus
 smaller-window eight-count evidence without calling either exact accuracy. Explain
 why raw journals are private artifacts, never content for public diagnostic screenshots.
 [Exercises](phases/MVP_CAPTURE.md).
+
+
+## Capture notes education
+
+Show a synthetic wrong percentage and preserve/flag it instead of guessing a page
+count. Compare raw, cleaned and edited revisions with source links. Demonstrate
+an annotation being accounted for rather than lost; reject a fluent summary that
+drops a repeated phrase. Explain why lifecycle PASS, lexical preservation and speech
+completeness are different claims. Never display private owner transcripts.
+[Exercises](phases/MVP_CAPTURE_PROCESSING.md).

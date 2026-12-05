@@ -1,8 +1,12 @@
 # MOSAIC
 
+Capture first physical lifecycle/pause/resume passed; recognition remains open.
+[Source-linked cleaned transcripts and editable notes](docs/CAPTURE_PROCESSING.md)
+preserve raw evidence; local grammar processing defers when resources are unavailable.
+
 [Capture Core](docs/CAPTURE_CORE.md) adds explicit continuous English microphone
 controls, bounded spool and durable raw checkpoints; the first 2–3 minute physical
-case is pending. No model-budget reduction, decoder tuning or release-gate waiver.
+case now has lifecycle evidence linked above. No model-budget reduction, decoder tuning or release-gate waiver.
 
 Independent MVP work now includes [bounded resource/English evidence](docs/MVP_RESOURCE_ENGLISH_CAPTURE.md)
 and a [file-based English Capture foundation](docs/CAPTURE.md). Cold chat comparisons

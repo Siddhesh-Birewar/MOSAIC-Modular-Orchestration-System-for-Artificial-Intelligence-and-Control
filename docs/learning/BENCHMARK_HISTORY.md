@@ -658,3 +658,15 @@ physical onset or accuracy PASS. Actual decoder cause remains unconfirmed.
 Final affected selection: 170 passed (12.07 s); 34 Core-specific checks passed
 after the final interface/transport changes (7.23 s). Newest deterministic/targeted results are on PR #11.
 Accelerated 30-minute frame/silence tests are not a 30-minute physical recording.
+
+
+## Capture physical review and processing verification — 2026-12-05
+
+Owner physical lifecycle: 122.2 s/17 chunks, full frames and reaped worker. Private
+journal: pause 63.645649 s, recording 95.076205 s, captured wall gap 31.553347 s.
+No new STT/LLM/audio latency inference. Recognition/linguistic completeness OPEN.
+Private deterministic output: 15 meaningful blocks + 2 annotations, coverage/lexical
+checks pass, raw unchanged. One real formatting admission returns resource_memory_budget,
+zero reservations, lock released; no model inference or quality benchmark. Focused
+214 tests pass (8.77 s). Final deterministic CI evidence is on draft PR #11.
+[Content-free record](../audit/CAPTURE_FIRST_PHYSICAL.md).

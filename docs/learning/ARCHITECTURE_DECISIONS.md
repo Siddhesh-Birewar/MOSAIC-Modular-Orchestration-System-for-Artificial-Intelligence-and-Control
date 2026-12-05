@@ -354,3 +354,14 @@ Default pending-audio cleanup, explicit recovery retention; crash leftovers requ
 manual cleanup. Dedupe only exact whole segment times/text with matching shared PCM,
 never raw words or fuzzy suffix matches. Versioned content-free events stay separate
 from private transcript reads. [Source/trade-offs](phases/MVP_CAPTURE.md).
+
+
+## Raw evidence first, format proposals second
+
+Keep source/hash references and immutable derivative revisions in private artifacts,
+not another notes database. Reuse existing model/HTTP auth/policy/admission/locks;
+no conversation, tools, memory/RAG or automatic tasks in formatting. Coverage counts
+every source/annotation once; strict lexical checks preserve content/numbers/terms.
+Large grammar changes need owner edits. Keyword topic headings organize full text,
+never summarize it. Do not overwrite owner-edited notes with later formatting.
+[Implementation](phases/MVP_CAPTURE_PROCESSING.md).

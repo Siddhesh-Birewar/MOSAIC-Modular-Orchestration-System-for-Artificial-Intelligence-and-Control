@@ -154,3 +154,11 @@ Show why silence is a user control rather than a dictation endpoint; explain PCM
 versus transcript coverage, fsync checkpoints, bounded queues, strict overlap evidence
 and raw versus derived views. Present the seven→one/eight repetition experiment
 honestly. Use generated fixtures and never publish private session files.
+
+
+## Subsequent physical evidence and notes increment
+
+[First physical lifecycle/pause/resume PASS](../../audit/CAPTURE_FIRST_PHYSICAL.md),
+recognition still open. [Source-linked processing/notes guide](MVP_CAPTURE_PROCESSING.md)
+keeps raw bytes and all mandatory gates, with grammar deferred on resource admission.
+Earlier pending statements above describe implementation-time status, not a new failure.

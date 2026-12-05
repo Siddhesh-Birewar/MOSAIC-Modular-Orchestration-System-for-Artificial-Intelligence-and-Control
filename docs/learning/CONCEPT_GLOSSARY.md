@@ -349,3 +349,15 @@ versus a separately recorded conservative overlap display. **Fsync checkpoint:**
 flush a completed record before deleting its owned audio; abrupt power/disk failure
 still needs recovery. **Linguistic completeness:** recognized words match speech;
 frame submission cannot prove it. [Examples](phases/MVP_CAPTURE.md).
+
+
+## Source-linked notes concepts
+
+**Source ID:** stable raw chunk reference, not proof of accurate recognition.
+**Lexical coverage:** conservative word/order/number retention versus saved text.
+**Linguistic completeness:** source speech was faithfully recognized; separate and
+still unverified. **Proposal:** admitted local formatting candidate, rejected if
+content changes outside narrow grammar. **Owner edit:** explicit revision that
+keeps raw/cleaned history and flags differences. **Annotation accounting:** retain
+a raw reference while omitting nonspeech markers from reading prose.
+[Worked implementation](phases/MVP_CAPTURE_PROCESSING.md).

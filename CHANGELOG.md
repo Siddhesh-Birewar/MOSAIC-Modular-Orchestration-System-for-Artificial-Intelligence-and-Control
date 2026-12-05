@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Capture transcript processing and structured notes
+
+- Record first physical lifecycle/pause/resume PASS separately from recognition
+  defects and unverified linguistic completeness; never commit personal transcripts.
+- Add private revisioned cleaned transcripts/notes, uncertainty/source coverage,
+  explicit edits and escaped Markdown exports while preserving raw bytes.
+- Add bounded owner-only local formatting proposals with shared admission/policy,
+  no tools and conservative content/number/term/repetition checks.
+- Preserve deterministic notes when memory admission defers grammar processing.
+  Existing release/cancellation/recognition gates remain; no merge or release.
+
 ## Unreleased — Capture Core
 
 - Add supervised continuous English microphone mode: explicit controls, silence-safe

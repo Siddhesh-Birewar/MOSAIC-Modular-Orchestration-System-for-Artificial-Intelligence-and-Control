@@ -52,6 +52,8 @@ Latest completed roadmap milestone is **50%**; deferred Phase 5 is not claimed c
 
 - [Independent MVP: Capture foundation](phases/MVP_CAPTURE.md) — file + continuous English Core; first physical microphone/word-accuracy acceptance pending.
 
+- [Independent MVP: Capture processing and notes](phases/MVP_CAPTURE_PROCESSING.md) — source-linked derivatives; local grammar resource-deferred, recognition gates open.
+
 ## Required phase coverage and review
 
 Every guide uses these 20 numbered subjects: problem, necessity, prerequisites,

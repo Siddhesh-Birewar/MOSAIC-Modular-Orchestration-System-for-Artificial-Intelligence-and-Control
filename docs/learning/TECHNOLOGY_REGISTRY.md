@@ -259,3 +259,12 @@ Existing file-lock helper protects new microphone workers. Whisper JSON `offsets
 are milliseconds; optional validated segment spans are returned without changing
 flags/model. wave/json/fsync remain the private artifact path. No new dependencies.
 [Whisper primary source](https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/cli.cpp).
+
+
+## Capture processing — existing libraries only
+
+Python hashlib ties derivatives to exact raw bytes; difflib SequenceMatcher and
+regex check ordered lexical changes; JSON exclusive-create/fsync preserves revisions;
+html/Markdown escaping keeps exports inert. Existing FastAPI/Pydantic/HTTPX/Ollama
+and ApplicationPolicy provide bounded local proposals. No new dependencies, model,
+notes DB, frontend or automatic scheduler integration. [Guide](phases/MVP_CAPTURE_PROCESSING.md).

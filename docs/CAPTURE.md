@@ -1,5 +1,9 @@
 # MOSAIC Capture — English WAV foundation
 
+[Processing/structured notes](CAPTURE_PROCESSING.md) now builds separate source-linked
+derivatives; first continuous physical lifecycle PASS is recorded separately from
+recognition accuracy. Original file-mode behavior remains available.
+
 Continuous microphone Core is now implemented with physical acceptance pending.
 See [controls, privacy, stable interface and first owner case](CAPTURE_CORE.md).
 The file-mode details below remain valid; the earlier file-only development boundary

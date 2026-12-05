@@ -746,3 +746,14 @@ partial recovery. Agent opened no real microphone and touched no production serv
 Focused installed Small probe: seven synthetic identical copies collapsed to one
 before application deduplication; ≤8 s windows gave eight, not exact seven. Keep
 accuracy unverified; no decoder/model/budget changes. [Details](../CAPTURE_CORE.md).
+
+
+## First physical review and source-linked notes increment
+
+**Owner-reported:** lifecycle success/recognition defects. **Private journal verification:**
+122.2 s, 17 chunks, pause/resume with new epoch and 31.553347 s captured wall gap,
+cleanup complete; no transcript copied into repository. Built separate deterministic
+cleaned/notes revisions, coverage/uncertainty, explicit edits/export and tool-free
+local formatting. Actual private bundle: 15 meaningful + 2 annotations, raw bytes
+unchanged. One guarded inference request deferred at resource_memory_budget;
+no load/retry, zero reservations. 214 affected checks passed. [Evidence](../audit/CAPTURE_FIRST_PHYSICAL.md).

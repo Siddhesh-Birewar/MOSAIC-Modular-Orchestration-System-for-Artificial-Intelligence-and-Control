@@ -18,6 +18,7 @@ from app.api.intelligence import router as intelligence_router
 from app.api.personal_data import router as personal_data_router
 from app.api.tools import router as tools_router
 from app.api.voice import router as voice_router
+from app.api.capture_notes import router as capture_notes_router
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as projects_router
 from app.api.plugins import router as plugins_router
@@ -170,6 +171,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(tools_router)
     app.include_router(personal_data_router)
     app.include_router(voice_router)
+    app.include_router(capture_notes_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)
