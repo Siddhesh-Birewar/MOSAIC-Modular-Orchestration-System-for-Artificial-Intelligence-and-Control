@@ -269,6 +269,11 @@
             "title": "Reasoning",
             "type": "string"
           },
+          "text_only": {
+            "default": false,
+            "title": "Text Only",
+            "type": "boolean"
+          },
           "voice_language": {
             "default": "auto",
             "enum": [
@@ -10152,5 +10157,5 @@
       }
     }
   },
-  "x-mosaic-contract-version": "1.0.1"
+  "x-mosaic-contract-version": "1.0.2"
 }

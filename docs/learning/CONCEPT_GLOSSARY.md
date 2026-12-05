@@ -392,3 +392,7 @@ returned. [Guide](phases/MVP_LIFECYCLE_RELIABILITY.md).
 ## I01 integration foundation (2026-12-05)
 
 See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md) and [integration evidence/security boundary](../integration/I01_FOUNDATION.md). Backend base e5b71a7, frontend 6e2db1e; only health/auth/runtime/discovery/resources are connected. No Phase 11 acceptance, merge or release is claimed.
+
+## I02 local text chat (2026-12-05)
+
+[Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.

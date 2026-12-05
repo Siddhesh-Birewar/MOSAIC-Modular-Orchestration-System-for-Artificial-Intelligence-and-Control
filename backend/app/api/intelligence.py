@@ -146,7 +146,7 @@ async def _rag_window(ollama: OllamaClient, model: str) -> int:
 
 
 def _messages(
-    request: Request, conversation: Conversation, message: str, model: str | None = None
+    request: Request, conversation: Conversation, message: str, model: str | None = None, *, include_memories: bool = True
 ) -> list[dict[str, str]]:
     context = request.app.state.conversations.context(
         conversation, message, request.app.state.settings.context_limit
@@ -155,7 +155,7 @@ def _messages(
     context = [{**item,'content':policy.context(item['content'])} for item in context]
     system = build_system_prompt(model or conversation.model, policy.context(request.app.state.settings.system_prompt),
                                  policy.context(request.app.state.settings.personality_preferences))
-    memories = retrieve_memories(request.app.state.database, message, limit=5)
+    memories = retrieve_memories(request.app.state.database, message, limit=5) if include_memories else []
     memory_context = []
     if memories:
         memory_context = [{
@@ -239,6 +239,11 @@ async def delete_conversation(conversation_id: str, request: Request) -> None:
 
 @router.post("/chat", response_model=ChatResponse, dependencies=[Depends(require_local_token)])
 async def chat(body: ChatRequest, request: Request) -> ChatResponse:
+    if body.text_only:
+        if body.voice_mode or body.rag or body.project_context or body.reasoning != 'default':
+            raise HTTPException(422, 'Text-only chat does not enable other modalities or reasoning preferences')
+        if not request.app.state.resources.budgets.enabled:
+            raise HTTPException(503, 'i02_resource_policy_required')
     conversation = await _resolve_chat(body, request)
     ollama: OllamaClient = request.app.state.ollama
     started = time.monotonic()
@@ -251,13 +256,13 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
             policy = request.app.state.policy
             answer = policy.local_answer(body.message,model,body.voice_language)
             raw_metrics = {}
-            if answer is None and not (body.project_context or body.rag):
+            if answer is None and not body.text_only and not (body.project_context or body.rag):
                 proposed = chat_proposal(body.message, request.app.state.settings.automation_timezone, policy)
                 if proposed:
                     answer, proposal = proposed
             if answer is None:
                 evidence=await _evidence(body,request)
-                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, conversation, body.message)
+                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, conversation, body.message, include_memories=not body.text_only)
                 if evidence and not evidence.context:
                     answer=insufficient_notice(resolve_language(body.message,body.voice_language))
                 else:
@@ -312,18 +317,23 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
     authorization = request.headers.get("authorization")
     if authorization and not local_token_is_valid(request, authorization):
         raise HTTPException(status_code=401, detail="Invalid authentication token")
-    tools_authorized = local_token_is_valid(request)
+    tools_authorized = local_token_is_valid(request) and not body.text_only
+    if body.text_only:
+        if body.voice_mode or body.rag or body.project_context or body.reasoning != 'default':
+            raise HTTPException(422, 'Text-only chat does not enable other modalities or reasoning preferences')
+        if not request.app.state.resources.budgets.enabled:
+            raise HTTPException(503, 'i02_resource_policy_required')
     conversation = await _resolve_chat(body, request)
     ollama: OllamaClient = request.app.state.ollama
     local = request.app.state.policy.local_answer(body.message,conversation.model,body.voice_language)
     if local is not None:
         return ClosingStreamingResponse(_local_events(body,request,conversation,local),max_seconds=request.app.state.settings.max_orchestration_seconds,
                                         media_type='text/event-stream',headers={'Cache-Control':'no-cache'})
-    if body.voice_mode and not body.voice_tools and not (body.rag or body.project_context) and action_requested(body.message):
+    if (body.text_only or body.voice_mode and not body.voice_tools) and not (body.rag or body.project_context) and action_requested(body.message):
         notice=unperformed_notice(body.message,resolve_language(body.message,body.voice_language))
         return ClosingStreamingResponse(_local_events(body,request,conversation,notice),
             max_seconds=request.app.state.settings.max_orchestration_seconds,media_type='text/event-stream',headers={'Cache-Control':'no-cache'})
-    if not (body.project_context or body.rag):
+    if not body.text_only and not (body.project_context or body.rag):
         proposed = chat_proposal(body.message, request.app.state.settings.automation_timezone, request.app.state.policy)
         if proposed:
             answer, proposal = proposed
@@ -365,7 +375,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     yield _sse('done',{'conversation_id':current.id,'model':model,'metrics':{'total_duration_seconds':time.monotonic()-started},
                                       'tool_calls':0,**evidence.metadata(notice)})
                     return
-                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, current, body.message, model)
+                messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, current, body.message, model, include_memories=not body.text_only)
                 if body.voice_mode:
                     messages[0]["content"] += ("\nVoice conversation: answer naturally and concisely, without repeated introductions or decorative emojis. "
                         "Use minimal formatting. Explain at length when the user requests it. Preserve teaching accuracy and tool safety.")

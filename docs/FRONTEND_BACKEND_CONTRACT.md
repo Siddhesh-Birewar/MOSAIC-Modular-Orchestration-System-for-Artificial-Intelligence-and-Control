@@ -1,8 +1,8 @@
-# Backend integration reference — contract 1.0.1
+# Backend integration reference — contract 1.0.2
 
 This describes the implemented backend, not a new API or a frontend implementation.
 The v0 frontend and visual branches are independent and were not changed. Runtime
-application version remains 0.6.0; contract 1.0.1 is a documentation version, not a
+application version remains 0.6.0; contract 1.0.2 is a contract-artifact version, not a
 release. PR #10/#11 remain draft and Phase 11 NO-GO.
 
 ## Generated references and their limits
@@ -317,3 +317,7 @@ streamed WAV/phonemes, automatic approved task extraction, cloud sync or a publi
 server. Existing physical cancellation/recovery/native approval, playback timing,
 multilingual and production security/packaging gates remain open. This document
 makes integration reviewable without waiving them or repeating OCR/RAG audits.
+
+## I02 optional text-only isolation (1.0.2)
+
+`ChatRequest.text_only` is a strict boolean, default false. When true, chat/stream require enabled resource admission, reject voice/RAG/project/non-default reasoning, skip saved memories and automation proposals, and expose/execute no tools. Action requests receive the existing unperformed-action notice. The integration proxy requires this guard before live chat; older servers remain blocked. No backend path was added. See [I02 private authorization and owner test](integration/I02_CHAT.md).

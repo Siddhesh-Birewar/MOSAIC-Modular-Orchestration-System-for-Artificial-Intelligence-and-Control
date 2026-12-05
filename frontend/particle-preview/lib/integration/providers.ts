@@ -10,7 +10,7 @@ export class BackendProvider implements ConnectionProvider {
             if (!response.ok)
                 throw new ConnectionError('unavailable');
             const value = await response.json();
-            if (value.contract !== '1.0.1' || value.mode !== 'live' || !value.health || !value.resources || !value.models || !value.runtime)
+            if (value.contract !== '1.0.2' || value.mode !== 'live' || !value.health || !value.resources || !value.models || !value.runtime)
                 throw new ConnectionError('protocol');
             return value as Snapshot;
         }
@@ -26,6 +26,6 @@ export class BackendProvider implements ConnectionProvider {
 /** Explicit fixture mode, never selected because the real provider failed. */
 export class DemoProvider implements ConnectionProvider {
     async snapshot(): Promise<Snapshot> {
-        return { contract: '1.0.1', mode: 'demo', sampledAt: new Date().toISOString(), health: { ok: true, data: { status: 'ok' } }, runtime: { ok: true, data: { status: 'ok' } }, authentication: 'unknown', models: { ok: true, data: [{ name: 'Demo model (synthetic)', loaded: false, size: null }] }, resources: { ok: false, reason: 'unavailable' }, capabilities: { discovery: true, resources: false } };
+        return { contract: '1.0.2', mode: 'demo', sampledAt: new Date().toISOString(), health: { ok: true, data: { status: 'ok' } }, runtime: { ok: true, data: { status: 'ok' } }, authentication: 'unknown', models: { ok: true, data: [{ name: 'Demo model (synthetic)', loaded: false, size: null }] }, resources: { ok: false, reason: 'unavailable' }, capabilities: { discovery: true, resources: false } };
     }
 }

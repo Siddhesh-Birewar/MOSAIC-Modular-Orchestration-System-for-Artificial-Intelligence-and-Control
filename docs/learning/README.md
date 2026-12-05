@@ -120,3 +120,7 @@ owner recovery checks remain pending; Phase 11 is blocked.
 ## Integration foundation
 
 [I01: connection/auth/health/resources](phases/I01_INTEGRATION_FOUNDATION.md) records the verified backend/frontend source provenance, constrained local transport, focused fixture tests and pending owner-environment acceptance. Phase 11 remains NO-GO.
+
+## I02 local text chat (2026-12-05)
+
+[Source-linked 20-topic guide](phases/I02_CHAT.md) and [actual/synthetic evidence, security boundary and owner test](../integration/I02_CHAT.md). Contract 1.0.2 adds optional text-only isolation; no backend route is added. Real-model owner acceptance and existing physical/security gates remain open.

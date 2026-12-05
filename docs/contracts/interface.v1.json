@@ -103,7 +103,7 @@
     },
     "route": "POST /chat/stream"
   },
-  "contract_version": "1.0.1",
+  "contract_version": "1.0.2",
   "generation": "Definitions only; no startup, service requests or owner data. Regenerate after changes.",
   "limitations": [
     "OpenAPI has loose or absent schemas for untyped responses and raw/SSE bodies.",
@@ -553,7 +553,7 @@
       "path": "/chat/stream",
       "response_model": false,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 310
+      "source_line": 315
     },
     {
       "access": "owner_bearer",
@@ -1180,7 +1180,7 @@
       "path": "/models/running",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 725
+      "source_line": 735
     },
     {
       "access": "public_local",
@@ -1200,7 +1200,7 @@
       "path": "/models/{model_name}/availability",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 733
+      "source_line": 743
     },
     {
       "access": "owner_bearer",
@@ -1218,7 +1218,7 @@
       "path": "/models/{model_name}/unload",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 745
+      "source_line": 755
     },
     {
       "access": "owner_bearer",
@@ -1907,7 +1907,7 @@
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "5a8cb57761f04ca5db3ac1d0e56b5f3aa92cb1e9526fad94fb140fb2a8a353b5",
-    "backend/app/api/intelligence.py": "b61302a95984262d36f570e17c82bec40bcd40075dd28ca662709ca3cc23984f",
+    "backend/app/api/intelligence.py": "29cdb7ef5b1c1bd052c8f0fdd1d6bbb82696e3751801fd5fa50bf419a6257836",
     "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
     "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
     "backend/app/api/personal_library.py": "f154da587ce12b8ef584a8c5dcd5e4439f290db0f434b930c9fabf7e764c5e7f",
@@ -1922,11 +1922,11 @@
     "backend/app/personal/library.py": "d230eb9761cba37f215ce9a2270b98e456a79c4f3bee2ab3f3d3605a3ab6545d",
     "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
     "backend/app/personal/tasks.py": "55d821a9a1c7965f51a78132b73c0514b8f10f154f2931a04c4f4b628220dd6b",
-    "backend/app/schemas.py": "6819b0c2c1a01872e6495ef23fbf65daf28204c70667e7e2550ec94a6e46f21d",
+    "backend/app/schemas.py": "9c6da0fa60c7477218fc7772a18479f98d6512eb73e4c28502ee845580bc78ca",
     "backend/app/security/auth.py": "7d3ef865aceb285ad0ce79d60338896a082ae0a50426179a8ad7d295ab9d8b79",
     "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",
     "backend/app/voice/diagnostics.py": "fe49ab8022aa5c16d23b7ed9a3320c82f23729410a4f5c9f4ebd7e29dfd3dfed",
-    "scripts/export_frontend_contract.py": "56b1360d70b914a3f6a5749be76898dcf6091287974bb9b080e7159053020cc4",
+    "scripts/export_frontend_contract.py": "04042df0bab78211d4ef8abec670f341f23e1817e712d18a8c5107ffa0ade137",
     "scripts/voice.py": "65247b944772a51f8a073c03c74f743caea1d0871cf90df35a711895f4b043d5"
   },
   "voice_diagnostic_categories": {

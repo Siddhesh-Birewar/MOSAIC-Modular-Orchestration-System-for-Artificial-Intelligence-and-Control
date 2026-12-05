@@ -1,0 +1,215 @@
+'use client';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
+import { useConnection } from '@/components/integration/connection';
+import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
+import type { Conversation, Message, Summary } from '@/lib/chat/wire';
+export type Phase = 'idle' | 'thinking' | 'responding' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
+function useController() {
+    const connection = useConnection(), demo = connection.mode === 'demo';
+    const capability = useRef(''), generation = useRef(0), lock = useRef(false), active = useRef<{
+        controller: AbortController;
+        id: string;
+        provider: ChatProvider;
+    } | null>(null);
+    const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
+    const [dataMode, setDataMode] = useState(demo);
+    const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false);
+    const stop = useCallback(() => { const a = active.current; if (!a)
+        return; generation.current++; a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
+    useEffect(() => { const controller = new AbortController(); void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal }).then(r => r.json()).then(v => setEnabled(v.enabled === true)).catch(() => { }); return () => controller.abort(); }, []);
+    useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); const epoch = generation.current; if (demo || capability.current)
+        void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
+            setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
+        void active.current.provider.stop(active.current.id).catch(() => { }); }; }, [demo, stop, synthetic, real]);
+    async function refresh() { if (!demo && !unlocked)
+        return; const epoch = generation.current; try {
+        const rows = await provider.list();
+        if (epoch === generation.current)
+            setHistory(rows);
+        if (current) {
+            const row = await provider.get(current.id);
+            if (epoch === generation.current) {
+                setCurrent(row);
+                setMessages(row.messages);
+            }
+        }
+    }
+    catch (e) {
+        if (epoch === generation.current)
+            setError(e instanceof Error ? e.message : 'unavailable');
+    } }
+    async function unlock(code: string) {
+        const epoch = generation.current;
+        try {
+            const r = await fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02' }, body: JSON.stringify({ code }) });
+            const v = await r.json();
+            if (!r.ok || typeof v.session !== 'string')
+                throw Error(v.error || 'unlock_rejected');
+            if (epoch !== generation.current)
+                return;
+            capability.current = v.session;
+            setUnlocked(true);
+            const rows = await real.list();
+            if (epoch === generation.current) {
+                setHistory(rows);
+                setError('');
+            }
+        }
+        catch (e) {
+            setError(e instanceof Error ? e.message : 'unlock_rejected');
+        }
+    }
+    function relock() { stop(); generation.current++; void fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': capability.current }, body: JSON.stringify({ lock: true }) }); capability.current = ''; setUnlocked(false); setHistory([]); setCurrent(null); setMessages([]); }
+    async function select(id: string) { if (lock.current)
+        return; const epoch = ++generation.current; setBusy(true); try {
+        const row = await provider.get(id);
+        if (epoch !== generation.current)
+            return;
+        setCurrent(row);
+        setModel(row.model);
+        setMessages(row.messages);
+        setError('');
+        setPhase('idle');
+    }
+    catch (e) {
+        setError(e instanceof Error ? e.message : 'unavailable');
+    }
+    finally {
+        if (epoch === generation.current)
+            setBusy(false);
+    } }
+    function fresh() { if (lock.current)
+        return; generation.current++; setCurrent(null); setMessages([]); setPhase('idle'); setError(''); }
+    async function mutate(op: 'reset' | 'delete' | 'model', next?: string) {
+        if (lock.current || !current)
+            return;
+        const epoch = generation.current;
+        lock.current = true;
+        setBusy(true);
+        try {
+            if (op === 'delete') {
+                await provider.delete(current.id);
+                if (epoch !== generation.current)
+                    return;
+                setCurrent(null);
+                setMessages([]);
+            }
+            else {
+                const row = op === 'reset' ? await provider.reset(current.id) : await provider.change(current.id, next!);
+                if (epoch !== generation.current)
+                    return;
+                setCurrent(row);
+                setMessages(row.messages);
+                setModel(row.model);
+            }
+            const rows = await provider.list();
+            if (epoch === generation.current) {
+                setHistory(rows);
+                setError('');
+            }
+        }
+        catch (e) {
+            if (epoch === generation.current)
+                setError(e instanceof Error ? e.message : 'unavailable');
+        }
+        finally {
+            if (epoch === generation.current) {
+                lock.current = false;
+                setBusy(false);
+            }
+        }
+    }
+    async function send(text: string): Promise<boolean> {
+        if (dataMode !== demo || lock.current || !text.trim())
+            return false;
+        if (!demo && !unlocked) {
+            setError('Unlock private chat before sending.');
+            return false;
+        }
+        if (!demo && !connection.snapshot?.health.ok) {
+            setPhase('disconnected');
+            setError('Backend disconnected. Your input is preserved.');
+            return false;
+        }
+        if (!model) {
+            setError('Select a local model first.');
+            return false;
+        }
+        lock.current = true;
+        setBusy(true);
+        setError('');
+        setPhase('thinking');
+        const epoch = ++generation.current, controller = new AbortController(), id = crypto.randomUUID();
+        active.current = { controller, id, provider };
+        let row = current, answer = '', timer: ReturnType<typeof setTimeout> | undefined, complete = false;
+        const base: Message[] = [...(row?.messages || []), { role: 'user', content: text }];
+        const flush = () => { if (epoch === generation.current && !controller.signal.aborted)
+            setMessages([...base, { role: 'assistant', content: answer }]); };
+        try {
+            if (!row) {
+                row = await provider.create(model, controller.signal);
+                if (epoch !== generation.current)
+                    return false;
+                setCurrent(row);
+            }
+            setMessages([...base, { role: 'assistant', content: '' }]);
+            for await (const event of provider.send(row.id, text, id, controller.signal)) {
+                if (epoch !== generation.current || controller.signal.aborted)
+                    break;
+                if (event.type === 'start')
+                    setPhase('thinking');
+                if (event.type === 'token') {
+                    answer += event.text;
+                    setPhase('responding');
+                    if (!timer)
+                        timer = setTimeout(() => { timer = undefined; flush(); }, 50);
+                }
+                if (event.type === 'error')
+                    throw Error(event.detail);
+                if (event.type === 'done')
+                    complete = true;
+            }
+            clearTimeout(timer);
+            flush();
+            if (epoch !== generation.current || controller.signal.aborted)
+                return false;
+            if (!complete)
+                throw Error('incomplete_stream');
+            const canonical = await provider.get(row.id);
+            if (epoch !== generation.current)
+                return false;
+            setCurrent(canonical);
+            setMessages(canonical.messages);
+            const rows = await provider.list();
+            if (epoch !== generation.current)
+                return false;
+            setHistory(rows);
+            setPhase('idle');
+            return true;
+        }
+        catch (e) {
+            if (epoch === generation.current && !controller.signal.aborted) {
+                const reason = e instanceof Error ? e.message : 'backend_error';
+                setError(reason + ' · Input retained. Refresh history before an explicit retry.');
+                setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
+            }
+            return false;
+        }
+        finally {
+            clearTimeout(timer);
+            if (epoch === generation.current) {
+                lock.current = false;
+                active.current = null;
+                setBusy(false);
+            }
+        }
+    }
+    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, stop, refresh, unlock, relock, select, fresh, mutate, send };
+}
+export type ChatState = ReturnType<typeof useController>;
+const Context = createContext<ChatState | null>(null);
+export function ChatBoundary({ children }: {
+    children: ReactNode;
+}) { const value = useController(); return <Context.Provider value={value}>{children}</Context.Provider>; }
+export function useChat() { const v = useContext(Context); if (!v)
+    throw Error('ChatBoundary required'); return v; }

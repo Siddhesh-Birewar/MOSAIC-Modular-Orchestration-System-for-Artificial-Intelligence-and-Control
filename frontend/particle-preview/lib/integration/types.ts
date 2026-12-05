@@ -1,4 +1,4 @@
-/** I01 subset verified against contract 1.0.1 and backend/app/api/health.py. */
+/** I01 subset verified against contract 1.0.2 and backend/app/api/health.py. */
 export type Failure = 'missing_credential' | 'unauthorized' | 'forbidden' | 'capability_disabled' | 'resource_deferred' | 'unavailable' | 'timeout' | 'protocol' | 'cancelled';
 export type Result<T> = {
     ok: true;
@@ -28,7 +28,7 @@ export interface Resources {
     residency_available: boolean | null;
 }
 export interface Snapshot {
-    contract: '1.0.1';
+    contract: '1.0.2';
     mode: 'live' | 'demo';
     sampledAt: string;
     health: Result<{

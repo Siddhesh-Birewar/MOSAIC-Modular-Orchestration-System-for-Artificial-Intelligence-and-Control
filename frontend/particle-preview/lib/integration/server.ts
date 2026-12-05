@@ -79,5 +79,5 @@ export async function collect(config: Config, signal: AbortSignal, fetcher: type
     }
     const [health, runtime, models, resources] = await Promise.all([get('/health', decodeHealth), get('/health/ollama', decodeHealth), get('/models', decodeModels), get('/resources', decodeResources)]);
     const authentication = resources.ok ? 'authenticated' : resources.reason === 'missing_credential' ? 'missing' : resources.reason === 'unauthorized' ? 'rejected' : resources.reason === 'forbidden' ? 'forbidden' : resources.reason === 'capability_disabled' ? 'disabled' : 'unknown';
-    return { contract: '1.0.1', mode: 'live', sampledAt: new Date().toISOString(), health, runtime, models, resources, authentication, capabilities: { discovery: models.ok, resources: resources.ok } };
+    return { contract: '1.0.2', mode: 'live', sampledAt: new Date().toISOString(), health, runtime, models, resources, authentication, capabilities: { discovery: models.ok, resources: resources.ok } };
 }

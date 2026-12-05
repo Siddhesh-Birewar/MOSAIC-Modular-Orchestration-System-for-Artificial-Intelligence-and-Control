@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 
 
 class ChatRequest(BaseModel):
+    # I02: explicitly isolate text chat from tools, saved memory and proposals.
+    text_only: bool = Field(default=False, strict=True)
     project_context: bool = False
     project_id: str | None = Field(default=None,max_length=100)
     project_online: bool = False
