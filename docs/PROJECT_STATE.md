@@ -17,23 +17,32 @@ unreported. Read-only refresh does not retry inference. See the
 [full calculation and limitations](integration/I02_RESOURCE_ADMISSION.md). I02
 real-model acceptance remains blocked; this does not authorize I03 or a merge/tag.
 
-## I02 lightweight Qwen3 profile — calibration ready; inference pending
+## I02 lightweight Qwen3 profile — calibration owner-reported complete; frontend acceptance blocked at unlock
 
 **Owner-approved:** install `qwen3:1.7b` Q4_K_M, prepare an isolated 4,096-token /
 128-output profile with a provisional 3,072 MiB model estimate, and collect a one-minute
 preflight. Local metadata verified digest
 `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`, artifact
 1,359,293,444 bytes, Qwen3 architecture and 40,960-token metadata ceiling. The model
-was not loaded. The fresh baseline passed: minimum available 8.19 GiB, normal pressure,
+was later cold-loaded for the owner-supervised calibration. The fresh one-minute baseline
+passed: minimum available 8.19 GiB, normal pressure,
 CPU 20.0–21.3%, no resident Ollama model, active request or reservation. This is host
-baseline evidence only; model allocation and inference performance remain unmeasured.
+baseline evidence, not a model peak measurement.
+
+**Owner-reported calibration:** 128 generated tokens at 58.271 tokens/second. No visible
+text was recorded; the runner discards token payloads, so content-event visibility remains
+a separate open investigation. The subsequent frontend test reported `unlock_rejected`.
+Source tracing places that response in the private-chat unlock POST, before conversation
+submission. Authentication was tested separately with disposable credentials and a fake
+runtime; no model was loaded for that test. A specific passphrase typo versus rate-limit
+cause cannot be distinguished without credential data, which is intentionally not retained.
 
 The candidate exists only in the isolated owner harness. Production primary model,
 resource defaults, Qwen3 8B and GPT-OSS 20B budgets are unchanged. The owner-triggered
-cold calibration and separate frontend I02 acceptance are pending. Follow
-[the calibration procedure](integration/I02_LIGHTWEIGHT_CALIBRATION.md); do not treat
-preflight as model acceptance. Focused verification passed 102 tests with one existing
-framework telemetry test skipped; model allocation and inference remain unmeasured.
+cold calibration is complete by owner report; separate frontend I02 acceptance remains
+blocked at unlock. Follow [the calibration and auth record](integration/I02_LIGHTWEIGHT_CALIBRATION.md);
+do not treat the CLI calibration as frontend streaming acceptance. The auth fix passed 20
+frontend integration tests, typecheck, production build and the synthetic HTTP fixture.
 
 ## Priority 1 lifecycle — code verified; deployment and physical gates open
 

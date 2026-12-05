@@ -410,3 +410,14 @@ reject accumulated prompts before dispatch. This makes context explicit without 
 the production primary model or existing model budgets. The 3 GiB estimate includes a
 calculated 448 MiB FP16 KV cache at 4K and about 1,328 MiB unmeasured runtime margin;
 only cold-load measurement can calibrate it. [Trade-offs](phases/I02_LIGHTWEIGHT_MODEL.md).
+
+
+## Present sanitized authentication recovery guidance (2026-12-06)
+
+Keep the 256-bit page-memory grant, 15-minute expiry, same-origin checks, and explicit
+revoke unchanged. Translate `unlock_rejected`, `chat_locked`, backend `unauthorized`, and
+origin `forbidden` into distinct user actions. Clear stale local capability/history after
+an authorization failure. If a stream ends incomplete, check the grant with a read-only
+session request before labeling it expired; never retry inference automatically. Keep the
+owner-supplied unlock subreason out of logs and recognize that the existing generic response
+does not distinguish byte mismatch from rate-limit/capacity failure.

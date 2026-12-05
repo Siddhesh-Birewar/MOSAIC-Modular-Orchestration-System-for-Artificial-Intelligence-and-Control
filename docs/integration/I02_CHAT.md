@@ -1,6 +1,6 @@
 # I02 — private local text conversations
 
-Implementation on `integration/mosaic-desktop-mvp`, based on I01 `b1fee96`. Owner-supervised inference acceptance is pending; no merge, release tag, Phase 11 acceptance or audio/native gate closure.
+Implementation on `integration/mosaic-desktop-mvp`, based on I01 `b1fee96`. Qwen3 1.7B cold calibration is owner-reported complete; separate frontend real-model acceptance is blocked at private-chat unlock. No merge, release tag, Phase 11 acceptance or audio/native gate closure.
 
 ## Bounded actual I01 environment acceptance
 
@@ -21,6 +21,59 @@ I01's read-only diagnostic header is not authorization for private chat. Private
 Successful unlock issues a cryptographically random 256-bit, process-local grant lasting 15 minutes. Only a reference in page memory holds the grant; no cookies, localStorage, sessionStorage, IndexedDB or URLs contain it. Reloading the page locks chat. The server stores a bounded grant registry, limits unlock failures to five per minute, and supports explicit lock/revocation. Grants authorize the same configured owner's conversation history, not multiple user identities; unauthorized callers and other unissued grants cannot read it. Native credential storage/multi-user identity is outside I02. A malicious local process with access to the owner's process memory/environment is outside this development boundary; do not expose listeners publicly.
 
 Every private mutation/read uses a same-origin POST with the custom I02 header and in-memory grant header. Exact configured Host and Origin are required; cross-site Fetch Metadata, incoming bearer headers and arbitrary routes are rejected. No CORS allow header is added. Requests and responses use no-store; the server injects the owner token only toward the fixed loopback backend. Mutation request IDs are bounded and remembered for the session, rejecting replay/duplicate writes; no non-idempotent request is automatically retried. Owner credentials and chat text are never application logs. Messages containing the configured owner token, unlock passphrase or active grant are rejected before reaching the backend/model.
+
+## Necessary backend safety extension — contract 1.0.2
+
+## Owner-reported unlock failure — 2026-12-06
+
+The owner reported that the separate Qwen3 1.7B frontend acceptance displayed
+`unlock_rejected`. Source tracing localizes that code to the **POST `/api/chat/session`
+unlock exchange**, before any private conversation operation or chat/model submission.
+The route returns it only when private chat is configured as enabled but the grant function
+returns no session. The configured passphrase must be a distinct server-side value of at
+least 32 characters, and the supplied text is compared byte-for-byte. The grant code also
+returns no session after five rejected attempts in a minute or when its bounded registry is
+full. Existing responses intentionally combine these causes. No sanitized log from the
+owner run distinguishes a mistyped/different passphrase from the rate limit, so that
+sub-cause cannot be proven without asking for or logging the credential.
+
+This code is not emitted by the later chat operation: an absent, expired or revoked grant
+returns `chat_locked`; a rejected backend bearer credential returns `unauthorized`; a
+Host/Origin boundary failure returns `forbidden`. The unlock endpoint does not call the
+backend, so a frontend/backend pairing error cannot by itself produce `unlock_rejected`.
+The owner runner passes the generated token and separate unlock value to both child process
+environments and prints the exact frontend URL. A disposable two-process fixture using
+random credentials and free localhost ports confirmed the paired frontend/backend path.
+No owner credential was read or printed during this investigation, and no model was loaded.
+
+The fixture verified locked state, wrong-passphrase rejection, grant issuance, grant-based
+status, a page-refresh request without its in-memory grant, explicit revocation and denial
+after revocation. Reload starts the browser controller locked because its capability is a
+page-memory reference; the existing server grant remains inaccessible to that page until it
+expires or is explicitly revoked. Grants retain the 15-minute lifetime.
+
+The frontend now translates unlock rejection and later authorization failures into direct
+instructions to unlock private chat again. If a stream ends without a terminal event, it
+checks session status only; it does not retry inference. An expired/revoked session clears
+local authorization and asks the owner to unlock again. Backend-auth and wrong-origin
+failures get separate setup guidance. Auth errors render as alerts rather than raw internal
+codes. The parallel particle UI branch changes only the halo component, so these chat files
+do not overlap its work.
+
+Separately, the owner reports the earlier cold calibration completed at 58.271 tokens per
+second with 128 generated tokens but no recorded visible text. The calibration runner is
+designed to discard token payloads and emit only numeric metrics, so the current record
+cannot prove whether text events were rendered. Keep that content/stream observation as a
+separate pending investigation; it was not retried during this authentication work.
+
+Focused verification: frontend typecheck and production build passed; all 20 Node
+integration tests passed; the real HTTP disposable fixture passed using a synthetic runtime
+and no Ollama model. The first fixture invocation stopped at its preflight because fixed
+ports were already occupied; the helper was changed to select free loopback ports, without
+touching the listeners, and then passed. A later rerun with the host system Python stopped
+before backend readiness because that interpreter had no project `uvicorn` dependency; the
+same fixture passed with the existing backend Python environment. No unrelated listener was
+contacted or changed by the failed invocation.
 
 ## Necessary backend safety extension — contract 1.0.2
 
@@ -60,8 +113,8 @@ Commands from repository root:
 ## Exact owner-supervised real-model test
 
 1. Use the integration checkout and its backend Python environment. Build with `pnpm --dir frontend/particle-preview run build` and check types first. Do not reuse an owner DB or change existing services.
-2. Run `PYTHONPATH=backend:. python scripts/acceptance/i02_owner.py --serve --model qwen3:8b` (only if that installed local model is your intended selection). The helper refuses occupied 18082/3140, starts isolated services with no grants to native applications/filesystem and enabled nonexclusive resource admission (retaining configured MOSAIC_RESOURCE budget environment values and repository defaults otherwise), and prompts securely for a NEW 32–128-character local chat unlock. Never type the backend bearer token into that prompt or the browser.
-3. Open http://127.0.0.1:3140, choose Chat, unlock using that new passphrase, and select the same installed model. Check I01 status/resources. No inference is invoked by startup, discovery or unlocking.
+2. Run `PYTHONPATH=backend:. python scripts/acceptance/i02_owner.py --serve --model qwen3:8b` (only if that installed local model is your intended selection). The helper chooses available loopback ports, starts isolated services with no grants to native applications/filesystem and enabled nonexclusive resource admission (retaining configured MOSAIC_RESOURCE budget environment values and repository defaults otherwise), and prompts securely for a NEW 32–128-character local chat unlock. Never type the backend bearer token into that prompt or the browser.
+3. Open the exact localhost URL printed by the runner, choose Chat, unlock using that new passphrase, and select the same installed model. Check I01 status/resources. No inference is invoked by startup, discovery or unlocking.
 4. Submit exactly one bounded text prompt: `Reply with exactly I02 OK.` Do not request voice, files, tools or actions. Resource admission may defer the model; if it does, stop this acceptance attempt and record the code. Do not lower budgets, unload shared models, switch models or force another load to make it pass.
 5. If admitted, verify progressive text, Thinking/Responding (no speaking animation), one canonical user/assistant turn, context when reopening the conversation and unchanged orb/halo. Use Stop if it stalls; the helper bounds orchestration/request time at 45 seconds. Do not automatically retry.
 6. Report completion or the deferral/cancellation category without personal transcript or credentials. Ctrl-C closes only the isolated services; all test conversations are in-memory. Existing rendering-performance, native/physical and Phase 11 security gates remain open.

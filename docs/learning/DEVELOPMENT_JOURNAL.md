@@ -818,3 +818,25 @@ aborted cleanly because port 18082 was occupied; the retry used a free loopback 
 The focused suite passed 102 tests with one existing framework telemetry test skipped.
 Real model memory, generation and separate frontend acceptance remain pending. See the
 [calibration evidence](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+
+
+## 2026-12-06 — private-chat unlock follow-up
+
+**Owner-reported:** the Qwen3 1.7B cold calibration completed at 58.271 tokens/second
+with 128 generated tokens. The calibration helper omits token text, so visible event
+content remains unverified. A later frontend acceptance attempt returned
+`unlock_rejected`; no credential or private content was retained for this investigation.
+
+**Source-traced:** `unlock_rejected` comes from `POST /api/chat/session` when chat is
+configured but no grant is issued. It precedes conversation/chat submission. Boundary,
+later-grant and backend-token failures have different codes. The route combines a passphrase
+mismatch with rate/capacity rejection, so the exact internal reason is not recoverable from
+the sanitized report.
+
+**Changes and verification:** added distinct, readable unlock/session/backend-origin
+guidance, clears stale local capability after auth failure, and checks session status after
+an incomplete stream. The content check is a read-only request; no automatic inference
+retry was added. Reworked the disposable HTTP fixture to allocate free localhost ports and
+assert grant issuance, page refresh lock state, revocation and paired fake-backend requests.
+20 frontend integration tests, typecheck, build and the HTTP fixture passed. The fixture
+uses synthetic model behavior only; the owner frontend acceptance remains open.

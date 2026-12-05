@@ -1,7 +1,8 @@
 # I02 lightweight model profile and calibration preparation
 
-**Status:** installed and prepared; one-minute preflight passed. Cold-load calibration
-and owner frontend acceptance have not run. No inference or model allocation is measured.
+**Status:** installed; one-minute preflight passed; owner reports cold calibration complete
+at 58.271 tokens/second with 128 generated tokens. Frontend I02 acceptance stopped at
+unlock. Visible content and peak model allocation remain unverified.
 See [the integration record](../../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
 
 ## 1. Problem
@@ -58,7 +59,10 @@ for output; estimated prompts above 3,456 are rejected. `num_ctx=4096` is sent t
 ## 9. Chronology
 
 Read-only artifact metadata was verified after the owner-authorized pull. A model profile,
-prompt guard, measurements and focused tests were added. Initial tests exposed Python 3.13
+prompt guard, measurements and focused tests were added. The owner later reported a cold
+calibration result of 128 generated tokens at 58.271 tokens/second; the output text was not
+recorded. The next frontend acceptance attempt returned `unlock_rejected` before chat
+submission. Initial tests exposed Python 3.13
 class-scope annotation failures in two existing modules; deferred annotations fixed test
 collection. The first preflight command found port 18082 occupied and stopped without
 touching its listener; the isolated harness now selects loopback ports dynamically. A
@@ -103,8 +107,11 @@ resolved collection without runtime behavior changes. Full details are in
 Measured baseline: three samples 30 seconds apart, 8.197/8.224/8.191 GiB available,
 normal pressure, 20.0/20.8/21.3% CPU, 4.245→4.243 GiB compressed memory, 3.005 GiB
 swap used, zero pageout/swapout delta, no resident models or reservations. The 8.19 GiB
-minimum exceeded the 7.5 GiB threshold by 0.691 GiB. Model allocation, TTFT, generation
-time, token rate and quality remain **pending / not measured**.
+minimum exceeded the 7.5 GiB threshold by 0.691 GiB. The owner reports a calibration rate
+of 58.271 tokens/second and 128 generated tokens; this is reported separately from the
+baseline because no peak allocation details or visible-text record were supplied. The
+calibration harness intentionally omits token payloads. Frontend stream visibility and
+instruction following remain **pending / not measured**.
 
 ## 15. Security and privacy
 
@@ -115,19 +122,22 @@ models are never unloaded.
 
 ## 16. Testing
 
-Focused checks cover exact Ollama request options, prompt overflow and accumulated history,
-metadata identity, preflight stop conditions and VM counter parsing. The final selected run
-passed **102 tests with 1 skipped** in 1.75 seconds. The skip is the existing framework
-integration at `backend/tests/test_resource_integrations.py:199`, because that older
-framework version has no native telemetry. Tests use fake runtimes; they do not prove model
-allocation or generation.
+Calibration-profile checks covered exact Ollama request options, prompt overflow and
+accumulated history, metadata identity, preflight stop conditions and VM counter parsing;
+that selected backend run passed **102 tests with 1 skipped**. The auth follow-up passed 20
+frontend integration tests, TypeScript checking, production build and a real HTTP
+disposable fixture using a fake runtime. The skip is the existing framework integration
+at `backend/tests/test_resource_integrations.py:199`, because that older framework version
+has no native telemetry. Fixture tests do not prove model allocation or frontend real-model
+generation.
 
 ## 17. Git milestones
 
 The work is on `integration/mosaic-desktop-mvp`, based on `f79d7cb`. Main and draft PRs
-#10/#11 are preserved. Publish this as a WIP branch update only; do not merge or create a
-completion tag while owner calibration and frontend acceptance remain open. The parallel
-UI branch is outside this change.
+#10/#11 are preserved. The calibration profile was published as WIP; this auth fix also
+remains WIP while frontend real-model acceptance and the visible-content investigation are
+open. The parallel particle branch changes only the halo and is outside this change. Do not
+merge or create a completion tag while those owner checks remain open.
 
 ## 18. Limitations
 
@@ -135,7 +145,7 @@ The token estimate is a conservative byte heuristic, not Qwen's tokenizer. A 512
 wrapper margin and runtime allowance are provisional. macOS availability and pressure are
 point-in-time system signals; RSS and reported GPU allocation overlap unified memory and
 must not be summed with available memory. The one-minute snapshot does not establish peak
-model memory or inference performance.
+model memory. Owner-reported token rate is not frontend visible-stream acceptance.
 
 ## 19. Rebuilding exercises
 

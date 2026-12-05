@@ -410,3 +410,15 @@ measurement can calibrate weights, cache and runtime overhead.
 **Unified-memory views:** host availability, process RSS and Ollama's size_vram can overlap;
 report them separately and never sum them as independent physical allocations.
 [Guide](phases/I02_LIGHTWEIGHT_MODEL.md).
+
+
+## Private-chat authorization states (2026-12-06)
+
+**`unlock_rejected`:** unlock POST did not issue a grant while private chat is enabled.
+Current response intentionally does not distinguish exact passphrase mismatch from the
+rate limit or full grant registry.
+**`chat_locked`:** a private operation arrived without an active page grant, commonly after
+expiry or revocation; unlock private chat again.
+**Page-memory grant:** a random capability held only by the live browser controller. A full
+page refresh loses its reference and starts locked; server-side grants still expire after
+15 minutes unless revoked first. [I02 auth record](../integration/I02_CHAT.md).

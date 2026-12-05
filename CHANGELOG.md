@@ -3,7 +3,8 @@
 ## Unreleased — isolated Qwen3 1.7B calibration preparation
 
 - Install and verify the official `qwen3:1.7b` Q4_K_M artifact by full digest, size,
-  architecture and published context. No inference or model load was performed.
+  architecture and published context. The installation and preflight did not load the model;
+  a later owner-supervised cold calibration is reported separately below.
 - Add a profile only to the isolated I02 owner harness: 3,072 MiB provisional estimate,
   4,096 context, 128 output tokens, prompt-capacity guard and explicit request options.
 - Add content-free one-minute/two-second calibration telemetry and a single
@@ -14,7 +15,22 @@
   20.0–21.3%, no resident model or reservations. Real allocation/performance and I02
   frontend acceptance remain pending. Qwen3 8B, GPT-OSS 20B and production defaults are unchanged.
 - Focused verification passed 102 tests with one existing framework telemetry integration
-  skipped; model allocation and inference have not been exercised.
+  skipped; see the owner-reported calibration record for the later inference result.
+
+## Unreleased — I02 unlock diagnostics and recovery copy
+
+- Trace `unlock_rejected` to the private-chat unlock POST before conversation submission;
+  passphrase mismatch and rate-limit causes remain intentionally indistinguishable in the
+  sanitized owner report.
+- Give unlock/session/backend-origin failures direct instructions, clear stale local grant
+  state, and check session status after incomplete streams before calling them auth failures.
+- Exercise grant, refresh lock state, expiry, revocation and matching frontend/backend
+  instances with disposable credentials, free localhost ports and a synthetic runtime.
+- Owner reports the separate cold calibration returned 128 generated tokens at 58.271
+  tokens/second; visible text remains unverified because the calibration runner omits token
+  payloads by design. No model was loaded for this auth investigation.
+- Frontend: 20 integration tests, typecheck, production build and disposable HTTP fixture
+  passed. Real-model frontend acceptance remains blocked at unlock.
 
 ## Unreleased — I02 resource admission clarity
 

@@ -704,7 +704,7 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The Qwen attempt was denied before load; it contributes no model peak, latency, generation or quality measurement, so the 7 GiB estimate remains uncalibrated.
 
 
-## Qwen3 1.7B owner preflight — 2026-12-05 (no inference)
+## Qwen3 1.7B owner preflight — 2026-12-05 (before calibration)
 
 A one-minute baseline ran after the approved artifact pull, with no resident Ollama model,
 active request or reservation. Three samples at 30-second intervals measured available
@@ -714,6 +714,16 @@ Backend RSS was 94.69–96.02 MiB and is a separate overlapping view, not an ext
 against available memory. Minimum available memory exceeded the 7.5 GiB base cold threshold
 by 0.691 GiB; there were no active reservations.
 
-This verifies only preflight host state. Candidate model load, memory peak, TTFT, total
-generation, token count/rate and instruction following are **pending / not measured**.
-See [the full measurement and procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+This verifies only preflight host state and predates the cold calibration. See
+[the full measurement and procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+
+## Qwen3 1.7B cold calibration — owner-reported, 2026-12-06
+
+The owner reports one bounded cold calibration completed at 58.271 generated tokens per
+second and produced 128 tokens. The calibration runner suppresses token text, so no visible
+text content/event count is recorded; this result does not establish frontend stream
+rendering. Peak available-memory, compressed-memory, swap/pageout and residency details
+from that run were not included in the report and remain unreported here. No calibration
+was repeated during the auth investigation. The subsequent frontend acceptance failed at
+the unlock POST before chat submission. Do not classify the auth failure as inference
+failure or use the throughput measurement as a memory-peak result.

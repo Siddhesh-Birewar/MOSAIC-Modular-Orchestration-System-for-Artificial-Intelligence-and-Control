@@ -496,3 +496,30 @@ was involved in either failure.
 
 **Pending:** model allocation, cancellation during a real load, and generation performance
 have not been measured. Do not infer them from the passing memory preflight.
+
+
+## 2026-12-06 — owner private-chat unlock rejection
+
+**Owner-reported error:** the lightweight-model frontend acceptance showed
+`unlock_rejected`. Source tracing proves this is returned by the unlock POST when chat is
+enabled but no grant is issued, before any conversation submission. The unlock endpoint
+does not contact the backend. A later grant failure would return `chat_locked`; a bad
+frontend origin returns `forbidden`; a backend credential mismatch returns `unauthorized`.
+
+The generic unlock rejection intentionally collapses exact-passphrase mismatch and the
+five-per-minute limit (and a full grant registry). The owner diagnostic contains no
+credential and cannot separate those internal causes. A new disposable fixture verified
+environment propagation, paired frontend/backend operation, locked state after refresh,
+successful grant, explicit revocation denial, and no credential logging; the frontend
+session unit test separately covers expiry denial. The first fixture
+run aborted on occupied fixed port(s); it stopped before starting children or touching the
+listener. Switching the test helper to free loopback ports let it pass. During this
+follow-up, one rerun used the host system Python, which lacked the declared `uvicorn`
+dependency and stopped at backend readiness; rerunning with the existing backend Python
+environment passed. Neither failed run contacted or changed an unrelated listener.
+
+The UI now tells the owner to unlock private chat again for expired/revoked grants and gives
+separate origin/backend pairing guidance. No safety budget, token, expiry, authentication
+boundary, or retry behavior was weakened. The 128-token/58.271-token-per-second model report
+is tracked separately; content visibility is unverified because the calibration helper
+discards token payloads by design.

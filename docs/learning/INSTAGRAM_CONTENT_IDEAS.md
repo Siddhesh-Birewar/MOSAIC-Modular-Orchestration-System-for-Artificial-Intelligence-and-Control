@@ -310,4 +310,7 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 
 19. **A 1.4 GB model is not a 1.4 GB runtime.** Derive the 448 MiB 4K KV cache, add a
     clearly provisional runtime allowance, and show the fresh 8.19 GiB host preflight.
-    State that no model load or inference benchmark has been measured.
+    State that model peak memory remains unmeasured even after a token-rate report.
+20. **A login error can happen before inference.** Show how a private-chat grant differs
+    from an Ollama request, why refresh returns to locked state, and how sanitized local
+    tests check expiry/revocation without exposing the unlock phrase.

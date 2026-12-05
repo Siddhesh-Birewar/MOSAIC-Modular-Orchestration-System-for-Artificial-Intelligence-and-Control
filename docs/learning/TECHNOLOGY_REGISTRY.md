@@ -303,9 +303,13 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 
 - **Ollama on owner host:** CLI version `0.24.0`; `qwen3:1.7b` is local Q4_K_M,
   digest `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`, size
-  1,359,293,444 bytes. It was verified by metadata reads, not loaded.
+  1,359,293,444 bytes. Metadata was verified without loading; an owner later reports a
+  bounded cold calibration at 58.271 tokens/second with 128 generated tokens.
 - **ModelRuntimeProfile:** source-local settings map for context, output and prompt margin.
   The candidate entry is injected only by the isolated owner runner.
 - **macOS `vm_stat`:** fixed read-only command used to sample compressor pages and
   pageout/swapout counters. Interval deltas are measurements; compressed memory is not
   added to backend RSS or Ollama's reported GPU allocation.
+- **Next.js 16.4.6 auth fixture:** same-origin Node route handlers used for disposable
+  unlock/refresh/revoke checks. Frontend/backend fixture ports are selected at runtime;
+  credentials are ephemeral and logs are checked for credential absence.

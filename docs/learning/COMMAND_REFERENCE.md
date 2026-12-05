@@ -57,6 +57,10 @@ backend/.venv/bin/python -m compileall -q backend/app scripts
 git diff --check
 ```
 
+The I02 disposable HTTP fixture also requires backend Python dependencies; run it with the
+backend environment (`backend/.venv/bin/python scripts/acceptance/i02_local_check.py`)
+after the frontend production build. It uses temporary credentials and a synthetic backend.
+
 Pytest exercises behavior; compileall compiles Python to bytecode without executing
 imports or proving runtime correctness. `git diff --check` catches whitespace errors. The explicit config
 selects the intended test path and integration marker. For existing cached neural assets:
@@ -488,5 +492,9 @@ PYTHONPATH=backend python scripts/acceptance/i02_owner.py --serve --model qwen3:
 ```
 
 Use a new chat, explicitly select the candidate, then enter the approved I02 prompt once.
-The calibration and frontend acceptance commands have not been run. They never unload
-shared models or automatically retry. Full details: [calibration procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+The owner reports cold calibration completed; the frontend acceptance command returned
+`unlock_rejected` before chat submission. Auth-only regression uses
+`python scripts/acceptance/i02_local_check.py`, which binds only free localhost ports and
+uses a synthetic backend runtime. It does not load Ollama. The auth follow-up never unloads
+shared models or retries inference. Full details:
+[calibration procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).

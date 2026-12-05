@@ -1,7 +1,8 @@
 # I02 lightweight Qwen3 calibration — preparation and baseline
 
-Date: 2026-12-05 · Branch: `integration/mosaic-desktop-mvp` · Status: model installed,
-isolated profile prepared, preflight passed; **no model inference or load performed**.
+Updated: 2026-12-06 · Branch: `integration/mosaic-desktop-mvp` · Status: installed,
+isolated profile/preflight complete; cold calibration is owner-reported complete, and
+frontend I02 acceptance is blocked at unlock. See the latest owner report below.
 
 ## Verified Ollama artifact
 
@@ -99,7 +100,7 @@ unavailable in the installed older framework version. Tests cover request serial
 prompt limits, metadata checks and preflight decisions; they do not measure model allocation
 or inference performance.
 
-## Owner-triggered cold calibration — prepared, not run
+## Owner-triggered cold calibration — owner-reported result
 
 When the owner chooses to start the test, run:
 
@@ -125,10 +126,15 @@ summed into available unified memory.
 If pressure is no longer normal, telemetry fails, or available memory crosses the
 reserve-plus-request floor, the sampler closes the in-flight stream, makes no retry and
 checks that active requests and reservations return to zero. It does not unload the model.
-No calibration metrics exist yet; all model allocation and inference performance fields
-remain pending.
+**Owner-reported:** the cold calibration completed at **58.271 tokens/second** with
+**128 generated tokens**. No content text was retained in the diagnostic record. This is
+not evidence that the model emitted no text: the harness deliberately discards token-event
+payloads and writes only aggregate counters/timings. The recorded result does not include a
+visible-content event count, so whether text events were emitted remains a separate pending
+investigation. No calibration was rerun during the authentication work. A measured peak
+model allocation is not available in the owner report attached to this update.
 
-## Separate frontend I02 acceptance — prepared, not run
+## Separate frontend I02 acceptance — blocked at unlock
 
 Only after successful calibration, start the isolated frontend:
 
@@ -144,6 +150,10 @@ not add voice, tools, RAG or a retry. Record transport/stream completion separat
 instruction following: a completed stream with imperfect wording is a transport pass and
 an instruction-following miss.
 
-The owner UI test starts a separate isolated app; it does not enable automatic model
-switching in production. Frontend code is unchanged. Real-model acceptance remains
-pending until the owner performs and records this separate test.
+**Owner-reported:** the frontend acceptance attempt returned `unlock_rejected`. Source
+tracing shows this is the response from `POST /api/chat/session`, before conversation
+operations or model submission. The exact code path and sanitized fixture findings are
+recorded in [I02 private-chat evidence](I02_CHAT.md). The owner credential was not retained,
+so a wrong passphrase cannot be distinguished from the configured rate limit using that
+run's report alone. Frontend real-model acceptance remains pending. No model was loaded or
+inference requested during this auth investigation.

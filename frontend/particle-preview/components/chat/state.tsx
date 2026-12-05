@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
 import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
+import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
 import type { Conversation, Message, Summary } from '@/lib/chat/wire';
 export type Phase = 'idle' | 'thinking' | 'responding' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
 function useController() {
@@ -14,9 +15,72 @@ function useController() {
     const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
     const [dataMode, setDataMode] = useState(demo);
     const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false);
+    function revokeCapability() {
+        const session = capability.current;
+        if (session)
+            void fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session }, body: JSON.stringify({ lock: true }) }).catch(() => { });
+        capability.current = '';
+        setUnlocked(false);
+        setHistory([]);
+        setCurrent(null);
+        setMessages([]);
+    }
+    function handleAuthorizationFailure(code: string): boolean {
+        const message = authorizationFailureMessage(code);
+        if (!message)
+            return false;
+        revokeCapability();
+        setError(message);
+        setPhase('error');
+        return true;
+    }
+    async function inspectAuthorization(): Promise<'active' | 'inactive' | 'disabled' | 'misconfigured' | 'unknown'> {
+        const session = capability.current;
+        if (!session)
+            return 'inactive';
+        try {
+            const response = await fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session } });
+            if (response.status === 403)
+                return 'misconfigured';
+            if (!response.ok)
+                return response.status === 401 ? 'inactive' : 'unknown';
+            const value = await response.json();
+            if (value.enabled !== true)
+                return 'disabled';
+            return value.unlocked === true ? 'active' : 'inactive';
+        }
+        catch {
+            return 'unknown';
+        }
+    }
+    function recordOperationFailure(error: unknown, fallback = 'unavailable') {
+        const code = error instanceof Error ? error.message : fallback;
+        if (!handleAuthorizationFailure(code))
+            setError(code);
+    }
     const stop = useCallback(() => { const a = active.current; if (!a)
         return; generation.current++; a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
-    useEffect(() => { const controller = new AbortController(); void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal }).then(r => r.json()).then(v => setEnabled(v.enabled === true)).catch(() => { }); return () => controller.abort(); }, []);
+    useEffect(() => {
+        const controller = new AbortController();
+        void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal })
+            .then(async response => {
+                if (response.status === 403) {
+                    setError(authorizationFailureMessage('forbidden')!);
+                    setPhase('error');
+                    return;
+                }
+                if (!response.ok)
+                    throw Error('Private chat status is unavailable. Keep the owner test open and refresh this page.');
+                const value = await response.json();
+                setEnabled(value.enabled === true);
+                if (value.enabled !== true) {
+                    setError(authorizationFailureMessage('chat_disabled')!);
+                    setPhase('error');
+                }
+            })
+            .catch(() => { if (!controller.signal.aborted) setError('Private chat status is unavailable. Keep the owner test open and refresh this page.'); });
+        return () => controller.abort();
+    }, []);
     useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); const epoch = generation.current; if (demo || capability.current)
         void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
             setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
@@ -36,10 +100,11 @@ function useController() {
     }
     catch (e) {
         if (epoch === generation.current)
-            setError(e instanceof Error ? e.message : 'unavailable');
+            recordOperationFailure(e);
     } }
     async function unlock(code: string) {
         const epoch = generation.current;
+        setError('');
         try {
             const r = await fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02' }, body: JSON.stringify({ code }) });
             const v = await r.json();
@@ -53,13 +118,16 @@ function useController() {
             if (epoch === generation.current) {
                 setHistory(rows);
                 setError('');
+                setPhase('idle');
             }
         }
         catch (e) {
-            setError(e instanceof Error ? e.message : 'unlock_rejected');
+            const reason = e instanceof Error ? e.message : 'unlock_rejected';
+            if (!handleAuthorizationFailure(reason))
+                setError('Private chat unlock could not be completed. Keep the owner test open and try unlocking private chat again.');
         }
     }
-    function relock() { stop(); generation.current++; void fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': capability.current }, body: JSON.stringify({ lock: true }) }); capability.current = ''; setUnlocked(false); setHistory([]); setCurrent(null); setMessages([]); }
+    function relock() { stop(); generation.current++; revokeCapability(); setError(''); setPhase('idle'); }
     async function select(id: string) { if (lock.current)
         return; const epoch = ++generation.current; setBusy(true); try {
         const row = await provider.get(id);
@@ -72,7 +140,7 @@ function useController() {
         setPhase('idle');
     }
     catch (e) {
-        setError(e instanceof Error ? e.message : 'unavailable');
+        recordOperationFailure(e);
     }
     finally {
         if (epoch === generation.current)
@@ -110,7 +178,7 @@ function useController() {
         }
         catch (e) {
             if (epoch === generation.current)
-                setError(e instanceof Error ? e.message : 'unavailable');
+                recordOperationFailure(e);
         }
         finally {
             if (epoch === generation.current) {
@@ -189,9 +257,20 @@ function useController() {
         }
         catch (e) {
             if (epoch === generation.current && !controller.signal.aborted) {
-                const reason = e instanceof Error ? e.message : 'backend_error';
-                setError(reason + ' · Input retained. Refresh history before an explicit retry.');
-                setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
+                let reason = e instanceof Error ? e.message : 'backend_error';
+                if (reason === 'incomplete_stream') {
+                    const authorization = await inspectAuthorization();
+                    if (authorization === 'inactive')
+                        reason = 'chat_locked';
+                    else if (authorization === 'misconfigured')
+                        reason = 'forbidden';
+                    else if (authorization === 'disabled')
+                        reason = 'chat_disabled';
+                }
+                if (!handleAuthorizationFailure(reason)) {
+                    setError(reason + ' · Input retained. Refresh history before an explicit retry.');
+                    setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
+                }
             }
             return false;
         }

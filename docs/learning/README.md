@@ -125,9 +125,11 @@ owner recovery checks remain pending; Phase 11 is blocked.
 
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). The owner-reported real-model attempt was safely deferred before inference; acceptance remains blocked.
 
-## I02 lightweight model calibration — preparation only
+## I02 lightweight calibration and authentication follow-up
 
-[20-topic study guide](phases/I02_LIGHTWEIGHT_MODEL.md) and
-[owner calibration record](../integration/I02_LIGHTWEIGHT_CALIBRATION.md) cover the
-isolated Qwen3 1.7B profile. The one-minute memory preflight passed; no model inference,
-load measurement or real-model I02 acceptance has occurred.
+[20-topic study guide](phases/I02_LIGHTWEIGHT_MODEL.md), [20-topic chat/auth guide](phases/I02_CHAT.md),
+[owner calibration record](../integration/I02_LIGHTWEIGHT_CALIBRATION.md) and
+[auth investigation](../integration/I02_CHAT.md#owner-reported-unlock-failure--2026-12-06)
+cover the isolated Qwen3 1.7B profile and the `unlock_rejected` report. The owner reports a
+completed calibration at 58.271 tokens/second; frontend streaming and visible content remain
+unverified. Disposable auth fixtures passed without loading Ollama.

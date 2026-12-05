@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {events,frame,conversation} from '../lib/chat/wire.ts'
+import {authorizationFailureMessage} from '../lib/chat/auth-copy.ts'
 import {state,unlock,grant} from '../lib/chat/session.ts'
 import {handle} from '../lib/chat/transport.ts'
 import {DemoChatProvider} from '../lib/chat/provider.ts'
@@ -27,6 +28,14 @@ test('session grant requires separate unlock, expires, and cannot be spoofed wit
  assert.equal((await handle(req({op:'list'},cap,{origin:'http://untrusted.invalid'}))).status,403)
  assert.equal((await handle(req({op:'list'},'0'.repeat(64)))).status,401)
  state.grants.get(cap).expires=Date.now()-1;assert.equal(grant(req({op:'list'},cap)),null)
+ assert.equal((await handle(req({op:'list'},cap))).status,401)
+})
+test('authentication errors give an explicit private-chat unlock instruction',()=>{
+ assert.match(authorizationFailureMessage('unlock_rejected'),/unlock private chat again/i)
+ assert.match(authorizationFailureMessage('chat_locked'),/unlock private chat again/i)
+ assert.match(authorizationFailureMessage('unauthorized'),/matching frontend and backend/i)
+ assert.match(authorizationFailureMessage('forbidden'),/exact localhost address/i)
+ assert.equal(authorizationFailureMessage('incomplete_stream'),null)
 })
 test('authenticated CRUD is enumerated, projected and never exposes backend credentials',async()=>{
  const original=globalThis.fetch, cap=unlock(process.env.MOSAIC_CHAT_UNLOCK), calls=[]

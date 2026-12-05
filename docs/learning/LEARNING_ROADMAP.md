@@ -246,9 +246,10 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 [Source-linked 20-topic guide](phases/I02_CHAT.md), [I02 evidence](../integration/I02_CHAT.md) and [resource admission investigation](../integration/I02_RESOURCE_ADMISSION.md). Owner-reported Qwen3 8B acceptance was protected before inference but remains blocked; do not start I03 until real-model acceptance can be completed safely.
 
 
-## Current I02 study checkpoint — 2026-12-05
+## Current I02 study checkpoint — 2026-12-06
 
-Read the [lightweight model guide](phases/I02_LIGHTWEIGHT_MODEL.md). The official
-Qwen3 1.7B artifact is installed and the isolated 4K-context profile is prepared. A
-one-minute preflight passed, but the model has not been loaded and inference timing,
-allocation and instruction following remain pending owner action.
+Read the [lightweight model guide](phases/I02_LIGHTWEIGHT_MODEL.md) and the
+[auth investigation](../integration/I02_CHAT.md#owner-reported-unlock-failure--2026-12-06).
+The owner reports Qwen3 1.7B calibration at 58.271 tokens/second for 128 generated tokens.
+The separate frontend acceptance stopped at unlock; visible content and model peak memory
+remain unverified. Resolve auth and complete frontend streaming acceptance before I03.
