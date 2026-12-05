@@ -765,6 +765,24 @@ scheduler; added schema-6 metadata/history/FTS, explicit approved Capture import
 scoped optional embeddings, linked tasks and revision-bound notification approval.
 Legacy migration assertions/incomplete fixture and mismatched test-helper token
 failed initially; corrected test setup, not security. Final affected selection:
-268 passed, 1 integration deselected, 18.04 s. No real import/model/service changes.
+268 passed, 1 integration deselected, 18.04 s. No real import/model/service changes during that implementation increment.
 PR #11 remains dependent draft; all prior open gates retained.
 [Chronology, files and limits](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## 2026-12-05 — bounded acceptance and integration reference (current verification)
+
+Started only a new private port 8003 backend at `765421a`; actual parent DB code
+created schema 5 and current startup migrated to 6 with retained synthetic note/FKs.
+Synthetic import/edit/revision/search/export and explicitly approved one-shot inbox
+notification/cancel checks passed. Owner then authorized personal reviewed-note
+import; 17 checkpoint references/history/search/private export matched, original
+files unchanged. Personal content/IDs stay outside Git; final human review subsequently confirmed.
+Documented actual `/notifications` route (prior guide incorrectly said
+`/automations/inbox`). Added definition-only contract exporter and 3 focused tests;
+99 paths/132 operations, no lifespan/model/DB calls. New FastAPI deferred routers
+needed traversal via original_router; an initial direct APIRoute scan was empty,
+which was diagnosed before artifact publication. No application fix/restart/audit.
+
+Owner subsequently confirmed the private exported note content and source references
+match. This closes this note-export review only, not recognition/native/physical or
+production release gates.

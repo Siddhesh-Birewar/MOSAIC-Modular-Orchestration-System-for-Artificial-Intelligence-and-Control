@@ -452,3 +452,14 @@ A final negative-path probe confirmed a rejected AI task could be marked complet
 without prior approval. Guard completion by AI origin plus missing approval, not
 only the `proposed` state; the rejected-state regression now covers this path. No
 reminder was executed by the failed synthetic probe.
+
+## Contract extraction and inbox docs — confirmed findings, corrected
+
+A direct `app.routes` APIRoute-only inventory initially returned no operations in
+this installed FastAPI: included routers are deferred. The exporter traverses
+original_router and fails visibly if unexpected inherited prefixes/dependencies
+need review. Generated path inventory is checked against OpenAPI. Prior library
+guide referenced `/automations/inbox`; actual route is `/notifications`, corrected
+without adding a duplicate endpoint. OpenAPI SSE/raw body/422/untyped gaps remain
+explicitly documented, not silently redefined. No production application defect
+or runtime failure is inferred from these documentation issues.

@@ -435,5 +435,19 @@ From the isolated MVP worktree, use existing Python and `PYTHONPATH=backend:.`.
 `python scripts/import_capture_notes.py --help` is read-only. Actual import requires
 a reviewed bundle, matching owner token in the terminal environment and explicit
 `--approve`; it must target a separately authorized backend running the new code.
-[Exact command and limits](../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-after-a-supervised-isolated-deployment).
+[Exact command and limits](../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-for-the-isolated-acceptance-backend).
 No deployment/restart or real owner import was performed for this increment.
+
+## Reproduce/check frontend contract
+
+From MVP worktree root, existing environment:
+
+```bash
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/export_frontend_contract.py
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/export_frontend_contract.py --check
+PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_frontend_contract.py
+```
+
+Export overwrites only the named contract snapshots; --check is read-only. No DB,
+worker, model or live service request. Private owner acceptance environment/export
+paths and credentials are intentionally supplied outside repository documentation.

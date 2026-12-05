@@ -223,3 +223,11 @@ proposals. Physical lifecycle PASS is separate from recognition/grammar acceptan
 Capture provenance/idempotency → exact FTS → optional admitted vectors → revision
 conflicts → explicit approval → existing one-shot scheduler/inbox. Rebuild with
 fictional notes first; native/physical and production gates remain separate.
+
+## Backend acceptance → desktop contract
+
+Read [targeted acceptance](../PERSONAL_PRODUCTIVITY_ACCEPTANCE.md), then
+[contract](../FRONTEND_BACKEND_CONTRACT.md): real legacy migration → explicit owner
+import → revisions/notifications → generated request definitions → runtime wire
+exceptions → local versus HTTP events → same-origin/auth desktop boundaries.
+No new phase, frontend code or mandatory gate waiver.

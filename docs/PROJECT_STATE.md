@@ -1,6 +1,26 @@
 # Project state
 
-## Personal knowledge and productivity — implemented; owner deployment pending
+## Targeted acceptance and frontend contract — note review confirmed
+
+Current backend `765421a` runs in a newly isolated localhost port 8003 deployment.
+Actual schema-5 fixture upgraded to 6 with synthetic legacy data/FK checks intact;
+authenticated import/provenance/revisions/search/edit/export, stale 409 and one-shot
+inbox delivery/cancellation passed. Owner then explicitly approved personal Capture
+note import: revision 1, all 17 source links verified, search/history/private export
+passed and original files unchanged. No personal content/IDs/DBs/exports enter Git.
+Owner confirmed exported note content/source references match; personal note editing
+and real reminders were not performed. [Content-free acceptance record](PERSONAL_PRODUCTIVITY_ACCEPTANCE.md).
+
+[Integration contract 1.0.0](FRONTEND_BACKEND_CONTRACT.md) is source-generated from
+actual routes/requests/local events, with response/wire gaps identified. No app or
+frontend implementation changes; no competing API/CORS relaxation/desktop bridge.
+Focused export checks pass; full 771-test CI at `765421a` remains prior application
+evidence. New snapshot CI is recorded on draft PR #11. Existing 8000/8001/8002,
+Ollama/budgets/fixtures unchanged. PR #10/#11 draft; Phase 11 NO-GO and physical
+cancellation/recovery/native approval/multilingual/production gates remain open.
+
+
+## Personal knowledge and productivity — initial implementation evidence at 765421a
 
 From `80b1400`, the independent MVP branch now reuses notes/learning subjects,
 KnowledgeService and the scheduler for approved Capture imports, source/revision

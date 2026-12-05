@@ -113,4 +113,4 @@ owner recovery checks remain pending; Phase 11 is blocked.
 [Phase 10.9 reliability](phases/PHASE_10_9_RELIABILITY.md) covers tool exposure, approvals, background audio, input parsing, timing and remaining owner gates in all 20 topics. It is unreleased and does not authorize Phase 11.
 
 - [Independent MVP: personal knowledge/productivity](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md)
-  — canonical library/tasks implemented; owner deployment and release gates open.
+  — canonical library/tasks and targeted owner import/export verified; physical release gates open.

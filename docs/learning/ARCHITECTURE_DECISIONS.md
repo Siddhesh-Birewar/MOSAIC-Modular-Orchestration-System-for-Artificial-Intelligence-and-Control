@@ -375,3 +375,12 @@ binds a disabled existing Notify definition before enabling it. Edits revoke the
 grant; generic automation routes cannot bypass the task. This avoids duplicate
 storage/background loops; inbox delivery is narrower than native notifications.
 [Trade-offs](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Source-derived contract, no new runtime API (current choice)
+
+[export_frontend_contract.build](../../scripts/export_frontend_contract.py) reads
+OpenAPI/dependencies and source AST plus actual VoiceEvent/CaptureEvent dataclasses.
+It never enters lifespan. Keep untyped response/schema gaps visible rather than
+inventing a duplicate typed architecture. Same-origin transport stays unchanged;
+a hosted v0 preview needs future reviewed desktop integration, not permissive CORS.
+Native callbacks are not fictional HTTP endpoints. [Reference](../FRONTEND_BACKEND_CONTRACT.md).

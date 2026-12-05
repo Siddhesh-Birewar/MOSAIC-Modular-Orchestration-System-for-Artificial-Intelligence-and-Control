@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — targeted library acceptance and desktop contract
+
+- Verify actual schema-5→6 migration, private auth, source-linked import/edit/export,
+  stale-write rejection and real-time one-shot inbox delivery/cancellation on new
+  isolated port 8003; preserve all existing services/fixtures and resource defaults.
+- Import owner-reviewed Capture notes only after explicit approval; verify 17 source
+  references, history, search/export and unchanged originals without committing data.
+- Add deterministic contract 1.0.0 exporter/snapshots from real definitions: 99 paths,
+  132 operations, auth classification, SSE and local Voice/Capture event shapes.
+- Document raw media/OpenAPI gaps, revisions/approvals/error/deferral and same-origin
+  desktop constraints; correct inbox documentation to `/notifications`.
+- No backend application or frontend changes, model loading or release-gate waiver.
+
+
 ## Unreleased — personal knowledge and productivity
 
 - Reuse canonical notes/subjects with schema-6 metadata, revisions and exact keyword

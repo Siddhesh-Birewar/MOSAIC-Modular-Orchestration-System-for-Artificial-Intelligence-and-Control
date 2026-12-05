@@ -678,3 +678,12 @@ in 18.04 s. Temporary SQLite, fake models and controlled scheduler clock only.
 These are test-run durations, not user latency, semantic quality, wall-clock reminder
 accuracy or physical notification benchmarks. No new inference/voice/OCR measurements.
 [Scope](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#14-experiments-and-measurements).
+
+## Targeted library acceptance/contract — 2026-12-05
+
+Actual new localhost deployment: schema 5→6/FK/auth PASS, one approved synthetic
+inbox notification, zero cancelled deliveries after due time. Personal import was
+explicitly owner-approved: 17 source links match, originals unchanged. No model
+inference or latency/physical notification benchmark. Contract 1.0.0 exports 99
+paths/132 operations; 3 focused checks passed (1.29 s). Test duration is not user
+latency. Prior 771-test CI is reused for unchanged app code; new CI is on PR #11.

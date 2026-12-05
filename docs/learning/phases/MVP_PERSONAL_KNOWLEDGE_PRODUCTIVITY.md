@@ -92,7 +92,7 @@ PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/import_capture_n
 ```
 
 The first uses synthetic disposable DBs/fake models; the second shows options and
-sends nothing. [Full owner command and environment requirements](../../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-after-a-supervised-isolated-deployment).
+sends nothing. [Full owner command and environment requirements](../../PERSONAL_KNOWLEDGE_PRODUCTIVITY.md#owner-command-for-the-isolated-acceptance-backend).
 Do not substitute the owner's real fixture for a test database.
 
 ## 13. Errors, root causes and solutions
@@ -163,3 +163,38 @@ Show why a source hash is not transcription accuracy; demonstrate an inverted in
 without an LLM; explain revision conflicts with two editors; contrast an AI task
 proposal with owner approval; illustrate once-only inbox publication versus a real
 human notification. Use fictional notes/timestamps and hide all credentials.
+
+## Targeted acceptance and contract follow-up — current evidence, 2026-12-05
+
+Scope extends this same 20-topic MVP guide, not a new phase. Actual parent schema-5
+code → private new port 8003 → schema 6 → auth/FK verification → synthetic import/
+search/edit/revisions/Markdown → explicit approved one-shot inbox/cancel → owner
+approval in chat → personal import/provenance/history/search/export. Personal
+originals stayed unchanged; 17 links verified. Only content-free facts are recorded.
+Owner confirmed exported note content/references match; prior mandatory gates remain open.
+[Acceptance](../../PERSONAL_PRODUCTIVITY_ACCEPTANCE.md).
+
+For architecture/code/communication, study
+[export_frontend_contract.build/main](../../../scripts/export_frontend_contract.py)
+and [3 tests](../../../backend/tests/test_frontend_contract.py). Existing AST,
+inspect, JSON, hashing and TypeAdapter export real OpenAPI/routes/events without
+lifespan, DB, workers or requests. Alternative handwritten replacement schemas
+would drift; we preserve declared schema gaps and separately document real wire
+formats. New FastAPI deferred routers made an initial APIRoute-only inventory
+empty; traversing original_router fixed the tool, not application behavior.
+The old inbox URL was a documentation error; `/notifications` is correct.
+
+[Contract commands/limitations/security](../../FRONTEND_BACKEND_CONTRACT.md) cover
+all 99 paths/132 operations, auth, SSE, callback lifecycles, cancellation and deferral.
+Exported metadata is definition-only, not private response samples. No new model,
+dependency, frontend, CORS change or production mutation. No performance inference:
+3 focused checks took 1.29 s, one local notification was delivered and one cancelled;
+these do not prove OS banners, sleeping-Mac scheduling or physical recovery.
+Prior 771-test application CI remains valid; new scoped commit/CI live in draft
+PR #11 (use git log -- scripts/export_frontend_contract.py). No merge/tag.
+
+Exercise: regenerate --check, compare a typed request with an untyped response,
+parse SSE across split bytes and distinguish an in-process Capture callback from
+an HTTP event stream. Educational demo: show synthetic stale-edit and cancellation
+without secrets. Desktop auth provisioning/transport remains future work; do not
+weaken same-origin policy to make a hosted preview connect.

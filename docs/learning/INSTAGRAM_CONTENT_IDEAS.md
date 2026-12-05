@@ -285,3 +285,11 @@ LLM is busy, a rejected stale edit, and a proposed task that cannot schedule unt
 approved. Explain why persistent inbox publication is not proof of a human seeing
 an OS notification. Never display real notes, tokens or private paths.
 [Technical guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Backend contract educational demos
+
+Use synthetic notes to demonstrate a real migration, stale 409 and one-shot inbox
+cancellation. Explain why SSE HTTP 200 can still contain an error; why EventSource
+is not a POST-with-bearer client; and why local Capture callbacks are not routes.
+Compare OpenAPI declarations with actual WAV/SSE wire behavior without displaying
+owner data, private paths or tokens. No frontend demo is claimed in this increment.

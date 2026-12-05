@@ -1,11 +1,18 @@
 # MOSAIC
 
+[Frontend/backend contract 1.0.0](docs/FRONTEND_BACKEND_CONTRACT.md) now includes
+sanitized source-generated API/event references, auth and current desktop limits.
+No frontend code changed. [Targeted library acceptance](docs/PERSONAL_PRODUCTIVITY_ACCEPTANCE.md)
+passed on a new private port 8003 deployment; the owner explicitly approved personal
+Capture import and confirmed its export. Existing physical/release gates remain.
+
+
 [Personal knowledge and productivity](docs/PERSONAL_KNOWLEDGE_PRODUCTIVITY.md) now
 connects explicitly approved Capture notes to the existing notes library, with
 provenance/revisions, subjects/tags, keyword search, optional admitted semantic
 indexing, Markdown export and linked local tasks. Reminders use explicit approval
 and the existing scheduler/inbox. Basic operations need no LLM. Synthetic tests pass;
-owner deployment/import and delivery acceptance remain pending; PR #10/#11 draft.
+isolated deployment/import/inbox checks passed; native delivery gates remain open. PR #10/#11 draft.
 
 
 Capture first physical lifecycle/pause/resume passed; recognition remains open.

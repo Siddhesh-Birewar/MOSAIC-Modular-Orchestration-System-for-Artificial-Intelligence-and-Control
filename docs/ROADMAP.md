@@ -4,6 +4,13 @@
 
 ## Approved independent MVP development sequence
 
+Targeted library acceptance now runs independently on private port 8003; the
+owner-approved Capture import and final human note review are confirmed.
+[Desktop contract](FRONTEND_BACKEND_CONTRACT.md) documents current backend/wire
+capabilities and same-origin/bridge gaps. Frontend is developed independently in
+v0; no frontend/prototype code is part of this branch or acceptance increment.
+
+
 Personal knowledge/productivity is now implemented and tested on the existing MVP
 branch: approved Capture notes → canonical library → linked tasks → explicitly
 approved one-shot inbox reminders. This reuses existing stores/scheduler and does

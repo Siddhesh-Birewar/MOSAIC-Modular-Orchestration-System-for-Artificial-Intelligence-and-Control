@@ -371,3 +371,13 @@ words must occur, without LLM inference. **Proposal versus activation:** stored
 AI task text has no scheduling authority. **Source attestation:** an owner supplies
 checkpoint/digest links; that does not prove missing speech was recognized.
 [Implementation](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Contract and acceptance concepts
+
+**Definition snapshot:** versioned API descriptions exported without running the
+application lifecycle. **Wire format:** actual bytes/media type/events, which can
+be richer than generated OpenAPI. **Same-origin:** browser scheme/host/port must
+match; localhost alone does not grant cross-origin access. **Local callback:** an
+in-process event, not an HTTP subscription. **Owner acceptance:** explicit review
+of meaningful behavior; synthetic success does not close physical delivery gates.
+[Reference](../FRONTEND_BACKEND_CONTRACT.md).

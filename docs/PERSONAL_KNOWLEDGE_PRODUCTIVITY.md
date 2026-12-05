@@ -1,9 +1,40 @@
 # Personal knowledge and productivity — independent MVP
 
 Implemented on `codex/mvp-resource-foundation`, following `80b1400`. Synthetic
-verification passes; deployment and owner acceptance of this increment remain
-pending. PR #10/#11 stay draft, Phase 11 NO-GO. No personal Capture notes were
-imported and no running service, fixture, model or dependency was changed.
+verification and targeted isolated acceptance pass, including an explicitly approved
+personal import and owner-confirmed export. PR #10/#11 stay draft, Phase 11 NO-GO.
+Existing services/fixtures/models/dependencies and unresolved physical gates remain
+unchanged. See the scoped evidence below.
+
+## Targeted owner acceptance follow-up
+
+A separate localhost port **8003** backend running `765421a` now uses private
+new disposable data. Migration from actual schema-5 code to schema 6 retained a
+synthetic legacy note and passed foreign-key checks. Owner auth succeeds;
+missing/guest auth is denied. Resource safeguards are enabled at unchanged defaults,
+exclusive unloading is off, warmup disabled, filesystem roots/app allowlists empty,
+MCP/provider configuration absent. Ports 8000/8001/8002 and existing fixtures were
+not restarted or changed.
+
+Live synthetic checks passed: approved import/provenance/idempotency, exact keyword
+and tag filters, edit/revisions, stale 409, private Markdown export, linked AI task
+inert until approval, exactly one real-time one-shot inbox notification and cancelled
+reminder non-delivery. No model inference requested. Existing scheduler/physical
+release requirements remain open; this only verifies local inbox delivery.
+
+The owner explicitly authorized importing the previously reviewed Capture notes
+into this isolated database. Import succeeded at revision 1; all 17 checkpoint
+references/source digest matched, keyword lookup/history/export passed and original
+private bundle files remained byte-for-byte unchanged. Personal text, identifiers,
+digests, credentials, exported Markdown and database stay outside Git. Personal note
+edits/reminders were not performed; their mutation paths used synthetic records.
+Owner reviewed the exported note and confirmed content/source references match;
+earlier recognition/linguistic-completeness limitations remain open.
+
+Private setup/environment/export locations are supplied in chat, not committed.
+The owner can source that environment (matching token/base/bundle), then explicitly
+retry the same reviewed import using the command below; it is idempotent when the
+source/revision/title/tags match. No import starts automatically.
 
 ## One library, explicit import
 
@@ -102,7 +133,7 @@ Editing, completing, cancelling or rejecting disarms the prior schedule and stop
 its run. Rearming requires a fresh approval. Generic automation edit/enable/run/
 delete cannot bypass the linked task; safe disable remains allowed. Restart/due
 execution preserves existing at-most-once notification behavior. View
-`GET /automations/inbox` for delivery; task `reminder_state` distinguishes scheduled,
+`GET /notifications` for delivery; task `reminder_state` distinguishes scheduled,
 notification_recorded, needs_approval and inactive. Inbox persistence does not prove
 that a human saw a notification or that a sleeping Mac woke at the requested time.
 
@@ -113,26 +144,25 @@ linked can leave an inert draft; inspect it through existing automation manageme
 SQLite is local and permission-restricted, **not encrypted**. Semantic copies and
 historical revisions remain local private data; archive is not secure deletion.
 
-## Owner command after a supervised isolated deployment
+## Owner command for the isolated acceptance backend
 
-No restart was performed for this milestone. The currently running Capture backend
-has not been migrated by these tests. Use only a separately authorized disposable
-backend running this revision before importing; retain production/acceptance data.
-In an existing terminal with the matching owner token available in the environment,
-from the MVP worktree root:
+The acceptance backend on port 8003 already runs this revision; do not restart any
+existing owner service. In the private acceptance terminal, source the supplied
+`owner-env.sh` so the matching token/base/bundle are available, then from the MVP
+worktree root use the explicit command below. The owner-approved import has already
+been performed; a same-payload retry is optional, not required for acceptance.
 
 ```bash
 PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python scripts/import_capture_notes.py \
-  --backend http://127.0.0.1:8002 \
-  --bundle /absolute/private/processed.capture \
-  --title 'Reviewed study notes' --tag study --approve
+  --backend "$MOSAIC_API_URL" \
+  --bundle "$MOSAIC_CAPTURE_NOTES_BUNDLE" \
+  --title 'Reviewed Capture notes' --tag capture --tag reviewed --approve
 ```
 
-Replace the bundle placeholder with an owner-reviewed NotesBundle. The CLI requires
+Use only the owner-reviewed NotesBundle selected by the private environment. The CLI requires
 `--approve` and an environment token before sending anything; it sends the reviewed
 notes and provenance only to a validated local backend, without redirects/proxies.
-Do not run it against the existing acceptance fixture by habit. Native UI, actual
-owner import, physical reminder delivery and real semantic inference are pending;
+Do not run it against the existing acceptance fixture by habit. Native UI, physical reminder delivery and real semantic inference are pending;
 recognition/cancellation and all other unresolved release gates remain tracked.
 
 ## Verification

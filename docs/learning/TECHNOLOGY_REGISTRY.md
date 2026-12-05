@@ -276,3 +276,10 @@ notes compatible. SHA-256 supplies import fingerprints, not authenticity/accurac
 Pydantic rejects extra activation fields/naive dates. Existing asyncio scheduler
 and notification store persist approved one-shot reminders. No new dependency,
 model, daemon or OS-notification service. [Code guide](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md).
+
+## Integration reference — existing introspection tools
+
+Existing FastAPI OpenAPI, inspect/ast/hashlib/json and Pydantic TypeAdapter generate
+versioned sanitized snapshots. New FastAPI deferred included routers are traversed
+without entering app lifespan. No new schema generator dependency, frontend package,
+proxy or bridge. [Exporter](../../scripts/export_frontend_contract.py).
