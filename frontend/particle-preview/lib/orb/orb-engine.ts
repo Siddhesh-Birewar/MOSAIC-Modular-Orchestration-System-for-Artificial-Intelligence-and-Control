@@ -90,6 +90,7 @@ layout(location=1) in float aSize;
 layout(location=2) in float aAlpha;
 layout(location=3) in vec3 aColor;
 layout(location=4) in vec3 aOrbColor;
+layout(location=5) in float aRank;
 uniform float uMorph;
 uniform vec2 uViewport;
 uniform float uPixelRatio;
@@ -97,7 +98,7 @@ uniform float uAdaptiveQuality;
 out vec4 vColor;
 void main(){
   gl_Position=vec4(aPosition.x/uViewport.x*2.0-1.0,1.0-aPosition.y/uViewport.y*2.0,clamp(-aPosition.z*0.28,-0.95,0.95),1.0);
-  float rank=fract(sin(float(gl_VertexID)*12.9898)*43758.5453);
+  float rank=aRank;
   float keep=uAdaptiveQuality>0.999?1.0:smoothstep(1.0-uAdaptiveQuality-0.08,1.0-uAdaptiveQuality+0.08,rank);
   gl_PointSize=max(1.0,aSize*uPixelRatio*mix(0.76,1.0,uAdaptiveQuality));
   vColor=vec4(mix(aColor,aOrbColor,uMorph),aAlpha*keep);
@@ -114,6 +115,7 @@ interface GpuResources {
   vao: WebGLVertexArrayObject | null;
   dynamicBuffer: WebGLBuffer | null;
   colorBuffer: WebGLBuffer | null;
+  rankBuffer: WebGLBuffer | null;
   orbColorBuffer: WebGLBuffer | null;
   viewportUniform: WebGLUniformLocation | null;
   pixelRatioUniform: WebGLUniformLocation | null;
@@ -189,6 +191,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     vao: null,
     dynamicBuffer: null,
     colorBuffer: null,
+    rankBuffer: null,
     orbColorBuffer: null,
     viewportUniform: null,
     pixelRatioUniform: null,
@@ -296,6 +299,11 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     context.enableVertexAttribArray(3);
     context.vertexAttribPointer(3, 3, context.UNSIGNED_BYTE, true, 3, 0);
 
+    gpu.rankBuffer = context.createBuffer();
+    context.bindBuffer(context.ARRAY_BUFFER, gpu.rankBuffer);
+    context.enableVertexAttribArray(5);
+    context.vertexAttribPointer(5, 1, context.FLOAT, false, 4, 0);
+
     gpu.orbColorBuffer = context.createBuffer();
     context.bindBuffer(context.ARRAY_BUFFER, gpu.orbColorBuffer);
     context.enableVertexAttribArray(4);
@@ -317,6 +325,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     for (const g of grains) if (g.kind === 1 || g.kind === 2) order.push(g);
 
     const colors = new Uint8Array(grains.length * 3);
+    const ranks = new Float32Array(grains.length);
     orbCarriers = order.slice(0, ORB_PARTICLE_COUNT);
     orbColors = new Uint8Array(grains.length * 3);
     glDynamic = new Float32Array(grains.length * 5);
@@ -325,13 +334,16 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       g.orbIndex = i % ORB_PARTICLE_COUNT;
       g.bufferIndex = i;
       const rankValue = Math.sin(i * 12.9898) * 43758.5453;
-      g.adaptiveRank = rankValue - Math.floor(rankValue);
+      ranks[i] = rankValue - Math.floor(rankValue);
+      g.adaptiveRank = ranks[i];
       const color = baseParticleColor(g);
       colors[i * 3] = color >> 16;
       colors[i * 3 + 1] = (color >> 8) & 255;
       colors[i * 3 + 2] = color & 255;
     });
 
+    context.bindBuffer(context.ARRAY_BUFFER, gpu.rankBuffer);
+    context.bufferData(context.ARRAY_BUFFER, ranks, context.STATIC_DRAW);
     context.bindBuffer(context.ARRAY_BUFFER, gpu.colorBuffer);
     context.bufferData(context.ARRAY_BUFFER, colors, context.STATIC_DRAW);
     context.bindBuffer(context.ARRAY_BUFFER, gpu.dynamicBuffer);
@@ -1009,6 +1021,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       if (gl) {
         if (gpu.dynamicBuffer) gl.deleteBuffer(gpu.dynamicBuffer);
         if (gpu.colorBuffer) gl.deleteBuffer(gpu.colorBuffer);
+        if (gpu.rankBuffer) gl.deleteBuffer(gpu.rankBuffer);
         if (gpu.orbColorBuffer) gl.deleteBuffer(gpu.orbColorBuffer);
         if (gpu.vao) gl.deleteVertexArray(gpu.vao);
         if (gpu.program) gl.deleteProgram(gpu.program);
@@ -1017,6 +1030,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       gpu.vao = null;
       gpu.dynamicBuffer = null;
       gpu.colorBuffer = null;
+      gpu.rankBuffer = null;
       gpu.orbColorBuffer = null;
     },
   };
