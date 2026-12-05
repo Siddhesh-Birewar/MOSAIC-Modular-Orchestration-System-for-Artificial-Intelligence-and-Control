@@ -23,14 +23,31 @@ export function useElementRect(element: HTMLElement | null, layoutKey: string): 
     }
     const measure = () => {
       const bounds = element.getBoundingClientRect();
-      setRect({ left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height });
+      setRect((current) => {
+        if (
+          current &&
+          current.left === bounds.left &&
+          current.top === bounds.top &&
+          current.width === bounds.width &&
+          current.height === bounds.height
+        ) {
+          return current;
+        }
+        return { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height };
+      });
+    };
+    let frame = 0;
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(element);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);

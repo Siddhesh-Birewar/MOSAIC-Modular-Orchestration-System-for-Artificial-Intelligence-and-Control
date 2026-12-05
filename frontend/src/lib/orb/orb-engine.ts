@@ -808,7 +808,14 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     rafId = requestAnimationFrame(animate);
   }
 
-  const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
+  let resizeFrame = 0;
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => resize());
+        })
+      : null;
 
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -863,7 +870,8 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       disposed = true;
       cancelAnimationFrame(rafId);
       rafId = 0;
-      resizeObserver?.disconnect();
+      cancelAnimationFrame(resizeFrame);
+  resizeObserver?.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
