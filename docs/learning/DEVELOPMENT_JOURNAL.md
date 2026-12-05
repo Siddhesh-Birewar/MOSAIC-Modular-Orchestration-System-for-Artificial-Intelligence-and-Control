@@ -786,3 +786,10 @@ which was diagnosed before artifact publication. No application fix/restart/audi
 Owner subsequently confirmed the private exported note content and source references
 match. This closes this note-export review only, not recognition/native/physical or
 production release gates.
+
+## 2026-12-05 — Priority 1 targeted lifecycle
+
+From `80bcb09`, reproduced queue/idle and missing-tag interrupt defects; fixed
+existing voice scopes/CLI only. Nine new regressions; 88 affected and 11 additional
+stream/CLI/contract checks pass. Contract 1.0.1 refreshed. No service restart, real
+recording/model/native action or Priority 2 tuning. [Evidence](../BACKEND_LIFECYCLE.md).

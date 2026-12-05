@@ -384,3 +384,10 @@ It never enters lifespan. Keep untyped response/schema gaps visible rather than
 inventing a duplicate typed architecture. Same-origin transport stays unchanged;
 a hosted v0 preview needs future reviewed desktop integration, not permissive CORS.
 Native callbacks are not fictional HTTP endpoints. [Reference](../FRONTEND_BACKEND_CONTRACT.md).
+
+## Register before waiting, keep idle truthful
+
+Move existing _connected around voice lock/admission scopes; preserve serialization
+and resource checks. Use a fresh transcription session tag and existing cancel API.
+Retain error while transport/capture is still releasing. No second registry or
+shortened inference deadline. [Code](../../backend/app/api/voice.py).

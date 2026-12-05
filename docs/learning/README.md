@@ -114,3 +114,5 @@ owner recovery checks remain pending; Phase 11 is blocked.
 
 - [Independent MVP: personal knowledge/productivity](phases/MVP_PERSONAL_KNOWLEDGE_PRODUCTIVITY.md)
   — canonical library/tasks and targeted owner import/export verified; physical release gates open.
+
+- [Independent MVP: Priority 1 lifecycle](phases/MVP_LIFECYCLE_RELIABILITY.md) — targeted fixes verified; deployment/physical gates open.

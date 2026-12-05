@@ -463,3 +463,10 @@ guide referenced `/automations/inbox`; actual route is `/notifications`, correct
 without adding a duplicate endpoint. OpenAPI SSE/raw body/422/untyped gaps remain
 explicitly documented, not silently redefined. No production application defect
 or runtime failure is inferred from these documentation issues.
+
+## Confirmed cancellation scope and idle defects
+
+Queued voice waits were outside _connected, CLI transcription lacked a matching
+request tag, and run-finally ignored still-live transport threads. Pre-fix tests
+failed; register before waiting, tag/control-cancel on interrupt and retain error
+until cleanup. [Regressions](../../backend/tests/test_lifecycle_cancellation.py).

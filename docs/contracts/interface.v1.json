@@ -103,7 +103,7 @@
     },
     "route": "POST /chat/stream"
   },
-  "contract_version": "1.0.0",
+  "contract_version": "1.0.1",
   "generation": "Definitions only; no startup, service requests or owner data. Regenerate after changes.",
   "limitations": [
     "OpenAPI has loose or absent schemas for untyped responses and raw/SSE bodies.",
@@ -1848,7 +1848,7 @@
       "path": "/voice/synthesize",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 150
+      "source_line": 156
     },
     {
       "access": "owner_bearer",
@@ -1871,7 +1871,7 @@
       "path": "/voice/transcribe",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 105
+      "source_line": 107
     },
     {
       "access": "owner_bearer",
@@ -1898,7 +1898,7 @@
       "path": "/voice/warmup",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 135
+      "source_line": 141
     }
   ],
   "source_sha256": {
@@ -1914,7 +1914,7 @@
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
     "backend/app/api/projects.py": "fc3e6aaeafb55be868686f23e725e655f61e39f4feeab277d5ad250dab979712",
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
-    "backend/app/api/voice.py": "3665e1a0e21b9e2403b9cd28e5d1f73a7914b6171c3698cbd1787ec603a8073f",
+    "backend/app/api/voice.py": "1e9cebe39055052c164521b68fd4f689eeb6acc41f458f6dcdf02ba8e1d295a8",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
@@ -1926,8 +1926,8 @@
     "backend/app/security/auth.py": "7d3ef865aceb285ad0ce79d60338896a082ae0a50426179a8ad7d295ab9d8b79",
     "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",
     "backend/app/voice/diagnostics.py": "fe49ab8022aa5c16d23b7ed9a3320c82f23729410a4f5c9f4ebd7e29dfd3dfed",
-    "scripts/export_frontend_contract.py": "465e09723ae14cd84754510a647141d57b1cfa102f7fee6f004c335ee59d1cea",
-    "scripts/voice.py": "a2670d21b7834ea03362d6f99da6531953128dca6f60fad3628528b452478e75"
+    "scripts/export_frontend_contract.py": "56b1360d70b914a3f6a5749be76898dcf6091287974bb9b080e7159053020cc4",
+    "scripts/voice.py": "65247b944772a51f8a073c03c74f743caea1d0871cf90df35a711895f4b043d5"
   },
   "voice_diagnostic_categories": {
     "audio_limit": "Generated audio exceeds the validated limit",

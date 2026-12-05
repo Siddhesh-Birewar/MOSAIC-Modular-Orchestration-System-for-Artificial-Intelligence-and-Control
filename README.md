@@ -1,6 +1,12 @@
 # MOSAIC
 
-[Frontend/backend contract 1.0.0](docs/FRONTEND_BACKEND_CONTRACT.md) now includes
+[Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
+queued voice work, tags interrupted transcription and keeps unresolved transport
+cleanup out of idle. Deterministic checks pass; existing services were not restarted.
+One short physical Capture cancellation case is prepared; all other gates remain.
+
+
+[Frontend/backend contract 1.0.1](docs/FRONTEND_BACKEND_CONTRACT.md) now includes
 sanitized source-generated API/event references, auth and current desktop limits.
 No frontend code changed. [Targeted library acceptance](docs/PERSONAL_PRODUCTIVITY_ACCEPTANCE.md)
 passed on a new private port 8003 deployment; the owner explicitly approved personal

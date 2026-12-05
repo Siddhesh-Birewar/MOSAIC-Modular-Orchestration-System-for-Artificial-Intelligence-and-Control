@@ -25,7 +25,7 @@ from app.capture_session import CaptureEvent
 from scripts.voice import VoiceEvent
 from app.voice.diagnostics import CATEGORIES
 
-VERSION='1.0.0'
+VERSION='1.0.1'
 
 
 def routes(items: Iterable[Any]) -> Iterator[APIRoute]:

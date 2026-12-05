@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Priority 1 lifecycle reliability
+
+- Register voice queue waits before cancellation/disconnect monitoring; preserve
+  provider serialization and transcription resource leases on active cancellation.
+- Tag utterance transcription and send a bounded best-effort cancel on interruption;
+  never retry a turn. Keep error rather than idle while transport cleanup is pending.
+- Add 9 deterministic regressions; affected 88 + 11 stream/CLI/contract checks pass.
+- Refresh backward-compatible contract 1.0.1; prepare one continuous Capture cancel
+  case. Existing services/data untouched; deployment/physical gates remain open.
+
+
 ## Unreleased — targeted library acceptance and desktop contract
 
 - Verify actual schema-5→6 migration, private auth, source-linked import/edit/export,

@@ -381,3 +381,10 @@ match; localhost alone does not grant cross-origin access. **Local callback:** a
 in-process event, not an HTTP subscription. **Owner acceptance:** explicit review
 of meaningful behavior; synthetic success does not close physical delivery gates.
 [Reference](../FRONTEND_BACKEND_CONTRACT.md).
+
+## Lifecycle scope concepts
+
+**Queued cancellation:** the request is tracked while waiting, so cancelled work
+cannot start after capacity frees. **Admission lease:** reserved resources released
+on every exit. **Truthful idle:** cleanup has completed, not just that an exception
+returned. [Guide](phases/MVP_LIFECYCLE_RELIABILITY.md).

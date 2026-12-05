@@ -1,5 +1,20 @@
 # Project state
 
+## Priority 1 lifecycle — code verified; deployment and physical gates open
+
+Continues `80bcb09`: queued voice operations now register before lock/admission
+waits; CLI transcription has a session tag and best-effort interrupt cancel; stale
+transport cleanup retains error state rather than idle. Nine new deterministic
+regressions plus affected selection 88 passed (10.13 s), stream/CLI/contract 11
+passed (1.55 s). [Scope, evidence and one owner case](BACKEND_LIFECYCLE.md).
+Contract 1.0.1 retains 99 paths/132 operations and existing request formats.
+No owner service restart: port 8003 still runs `765421a`; queue fixes are not live
+there. Physical continuous Capture cancel can be checked independently; endpoint/
+transcription/thinking recovery and native approval/outcome gates remain open.
+No frontend/model/budget/performance/recognition changes. PR #10/#11 draft;
+Phase 11 NO-GO. Normal milestone CI results are recorded on PR #11.
+
+
 ## Targeted acceptance and frontend contract — note review confirmed
 
 Current backend `765421a` runs in a newly isolated localhost port 8003 deployment.

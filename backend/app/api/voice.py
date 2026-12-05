@@ -94,9 +94,11 @@ async def status(request: Request):
 @router.get("/voices")
 async def voices(request: Request, provider: Literal["kokoro", "macos"] | None = None):
     try:
-        async with request.app.state.voice_lock:
-            engine = request.app.state.voice_engine if provider == "kokoro" else (request.app.state.voice_engine.macos if provider == "macos" else request.app.state.tts)
-            result = await _connected(request, engine.voices())
+        async def operation():
+            async with request.app.state.voice_lock:
+                engine = request.app.state.voice_engine if provider == "kokoro" else (request.app.state.voice_engine.macos if provider == "macos" else request.app.state.tts)
+                return await engine.voices()
+        result = await _connected(request, operation())
         return {"voices": [asdict(item) for item in result]}
     except VoiceError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -114,9 +116,13 @@ async def transcribe(request: Request, response: Response, language: Literal["au
     try:
         decode_wav(bytes(data), microphone=True)
         started = time.monotonic()
-        async with request.app.state.voice_lock:
-            async with request.app.state.resources.transcription():
-                result = await _connected(request, request.app.state.stt.transcribe(bytes(data), language))
+        async def operation():
+            # Register cancellation before waiting for shared capacity. A queued
+            # request must never outlive its client and start a provider later.
+            async with request.app.state.voice_lock:
+                async with request.app.state.resources.transcription():
+                    return await request.app.state.stt.transcribe(bytes(data), language)
+        result = await _connected(request, operation())
         if request.app.state.policy.contains_secret(result.text) or any(request.app.state.policy.contains_secret(span.text) for span in getattr(result,'segments',())):
             raise HTTPException(status_code=422,detail='Secret transcript withheld')
         response.headers["Cache-Control"] = "no-store"
@@ -159,8 +165,10 @@ async def synthesize(body: SpeechRequest, request: Request):
                 detected=body.detected_language))
             metadata = request.app.state.voice_engine.last
         else:
-            async with request.app.state.voice_lock:
-                data = await _connected(request, request.app.state.tts.synthesize(body.text, body.voice, body.speed))
+            async def operation():
+                async with request.app.state.voice_lock:
+                    return await request.app.state.tts.synthesize(body.text, body.voice, body.speed)
+            data = await _connected(request, operation())
             metadata = {"provider":"macos", "fallback":False}
         audio = decode_wav(data)
         return Response(data, media_type="audio/wav", headers={

@@ -1,8 +1,8 @@
-# Backend integration reference — contract 1.0.0
+# Backend integration reference — contract 1.0.1
 
 This describes the implemented backend, not a new API or a frontend implementation.
 The v0 frontend and visual branches are independent and were not changed. Runtime
-application version remains 0.6.0; contract 1.0.0 is a documentation version, not a
+application version remains 0.6.0; contract 1.0.1 is a documentation version, not a
 release. PR #10/#11 remain draft and Phase 11 NO-GO.
 
 ## Generated references and their limits
@@ -230,16 +230,28 @@ Status is not authorization to begin recording or evidence of heard audio.
 Send a UUID `X-Voice-Session` on connected voice operations. `POST
 /voice/cancel/{session_id}` cancels currently registered operations and records a
 60-second cancellation tombstone; response is `{cancelled_requests: integer}`.
-It does not stop a desktop microphone/playback device or replace aborting the chat
-stream. The client must own those local lifecycles and wait for cleanup.
+Registration now includes shared voice-lock waits for transcription, voice listing
+and the default macOS synthesis path. Cancellation/disconnect removes queued work
+before provider/admission entry; an active transcription releases its admission
+lease and lock during cleanup. A successful cancel response counts cancellation
+requests, not proof cleanup or hardware release already completed.
+
+The CLI tags each utterance transcription and sends a best-effort matching cancel
+when the HTTP call is interrupted. Its control request has a two-second timeout;
+provider/inference timeouts and memory budgets are unchanged. It does not retry the
+transcript or turn. The endpoint does not stop a desktop microphone/playback device
+or replace aborting the chat stream. The client must own those local lifecycles
+and wait for cleanup.
 
 [VoiceSession](../scripts/voice.py) exposes local callbacks with `kind`,
 `state: idle | listening | transcribing | thinking | speaking | cancelling | error`,
 `elapsed_seconds`, nullable `segment_id`, `amplitude`, `playback_seconds` and
 currently-null `phonemes`/`visemes`. Kinds include state/cancellation,
 input_amplitude/capture_stopping, speech_start/speech_end, playback_started/ended,
-segment_started/ended, playback_amplitude/underrun. This is a Python callback,
-**not a backend event endpoint**. Stable playback remains the default; Fast/Balanced
+segment_started/ended, playback_amplitude/underrun. The CLI keeps state `error` while an old transport thread or capture process is
+still releasing, rather than announcing idle; a new voice turn is refused until
+transport cleanup finishes. This is a Python callback, **not a backend event
+endpoint**. Stable playback remains the default; Fast/Balanced
 are existing optional modes, with physical quality gates retained. Software
 playback start, device continuity and independently heard onset are different
 measurements. Acoustic barge-in and phoneme/viseme alignment are unsupported.

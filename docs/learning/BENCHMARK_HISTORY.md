@@ -687,3 +687,10 @@ explicitly owner-approved: 17 source links match, originals unchanged. No model
 inference or latency/physical notification benchmark. Contract 1.0.0 exports 99
 paths/132 operations; 3 focused checks passed (1.29 s). Test duration is not user
 latency. Prior 771-test CI is reused for unchanged app code; new CI is on PR #11.
+
+## Priority 1 verification — no latency claim
+
+Synthetic affected 88 passed/10.13 s plus 11 stream/CLI/contract checks/1.55 s.
+These are runner times, not hardware/voice performance. Read-only port-8003 status
+healthy/STT ready, local pressure normal with Capture preflight headroom at sampling.
+No recording, inference or benchmark was run; physical results remain pending.

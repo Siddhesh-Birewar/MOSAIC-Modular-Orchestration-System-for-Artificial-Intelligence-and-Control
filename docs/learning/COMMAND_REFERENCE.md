@@ -451,3 +451,10 @@ PYTHONPATH=backend:. ../MOSAIC/backend/.venv/bin/python -m pytest -q -c backend/
 Export overwrites only the named contract snapshots; --check is read-only. No DB,
 worker, model or live service request. Private owner acceptance environment/export
 paths and credentials are intentionally supplied outside repository documentation.
+
+## Next independent cancellation case
+
+[One short owner Capture case](../BACKEND_LIFECYCLE.md#next-single-owner-case--continuous-capture-cancellation)
+uses the private existing port-8003 environment and a new disposable session.
+Do not auto-start the microphone, source production credentials or restart services.
+The guide distinguishes queued backend deployment from this local-controller check.

@@ -283,3 +283,9 @@ Existing FastAPI OpenAPI, inspect/ast/hashlib/json and Pydantic TypeAdapter gene
 versioned sanitized snapshots. New FastAPI deferred included routers are traversed
 without entering app lifespan. No new schema generator dependency, frontend package,
 proxy or bridge. [Exporter](../../scripts/export_frontend_contract.py).
+
+## Lifecycle follow-up — existing tools
+
+Existing asyncio tasks/locks/context managers and HTTPX cancellation control;
+thread liveness guards idle in VoiceSession.run. UUID correlation reuses existing
+voice cancellation protocol; no dependency/model/desktop transport introduced.

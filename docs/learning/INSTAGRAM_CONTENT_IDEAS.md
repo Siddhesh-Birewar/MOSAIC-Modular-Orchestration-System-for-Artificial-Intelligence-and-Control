@@ -293,3 +293,9 @@ cancellation. Explain why SSE HTTP 200 can still contain an error; why EventSour
 is not a POST-with-bearer client; and why local Capture callbacks are not routes.
 Compare OpenAPI declarations with actual WAV/SSE wire behavior without displaying
 owner data, private paths or tokens. No frontend demo is claimed in this increment.
+
+## Cancellation demo
+
+With a fake provider, show a lock-held request refusing to start after cancellation;
+contrast cancel_requested with resources_released and explain idle guards. Never
+substitute a simulation for a claim of microphone or native app recovery.

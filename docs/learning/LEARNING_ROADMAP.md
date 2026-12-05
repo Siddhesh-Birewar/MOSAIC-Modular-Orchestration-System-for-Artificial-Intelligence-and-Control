@@ -231,3 +231,8 @@ Read [targeted acceptance](../PERSONAL_PRODUCTIVITY_ACCEPTANCE.md), then
 import → revisions/notifications → generated request definitions → runtime wire
 exceptions → local versus HTTP events → same-origin/auth desktop boundaries.
 No new phase, frontend code or mandatory gate waiver.
+
+## Priority 1 lifecycle study
+
+[Guide](phases/MVP_LIFECYCLE_RELIABILITY.md): request registration → queue lock →
+admission lease → cancellation/finally → truthful idle → separate physical proof.
