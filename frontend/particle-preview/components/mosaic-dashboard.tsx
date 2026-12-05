@@ -386,7 +386,7 @@ export function MosaicDashboard() {
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
 
   return (
-    <main className={`mosaic-app ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
+    <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
       <aside className={`presence-zone state-${assistantState} ${orbMode ? 'is-orb-mode' : ''}`} aria-label="MOSAIC particle presence">
         <PinkParticlePresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={orbMode} onToggleOrbMode={() => setOrbMode((value) => !value)} />
         <div className="presence-atmosphere" aria-hidden="true" />
@@ -618,9 +618,9 @@ function WorkScreen({ section, label, onNotice, graphicsMode, setGraphicsMode, a
 
 function SettingsPanel({ graphicsMode, setGraphicsMode, adaptiveQualityEnabled, adaptiveTier, setAdaptiveQualityEnabled, reducedMotion, setReducedMotion, particleSettings, setParticleSettings, restoreParticleDefaults }: { graphicsMode: GraphicsMode; setGraphicsMode: (mode: GraphicsMode) => void; adaptiveQualityEnabled: boolean; adaptiveTier: AdaptiveTier; setAdaptiveQualityEnabled: (enabled: boolean) => void; reducedMotion: boolean; setReducedMotion: (enabled: boolean) => void; particleSettings: SilverParticleSettings; setParticleSettings: Dispatch<SetStateAction<SilverParticleSettings>>; restoreParticleDefaults: () => void }) {
   const graphicsOptions: { value: GraphicsMode; title: string; detail: string; icon: LucideIcon }[] = [
-    { value: 'cinematic', title: 'Cinematic', detail: 'Dense particles · full shimmer', icon: Sparkles },
+    { value: 'cinematic', title: 'High', detail: 'Dense particles · full shimmer', icon: Sparkles },
     { value: 'balanced', title: 'Balanced', detail: 'Detailed portrait · measured motion', icon: Gauge },
-    { value: 'efficiency', title: 'Efficiency', detail: 'Lighter particle field · 30 fps', icon: Zap },
+    { value: 'efficiency', title: 'Lightweight', detail: 'Lighter particle field · 30 fps', icon: Zap },
   ]
 
   return (

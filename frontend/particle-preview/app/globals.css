@@ -858,3 +858,22 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
   .ambient-control-grid { grid-template-columns: 1fr; gap: 13px; }
   .ambient-disc-footer { align-items: flex-start; flex-direction: column; }
 }
+
+/* Identity controls escape canvas stacking while the portrait stays beneath navigation. */
+.presence-zone { overflow: visible; isolation: auto; z-index: auto; pointer-events: none; }
+.avatar-renderer { z-index: auto; overflow: visible; pointer-events: none; }
+.avatar-view-controls, .presence-size-toggle, .presence-state-control { z-index: 21; pointer-events: auto; }
+.presence-size-toggle { left: auto; right: 26px; top: 65px; }
+.avatar-view-controls .orbit-hint { pointer-events: none; }
+[data-render-tier="lightweight"] .sidebar,
+[data-render-tier="lightweight"] .composer,
+[data-render-tier="lightweight"] .editorial-link,
+[data-render-tier="lightweight"] .project-entry { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@media (max-width: 760px) {
+  .mosaic-app .presence-zone { opacity: 1; }
+  .presence-zone .particle-canvas { opacity: .42; }
+  .presence-zone::before, .presence-zone::after { opacity: .42; }
+  .presence-size-toggle { display: flex; top: 114px; right: 17px; }
+  .avatar-view-controls > button:not(.avatar-orb-toggle) { display: grid; }
+  .orb-mode .avatar-view-controls > button:not(.avatar-orb-toggle) { display: none; }
+}

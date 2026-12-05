@@ -46,6 +46,10 @@ export interface Grain {
   orbSize?: number;
   orbRibbon?: number;
   adaptiveRank?: number;
+  motionSin?: number;
+  motionCos?: number;
+  hairSin?: number;
+  hairCos?: number;
 }
 
 export interface AvatarGeometry {

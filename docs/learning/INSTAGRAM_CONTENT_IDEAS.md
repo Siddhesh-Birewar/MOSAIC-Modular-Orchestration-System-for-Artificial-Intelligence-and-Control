@@ -76,3 +76,7 @@ Phase 6 closeout ideas (use synthetic recreations, never the owner's private rec
   FFmpeg is generally unnecessary for every project.
 - **What closing a phase actually proves.** Show owner-reported acceptance, automated
   approval/cancellation tests and the remaining Phase 12 backlog as three evidence categories.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

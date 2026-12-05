@@ -157,3 +157,7 @@ afconvert -f WAVE -d LEI16@16000 -c 1 input.aiff output.wav
 This is a conversion example, not a command executed on private audio here. No FFmpeg
 install is necessary. The exact optional Base removal command is in
 [closeout](../VOICE_CLOSEOUT.md); it requires explicit owner approval and was not run.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

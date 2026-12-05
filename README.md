@@ -153,3 +153,7 @@ latency, sustained pressure and overlap artifacts remain Phase 12 optimization w
 is the stable playback recommendation. No acoustic barge-in or phoneme/viseme alignment is
 claimed. See [Phase 6 closeout](docs/VOICE_CLOSEOUT.md) for acceptance boundaries, controlled
 benchmarks, unresolved limitations and optional Base removal (no local model was deleted).
+
+### Frontend particle performance checkpoint (work in progress)
+
+Approved preview secured in `frontend/particle-preview`; optimized static motion calculations, resize continuity, adaptive transitions and control accessibility. See `docs/learning/FRONTEND_PARTICLE_CHECKPOINT.md` for measured results and pending performance acceptance. No merge or completion tag.

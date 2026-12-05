@@ -129,3 +129,7 @@ sequence of edits inside a commit. No private conversation text is reproduced he
   compiled; whitespace, 175 local links, 42 code-symbol references, five 20-topic guides,
   source-version consistency and tracked credential/artifact checks passed. One existing
   Starlette/httpx deprecation warning remains. No frontend or Phase 7 code changed.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

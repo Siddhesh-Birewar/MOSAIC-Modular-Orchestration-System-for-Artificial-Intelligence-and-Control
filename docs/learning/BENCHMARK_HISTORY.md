@@ -197,3 +197,7 @@ API version 0.6.0. No microphone or physical speaker opened in these agent check
 index cache removed, neural environment remained functional; macOS afconvert avoided an
 unnecessary FFmpeg installation. No new cleanup or model/environment deletion occurred
 here. Installed Small is 487,601,967 bytes; optional retained Base 147,951,465 bytes.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

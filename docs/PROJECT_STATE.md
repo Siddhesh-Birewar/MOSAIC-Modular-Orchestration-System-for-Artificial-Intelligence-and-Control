@@ -89,3 +89,7 @@ Create a conversation or note through an authenticated API call, stop the backen
 ## Frontend particle checkpoint (2026-12-05, work in progress)
 
 The downloaded visual implementation is preserved in `frontend/particle-preview/` on a dedicated branch based on `2212b86`. Existing v0 app, backend and prototypes remain intact. Exact download ancestry is unverified. TypeScript passed in the downloaded environment. Longer profiling and responsive verification are pending; no milestone completion, merge or tag.
+
+### Frontend particle performance checkpoint (work in progress)
+
+Approved preview secured in `frontend/particle-preview`; optimized static motion calculations, resize continuity, adaptive transitions and control accessibility. See `docs/learning/FRONTEND_PARTICLE_CHECKPOINT.md` for measured results and pending performance acceptance. No merge or completion tag.

@@ -68,3 +68,7 @@ hf_alpha serves Hindi/Hinglish. Tools-on is the stable playback recommendation, 
 permission override. Installed macOS **afconvert** was used for the owner's audio conversion;
 no FFmpeg installation was needed. The reported ~1.14 GB Anaconda archive/index cleanup
 did not remove the working neural environment. See [closeout](../VOICE_CLOSEOUT.md).
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

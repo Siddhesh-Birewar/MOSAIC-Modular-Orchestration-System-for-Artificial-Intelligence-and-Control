@@ -96,3 +96,7 @@
   overlap failed. Keep the observed workaround separate from a permanent-fix claim.
 - **Accepted scope versus defect-free product:** practical acceptance at v0.6.0 preserves
   documented Phase 12 limits; security/permission gates remain mandatory.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

@@ -143,3 +143,7 @@ A standalone real-model test initially failed while the live backend held the co
 per-model lock. Existing-worker HTTP smoke passed; after graceful project-backend stop,
 the original isolated test passed and the same configured localhost backend was restarted.
 No lock was weakened. This separates test-environment ownership from a synthesis defect.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

@@ -204,6 +204,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
   let simulationQuality = 1;
   let renderScale = 1;
   let adaptiveQuality = 1;
+  let adaptiveQualityTarget = 1;
   let isVisible = true;
   let glDpr = 1;
   let geometry: AvatarGeometry = { grains: [], layers: [[], [], []] };
@@ -364,6 +365,11 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     for (const g of grains) {
       g.px = CX + g.x * S;
       g.py = CY - g.y * S;
+      g.motionSin = Math.sin(g.y);
+      g.motionCos = Math.cos(g.y);
+      const hairPhase = g.y * 1.7 + g.x * 0.9;
+      g.hairSin = Math.sin(hairPhase);
+      g.hairCos = Math.cos(hairPhase);
     }
     if (gl) {
       uploadStatic(gl);
@@ -422,12 +428,15 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     S = Math.min(W * 0.31, H * 0.27);
     CX = W / 2;
     CY = H * 0.45;
-    if (forceBuild || !grains.length || Math.abs(S - oldS) > 0.01) {
+    if (forceBuild || !grains.length) {
       build();
     } else {
       for (const g of grains) {
-        g.px += CX - oldCX;
-        g.py += CY - oldCY;
+        const ratio = oldS > 0 ? S / oldS : 1;
+        g.px = CX + (g.px - oldCX) * ratio;
+        g.py = CY + (g.py - oldCY) * ratio;
+        g.vx *= ratio;
+        g.vy *= ratio;
       }
     }
   }
@@ -521,6 +530,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     last = now;
     time += elapsed;
     const dt = elapsed * 60;
+    adaptiveQuality += (adaptiveQualityTarget - adaptiveQuality) * (1 - Math.exp(-Math.max(elapsed, reducedMotion ? 1 : 0) * 2.5));
 
     const morphStep = 1 - Math.exp(-elapsed * 3.6);
     morph += (morphTarget - morph) * morphStep;
@@ -577,7 +587,11 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     const scale = Math.max(1, S / 130);
     const radius = (pointer.down ? 88 : 65) * scale;
     const radiusSquared = radius * radius;
-    const breathing = Math.sin(time * 1.35) * 0.008;
+    const motionSin = Math.sin(time * 1.35);
+    const motionCos = Math.cos(time * 1.35);
+    const hairSin = Math.sin(time * 0.85);
+    const hairCos = Math.cos(time * 0.85);
+    const breathing = motionSin * 0.008;
     const pulseRing = pulseAge * 1.65;
     const pulseDecay = Math.exp(-pulseAge * 0.65);
     const pulseStrength = activePower * 14 * scale;
@@ -592,12 +606,12 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       const projection = 1 + z * 0.14;
 
       let tx = CX + x * S * projection * (1 + breathing);
-      let ty = CY - (g.y + Math.sin(time * 1.35 + g.y) * 0.004) * S * projection;
+      let ty = CY - (g.y + (motionSin * g.motionCos! + motionCos * g.motionSin!) * 0.004) * S * projection;
       let glow = 0;
 
       if (sphereMix < 1 && (g.kind === 3 || g.kind === 4) && g.y < 0.05) {
         const endMotion = Math.min(1, (0.05 - g.y) / 0.83);
-        tx += Math.sin(time * 0.85 + g.y * 1.7 + g.x * 0.9) * endMotion * 1.4 * scale;
+        tx += (hairSin * g.hairCos! + hairCos * g.hairSin!) * endMotion * 1.4 * scale;
       }
 
       if (sphereMix < 1 && pulseAge >= 0) {
@@ -709,8 +723,10 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       gl.bindVertexArray(gpu.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu.dynamicBuffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, glDynamic, 0, morph === 1 ? ORB_PARTICLE_COUNT * 5 : glDynamic.length);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gpu.orbColorBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, orbColors, 0, ORB_PARTICLE_COUNT * 3);
+      if (sphereMix > 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.orbColorBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, orbColors, 0, ORB_PARTICLE_COUNT * 3);
+      }
       if (morph === 0) {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.drawArrays(gl.POINTS, 0, grains.length);
@@ -950,8 +966,8 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       resize(true);
     },
     setAdaptiveQuality(quality) {
-      adaptiveQuality = Math.max(0.6, Math.min(1, quality));
-      renderScale = adaptiveQuality > 0.9 ? 1 : adaptiveQuality > 0.75 ? 0.86 : 0.72;
+      adaptiveQualityTarget = Math.max(0.6, Math.min(1, quality));
+      renderScale = adaptiveQualityTarget > 0.9 ? 1 : adaptiveQualityTarget > 0.75 ? 0.86 : 0.72;
       resize();
     },
     setVisible(visible) {

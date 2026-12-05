@@ -46,3 +46,7 @@ why selecting hi differs from detecting hi, and why script correctness is not me
 correctness. Then trace a response-only repair and prove it cannot repeat a tool action.
 Finally explain the difference between memory rejection, process exit and intentional
 cleanup using [VoiceDiagnosticError](../../backend/app/voice/diagnostics.py), without guessing OOM.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.

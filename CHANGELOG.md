@@ -38,3 +38,7 @@
 - Closed Phase 1 after successful user-verified live `gpt-oss:20b` inference. The cause of the earlier transient Ollama HTTP 500 was not determined.
 - Implemented Phase 2 identity prompting, in-memory conversations, SSE streaming, model selection/status/unloading, inference metrics, and an opt-in local benchmark.
 - Completed Phase 3 safe tools and CLI: typed permission-gated tools, default-deny filesystem access, explicit app-launch approval, authenticated action endpoints, bounded audit history, Ollama streamed tool-call aggregation, and terminal SSE client. Manual checks and deterministic security tests passed.
+
+### Frontend particle performance checkpoint (work in progress)
+
+Approved preview secured in `frontend/particle-preview`; optimized static motion calculations, resize continuity, adaptive transitions and control accessibility. See `docs/learning/FRONTEND_PARTICLE_CHECKPOINT.md` for measured results and pending performance acceptance. No merge or completion tag.

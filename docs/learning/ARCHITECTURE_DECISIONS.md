@@ -104,3 +104,7 @@ orchestration, preserving approvals and avoiding the overlap path where static/r
 echo-like symptoms were reported. Their absence in a later tools-on run is correlation,
 not a confirmed root cause or permanent fix. Preview remains optional. Scope/performance
 limits move to Phase 12 explicitly; no permissions, memory limits or tests are waived.
+
+### Frontend particle checkpoint (2026-12-05, WIP)
+
+See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.
