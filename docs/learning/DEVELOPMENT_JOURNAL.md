@@ -133,3 +133,7 @@ sequence of edits inside a commit. No private conversation text is reproduced he
 ### Frontend particle checkpoint (2026-12-05, WIP)
 
 See [evidence, retained changes and failed experiment](FRONTEND_PARTICLE_CHECKPOINT.md). Performance acceptance is pending; no completed milestone is claimed.
+
+### Orb halo mask orientation fix (2026-12-05)
+
+Confirmed source defect: halo screen coordinates use a top-left origin but canvas texture upload enabled `UNPACK_FLIP_Y_WEBGL`. This mirrored the live silhouette vertically, clearing a blank circle opposite the visible orb. Upload now keeps row zero at texture v=0. Avatar geometry and orb animation are unchanged. TypeScript passes. Source: `frontend/particle-preview/components/silver-particle-halo.tsx`, mask upload in `SilverParticleHalo`. Browser visual verification follows a clean reload; performance acceptance remains open.

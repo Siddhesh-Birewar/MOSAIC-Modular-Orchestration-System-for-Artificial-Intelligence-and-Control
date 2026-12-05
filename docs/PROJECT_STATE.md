@@ -93,3 +93,7 @@ The downloaded visual implementation is preserved in `frontend/particle-preview/
 ### Frontend particle performance checkpoint (work in progress)
 
 Approved preview secured in `frontend/particle-preview`; optimized static motion calculations, resize continuity, adaptive transitions and control accessibility. See `docs/learning/FRONTEND_PARTICLE_CHECKPOINT.md` for measured results and pending performance acceptance. No merge or completion tag.
+
+### Orb halo mask orientation fix (2026-12-05)
+
+Confirmed source defect: halo screen coordinates use a top-left origin but canvas texture upload enabled `UNPACK_FLIP_Y_WEBGL`. This mirrored the live silhouette vertically, clearing a blank circle opposite the visible orb. Upload now keeps row zero at texture v=0. Avatar geometry and orb animation are unchanged. TypeScript passes. Source: `frontend/particle-preview/components/silver-particle-halo.tsx`, mask upload in `SilverParticleHalo`. Browser visual verification follows a clean reload; performance acceptance remains open.

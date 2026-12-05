@@ -459,7 +459,9 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
         if (revision !== lastMaskRevision) {
           gl.activeTexture(gl.TEXTURE0)
           gl.bindTexture(gl.TEXTURE_2D, silhouetteTexture)
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+          // vScreen and silhouette bounds both use top-left screen coordinates.
+          // Keep canvas row zero at texture v=0; flipping creates a mirrored ghost hole.
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask)
           lastMaskRevision = revision
         }
