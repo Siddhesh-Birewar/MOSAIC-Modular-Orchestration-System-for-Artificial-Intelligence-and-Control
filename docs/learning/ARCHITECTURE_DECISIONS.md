@@ -472,3 +472,7 @@ process boundary, while the native face still measures below Chrome and the
 runtime security checks remain open. Electron remains an unmeasured fallback.
 See [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) and the
 [follow-up record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).
+
+## I03 debug voice boundary — 2026-12-07
+
+Reuse the [one-utterance VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) and existing [I02 chat state](../../frontend/particle-preview/components/chat/state.tsx). The explicit `--voice` native mode permits only microphone access; the [same-origin proxy](../../frontend/particle-preview/lib/voice/transport.ts) keeps the backend bearer secret server-side and accepts fixed operations. Web Audio is sufficient for an owner-controlled English spike, with its deprecated ScriptProcessor and physical timing left for later evaluation. No production permission decision is implied.

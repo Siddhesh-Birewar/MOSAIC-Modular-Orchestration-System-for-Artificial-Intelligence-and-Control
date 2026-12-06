@@ -791,3 +791,7 @@ draws and sampled WebContent CPU, but true repeated minimize is pending.
 The [full record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md) includes
 median/p95 intervals, CPU, host context, failed trials and visual limits.
 No inference, generated audio, device stream or physical audible timing ran.
+
+## I03 live native voice — pending physical measurements
+
+No new-device timing or memory benchmark was run for the [opt-in voice path](../integration/I03_VOICE_PREPARATION.md). The earlier 58.271 tokens/sec Qwen3 calibration is owner-reported and does not measure speech. Record generated-audio duration, playback device-stream start and physically audible time separately in the owner trial. Do not infer an OOM from a worker exit signal.

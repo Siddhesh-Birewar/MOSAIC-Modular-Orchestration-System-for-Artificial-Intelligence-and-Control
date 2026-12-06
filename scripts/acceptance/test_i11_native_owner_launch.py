@@ -39,6 +39,18 @@ class OwnerLaunchTest(unittest.TestCase):
             self.assertNotIn('c' * 40, output.getvalue())
             self.assertNotIn('p' * 40, output.getvalue())
 
+    def test_voice_launch_requires_explicit_flag(self) -> None:
+        class Child:
+            def wait(self) -> int: return 0
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'native'; binary.write_bytes(b'fixture')
+            with (patch.object(launcher, 'APP', binary),
+                  patch.object(launcher, 'getpass', side_effect=['c' * 40, 'p' * 40]),
+                  patch.object(launcher.subprocess, 'Popen', return_value=Child()) as spawn,
+                  redirect_stdout(StringIO())):
+                self.assertEqual(launcher.main(['--voice']), 0)
+            self.assertEqual(spawn.call_args.kwargs['env']['MOSAIC_NATIVE_VOICE_ACCEPTANCE'], '1')
+
 
 if __name__ == '__main__':
     unittest.main()

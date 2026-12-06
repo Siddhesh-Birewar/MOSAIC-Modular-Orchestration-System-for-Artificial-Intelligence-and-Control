@@ -391,6 +391,12 @@ The owner later reported a real visible `I02 OK` reply and Ready state, then
 confirmed progressive text and reopened history. The bounded I02 native chat
 gate is closed; physical voice and native minimize acceptance remain open.
 
+An explicit [English native voice acceptance mode](docs/integration/I03_VOICE_PREPARATION.md)
+now adds push-to-talk, the installed local Whisper Small model, the existing
+authenticated text chat and macOS playback to the disposable debug app. Launch
+requires `--voice`; no microphone request or inference starts on launch.
+Physical voice quality, audible playback and cancellation still require owner verification.
+
 After a restart removed the earlier temporary checkout, the native branch was
 restored at `~/Projects/MOSAIC-worktrees/personal-alpha-native`. Its ignored
 Python environment is `backend/.venv`; frontend packages come from the tracked

@@ -9,6 +9,7 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
+import pwd
 
 from dataclasses import replace
 from fastapi import Request
@@ -33,6 +34,11 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     resources = replace(base, enabled=True, exclusive_ollama=False,
                         reserve_mb=4096, request_mb=512,
                         model_mb={**base.model_mb, MODEL: 3072})
+    voice = env.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
+    executable = Path('/opt/homebrew/bin/whisper-cli')
+    voice_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
+    if voice and (not executable.is_file() or not os.access(executable, os.X_OK) or not voice_model.is_file()):
+        raise ValueError('voice_prerequisites_missing')
     return Settings(
         api_token=env['MOSAIC_API_TOKEN'],
         database_path=str(database),
@@ -43,6 +49,9 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
             max_output_tokens=128, prompt_safety_tokens=512, disable_thinking=True)},
         resources=resources,
         neural_warmup=False,
+        whisper_executable=str(executable) if voice else '',
+        whisper_model=str(voice_model) if voice else '',
+        tts_provider='macos',
         automation_enabled=False,
         allowed_roots=(),
         allowed_applications=(),

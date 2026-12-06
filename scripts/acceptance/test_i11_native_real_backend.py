@@ -57,6 +57,33 @@ class RealNativeProfileTest(unittest.TestCase):
                     'MOSAIC_NATIVE_DB_PATH': str(ROOT / 'owner.sqlite3'),
                     'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40})
 
+    def test_voice_profile_uses_existing_local_components_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp) / 'data'; data.mkdir(mode=0o700)
+            env = {'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                   'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                   'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40,
+                   'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1'}
+            with patch.dict(os.environ, env, clear=True), patch.object(Path, 'is_file', return_value=True), patch.object(os, 'access', return_value=True):
+                module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                config = module.acceptance_settings(env)
+            self.assertEqual(config.tts_provider, 'macos')
+            self.assertEqual(config.whisper_executable, '/opt/homebrew/bin/whisper-cli')
+            self.assertTrue(config.whisper_model.endswith('/AI-Models/Whisper/ggml-small.bin'))
+            self.assertEqual(config.resources.reserve_mb, 4096)
+
+    def test_voice_profile_fails_closed_when_local_speech_components_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp) / 'data'; data.mkdir(mode=0o700)
+            env = {'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                   'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                   'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40,
+                   'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1'}
+            with patch.dict(os.environ, env, clear=True), patch.object(Path, 'is_file', return_value=False):
+                module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                with self.assertRaisesRegex(ValueError, 'voice_prerequisites_missing'):
+                    module.acceptance_settings(env)
+
 
 if __name__ == '__main__':
     unittest.main()

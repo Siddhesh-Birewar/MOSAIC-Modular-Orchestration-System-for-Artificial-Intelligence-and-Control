@@ -184,3 +184,7 @@ The current [native recovery record](../integration/I11_NATIVE_REAL_ACCEPTANCE.m
 uses a permanent worktree and ignored local dependencies. Historical commands
 under `/private/tmp` document earlier runs and are no longer current launch
 instructions; no inference was used to verify recovery.
+
+## Current native voice learning path
+
+[The I03 guide](phases/I03_VOICE.md) now includes the opt-in debug adapter and its source symbols. [The integration record](../integration/I03_VOICE_PREPARATION.md) separates synthetic verification from the pending owner microphone and audible test. I02 native chat is owner-confirmed; I03 physical acceptance is still open.

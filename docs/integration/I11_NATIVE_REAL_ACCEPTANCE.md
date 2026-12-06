@@ -87,6 +87,10 @@ residency is untouched; no model unload or automatic retry occurs.
 
 ## Disposable productivity check — no model request
 
+The separate, opt-in English [I03 owner voice procedure](I03_VOICE_PREPARATION.md)
+is prepared on this branch. It does not change the normal text-chat launch below;
+physical microphone and audible acceptance remain open.
+
 Before closing the same native session, open **Notes**, choose **Private local
 collection**, and enter the separate productivity unlock. Create a clearly
 synthetic note, edit it, view both revisions, keyword-search its title and

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — opt-in native English voice acceptance
+
+- Add an explicit `--voice` debug launch path using existing local Whisper Small, Qwen3 1.7B admission, macOS speech and disposable app-owned services.
+- Add authenticated, bounded same-origin voice operations and push-to-talk capture/playback; Speaking follows the actual playback-start event.
+- Keep fixture mode and normal real-chat mode separate. Physical microphone and audible acceptance remain owner-controlled and pending.
+
 ## Unreleased — owner real-chat observation
 
 - Record the owner-confirmed native Qwen3 1.7B visible `I02 OK` reply and Ready state, followed by owner confirmation of progressive display and reopened canonical history. The bounded I02 native chat gate is closed by owner and fixture evidence.

@@ -49,6 +49,7 @@ import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
 import { FeatureWorkspace, type FeatureSection } from '@/components/feature-workspace'
 import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
+import { useVoiceLive } from '@/components/voice/use-voice-live'
 import { voicePresence } from '@/lib/voice/session'
 import { ProductivityWorkspace } from '@/components/productivity-workspace'
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
@@ -224,7 +225,7 @@ function isFeatureSection(section: SectionId): section is FeatureSection {
 
 const MemoPresence = memo(PinkParticlePresence)
 const MemoHalo = memo(SilverParticleHalo)
-export function MosaicDashboard() {
+export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) {
   const chat = useChat()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
   const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
@@ -235,7 +236,8 @@ export function MosaicDashboard() {
   const [mode, setMode] = useState<Mode>('overview')
   const [baseAssistantState, setBaseAssistantState] = useState<AssistantState>('idle')
   const voiceFixture = useVoiceFixture()
-  const assistantState: AssistantState = voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
+  const voiceLive = useVoiceLive(liveVoice)
+  const assistantState: AssistantState = liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
   const [orbMode, setOrbMode] = useState(false)
@@ -298,6 +300,7 @@ export function MosaicDashboard() {
 
   function selectSection(section: SectionId) {
     if (section !== 'voice' && voiceFixture.active) voiceFixture.reset()
+    if (section !== 'voice' && voiceLive.active) voiceLive.reset()
     if (assistantState === 'listening') {
       stopMicrophone()
       setBaseAssistantState('idle')
@@ -330,7 +333,7 @@ export function MosaicDashboard() {
   }
 
   function nextAssistantState() {
-    if (connection.mode === 'live' || voiceFixture.active) return
+    if (connection.mode === 'live' || voiceFixture.active || voiceLive.busy) return
 
     if (assistantState === 'listening') stopMicrophone()
     const nextIndex = (stateOrder.indexOf(assistantState) + 1) % stateOrder.length
@@ -348,7 +351,7 @@ export function MosaicDashboard() {
   useEffect(() => {
     setBaseAssistantState(chat.phase === 'thinking' || chat.phase === 'responding' ? 'thinking' : chat.phase === 'deferred' || chat.phase === 'error' ? 'approval' : chat.phase === 'disconnected' ? 'sleeping' : 'idle')
   }, [chat.phase])
-  const presenceNote = voiceFixture.active ? 'I03 FIXTURE ONLY · NO MICROPHONE OR AUDIO' : assistantState === 'speaking'
+  const presenceNote = liveVoice && voiceLive.active ? 'I03 LIVE VOICE · OWNER CONTROLLED' : voiceFixture.active ? 'I03 FIXTURE ONLY · NO MICROPHONE OR AUDIO' : assistantState === 'speaking'
     ? 'SPEECH CUES NOT CONNECTED · NO AUDIO SYNC'
     : assistantState === 'listening'
       ? microphoneActive ? 'MIC LEVEL · LOCAL ONLY · NOT RECORDED' : 'LISTENING MOTION · MICROPHONE OFF'
@@ -446,7 +449,7 @@ export function MosaicDashboard() {
         {mode === 'chat' && <RealChatScreen onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('resources')} />}
         {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
           ? <ProductivityWorkspace section={activeSection} /> : isFeatureSection(activeSection)
-          ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={voiceFixture} />
+          ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} />}
 

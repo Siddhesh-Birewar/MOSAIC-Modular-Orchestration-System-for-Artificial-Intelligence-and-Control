@@ -349,3 +349,7 @@ viewport, then explain why the orb can be near 60 FPS while the face is slower.
 Use only the sampled figures in the [native record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md),
 label them as one sequence, and show that turning off the mask is an invalid
 performance “fix” because it breaks the face/halo depth illusion.
+
+## I03 voice development idea — acceptance pending
+
+Explain, using the [state machine](../../frontend/particle-preview/lib/voice/session.ts), why an avatar should animate Speaking only after actual playback begins. A follow-up can show bounded 16 kHz WAV capture and explicit cancellation without recording private audio in a demo. Label all current tests synthetic; do not present an audible owner result before physical acceptance.

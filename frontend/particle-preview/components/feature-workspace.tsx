@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { VoiceFixturePanel } from '@/components/voice/fixture-panel'
 import type { VoiceFixtureController } from '@/components/voice/use-voice-fixture'
+import { LiveVoicePanel } from '@/components/voice/live-panel'
+import type { LiveVoiceController } from '@/components/voice/use-voice-live'
 import { capabilityFor } from '@/lib/integration/capabilities'
 import {
   Activity, AudioLines, BookOpen, BrainCircuit, CalendarDays, Check, ChevronLeft, ChevronRight,
@@ -13,7 +15,7 @@ import {
 
 export type FeatureSection = 'capture' | 'calendar' | 'documents' | 'automations' | 'models' | 'resources' | 'privacy' | 'memory' | 'knowledge' | 'plugins' | 'voice' | 'activity'
 
-type FeatureWorkspaceProps = { section: FeatureSection; onNotice: (text: string) => void; voiceFixture?: VoiceFixtureController }
+type FeatureWorkspaceProps = { section: FeatureSection; onNotice: (text: string) => void; voiceFixture?: VoiceFixtureController; liveVoice?: LiveVoiceController }
 
 const details: Record<FeatureSection, { title: string; description: string; icon: LucideIcon }> = {
   capture: { title: 'Capture', description: 'Turn a focused session into a transcript and reviewable notes.', icon: Mic },
@@ -48,9 +50,9 @@ const sampleTasks = [
   { title: 'Systems thinking study session', date: 'Dec 11', kind: 'Learning' },
 ]
 
-export function FeatureWorkspace({ section, onNotice, voiceFixture }: FeatureWorkspaceProps) {
+export function FeatureWorkspace({ section, onNotice, voiceFixture, liveVoice }: FeatureWorkspaceProps) {
   const { title, description, icon: Icon } = details[section]
-  const capability = capabilityFor(section)
+  const capability = capabilityFor(section, { liveVoice: Boolean(liveVoice) })
   return (
     <div className="screen-content work-content feature-workspace">
       <div className="work-heading">
@@ -67,10 +69,9 @@ export function FeatureWorkspace({ section, onNotice, voiceFixture }: FeatureWor
       {section === 'memory' && <MemoryFeature onNotice={onNotice} />}
       {section === 'knowledge' && <KnowledgeFeature onNotice={onNotice} />}
       {section === 'plugins' && <PluginsFeature onNotice={onNotice} />}
-      {section === 'voice' && <VoiceFeature onNotice={onNotice} />}
-      {section === 'voice' && voiceFixture && <VoiceFixturePanel fixture={voiceFixture} />}
+      {section === 'voice' && (liveVoice ? <LiveVoicePanel voice={liveVoice} /> : <><VoiceFeature onNotice={onNotice} />{voiceFixture && <VoiceFixturePanel fixture={voiceFixture} />}</>)}
       {section === 'activity' && <ActivityFeature />}
-      <div className="feature-disclosure"><ShieldCheck aria-hidden="true" /><span>LOCAL PREVIEW · sample content only · no service is connected</span></div>
+      <div className="feature-disclosure"><ShieldCheck aria-hidden="true" /><span>{section === 'voice' && liveVoice ? 'REAL LOCAL VOICE ACCEPTANCE · EXPLICIT OWNER ACTIONS · DISPOSABLE DATA' : 'LOCAL PREVIEW · sample content only · no service is connected'}</span></div>
     </div>
   )
 }

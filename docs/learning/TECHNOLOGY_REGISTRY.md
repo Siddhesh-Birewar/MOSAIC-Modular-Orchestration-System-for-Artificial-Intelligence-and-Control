@@ -350,3 +350,7 @@ No Electron, cloud service, model or device dependency was added. Source:
 [supervisor](../../scripts/acceptance/i11_native_services.py),
 [readiness route](../../frontend/particle-preview/app/api/native/ready/route.ts),
 [Rust host](../../src-tauri/src/main.rs).
+
+## I03 native voice adapter — current branch
+
+Existing Web Audio APIs encode bounded PCM WAV in [live-audio.ts](../../frontend/particle-preview/lib/voice/live-audio.ts); existing HTML audio reports actual playback start. Existing Tauri/WKWebView grants microphone only in the debug opt-in [shell](../../src-tauri/src/main.rs). Existing Whisper Small, `whisper-cli`, macOS `say`, FastAPI and Qwen3 1.7B remain local. No new runtime dependency or model download was added. Physical device compatibility is pending.

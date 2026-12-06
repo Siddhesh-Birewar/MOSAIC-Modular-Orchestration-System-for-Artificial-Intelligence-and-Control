@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import os
+import pwd
 from pathlib import Path
 import secrets
 import select
@@ -119,6 +120,13 @@ def main(mode: str = 'fixture') -> int:
         print('STARTUP_FAILED prerequisites', flush=True)
         return 1
     unlocks = real_unlocks() if mode == 'real' else None
+    voice = mode == 'real' and os.environ.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
+    if voice:
+        whisper_cli = Path('/opt/homebrew/bin/whisper-cli')
+        whisper_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
+        if not whisper_cli.is_file() or not os.access(whisper_cli, os.X_OK) or not whisper_model.is_file():
+            print('STARTUP_FAILED voice_prerequisites', flush=True)
+            return 1
     if mode == 'real' and unlocks is None:
         print('STARTUP_FAILED unlocks_missing', flush=True)
         return 1
@@ -148,6 +156,7 @@ def main(mode: str = 'fixture') -> int:
                 'NEXT_TELEMETRY_DISABLED': '1',
                 'MOSAIC_NATIVE_CSP': '1',
                 'MOSAIC_NATIVE_MODE': mode,
+                'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1' if voice else '0',
                 'MOSAIC_API_TOKEN': token,
                 'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{FRONTEND_PORT}',
                 'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{BACKEND_PORT}',

@@ -139,6 +139,16 @@ class NativeServicesTest(unittest.TestCase):
                             for part in spawn.call_args.args[0]))
         self.assertTrue(child.stopped)
 
+    def test_voice_opt_in_fails_before_spawn_when_speech_components_missing(self) -> None:
+        with (patch.dict(os.environ, {'MOSAIC_NATIVE_VOICE_ACCEPTANCE':'1',
+                                     'MOSAIC_NATIVE_CHAT_UNLOCK':'c' * 40,
+                                     'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK':'p' * 40}),
+              patch.object(services, 'validate_asset_paths', return_value=True),
+              patch.object(Path, 'is_file', return_value=False),
+              patch.object(services.subprocess, 'Popen') as spawn):
+            self.assertEqual(services.main('real'), 1)
+        spawn.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

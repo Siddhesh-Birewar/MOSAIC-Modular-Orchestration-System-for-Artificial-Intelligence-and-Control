@@ -471,3 +471,7 @@ has the per-launch secret, implemented by the [supervisor](../../scripts/accepta
 **Native visibility signal:** the boolean minimize hint from the
 [Rust host](../../src-tauri/src/main.rs) to decorative frontend loops; it is
 not authorization to stop a conversation or inference request.
+
+## I03 voice terms
+
+**Push to talk:** An explicit owner click starts a bounded utterance; Release stops the [microphone stream](../../frontend/particle-preview/lib/voice/live-audio.ts) before transcription. **Playback-start gate:** [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) enters Speaking only after the audio element emits `playing`. **Voice grant:** The existing expiring private-chat grant authorizes the fixed same-origin voice proxy; it is distinct from the server-only backend bearer token. Physical behavior is pending verification.

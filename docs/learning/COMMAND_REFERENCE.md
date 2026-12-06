@@ -535,3 +535,7 @@ for synthetic, app-owned services. Exit the app before reusing those ports.
 Optional `MOSAIC_NATIVE_LIFECYCLE_PROBE=1` emits numeric visibility/render
 counters; `MOSAIC_NATIVE_SIGNAL_PROBE=1` simulates pause/resume and is not a
 real minimize test. See [procedure and limits](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).
+
+## I03 disposable native voice trial
+
+From `/Users/siddheshbirewar/Projects/MOSAIC-worktrees/personal-alpha-native`, rebuild with `cd frontend/particle-preview && pnpm run build` and `cd src-tauri && cargo build`. The owner alone starts `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --voice` from the worktree root. The command enables a disposable debug app; it does not initiate recording or inference on launch. Full physical steps: [I03 record](../integration/I03_VOICE_PREPARATION.md).

@@ -298,3 +298,7 @@ After the personal alpha guide, follow the [native shell guide](phases/I11_NATIV
 Trace the fixed origin check and empty Tauri capabilities before comparing the
 actual WKWebView frame samples with isolated Chrome. Rebuild only with a
 disposable loopback Next server; owner chat and devices remain gated.
+
+## I03 owner-controlled native voice (2026-12-07)
+
+Study [I02 chat](phases/I02_CHAT.md), then [I03 live adapter and owner gate](phases/I03_VOICE.md). Trace the fixed [proxy](../../frontend/particle-preview/lib/voice/transport.ts), [WAV encoder](../../frontend/particle-preview/lib/voice/live-audio.ts), and [playback-gated state](../../frontend/particle-preview/lib/voice/session.ts). Rebuild with synthetic ports first. Physical English microphone and audible acceptance remain pending.

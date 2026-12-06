@@ -5,11 +5,19 @@ use std::{
     time::Duration,
 };
 use tauri::{
-    webview::{NewWindowResponse, PermissionResponse},
+    webview::{NewWindowResponse, PermissionKind, PermissionResponse},
     WebviewUrl, WebviewWindowBuilder,
 };
 
 const FRONTEND_ORIGIN: &str = "http://127.0.0.1:3162/native";
+
+fn permission_response(voice_mode: bool, kind: PermissionKind) -> PermissionResponse {
+    if voice_mode && kind == PermissionKind::Microphone {
+        PermissionResponse::Allow
+    } else {
+        PermissionResponse::Deny
+    }
+}
 
 fn allowed_navigation(url: &tauri::Url) -> bool {
     url.scheme() == "http"
@@ -74,6 +82,9 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         command
             .env("MOSAIC_NATIVE_CHAT_UNLOCK", chat)
             .env("MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK", productivity);
+        if std::env::var("MOSAIC_NATIVE_VOICE_ACCEPTANCE").as_deref() == Ok("1") {
+            command.env("MOSAIC_NATIVE_VOICE_ACCEPTANCE", "1");
+        }
     }
     let mut child = command
         .current_dir(root)
@@ -129,6 +140,10 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
             let _ = child.wait();
             Err("model_unavailable")
         }
+        Ok(line) if line == "STARTUP_FAILED voice_prerequisites" => {
+            let _ = child.wait();
+            Err("voice_prerequisites")
+        }
         _ => {
             let _ = child.kill();
             let _ = child.wait();
@@ -149,8 +164,13 @@ fn main() {
     let fixture_mode = std::env::var("MOSAIC_NATIVE_MANAGED_FIXTURE").as_deref() == Ok("1");
     #[cfg(debug_assertions)]
     let real_mode = std::env::var("MOSAIC_NATIVE_REAL_ACCEPTANCE").as_deref() == Ok("1");
+    #[cfg(debug_assertions)]
+    let voice_mode =
+        real_mode && std::env::var("MOSAIC_NATIVE_VOICE_ACCEPTANCE").as_deref() == Ok("1");
     #[cfg(not(debug_assertions))]
     let real_mode = false;
+    #[cfg(not(debug_assertions))]
+    let voice_mode = false;
     #[cfg(debug_assertions)]
     let (mut managed_child, service_events) = if fixture_mode ^ real_mode {
         match start_managed_services(real_mode) {
@@ -212,9 +232,12 @@ fn main() {
                     eprintln!("native_security_deny new_window");
                     NewWindowResponse::Deny
                 })
-                .on_permission_request(|_, _| {
-                    eprintln!("native_security_deny permission");
-                    PermissionResponse::Deny
+                .on_permission_request(move |_, kind| {
+                    let response = permission_response(voice_mode, kind);
+                    if response == PermissionResponse::Deny {
+                        eprintln!("native_security_deny permission");
+                    }
+                    response
                 })
                 .on_download(|_, _| {
                     eprintln!("native_security_deny download");
@@ -389,7 +412,28 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{allowed_error_navigation, allowed_navigation};
+    use super::{allowed_error_navigation, allowed_navigation, permission_response};
+    use tauri::webview::{PermissionKind, PermissionResponse};
+
+    #[test]
+    fn only_explicit_voice_mode_allows_microphone() {
+        assert_eq!(
+            permission_response(false, PermissionKind::Microphone),
+            PermissionResponse::Deny
+        );
+        assert_eq!(
+            permission_response(true, PermissionKind::Microphone),
+            PermissionResponse::Allow
+        );
+        assert_eq!(
+            permission_response(true, PermissionKind::Camera),
+            PermissionResponse::Deny
+        );
+        assert_eq!(
+            permission_response(true, PermissionKind::DisplayCapture),
+            PermissionResponse::Deny
+        );
+    }
 
     #[test]
     fn navigation_is_confined_to_exact_loopback_origin() {

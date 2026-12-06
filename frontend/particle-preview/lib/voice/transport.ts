@@ -1,0 +1,117 @@
+/** Debug-only I03 voice proxy. Exact routes, same-origin private grant, bounded bodies. */
+import { configuration, type Config } from '../integration/server.ts';
+import { grant, headers as privateHeaders } from '../chat/session.ts';
+import { uuid } from '../chat/wire.ts';
+
+const MAX_WAV = 2 * 1024 * 1024;
+const MAX_SPEECH = 8 * 1024 * 1024;
+const active = new Map<string, { id: string; abort: AbortController }>();
+const headers = { ...privateHeaders, 'X-Content-Type-Options':'nosniff' };
+const fail = (code: string, status = 400) => Response.json({ error:code }, { status, headers });
+
+function enabled(): boolean {
+  return process.env.MOSAIC_NATIVE_MODE === 'real' && process.env.MOSAIC_NATIVE_VOICE_ACCEPTANCE === '1';
+}
+function boundary(request: Request, config: Config): boolean {
+  return request.headers.get('host') === new URL(config.frontend).host &&
+    (request.method === 'GET' ? !request.headers.get('origin') || request.headers.get('origin') === config.frontend : request.headers.get('origin') === config.frontend) &&
+    request.headers.get('x-mosaic-client') === 'i03' &&
+    !request.headers.has('authorization') &&
+    (!request.headers.get('sec-fetch-site') || request.headers.get('sec-fetch-site') === 'same-origin');
+}
+async function boundedBytes(body: ReadableStream<Uint8Array> | null, limit: number): Promise<Uint8Array> {
+  if (!body) throw Error('invalid_body');
+  const reader = body.getReader(), chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > limit) throw Error('body_limit');
+      chunks.push(part.value);
+    }
+  } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
+  const output = new Uint8Array(size); let offset = 0;
+  for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength; }
+  return output;
+}
+async function backendError(response: Response): Promise<string> {
+  try {
+    const raw = await boundedBytes(response.body, 4096);
+    const detail = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw)).detail;
+    if (typeof detail === 'string' && /^resource_[a-z_]{1,80}$/.test(detail)) return detail;
+  } catch { /* Return a sanitized category. */ }
+  return response.status === 409 ? 'cancelled' : response.status === 401 ? 'unauthorized' : 'voice_backend_error';
+}
+function context(request: Request): { config: Config; id: string } | Response {
+  if (!enabled()) return fail('voice_disabled', 403);
+  let config: Config;
+  try { config = configuration(); } catch { return fail('configuration', 503); }
+  if (!boundary(request, config)) return fail('forbidden', 403);
+  const session = grant(request);
+  if (!session) return fail('chat_locked', 401);
+  return { config, id:session.id };
+}
+export async function status(request: Request): Promise<Response> {
+  const c = context(request); if (c instanceof Response) return c;
+  try {
+    const response = await fetch(c.config.backend + '/voice/status', { cache:'no-store', redirect:'error', signal:AbortSignal.timeout(5000), headers:{ Authorization:`Bearer ${c.config.token}` } });
+    if (!response.ok) return fail(await backendError(response), response.status);
+    const raw = await boundedBytes(response.body, 4096);
+    const value = JSON.parse(new TextDecoder().decode(raw));
+    if (typeof value.stt_ready !== 'boolean' || value.tts !== 'macos') return fail('voice_backend_unavailable', 503);
+    return Response.json({ stt_ready:value.stt_ready, tts:'macos', language:'en' }, { headers });
+  } catch { return fail('voice_backend_unavailable', 503); }
+}
+export async function operate(request: Request): Promise<Response> {
+  const c = context(request); if (c instanceof Response) return c;
+  const op = request.headers.get('x-mosaic-voice-operation');
+  const id = request.headers.get('x-mosaic-voice-session');
+  if (!uuid(id) || !['transcribe','synthesize','cancel'].includes(op || '')) return fail('invalid_request');
+  if (op === 'cancel') {
+    const owned = active.get(c.id);
+    if (!owned || owned.id !== id) return fail('voice_session_inactive', 409);
+    owned.abort.abort();
+    try {
+      await fetch(c.config.backend + `/voice/cancel/${id}`, { method:'POST', cache:'no-store', redirect:'error', signal:AbortSignal.timeout(5000), headers:{ Authorization:`Bearer ${c.config.token}` } });
+    } catch { /* Local abort still takes effect. */ }
+    return Response.json({ cancellation_requested:true }, { headers });
+  }
+  if (active.has(c.id)) return fail('voice_active', 409);
+  const controller = new AbortController(); active.set(c.id, { id, abort:controller });
+  const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(120000)]);
+  try {
+    let body: Uint8Array | string, path: string, contentType: string;
+    if (op === 'transcribe') {
+      if (request.headers.get('content-type')?.split(';')[0] !== 'audio/wav') return fail('invalid_audio', 415);
+      body = await boundedBytes(request.body, MAX_WAV);
+      if (!body.byteLength) return fail('invalid_audio');
+      path = '/voice/transcribe?language=en'; contentType = 'audio/wav';
+    } else {
+      if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return fail('invalid_body');
+      const raw = await boundedBytes(request.body, 2048);
+      const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
+      if (!value || Object.keys(value).length !== 1 || typeof value.text !== 'string' || !value.text.trim() || value.text.length > 1000) return fail('invalid_speech');
+      body = JSON.stringify({ text:value.text, provider:'macos', language:'en', speed:1 });
+      path = '/voice/synthesize'; contentType = 'application/json';
+    }
+    const response = await fetch(c.config.backend + path, { method:'POST', cache:'no-store', redirect:'error', signal,
+      headers:{ Authorization:`Bearer ${c.config.token}`, 'Content-Type':contentType, 'X-Voice-Session':id }, body:body as BodyInit });
+    if (!response.ok) return fail(await backendError(response), response.status);
+    if (op === 'transcribe') {
+      const raw = await boundedBytes(response.body, 64 * 1024);
+      const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
+      if (typeof value.text !== 'string' || value.text.length > 20000 || value.validation?.accepted !== true) return fail('transcription_invalid', 502);
+      return Response.json({ text:value.text, language:'en' }, { headers });
+    }
+    if (!response.headers.get('content-type')?.startsWith('audio/wav')) return fail('speech_protocol', 502);
+    const audio = await boundedBytes(response.body, MAX_SPEECH);
+    if (!audio.byteLength) return fail('speech_protocol', 502);
+    return new Response(audio, { headers:{ ...headers, 'Content-Type':'audio/wav' } });
+  } catch (error) {
+    return fail(signal.aborted ? 'cancelled' : error instanceof Error && error.message === 'body_limit' ? 'body_limit' : 'voice_backend_unavailable', signal.aborted ? 409 : error instanceof Error && error.message === 'body_limit' ? 413 : 503);
+  } finally {
+    if (active.get(c.id)?.abort === controller) active.delete(c.id);
+  }
+}

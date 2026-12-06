@@ -901,3 +901,7 @@ The retained settled mask cadence, visibility bridge and debug-only synthetic
 service supervisor are described in the [evidence record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).
 No owner data, inference or physical device was used. Repeated real minimize,
 runtime denials and production process identity remain pending.
+
+## 2026-12-07 — native I02 owner closure and I03 live preparation
+
+**User-reported:** Native Qwen3 1.7B produced visible `I02 OK`, streamed progressively, returned to Ready, and the owner reopened the completed history. No production event trace was captured independently. **Current verification:** An explicit `--voice` debug path, bounded local voice proxy, WAV capture, and playback-gated avatar/orb lifecycle were built and tested with disposable fixtures. No agent microphone, inference or audible test occurred. See [I03 evidence](../integration/I03_VOICE_PREPARATION.md). Physical acceptance, minimize and packaging remain open.

@@ -4,9 +4,11 @@ import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
 import type { Conversation, Message, Summary } from '@/lib/chat/wire';
+import { VoiceDeferredError, VoiceDisconnectedError } from '@/lib/voice/session';
 export type Phase = 'idle' | 'thinking' | 'responding' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
 function useController() {
     const connection = useConnection(), demo = connection.mode === 'demo';
+    const lastSendError = useRef('');
     const capability = useRef(''), generation = useRef(0), lock = useRef(false), active = useRef<{
         controller: AbortController;
         id: string;
@@ -190,20 +192,26 @@ function useController() {
             }
         }
     }
-    async function send(text: string): Promise<boolean> {
-        if (dataMode !== demo || lock.current || !text.trim())
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void }): Promise<boolean> {
+        lastSendError.current = '';
+        if (dataMode !== demo || lock.current || !text.trim()) {
+            lastSendError.current = 'generation_active';
             return false;
+        }
         setDraft(text);
         if (!demo && !unlocked) {
+            lastSendError.current = 'chat_locked';
             setError('Unlock private chat before sending.');
             return false;
         }
         if (!demo && !connection.snapshot?.health.ok) {
+            lastSendError.current = 'disconnected';
             setPhase('disconnected');
             setError('Backend disconnected. Your input is preserved.');
             return false;
         }
         if (!model) {
+            lastSendError.current = 'model_unavailable';
             setError('Select a local model first.');
             return false;
         }
@@ -213,6 +221,11 @@ function useController() {
         setPhase('thinking');
         const epoch = ++generation.current, controller = new AbortController(), id = crypto.randomUUID();
         active.current = { controller, id, provider };
+        const abortVoice = () => stop();
+        if (voice) {
+            if (voice.signal.aborted) abortVoice();
+            else voice.signal.addEventListener('abort', abortVoice, { once:true });
+        }
         let row = current, answer = '', timer: ReturnType<typeof setTimeout> | undefined, complete = false;
         const base: Message[] = [...(row?.messages || []), { role: 'user', content: text }];
         const flush = () => { if (epoch === generation.current && !controller.signal.aborted && answer)
@@ -256,6 +269,11 @@ function useController() {
             if (epoch !== generation.current)
                 return false;
             setHistory(rows);
+            if (voice) {
+                const final = canonical.messages.at(-1);
+                if (!final || final.role !== 'assistant' || !final.content.trim()) throw Error('model_empty_response');
+                voice.onComplete(final.content);
+            }
             setPhase('idle');
             setDraft(null);
             return true;
@@ -263,6 +281,7 @@ function useController() {
         catch (e) {
             if (epoch === generation.current && !controller.signal.aborted) {
                 let reason = e instanceof Error ? e.message : 'backend_error';
+                lastSendError.current = reason;
                 if (row && !demo) {
                     try {
                         const canonical = await provider.get(row.id);
@@ -292,6 +311,7 @@ function useController() {
             return false;
         }
         finally {
+            if (voice) voice.signal.removeEventListener('abort', abortVoice);
             clearTimeout(timer);
             if (epoch === generation.current) {
                 lock.current = false;
@@ -300,8 +320,21 @@ function useController() {
             }
         }
     }
+    async function sendForVoice(text: string, signal: AbortSignal): Promise<string> {
+        let answer = '';
+        const sent = await send(text, { signal, onComplete: value => { answer = value; } });
+        if (signal.aborted) throw Error('cancelled');
+        if (!sent) {
+            const reason = lastSendError.current;
+            if (reason.startsWith('resource_') || reason === 'i02_resource_policy_required') throw new VoiceDeferredError();
+            if (reason === 'disconnected' || reason.includes('unavailable')) throw new VoiceDisconnectedError();
+            throw Error(reason || 'voice_chat_incomplete');
+        }
+        return answer;
+    }
+    function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send };
+    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

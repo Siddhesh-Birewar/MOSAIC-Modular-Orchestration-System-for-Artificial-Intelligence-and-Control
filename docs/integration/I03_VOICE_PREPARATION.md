@@ -72,3 +72,26 @@ credential-safe HTTP/audio adapters, real permission UI, streamed answer handoff
 canonical conversation reconciliation. Then run disposable HTTP fixtures and explicit
 owner-supervised physical microphone, audible playback, cancellation and security
 checks. Until then, I03 is architecture preparation only; no completion, merge or tag.
+
+## 2026-12-07: isolated native English voice acceptance path
+
+**Owner-reported prerequisite:** I02 native chat streamed visible `I02 OK` and its completed conversation reopened from history. No independent production event trace was captured. The earlier fixture-only description above remains historical.
+
+**Implemented, not physically accepted:** [owner launcher](../../scripts/acceptance/i11_native_owner_launch.py) accepts `--voice` only for the real disposable native mode. [service supervisor](../../scripts/acceptance/i11_native_services.py) forwards this explicit flag to app-owned backend and frontend processes. [real backend profile](../../scripts/acceptance/i11_native_real_backend.py) checks the already-installed `/opt/homebrew/bin/whisper-cli` and owner-local Whisper Small path without loading a model at startup. It retains Qwen3 1.7B at 3072 MiB, request allowance 512 MiB, protected reserve 4096 MiB, 4096-token context, 128-token output, and text-only chat. `MOSAIC_ALLOWED_ROOTS` remains empty. No new model was downloaded.
+
+The [native shell](../../src-tauri/src/main.rs) permits only microphone permission in explicit real `--voice` mode; all other WebView permissions remain denied. The [Info.plist](../../src-tauri/packaging/Info.plist) states why microphone access is requested. The [server voice proxy](../../frontend/particle-preview/lib/voice/transport.ts) requires the expiring private chat grant, exact loopback origin and fixed `i03` client; it accepts only bounded English WAV transcription, bounded macOS synthesis and active-session cancellation. The backend token never reaches browser code. The [audio adapter](../../frontend/particle-preview/lib/voice/live-audio.ts) encodes up to 30 seconds of 16 kHz mono PCM WAV and stops the microphone as soon as push-to-talk is released. The [live controller](../../frontend/particle-preview/components/voice/use-voice-live.ts) reuses [I02 streaming and canonical history](../../frontend/particle-preview/components/chat/state.tsx); it does not auto-retry. The [panel](../../frontend/particle-preview/components/voice/live-panel.tsx) shows readiness, resource assessment, transcript, answer, Stop and resource deferral. The existing `VoiceSession` remains the single phase source. Speaking is entered only on `HTMLAudioElement`'s actual `playing` event. The normal composer microphone control remains disabled; the live path is explicitly labeled in Voice.
+
+**Current verification:** 63 frontend integration tests, TypeScript and Next production build; 14 disposable launcher/profile/supervisor tests; 66 focused backend voice tests; and three Rust tests plus debug build passed. These tests exercise no microphone, LLM inference or audible playback. The actual macOS permission prompt and WebView audio pipeline remain pending physical review. A production signed bundle is not claimed.
+
+### Owner-controlled physical procedure (pending)
+
+From the permanent worktree `/Users/siddheshbirewar/Projects/MOSAIC-worktrees/personal-alpha-native`:
+
+```sh
+cd /Users/siddheshbirewar/Projects/MOSAIC-worktrees/personal-alpha-native
+cd frontend/particle-preview && pnpm run build && cd ../..
+cd src-tauri && cargo build && cd ..
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --voice
+```
+
+Choose two distinct new unlocks at the prompts. In the native window, confirm **REAL VOICE ACCEPTANCE · DISPOSABLE DATA**, backend connection and private chat unlock. Select `qwen3:1.7b`, review its resource assessment, then open Voice and click **Check voice readiness**. If unavailable, stop and report that state; do not load a model to work around it. With the application visible, click **Start talking**, respond to macOS microphone permission if offered, say a short English phrase, and click **Release and send** once. Observe Listening → Transcribing → Thinking → Synthesizing → Speaking only once actual audio starts, then Ready. Confirm the transcript, streamed chat response, audible output and canonical history. Test Stop once during listening and, separately, during playback if the first run succeeds; confirm microphone indicator and sound stop and no late Speaking state returns. A resource deferral should retain transcript and never retry automatically. Close the native app and verify app-owned processes stop. Do not perform Hindi/Hinglish acceptance in this English test. Record physical audible time separately from generated-audio timing. Native minimize and signed packaging remain separate open gates.
