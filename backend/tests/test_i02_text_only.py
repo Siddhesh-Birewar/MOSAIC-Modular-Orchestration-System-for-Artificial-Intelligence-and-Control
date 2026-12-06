@@ -51,10 +51,11 @@ def test_text_only_requires_resource_policy_and_rejects_other_modalities():
             assert client.post('/chat/stream',json={'message':'hello','text_only':True,field:value}).status_code==422
 
 
-def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_context():
+@pytest.mark.parametrize('context_window',[2048,4096])
+def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_context(context_window):
     from app.resources import HostSample
     runtime=TextRuntime()
-    profile=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True)
+    profile=ModelRuntimeProfile(context_window=context_window,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True)
     configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
         allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':profile},neural_warmup=False,
         automation_enabled=False,allowed_roots=(),allowed_applications=(),
@@ -71,7 +72,7 @@ def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_
         response=client.post('/chat/stream',json={'message':'Reply with exactly CALIBRATION OK.',
             'text_only':True,'model':'qwen3:1.7b'})
         assert response.status_code==200 and 'event: done' in response.text
-        assert runtime.runtime_options=={'context_window':4096,'num_predict':128,'think':False}
+        assert runtime.runtime_options=={'context_window':context_window,'num_predict':128,'think':False}
         done=[line for line in response.text.splitlines() if line.startswith('data:')][-1]
         assert 'effective_context_window_tokens' in done
 

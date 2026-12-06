@@ -5,7 +5,8 @@ import json
 import pytest
 
 from scripts.acceptance.i02_owner import (_parse_vm_stat,_preflight,_isolated_budgets,
-    _verify_qwen_metadata,QWEN_LIGHT,QWEN_LIGHT_DIGEST,QWEN_LIGHT_ARTIFACT_BYTES,CALIBRATION_PROMPTS)
+    _verify_qwen_metadata,QWEN_LIGHT,QWEN_LIGHT_DIGEST,QWEN_LIGHT_ARTIFACT_BYTES,CALIBRATION_PROMPTS,
+    _prompt_fits_context)
 from app.knowledge.types import estimated_tokens
 
 
@@ -46,6 +47,9 @@ def test_fixed_calibration_prompts_are_bounded_and_ordered():
     sizes=[estimated_tokens(CALIBRATION_PROMPTS[name]) for name in ('short','medium','long')]
     assert sizes[0]<sizes[1]<sizes[2]<2500
     assert all('CALIBRATION' in value or 'synthetic sequence' in value for value in CALIBRATION_PROMPTS.values())
+    assert all(_prompt_fits_context(name,4096) for name in CALIBRATION_PROMPTS)
+    assert _prompt_fits_context('medium',2048)
+    assert not _prompt_fits_context('long',2048)
 
 
 def test_preflight_stops_for_pressure_cpu_reservation_or_resident_models():

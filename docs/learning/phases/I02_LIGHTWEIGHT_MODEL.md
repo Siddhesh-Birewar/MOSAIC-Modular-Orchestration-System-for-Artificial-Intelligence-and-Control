@@ -171,3 +171,7 @@ A separate low-overhead 0.5-second sampler records the minimum available memory 
 pressure during an owner-triggered run. It improves coverage but still does not prove an
 instantaneous peak. The warm mode has a backend resident-only guard, so a race after
 preflight cannot silently turn the warm request into a cold load.
+
+## Controlled calibration continuation — 2026-12-06
+
+A one-minute read-only preflight blocked at 7.242 GiB minimum against 7.50 GiB cold admission, with normal pressure and no new swapouts/pageouts. The isolated harness now offers explicit 2048/4096 context profiles and refuses an oversized synthetic prompt before starting services. No inference was initiated. [Campaign and measurement limits](../../integration/I02_CALIBRATION_CAMPAIGN.md) preserve the provisional model and host budgets until repeated owner trials.
