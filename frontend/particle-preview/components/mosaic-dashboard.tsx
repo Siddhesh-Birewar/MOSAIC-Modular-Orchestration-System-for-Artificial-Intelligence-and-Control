@@ -310,8 +310,9 @@ export function MosaicDashboard() {
     event?.preventDefault()
     const text = message.trim()
     if (!text || chat.busy) return
+    setMessage('')
     setActiveSection('chat'); setMode('chat')
-    void chat.send(text).then(completed => { if(completed) setMessage(current => current.trim() === text ? '' : current) })
+    void chat.send(text)
   }
 
   function handleComposerKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
@@ -435,7 +436,7 @@ export function MosaicDashboard() {
         {mode === 'overview' && activeSection === 'overview' && (
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
         )}
-        {mode === 'chat' && <RealChatScreen />}
+        {mode === 'chat' && <RealChatScreen onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('resources')} />}
         {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
