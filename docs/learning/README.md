@@ -133,3 +133,5 @@ owner recovery checks remain pending; Phase 11 is blocked.
 cover the isolated Qwen3 1.7B profile and the `unlock_rejected` report. The owner reports a
 completed calibration at 58.271 tokens/second; frontend streaming and visible content remain
 unverified. Disposable auth fixtures passed without loading Ollama.
+
+I02 empty-response follow-up: see [I02 chat guide](phases/I02_CHAT.md), [lightweight profile](phases/I02_LIGHTWEIGHT_MODEL.md) and [integration evidence](../integration/I02_CHAT.md) for source links, verified fixture tests and the pending owner frontend retest.

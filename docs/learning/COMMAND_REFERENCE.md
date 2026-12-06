@@ -498,3 +498,5 @@ The owner reports cold calibration completed; the frontend acceptance command re
 uses a synthetic backend runtime. It does not load Ollama. The auth follow-up never unloads
 shared models or retries inference. Full details:
 [calibration procedure](../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+
+I02 empty-response check from the integration worktree: run `backend/.venv/bin/python -m pytest backend/tests/test_i02_text_only.py backend/tests/test_ollama_client.py -q`, then `npm --prefix frontend/particle-preview run test:integration`, `npm --prefix frontend/particle-preview run typecheck` and `npm --prefix frontend/particle-preview run build`. These use fake streams and do not load a model. A later owner-triggered test uses `PYTHONPATH=backend:. backend/.venv/bin/python scripts/acceptance/i02_owner.py --serve --model qwen3:1.7b`; submit exactly `Reply with exactly I02 OK.` once after unlocking at the printed URL.

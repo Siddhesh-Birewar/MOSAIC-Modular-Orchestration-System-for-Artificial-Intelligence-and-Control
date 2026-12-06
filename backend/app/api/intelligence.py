@@ -374,7 +374,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
             return ClosingStreamingResponse(_local_events(body, request, conversation, answer, proposal),
                                      max_seconds=request.app.state.settings.max_orchestration_seconds,
                                      media_type='text/event-stream', headers={'Cache-Control':'no-cache'})
-    think = None
+    think = False if body.text_only and (profile := request.app.state.settings.model_profiles.get(conversation.model)) and profile.disable_thinking else None
     if body.voice_mode and body.reasoning != "default":
         try:
             supported = (await ollama.thinking_options(conversation.model) if body.reasoning == 'off'
@@ -471,6 +471,10 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 tool_calls_used = 0
                 tool_execution_seconds = 0.0
                 final_metrics: dict[str, Any] = {}
+                thinking_chars = 0
+                thinking_events = 0
+                content_events = 0
+                termination_reason: str | None = None
                 completed = False
                 effective_context_window: int | None = None
 
@@ -497,6 +501,9 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     try:
                         async with asyncio.timeout(orchestration_remaining):
                             async for chunk in stream:
+                                thinking_chars += chunk.thinking_chars
+                                thinking_events += bool(chunk.thinking_chars)
+                                content_events += bool(chunk.content)
                                 if chunk.content and first_model_content_at is None:
                                     first_model_content_at = time.monotonic()
                                 if chunk.content:
@@ -517,6 +524,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                                 yield event
                                 if chunk.done:
                                     final_metrics = chunk.metrics or {}
+                                    termination_reason = chunk.done_reason
                                     calls = chunk.tool_calls or []
                                     assistant_message = chunk.assistant_message
                     except TimeoutError:
@@ -714,7 +722,23 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 if profile is not None:
                     metrics.effective_context_window_tokens = effective_context_window
                     metrics.max_output_tokens = profile.max_output_tokens
-                request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), "".join(answer),**({"project_id":body.project_id} if body.project_context else {}))
+                visible_answer = ''.join(answer)
+                if not visible_answer.strip():
+                    exhausted = (termination_reason == 'length' or
+                        profile is not None and isinstance(final_metrics.get('eval_count'), int)
+                        and final_metrics['eval_count'] >= profile.max_output_tokens)
+                    code = ('model_output_limit_no_content' if exhausted else
+                            'model_reasoning_only' if thinking_chars else 'model_empty_response')
+                    logger.warning('Empty model response: category=%s visible_chars=%d content_events=%d thinking_chars=%d thinking_events=%d output_tokens=%s termination=%s',
+                        code,len(visible_answer),content_events,thinking_chars,thinking_events,
+                        final_metrics.get('eval_count') if isinstance(final_metrics.get('eval_count'),int) else None,
+                        termination_reason or 'unreported')
+                    yield _sse('error',{'detail':code,'diagnostics':{'visible_chars':len(visible_answer),
+                        'content_events':content_events,'thinking_chars':thinking_chars,'thinking_events':thinking_events,
+                        'output_tokens':final_metrics.get('eval_count') if isinstance(final_metrics.get('eval_count'),int) else None,
+                        'termination':termination_reason or 'unreported'}})
+                    return
+                request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), visible_answer,**({"project_id":body.project_id} if body.project_context else {}))
                 if body.voice_mode:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""
                     if evidence:final_speech=evidence.spoken(final_speech)

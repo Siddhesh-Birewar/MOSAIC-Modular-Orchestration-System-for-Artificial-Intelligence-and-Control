@@ -2,7 +2,7 @@
 
 Updated: 2026-12-06 · Branch: `integration/mosaic-desktop-mvp` · Status: installed,
 isolated profile/preflight complete; cold calibration is owner-reported complete, and
-frontend I02 acceptance is blocked at unlock. See the latest owner report below.
+a later frontend I02 attempt unlocked and submitted but produced no visible answer. See the I02 chat follow-up.
 
 ## Verified Ollama artifact
 
@@ -134,7 +134,7 @@ visible-content event count, so whether text events were emitted remains a separ
 investigation. No calibration was rerun during the authentication work. A measured peak
 model allocation is not available in the owner report attached to this update.
 
-## Separate frontend I02 acceptance — blocked at unlock
+## Separate frontend I02 acceptance — owner retest pending after empty answer
 
 Only after successful calibration, start the isolated frontend:
 

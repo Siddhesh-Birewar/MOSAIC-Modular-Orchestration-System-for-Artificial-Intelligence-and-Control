@@ -422,3 +422,7 @@ expiry or revocation; unlock private chat again.
 **Page-memory grant:** a random capability held only by the live browser controller. A full
 page refresh loses its reference and starts locked; server-side grants still expire after
 15 minutes unless revoked first. [I02 auth record](../integration/I02_CHAT.md).
+
+**Reasoning-only completion:** an Ollama stream that ends with hidden `message.thinking` text and no visible `message.content`. MOSAIC now treats this as an unsuccessful chat turn and does not store a blank assistant message.
+
+**Output-limit-without-content:** a terminal response that reaches the configured token cap without visible answer text. It is an explicit error, not a completed conversation.

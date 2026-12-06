@@ -727,3 +727,7 @@ from that run were not included in the report and remain unreported here. No cal
 was repeated during the auth investigation. The subsequent frontend acceptance failed at
 the unlock POST before chat submission. Do not classify the auth failure as inference
 failure or use the throughput measurement as a memory-peak result.
+
+## I02 owner-reported Qwen3 1.7B calibration interpretation — 2026-12-06
+
+The owner reported 128 generated tokens at 58.271 tokens/second in 4.436934 seconds, with null first-visible-content and first-streamed-token timestamps. The run did not record hidden-thinking character count or Ollama termination reason. Output-cap exhaustion is observed; thinking-only generation is a source-supported inference. The auth/empty-response fix used fake streams and made no additional real-model performance measurement.

@@ -350,7 +350,7 @@ model_budgets=dict(base.model_mb)
 profiles={}
 if model=='qwen3:1.7b':
     model_budgets[model]=3072  # provisional isolated calibration estimate; not a production measurement
-    profiles[model]=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512)
+    profiles[model]=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True)
 resources=replace(base,enabled=True,exclusive_ollama=False,reserve_mb=max(base.reserve_mb,4096),request_mb=max(base.request_mb,512),background_cpu_percent=min(base.background_cpu_percent,80),resident_limit_mb=min(base.resident_limit_mb,18432),model_mb=model_budgets)
 app=create_app(Settings(api_token=os.environ['MOSAIC_I02_OWNER_CHECK_TOKEN'],database_path=':memory:',primary_model=model,allowed_models=(model,),model_profiles=profiles,neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),resources=resources,max_orchestration_seconds=180,request_timeout=180))
 uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT']),log_level='warning',access_log=False)

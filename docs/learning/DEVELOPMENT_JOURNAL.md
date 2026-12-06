@@ -840,3 +840,7 @@ retry was added. Reworked the disposable HTTP fixture to allocate free localhost
 assert grant issuance, page refresh lock state, revocation and paired fake-backend requests.
 20 frontend integration tests, typecheck, build and the HTTP fixture passed. The fixture
 uses synthetic model behavior only; the owner frontend acceptance remains open.
+
+## 2026-12-06 — I02 empty response
+
+**Owner-reported:** 128/128 generated tokens, 58.271 tokens/second, no first visible content or streamed token timestamp; later frontend unlock and submission succeeded but assistant text was empty. **Source-verified:** the isolated request omitted `think`; Ollama parsing forwarded content only; backend persisted blank assistant content and emitted `done`. **Inference:** the output allowance was likely spent on thinking; no owner thinking-length or termination-reason record proves that subcause. **Change:** isolated Qwen profile sends `think: false`; empty model output yields sanitized errors and no persisted turn; frontend retains draft and restores canonical history. No new real inference was run.

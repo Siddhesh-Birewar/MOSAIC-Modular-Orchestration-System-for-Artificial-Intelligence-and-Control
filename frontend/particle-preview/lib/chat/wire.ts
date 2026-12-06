@@ -47,7 +47,7 @@ export function conversation(v: unknown): Conversation {
 export function safeError(v: unknown): string {
     if (typeof v !== 'string')
         return 'backend_error';
-    if (/^(cancelled|stream_interrupted|backend_unavailable|timeout|model_not_installed|model_not_allowed|reasoning_unavailable)$/.test(v))
+    if (/^(cancelled|stream_interrupted|backend_unavailable|timeout|model_not_installed|model_not_allowed|reasoning_unavailable|model_output_limit_no_content|model_reasoning_only|model_empty_response)$/.test(v))
         return v;
     if (/^(resource_[a-z_]{1,80}|i02_resource_policy_required)$/.test(v))
         return v;
@@ -55,7 +55,7 @@ export function safeError(v: unknown): string {
 }
 export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
     const reader = body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });
-    let buffer = '', bytes = 0, started = false, terminal = false, id = '', model = '';
+    let buffer = '', bytes = 0, started = false, terminal = false, visible = false, id = '', model = '';
     try {
         while (true) {
             const next = await reader.read();
@@ -95,11 +95,14 @@ export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<
                 else if (type === 'token') {
                     if (!started || typeof value.text !== 'string' || value.text.length > 50000)
                         throw Error('protocol');
+                    visible ||= !!value.text.trim();
                     yield { type, text: value.text };
                 }
                 else if (type === 'done') {
                     if (!started || value.conversation_id !== id || value.model !== model || (value.tool_calls !== undefined && value.tool_calls !== 0))
                         throw Error('protocol');
+                    if (!visible)
+                        throw Error('model_empty_response');
                     terminal = true;
                     yield { type, conversation_id: id, model };
                 }

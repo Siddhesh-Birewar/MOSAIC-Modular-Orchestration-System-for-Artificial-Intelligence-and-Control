@@ -11,8 +11,8 @@ The isolated Qwen3 1.7B Q4_K_M profile uses 4,096-token context, a 128-token out
 and a provisional 3,072 MiB cold-model estimate. The one-minute preflight passed at
 8.19 GiB minimum available memory with normal pressure. The owner reports the calibration
 completed at 58.271 tokens/second with 128 generated tokens; its runner does not retain
-token text, so visible content remains unverified. The separate frontend acceptance stopped
-at `unlock_rejected`; see the [calibration and auth record](docs/integration/I02_LIGHTWEIGHT_CALIBRATION.md).
+token text, so visible content remains unverified. An earlier frontend acceptance stopped
+at `unlock_rejected`; a later attempt unlocked and submitted but produced no visible answer; see the [calibration and auth record](docs/integration/I02_LIGHTWEIGHT_CALIBRATION.md).
 
 [Priority 1 lifecycle follow-up](docs/BACKEND_LIFECYCLE.md) fixes cancellation of
 queued voice work, tags interrupted transcription and keeps unresolved transport
@@ -349,3 +349,5 @@ Isolated branch `integration/mosaic-desktop-mvp` combines backend e5b71a7 with a
 ## I02 private text chat integration (2026-12-05)
 
 Conversation CRUD/model/context and ordered SSE text streaming are connected behind a separate expiring local owner grant. Global composer supports cancellation and preserves drafts on failure; explicit demo stays isolated. Optional text_only guard in contract 1.0.2 excludes tools, memory and proposals and requires resource admission. See [I02 verification and owner instructions](docs/integration/I02_CHAT.md). Real-model supervised acceptance remains pending; no main merge/tag, PR #10/#11 draft and Phase 11 NO-GO.
+
+The latest owner frontend attempt unlocked and submitted successfully but returned an empty assistant response. The isolated Qwen3 1.7B profile now sends `think: false`; empty completions become visible errors and do not persist blank turns. The 128-token calibration result supports thinking exhaustion but did not record hidden-reasoning length, so the exact generation content remains unmeasured until the next owner test. See [I02 chat evidence](docs/integration/I02_CHAT.md).

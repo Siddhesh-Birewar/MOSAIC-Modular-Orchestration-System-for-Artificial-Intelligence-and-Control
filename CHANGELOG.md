@@ -305,3 +305,9 @@ Isolated branch `integration/mosaic-desktop-mvp` combines backend e5b71a7 with a
 ## I02 private text chat integration (2026-12-05)
 
 Conversation CRUD/model/context and ordered SSE text streaming are connected behind a separate expiring local owner grant. Global composer supports cancellation and preserves drafts on failure; explicit demo stays isolated. Optional text_only guard in contract 1.0.2 excludes tools, memory and proposals and requires resource admission. See [I02 verification and owner instructions](docs/integration/I02_CHAT.md). Real-model supervised acceptance remains pending; no main merge/tag, PR #10/#11 draft and Phase 11 NO-GO.
+
+## Unreleased — I02 empty response recovery
+
+- Scope the isolated qwen3:1.7b conversation profile to Ollama `think: false`, retaining the 4096 context, 128 output limit and existing admission budgets.
+- Count hidden reasoning characters without retaining their text; report sanitized output limit, reasoning only or empty response errors. Blank assistant turns no longer persist or complete successfully.
+- Preserve the draft and restore canonical history after failed streaming; make the error readable. Deterministic backend and frontend checks passed; owner real-model acceptance remains open.

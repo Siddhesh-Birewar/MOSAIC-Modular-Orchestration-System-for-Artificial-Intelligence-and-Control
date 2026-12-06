@@ -421,3 +421,7 @@ an authorization failure. If a stream ends incomplete, check the grant with a re
 session request before labeling it expired; never retry inference automatically. Keep the
 owner-supplied unlock subreason out of logs and recognize that the existing generic response
 does not distinguish byte mismatch from rate-limit/capacity failure.
+
+## I02 isolated direct-answer profile and empty-turn guard — 2026-12-06
+
+For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: false` through `ModelRuntimeProfile.disable_thinking`. The default remains unchanged for other models. Reject a terminal stream with no visible assistant content before `ConversationStore.append_turn`; emit sanitized output-limit, reasoning-only or empty-response codes. This preserves the 128-token budget and keeps resource admission active. See [request profile](../../backend/app/core/config.py), [stream guard](../../backend/app/api/intelligence.py) and [I02 evidence](../integration/I02_CHAT.md).

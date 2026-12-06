@@ -313,3 +313,5 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 - **Next.js 16.4.6 auth fixture:** same-origin Node route handlers used for disposable
   unlock/refresh/revoke checks. Frontend/backend fixture ports are selected at runtime;
   credentials are ephemeral and logs are checked for credential absence.
+
+I02 follow-up: installed Ollama 0.24.0 `/api/show` reported qwen3 architecture, Q4_K_M and `thinking` capability for qwen3:1.7b without loading it. Official Ollama API documentation supports top-level `think: false`. The isolated owner profile now uses that flag; existing model budgets and host reserve remain unchanged. [Ollama client](../../backend/app/models/ollama_client.py).

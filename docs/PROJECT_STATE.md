@@ -17,7 +17,7 @@ unreported. Read-only refresh does not retry inference. See the
 [full calculation and limitations](integration/I02_RESOURCE_ADMISSION.md). I02
 real-model acceptance remains blocked; this does not authorize I03 or a merge/tag.
 
-## I02 lightweight Qwen3 profile — calibration owner-reported complete; frontend acceptance blocked at unlock
+## I02 lightweight Qwen3 profile — calibration owner-reported complete; frontend response acceptance open
 
 **Owner-approved:** install `qwen3:1.7b` Q4_K_M, prepare an isolated 4,096-token /
 128-output profile with a provisional 3,072 MiB model estimate, and collect a one-minute
@@ -40,7 +40,7 @@ cause cannot be distinguished without credential data, which is intentionally no
 The candidate exists only in the isolated owner harness. Production primary model,
 resource defaults, Qwen3 8B and GPT-OSS 20B budgets are unchanged. The owner-triggered
 cold calibration is complete by owner report; separate frontend I02 acceptance remains
-blocked at unlock. Follow [the calibration and auth record](integration/I02_LIGHTWEIGHT_CALIBRATION.md);
+open after the later empty answer. Follow [the calibration and auth record](integration/I02_LIGHTWEIGHT_CALIBRATION.md);
 do not treat the CLI calibration as frontend streaming acceptance. The auth fix passed 20
 frontend integration tests, typecheck, production build and the synthetic HTTP fixture.
 
@@ -737,3 +737,7 @@ Isolated branch `integration/mosaic-desktop-mvp` combines backend e5b71a7 with a
 ## I02 private text chat integration (2026-12-05)
 
 Conversation CRUD/model/context and ordered SSE text streaming are connected behind a separate expiring local owner grant. Global composer supports cancellation and preserves drafts on failure; explicit demo stays isolated. Optional text_only guard in contract 1.0.2 excludes tools, memory and proposals and requires resource admission. See [I02 verification and owner instructions](integration/I02_CHAT.md). Real-model supervised acceptance remains pending; no main merge/tag, PR #10/#11 draft and Phase 11 NO-GO.
+
+## I02 empty assistant response — deterministic fix, owner retest open
+
+The owner reports a successful unlock and submission followed by an empty assistant answer and idle UI. Earlier calibration reached its 128-token cap with no first visible content timestamp. Source inspection shows the isolated Qwen3 request omitted Ollama `think`, forwarded only `message.content`, and persisted a blank assistant turn on `done`. Thinking exhaustion is the leading source-supported explanation; hidden-reasoning length was not recorded in that owner run. The isolated profile now sends `think: false` on Ollama 0.24.0, whose installed qwen3:1.7b metadata advertises thinking. Backend and frontend reject empty completion, keep user input and restore authoritative history. No owner inference was initiated for this fix. Separate owner frontend acceptance remains open; I03, merge and milestone tag remain blocked.

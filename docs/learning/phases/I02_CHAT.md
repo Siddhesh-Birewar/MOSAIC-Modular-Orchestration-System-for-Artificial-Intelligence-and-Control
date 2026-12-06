@@ -1,8 +1,7 @@
 # I02 — real text chat integration
 
 Implementation and auth recovery work are on the integration branch. The owner reports a
-completed lightweight-model calibration, while the separate frontend acceptance is blocked
-at unlock. [Evidence, security and exact owner instructions](../../integration/I02_CHAT.md).
+completed lightweight-model calibration, while a later frontend attempt unlocked and submitted but returned an empty answer. [Evidence, security and exact owner instructions](../../integration/I02_CHAT.md).
 
 ## 1. Problem
 The global composer returned simulated replies and had no private-session boundary.
@@ -44,3 +43,7 @@ Latest 50 conversation summaries; bounded history payload; no rename/archive API
 Split one emoji across byte chunks; truncate before done; send duplicate mutation IDs; try I01 headers against private history; cancel a slow producer; verify stale tokens cannot update a new generation; expire a grant and verify unlock guidance; refresh without a session header; revoke and verify denial; inspect HTML-like model text without creating DOM event handlers.
 ## 20. Educational content
 Demonstrate why localhost private writes still need authorization, how UTF-8 chunks differ from SSE events, why EOF is not completion, and how resource deferral preserves an unsent draft without secretly switching models. Explain that psutil macOS `available` is an OS estimate and that a source-derived admission threshold is not a model peak measurement.
+
+## 2026-12-06 empty-response addendum (topics 1–20)
+
+Owner observation: unlock and submission worked, 128/128 calibration tokens had no visible content timestamp, and frontend later showed an empty answer. Chronology and root cause: source traced absent `think`, deliberate suppression of Ollama `message.thinking`, then blank persistence and `done`; hidden-thinking length remains unmeasured. Decision/trade-off: configure only the isolated qwen3:1.7b profile with `disable_thinking=True`, retaining the 4096 context and 128 output allowance. Interfaces: [ModelRuntimeProfile](../../../backend/app/core/config.py), [OllamaClient.stream_chat](../../../backend/app/models/ollama_client.py), [stream_chat](../../../backend/app/api/intelligence.py), [frontend parser](../../../frontend/particle-preview/lib/chat/wire.ts) and [controller](../../../frontend/particle-preview/components/chat/state.tsx). Security: no reasoning text or prompts are logged; counters and controlled error codes alone reach diagnostics. Performance: 58.271 tokens/second is owner-reported, with no new inference. Testing: fake thinking-only, empty, output-cap, visible and parser streams; existing cancellation and deferral checks remain. Git and manual gate: integration branch only, owner frontend acceptance pending, no merge/tag. Rebuilding exercise: send a synthetic terminal with `eval_count=128` and no content, verify error and no persisted messages; then add visible text and verify `done`. Educational idea: explain why token count differs from visible answer length.

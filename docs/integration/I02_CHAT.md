@@ -1,6 +1,6 @@
 # I02 — private local text conversations
 
-Implementation on `integration/mosaic-desktop-mvp`, based on I01 `b1fee96`. Qwen3 1.7B cold calibration is owner-reported complete; separate frontend real-model acceptance is blocked at private-chat unlock. No merge, release tag, Phase 11 acceptance or audio/native gate closure.
+Implementation on `integration/mosaic-desktop-mvp`, based on I01 `b1fee96`. Qwen3 1.7B cold calibration is owner-reported complete; a later frontend attempt unlocked and submitted but returned an empty assistant response. No merge, release tag, Phase 11 acceptance or audio/native gate closure.
 
 ## Bounded actual I01 environment acceptance
 
@@ -119,3 +119,11 @@ Commands from repository root:
 4. Submit exactly one bounded text prompt: `Reply with exactly I02 OK.` Do not request voice, files, tools or actions. Resource admission may defer the model; if it does, stop this acceptance attempt and record the code. Do not lower budgets, unload shared models, switch models or force another load to make it pass.
 5. If admitted, verify progressive text, Thinking/Responding (no speaking animation), one canonical user/assistant turn, context when reopening the conversation and unchanged orb/halo. Use Stop if it stalls; the helper bounds orchestration/request time at 45 seconds. Do not automatically retry.
 6. Report completion or the deferral/cancellation category without personal transcript or credentials. Ctrl-C closes only the isolated services; all test conversations are in-memory. Existing rendering-performance, native/physical and Phase 11 security gates remain open.
+
+## Empty assistant response follow-up — 2026-12-06
+
+Owner-reported: after a successful unlock, the qwen3:1.7b frontend request created a conversation, displayed the user turn and ended idle without visible assistant text or error. Earlier calibration reached exactly 128 of 128 output tokens at 58.271 tokens/second; first visible content and first streamed token timestamps were null. These are owner observations, not a captured hidden-reasoning transcript.
+
+Source tracing found that the isolated profile supplied `num_ctx=4096` and `num_predict=128`, but no `think` value. Ollama 0.24.0 and the installed Qwen3 model advertise boolean thinking; Ollama documents top-level `think: false` for direct content. The parser forwards `message.content` and omits `message.thinking`. At the cap, reasoning-only output could therefore produce no token event. The backend then accepted the terminal event, persisted an empty assistant answer and emitted `done`; the frontend cleared the composer and returned idle. The exact hidden-reasoning length and Ollama termination reason were not recorded in the owner run, so thinking exhaustion is supported rather than directly measured.
+
+The isolated Qwen3 1.7B profile now explicitly disables thinking. Its context, output allowance, provisional memory budget and host headroom are unchanged. The backend counts content and thinking characters without storing the thinking text, records token count and termination category on an empty response, emits a sanitized error and skips blank persistence. The frontend rejects an empty terminal event, preserves input, reloads canonical history and displays a readable alert. Malformed and incomplete streams retain their existing error paths. Deterministic tests use fake streams and no Ollama inference. Owner acceptance must be repeated separately.

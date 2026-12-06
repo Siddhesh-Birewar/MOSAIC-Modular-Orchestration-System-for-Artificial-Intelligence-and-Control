@@ -253,3 +253,5 @@ Read the [lightweight model guide](phases/I02_LIGHTWEIGHT_MODEL.md) and the
 The owner reports Qwen3 1.7B calibration at 58.271 tokens/second for 128 generated tokens.
 The separate frontend acceptance stopped at unlock; visible content and model peak memory
 remain unverified. Resolve auth and complete frontend streaming acceptance before I03.
+
+I02 2026-12-06 follow-up: owner reported a blank qwen3:1.7b answer after successful unlock. Source traced default thinking and blank `done` persistence; isolated `think: false` and empty-response rejection are code verified with fake streams. Owner real-model acceptance remains pending. See [I02 phase guide](phases/I02_CHAT.md).

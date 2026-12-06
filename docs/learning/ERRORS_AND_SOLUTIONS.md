@@ -523,3 +523,7 @@ separate origin/backend pairing guidance. No safety budget, token, expiry, authe
 boundary, or retry behavior was weakened. The 128-token/58.271-token-per-second model report
 is tracked separately; content visibility is unverified because the calibration helper
 discards token payloads by design.
+
+## I02 blank assistant turn — 2026-12-06
+
+Owner-observed: 128/128 generated tokens, no visible content timestamp, and a later completed frontend turn with blank assistant text. Source found omitted `think` on the isolated request, a parser that intentionally hides `message.thinking`, and backend completion that persisted an empty answer. The captured metrics do not prove the hidden-reasoning length. The isolated profile now sends `think: false`; empty, reasoning-only and output-limit-without-content streams become errors with content-free counters and no persisted blank turn. Frontend input remains available for an explicit retry and canonical history is reloaded.

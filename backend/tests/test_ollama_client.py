@@ -171,10 +171,11 @@ def test_stream_forwards_explicit_profile_context_and_output_limit(monkeypatch):
     async def check():
         events=[event async for event in OllamaClient('http://127.0.0.1:11434').stream_chat(
             'qwen3:1.7b',[{'role':'user','content':'Reply with exactly I02 OK.'}],
-            context_window=4096,num_predict=128)]
+            context_window=4096,num_predict=128,think=False)]
         assert events[-1].done
     asyncio.run(check())
     assert sent[0]['options']=={'num_ctx':4096,'num_predict':128}
+    assert sent[0]['think'] is False
 
 
 def test_incomplete_stream_is_reported(monkeypatch):

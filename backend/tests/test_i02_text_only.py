@@ -3,6 +3,7 @@ from app.core.config import ModelRuntimeProfile, Settings
 from app.main import create_app
 from app.resources import ResourceBudgets
 from app.models.ollama_client import StreamEvent
+import pytest
 from backend.tests.client import TestClient
 from backend.tests.test_backend import FakeOllama, AUTH_HEADERS
 
@@ -13,7 +14,7 @@ class TextRuntime(FakeOllama):
     async def stream_chat(self, model, messages, keep_alive='5m', tools=None, think=None,
                           context_window=None, num_predict=None):
         self.definitions = tools
-        self.runtime_options = {'context_window':context_window,'num_predict':num_predict}
+        self.runtime_options = {'context_window':context_window,'num_predict':num_predict,'think':think}
         self.calls.append(messages)
         yield StreamEvent(content='Safe text response.')
         yield StreamEvent(done=True,tool_calls=[])
@@ -52,7 +53,7 @@ def test_text_only_requires_resource_policy_and_rejects_other_modalities():
 def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_context():
     from app.resources import HostSample
     runtime=TextRuntime()
-    profile=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512)
+    profile=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True)
     configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
         allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':profile},neural_warmup=False,
         automation_enabled=False,allowed_roots=(),allowed_applications=(),
@@ -69,9 +70,26 @@ def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_
         response=client.post('/chat/stream',json={'message':'Reply with exactly CALIBRATION OK.',
             'text_only':True,'model':'qwen3:1.7b'})
         assert response.status_code==200 and 'event: done' in response.text
-        assert runtime.runtime_options=={'context_window':4096,'num_predict':128}
+        assert runtime.runtime_options=={'context_window':4096,'num_predict':128,'think':False}
         done=[line for line in response.text.splitlines() if line.startswith('data:')][-1]
         assert 'effective_context_window_tokens' in done
+
+
+@pytest.mark.parametrize('chunks,code',[
+    ([StreamEvent(thinking_chars=30),StreamEvent(done=True,thinking_chars=12,metrics={'eval_count':12})],'model_reasoning_only'),
+    ([StreamEvent(done=True,metrics={'eval_count':0})],'model_empty_response'),
+    ([StreamEvent(thinking_chars=200),StreamEvent(done=True,metrics={'eval_count':128},done_reason='length')],'model_output_limit_no_content'),
+])
+def test_text_only_empty_model_turn_is_error_and_not_persisted(chunks,code):
+    class EmptyRuntime(TextRuntime):
+        async def stream_chat(self,*args,**kwargs):
+            for chunk in chunks:yield chunk
+    with TestClient(create_app(settings(),EmptyRuntime()),headers=AUTH_HEADERS) as client:
+        response=client.post('/chat/stream',json={'message':'A bounded synthetic request','text_only':True})
+        assert code in response.text
+        assert 'event: done' not in response.text
+        conversation=client.get('/conversations').json()['conversations'][0]['id']
+        assert client.get('/conversations/'+conversation).json()['messages']==[]
 
 
 def test_isolated_light_model_profile_rejects_prompt_overflow_before_model_request():

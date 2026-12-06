@@ -1,8 +1,7 @@
 # I02 lightweight model profile and calibration preparation
 
 **Status:** installed; one-minute preflight passed; owner reports cold calibration complete
-at 58.271 tokens/second with 128 generated tokens. Frontend I02 acceptance stopped at
-unlock. Visible content and peak model allocation remain unverified.
+at 58.271 tokens/second with 128 generated tokens. An earlier frontend I02 attempt stopped at unlock; a later attempt submitted but returned no visible answer. Visible content and peak model allocation remain unverified.
 See [the integration record](../../integration/I02_LIGHTWEIGHT_CALIBRATION.md).
 
 ## 1. Problem
@@ -159,3 +158,7 @@ model memory. Owner-reported token rate is not frontend visible-stream acceptanc
 Show how a 1.4 GB model artifact can need several GiB once context cache and runtime space
 are included. Use the synthetic formula and baseline only; do not publish model latency or
 quality until the owner calibration has actually run.
+
+## 2026-12-06 direct-answer calibration follow-up
+
+Owner-reported 128/128 token calibration with null visible-content and token timestamps. Source verification found no explicit thinking mode in the isolated request, while installed Ollama 0.24.0 metadata advertises Qwen3 thinking. This supports, but does not prove, reasoning exhaustion. The isolated profile now sends `think: false` and keeps 4096 context, 128 output tokens, 3072 MiB provisional model budget, 512 MiB request allowance and 4096 MiB host headroom. Fake stream regressions cover empty, reasoning-only and output-limit completion without touching the model. Owner real-model frontend retest is pending.

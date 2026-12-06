@@ -258,6 +258,15 @@ function useController() {
         catch (e) {
             if (epoch === generation.current && !controller.signal.aborted) {
                 let reason = e instanceof Error ? e.message : 'backend_error';
+                if (row && !demo) {
+                    try {
+                        const canonical = await provider.get(row.id);
+                        if (epoch === generation.current) {
+                            setCurrent(canonical);
+                            setMessages(canonical.messages);
+                        }
+                    } catch { /* Keep the draft for an explicit owner retry. */ }
+                }
                 if (reason === 'incomplete_stream') {
                     const authorization = await inspectAuthorization();
                     if (authorization === 'inactive')
@@ -268,7 +277,10 @@ function useController() {
                         reason = 'chat_disabled';
                 }
                 if (!handleAuthorizationFailure(reason)) {
-                    setError(reason + ' · Input retained. Refresh history before an explicit retry.');
+                    const emptyMessage = reason === 'model_output_limit_no_content' ? 'The model reached its output limit before producing a visible answer.' :
+                        reason === 'model_reasoning_only' ? 'The model finished reasoning without a visible answer.' :
+                        reason === 'model_empty_response' ? 'The model returned no visible answer.' : '';
+                    setError(emptyMessage ? `${emptyMessage} Your input is retained. Refresh history before an explicit retry.` : reason + ' · Input retained. Refresh history before an explicit retry.');
                     setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
                 }
             }

@@ -22,6 +22,12 @@ test('malformed, duplicate terminal, missing terminal and out-of-order frames fa
  for(const text of [frame({type:'token',text:'early'}),sequence()+frame({type:'done',conversation_id:id,model}),sequence().split('event: done')[0], 'event: token\ndata: {bad}\n\n','event: thinking\ndata: {}\n\n'])await assert.rejects(read(stream(text,50)))
  const out=await read(stream('event: error\ndata: {"detail":"resource_cpu_busy"}\n\n'));assert.equal(out[0].detail,'resource_cpu_busy')
 })
+test('terminal event without visible assistant content is an error',async()=>{
+ const empty=frame({type:'start',conversation_id:id,turn_id:turn,model})+frame({type:'done',conversation_id:id,model})
+ await assert.rejects(read(stream(empty)),/model_empty_response/)
+ const whitespace=frame({type:'start',conversation_id:id,turn_id:turn,model})+frame({type:'token',text:'  '})+frame({type:'done',conversation_id:id,model})
+ await assert.rejects(read(stream(whitespace)),/model_empty_response/)
+})
 test('session grant requires separate unlock, expires, and cannot be spoofed with I01 headers',async()=>{
  assert.equal(unlock('wrong'),null);const cap=unlock(process.env.MOSAIC_CHAT_UNLOCK);assert(cap)
  assert.equal((await handle(req({op:'list'}))).status,401)

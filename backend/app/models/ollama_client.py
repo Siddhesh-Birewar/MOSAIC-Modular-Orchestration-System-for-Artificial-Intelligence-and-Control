@@ -47,6 +47,8 @@ class StreamEvent:
     tool_calls: list[dict[str, Any]] | None = None
     assistant_message: dict[str, Any] | None = None
     done: bool = False
+    thinking_chars: int = 0
+    done_reason: str | None = None
 
 
 def _merge_tool_value(current: Any, incoming: Any) -> Any:
@@ -250,6 +252,8 @@ class OllamaClient:
                             message = payload.get("message")
                             # Keep reasoning fields private; only content is exposed to the user.
                             content = message.get("content", "") if isinstance(message, dict) else ""
+                            thinking = message.get("thinking", "") if isinstance(message, dict) else ""
+                            thinking_chars = len(thinking) if isinstance(thinking, str) else 0
                             if content and not isinstance(content, str):
                                 raise OllamaResponseError("Ollama returned malformed chat content")
                             if content:
@@ -294,6 +298,8 @@ class OllamaClient:
                                 tool_calls=deepcopy(accumulated_tool_calls) if done and accumulated_tool_calls else None,
                                 assistant_message=assistant_message,
                                 done=done,
+                                thinking_chars=thinking_chars,
+                                done_reason=payload.get('done_reason') if done and payload.get('done_reason') in ('stop','length') else None,
                             )
                             if done:
                                 return
