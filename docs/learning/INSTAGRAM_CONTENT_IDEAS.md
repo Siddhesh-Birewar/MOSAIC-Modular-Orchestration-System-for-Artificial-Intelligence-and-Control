@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**I11 teaching idea:** show a synthetic port race with a bind-then-release check versus an inherited socket; explain why an HMAC readiness proof and a native visible crash alert are separate safeguards. Label the demo as a debug fixture and the true minimized CPU result as pending. [Source](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 These are proposed educational pieces, not published posts or measured audience results.
 Explain one concept per piece, show synthetic examples, and cite the source revision.
 Review terminal screens for tokens, private paths, messages and database content before

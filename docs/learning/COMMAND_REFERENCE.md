@@ -1,5 +1,7 @@
 # Command reference
 
+**I11 synthetic follow-up (from the isolated native worktree):** `/private/tmp/mosaic-i01-venv/bin/python -m unittest scripts.acceptance.test_i11_native_services -v`; `cd src-tauri && cargo fmt --check && cargo test --locked && cargo build --locked`; `cd frontend/particle-preview && npm run typecheck && npm run build`. The temporary Python path is a debug prerequisite, not a package path. Runtime probes and outcomes are in the [record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 Commands below describe the current branch. Run from the repository root unless stated
 otherwise. They are instructions for deliberate use, not a record that every command ran.
 Use existing environments where available; do not reinstall packages or download weights

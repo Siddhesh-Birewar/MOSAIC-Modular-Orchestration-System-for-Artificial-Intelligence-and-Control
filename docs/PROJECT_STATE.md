@@ -2,6 +2,17 @@
 
 ## I11 native performance and disposable lifecycle — acceptance open
 
+**Follow-up after owner checkpoint `2355461`:** owner-reported manual visual,
+navigation, resize and shutdown checks passed. The debug supervisor now uses
+inherited loopback listeners, a per-request native CSP, a bundled accessible
+startup error view and a visible service-crash alert. Synthetic identity,
+collision, crash and runtime denial checks passed. Actual WKWebView displayed
+the unchanged face, halo and orb. The native minimize bridge still did not
+activate during an opt-in 20-second native `minimize()` probe; sustained
+minimized CPU and backend-operation continuity remain open. Release execution,
+real chat and packaging are disabled. See the
+[secure integration record](spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 On `feature/personal-alpha-native-shell`, an opt-in WKWebView numeric probe and
 decorative visibility bridge were added. A real hide sample reached zero rAF,
 WebGL draws and sampled WebContent CPU, but repeated true minimize/restore
@@ -14,8 +25,8 @@ A debug-only app-owned supervisor now starts a synthetic Python fixture and
 the existing Next server with per-launch readiness proofs, private child
 environment secrets and owned-process cleanup. Port collision and child-crash
 checks passed with disposable listeners; release launch remains disabled.
-Native screenshot export, actual repeated minimize, runtime origin/permission
-denial, CSP, packaging and owner acceptance remain open. See the
+Native screenshot export, actual repeated minimize, packaged runtime identity,
+full permission coverage, packaging and owner acceptance remain open. See the
 [bounded record](spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md). I02–I05 gates,
 resource policy and production data remain unchanged. No merge or tag is due.
 

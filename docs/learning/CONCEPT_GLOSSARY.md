@@ -1,5 +1,7 @@
 # Concept glossary
 
+**Inherited listener:** a server receives an already-bound loopback socket from its supervisor, avoiding the gap between port checking and binding. **Nonce CSP:** a per-response random script token that lets reviewed Next scripts run while blocking unapproved inline scripts. See [supervisor](../../scripts/acceptance/i11_native_services.py) and [proxy](../../frontend/particle-preview/proxy.ts).
+
 - **Modular monolith:** one deployed backend with separate internal modules.
   [main.py](../../backend/app/main.py) connects them.
 - **API / HTTP:** a structured interface and request/response protocol. A route such as

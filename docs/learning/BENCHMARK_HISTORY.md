@@ -1,5 +1,7 @@
 # Benchmark history
 
+**I11 follow-up (not an accepted minimize benchmark):** after UI minimize interaction, 10 `ps` WebContent samples over about 20 seconds had median 11.8% CPU, but the automation could have raised the window. During a separate 20-second programmatic minimize interval, the native flag stayed zero and draws continued; 10 samples crossing active/minimize states had median 47.9% CPU. Neither series proves minimized CPU. [Conditions and limits](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 Each entry states provenance and conditions. These records were consolidated 2026-11-26.
 No new benchmark was run for the documentation-only update. Missing audio/hardware timing
 is deliberately left unmeasured. Test runtimes are not application benchmarks.

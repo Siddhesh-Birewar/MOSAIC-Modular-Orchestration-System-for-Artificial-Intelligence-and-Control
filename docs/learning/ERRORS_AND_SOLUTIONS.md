@@ -1,5 +1,7 @@
 # Errors and solutions
 
+**I11 unresolved:** a native `minimize()` probe reported success but `is_minimized()` and the page's native visibility flag remained false while WebGL draws continued. Do not treat a successful API return as measured suspension; use native state, draw and CPU evidence together. A startup-failure `WebviewUrl::App` view required a bundled static `frontendDist`; the [error page](../../src-tauri/error-pages/index.html) then rendered accessibly. [Evidence](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 This is an evidence-backed troubleshooting record, not a list of imagined incidents.
 Historical entries are supported by tagged project state, PR descriptions and named fixes.
 Explanations marked reconstructed describe why code works, not a witnessed old failure.

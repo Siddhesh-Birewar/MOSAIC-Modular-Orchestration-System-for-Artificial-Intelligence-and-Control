@@ -1,5 +1,7 @@
 # Architecture decisions for learners
 
+**I11 debug choice:** pass prebound loopback sockets to the existing dynamic Next and FastAPI services so another process cannot take a released port between validation and launch. Require a separate signed runtime manifest before packaged release; the present [supervisor](../../scripts/acceptance/i11_native_services.py) checks only debug paths. [Rationale and limits](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+
 This explains the decisions in [DECISIONS.md](../DECISIONS.md) and the source.
 **Recorded** means an existing decision/PR states it. Alternatives below are
 **reconstructed comparisons**, unless explicitly described as evaluated; they are not

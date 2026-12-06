@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — I11 secure native fixture follow-up
+
+- Record owner manual fixture checks; retain native minimize/CPU acceptance as open.
+- Hold bound loopback sockets through child startup, validate debug asset paths,
+  reject wrong readiness proof and show accessible startup/crash failures.
+- Add a native-only nonce CSP and actual WKWebView security probe. Real service
+  mode, signed packaging, native orb window and model inference remain disabled.
+
 ## Unreleased — I11 native rendering and disposable lifecycle
 
 - Add a boolean-only native minimize signal and pause decorative render loops,

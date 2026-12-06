@@ -377,3 +377,8 @@ same dynamic Next frontend from a fixed disposable loopback origin. The
 WebView rendering and a bounded Chrome/WebKit comparison. It is a debug
 prototype; native performance, local process supervision, private data and
 owner acceptance remain open.
+
+The [secure native fixture follow-up](docs/spikes/I11_SECURE_DESKTOP_INTEGRATION.md)
+records owner visual evidence, inherited loopback listeners, CSP and native
+runtime denial checks. The debug shell still uses disposable services only;
+native minimize signaling, signed packaging and real-chat acceptance are open.

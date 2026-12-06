@@ -169,3 +169,8 @@ The [native lifecycle/performance follow-up](../spikes/I11_NATIVE_LIFECYCLE_PERF
 records measured mask-transfer cost, a debug-only synthetic service supervisor,
 failed experiments and unresolved physical/runtime gates. The
 [I11 guide](phases/I11_NATIVE_SHELL.md) now has a current 20-topic appendix.
+
+The [secure desktop follow-up](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md)
+records owner fixture checks, inherited sockets, actual WKWebView security
+probes and an unresolved true-minimize signal. Signed packaging and real-chat
+acceptance remain open.

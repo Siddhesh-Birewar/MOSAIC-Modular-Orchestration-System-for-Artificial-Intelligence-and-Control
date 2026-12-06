@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**I11 debug follow-up (acceptance open):** study the [secure desktop record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md), then repeat synthetic readiness, CSP and crash checks. Signed packaging, real chat and native minimize acceptance are later gates.
+
 Study in dependency order. The checkpoints below are study goals, not new product phases.
 Use disposable synthetic examples; never export your real database into a tutorial.
 

@@ -1,5 +1,7 @@
 # Technology registry
 
+**I11 additions:** Node `http.createServer` accepts the inherited frontend socket in [native-server.mjs](../../frontend/particle-preview/native-server.mjs); Next Proxy adds a per-request nonce CSP to `/native` in [proxy.ts](../../frontend/particle-preview/proxy.ts); Tauri 2 WKWebView callbacks deny runtime navigation, windows, downloads and permissions in [main.rs](../../src-tauri/src/main.rs). These are debug-verified, not signed-package acceptance.
+
 Roles below are verified from source/configuration. Selection explanations come from
 existing decisions or are reconstructed engineering explanations. Dependency ranges are
 requirements, not proof of every installed version; see
