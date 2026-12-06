@@ -1,6 +1,6 @@
 # Learning roadmap
 
-**I02 acceptance update:** study why a visible owner-reported `I02 OK` response proves more than a fixture but does not by itself document progressive rendering or reopened canonical history. [Native record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+**I02 acceptance update:** the owner confirmed a real `I02 OK`, progressive rendering and reopened canonical history. Study how owner observations and deterministic transport/command-bar tests combine to close the bounded native chat gate without inventing an independent timing trace. [Native record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 recovery checkpoint:** study Git worktree registrations, ignored dependencies, `pyproject.toml`, `pnpm-lock.yaml` and the [repository-relative native runtime check](../../src-tauri/src/main.rs). Then follow the [permanent owner launch](../integration/I11_NATIVE_REAL_ACCEPTANCE.md); real streamed chat remains an owner gate.
 

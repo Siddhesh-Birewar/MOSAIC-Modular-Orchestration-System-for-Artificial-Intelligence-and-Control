@@ -2,7 +2,8 @@
 
 ## Unreleased — owner real-chat observation
 
-- Record the owner-confirmed native Qwen3 1.7B visible `I02 OK` reply and Ready state. Progressive display and reopened canonical history remain separate manual checks before full I02 closure.
+- Record the owner-confirmed native Qwen3 1.7B visible `I02 OK` reply and Ready state, followed by owner confirmation of progressive display and reopened canonical history. The bounded I02 native chat gate is closed by owner and fixture evidence.
+- Correct the warm resource breakdown so a resident model's cold-load budget is informational rather than added to the 4.50 GiB threshold.
 
 ## Unreleased — permanent native development recovery
 

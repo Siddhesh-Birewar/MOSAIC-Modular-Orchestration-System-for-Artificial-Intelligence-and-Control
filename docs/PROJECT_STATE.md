@@ -1,21 +1,30 @@
 # Project state
 
-## I02 native real-model owner result — visible reply confirmed, history evidence pending
+## I02 native real-model acceptance — owner confirmed
 
 **Owner-reported, 2026-12-07:** in the real native application, private chat
 authenticated, the owner submitted `Reply with exactly I02 OK.`, Qwen3 1.7B
 displayed `I02 OK`, and the assistant returned to Ready. The owner subsequently
 confirmed that it works. A later owner-observed warm resource advisory showed
 8.11 GiB available and 4.50 GiB required. This is strong evidence of actual
-model generation and a completed visible turn, but no saved event trace or
-reopened-history observation was supplied for this run. Deterministic transport
-tests cover progressive SSE and canonical history separately; they do not
-prove those two behaviors in the owner's physical run. Keep I02's full manual
-acceptance gate open until both are confirmed. The [acceptance record](integration/I11_NATIVE_REAL_ACCEPTANCE.md)
-separates owner observation, code/fixture evidence and remaining checks. Native
-minimize and packaged release remain open.
+model generation and a completed visible turn. No event trace was saved, and
+the initial report omitted progressive-display and reopened-history details.
+The owner subsequently confirmed **both**: the text appeared progressively
+and the completed conversation reopened from history. Existing fixture tests
+cover command-bar dispatch, SSE ordering and canonical reconciliation. This
+closes the bounded I02 real native chat acceptance gate by combined owner and
+fixture evidence; no independent production event trace or inference timing is
+claimed. The [acceptance record](integration/I11_NATIVE_REAL_ACCEPTANCE.md)
+separates these sources. I03 physical voice, native minimize and packaged
+release gates remain open.
 
-## Permanent I11 development recovery — owner chat acceptance still open
+The frontend now labels a resident model's 3 GiB cold-load budget as
+informational. Its warm 4.50 GiB admission total uses zero additional model
+load + 0.50 GiB request allowance + 4 GiB protected headroom; actual resident
+allocation bytes are not reported. This is a display correction only; backend
+admission and budgets are unchanged.
+
+## Permanent I11 development recovery — historical checkpoint
 
 The persistent repository is `~/Projects/MOSAIC`, and the native branch was
 restored from pushed `baea872` at
@@ -31,7 +40,7 @@ the pushed implementation was restored intact. See the
 [current owner command](integration/I11_NATIVE_REAL_ACCEPTANCE.md). I02
 visible streaming, native minimize and release packaging remain open.
 
-## I11 real native assistant acceptance — owner submission pending
+## I11 real native assistant preparation — historical checkpoint
 
 An explicit debug-only real acceptance mode now launches the actual FastAPI
 backend with existing Ollama, Qwen3 1.7B, the approved 3,072/512/4,096 MiB

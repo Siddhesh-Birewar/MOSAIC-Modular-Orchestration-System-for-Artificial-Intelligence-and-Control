@@ -1,10 +1,11 @@
 # I02 — real text chat integration
 
 **Owner-reported native result, 2026-12-07:** the bounded `qwen3:1.7b` prompt
-produced visible `I02 OK` and returned to Ready in the real native app. This is
-newer than the failed attempts described below. The disposable session left no
-saved stream timing or reopened-history trace; fixture tests cannot supply
-those manual observations. [Current gate](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+produced visible `I02 OK` and returned to Ready in the real native app. The
+owner then confirmed progressive text and reopening the conversation from
+history. This is newer than the failed attempts described below. The bounded
+I02 gate is closed by owner confirmation plus transport/command-bar fixtures,
+without a saved production timing trace. [Evidence](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 Implementation and auth recovery work are on the integration branch. The owner reports a
 completed lightweight-model calibration, while a later frontend attempt unlocked and submitted but returned an empty answer. [Evidence, security and exact owner instructions](../../integration/I02_CHAT.md).

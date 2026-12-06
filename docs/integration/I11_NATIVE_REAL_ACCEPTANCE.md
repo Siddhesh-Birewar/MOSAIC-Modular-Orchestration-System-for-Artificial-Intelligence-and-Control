@@ -1,7 +1,6 @@
 # I11 real native acceptance — owner-controlled debug mode
 
-**Status:** prepared and verified without inference. The owner must perform the
-one real chat submission. I02 streaming acceptance remains open. This mode
+**Status:** the owner completed the real native I02 text-chat check. This mode
 uses the actual FastAPI backend and the already-installed Ollama runtime with
 a fresh disposable SQLite database; it never reads the normal MOSAIC database.
 The existing synthetic fixture remains available through
@@ -19,10 +18,17 @@ SSE timing or a new inference by the agent. The disposable database and
 process-local grants were removed on app exit, so this checkpoint cannot
 independently inspect that turn's canonical history. Existing deterministic
 tests verify progressive SSE parsing, complete-turn persistence and history
-retrieval with fixtures. Full I02 manual closure awaits explicit confirmation
-that text appeared progressively and the completed conversation was reopened
-from history. The procedure below remains the bounded verification path; do
-not automatically repeat inference merely to collect missing evidence.
+retrieval with fixtures. In a follow-up the owner explicitly confirmed that
+text appeared progressively and the completed conversation reopened from
+history. Together with the owner-confirmed response/Ready state and existing
+command-bar/transport fixtures, this closes the bounded I02 native real-chat
+acceptance gate. No agent inference, independent event timing or saved
+production transcript is claimed. The procedure below remains available for
+future deliberate checks; no automatic repeat is warranted.
+
+The resource notice now separates the informational 3 GiB cold-load budget
+from the warm calculation: zero new model load, 0.50 GiB request allowance and
+4 GiB protected headroom. It does not claim a measured resident allocation.
 
 ## Owner launch
 
@@ -58,9 +64,10 @@ native modes together.
    Ollama runtime, authenticated resources and contract 1.0.3. Stay in **Local
    backend** connection mode, not explicit Demo.
 3. Open **Chat**, enter the new chat unlock, and select `qwen3:1.7b`.
-4. Review the pre-submit resource assessment. It lists available bytes, 3,072
-   MiB provisional model estimate, 512 MiB request allowance, 4,096 MiB
-   protected headroom, total requirement and shortfall. Refresh once if stale.
+4. Review the pre-submit resource assessment. It distinguishes the 3,072 MiB
+   cold-load model budget from additional load now (zero if resident), the 512
+   MiB request allowance, 4,096 MiB protected headroom, total requirement and
+   shortfall. Refresh once if stale.
 5. If the assessment is deferred, keep the draft and record the decision;
    do not repeatedly submit. If admitted, submit **once**: `Reply with exactly I02 OK.`
 6. Observe progressive visible text, completion state and canonical conversation.
