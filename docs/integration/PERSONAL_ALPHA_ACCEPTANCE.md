@@ -23,10 +23,12 @@ Qwen3 1.7B model estimate, 512 MiB request allowance or 4096 MiB host reserve.
    search/revisions/export, create and complete a manual task, and verify explicit
    memory deletion confirmation. Review backend records and then remove only that
    disposable test data. Do not use real owner notes for the first acceptance.
-4. **Native WebView:** After owner-reviewed Rust/Tauri tool installation, run the
-   [bounded Tauri spike](../spikes/I11_TAURI_FEASIBILITY.md) against a disposable
-   local Next fixture origin. Verify same-origin restrictions, no bundled token or
-   privileged capabilities, WebGL, resizing, and app-owned process cleanup.
+4. **Native WebView:** Rust is now installed and the isolated
+   [Tauri feasibility spike](../spikes/I11_PERSONAL_ALPHA_NATIVE.md) rendered the
+   disposable frontend. Review its captured native visuals and unresolved
+   minimized CPU/performance findings. Runtime origin denial, reduced motion,
+   app-owned process cleanup and persisted screenshots remain open; this is not
+   production native acceptance.
 5. **Rendering performance:** Compare the same viewport/display scale, graphics
    settings and idle/animated conditions in browser and WebView. Record frame
    timing, CPU, host available memory and pressure separately; do not add process

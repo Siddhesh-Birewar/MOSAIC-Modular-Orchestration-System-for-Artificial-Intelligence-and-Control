@@ -52,3 +52,8 @@ compatibility, transparent orb behavior, memory, CPU and startup/shutdown perfor
 are **unmeasured**. The existing browser frontend is not a valid comparative memory
 baseline until the native run can be performed with identical conditions. I02/I03
 real-model/physical/security gates remain open.
+
+**Later follow-up:** The owner subsequently installed Rust. The isolated
+[personal alpha native spike](I11_PERSONAL_ALPHA_NATIVE.md) supersedes this
+prerequisite blocker. The observations above describe this earlier stop, not
+the current toolchain.

@@ -365,3 +365,10 @@ I04 Capture preparation remains fixture-only: the [integration matrix](docs/inte
 [I05 productivity preparation](docs/integration/I05_PRODUCTIVITY_MATRIX.md) adds fixture-first Notes, Tasks, Memory and Knowledge workflows and a separately unlocked, enumerated local transport for manual no-model operations. Owner private-data acceptance remains pending.
 
 The [personal alpha integration candidate](docs/integration/PERSONAL_ALPHA_CANDIDATE.md) combines the reviewed UI, I02 calibration preparation and I03–I05 fixtures on `integration/mosaic-personal-alpha`. Its [owner checklist](docs/integration/PERSONAL_ALPHA_ACCEPTANCE.md) keeps real chat, private data, native and physical acceptance open; main is unchanged.
+
+An isolated [Tauri macOS feasibility shell](src-tauri/README.md) now loads this
+same dynamic Next frontend from a fixed disposable loopback origin. The
+[native spike record](docs/spikes/I11_PERSONAL_ALPHA_NATIVE.md) reports actual
+WebView rendering and a bounded Chrome/WebKit comparison. It is a debug
+prototype; native performance, local process supervision, private data and
+owner acceptance remain open.

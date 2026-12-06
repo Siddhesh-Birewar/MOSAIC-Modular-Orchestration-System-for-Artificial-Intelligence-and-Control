@@ -755,3 +755,16 @@ No owner-data, model, memory, native or physical performance measurement was run
 ## Personal alpha measurement status — 2026-12-06
 
 The isolated browser showed one halo and an 800×600 body scroll width of 800 pixels; screenshots are linked in the [candidate record](../integration/PERSONAL_ALPHA_CANDIDATE.md). These are visual/layout observations. No FPS, CPU, process/host memory, native WebView, real inference, device-stream or physical audible timing was measured in this consolidation.
+
+## I11 native shell one-run measurements — 2026-12-06
+
+At 1440×868 CSS/2× with the same production Next frontend and ambient particle
+motion, isolated Chrome `requestAnimationFrame` samples were 54.1/55.2/55.1 FPS
+and native WebKit 23.2/42.8/46.3 FPS, each over 10 seconds. Settled WebKit
+p95 intervals were 57/54 ms versus 33.3 ms in Chrome. Host available memory
+read 6.54 GiB during Chrome and 6.72 GiB during native, with 54%/55% free
+pressure readings; these were not synchronized causal measurements. RSS and
+unified-memory GPU values were not summed. Two short minimized native
+WebContent CPU snapshots remained 56.5%/45.6%. Full conditions, process
+snapshots and limitations are in the [spike record](../spikes/I11_PERSONAL_ALPHA_NATIVE.md).
+No model, device-stream, generated-audio or audible timing was measured.

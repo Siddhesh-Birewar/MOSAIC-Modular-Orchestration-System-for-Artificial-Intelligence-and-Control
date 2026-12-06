@@ -107,3 +107,7 @@ independent documentation branch for the dependency order.
 
 The [owner acceptance checklist](PERSONAL_ALPHA_ACCEPTANCE.md) separates the next
 real-model, private-data, native and physical checks from this fixture verification.
+
+**Later isolated follow-up:** The owner installed Rust after this candidate was
+verified. The [native spike](../spikes/I11_PERSONAL_ALPHA_NATIVE.md) is based on
+`5963925` and does not change the candidate branch or close its acceptance gates.

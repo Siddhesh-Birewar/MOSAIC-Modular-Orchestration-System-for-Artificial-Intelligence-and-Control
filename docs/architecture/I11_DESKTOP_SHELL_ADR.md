@@ -1,7 +1,8 @@
 # ADR: Desktop shell for the existing MOSAIC integration
 
-**Date:** 2026-12-06. **Status:** proposed architecture, no framework installed and no
-packaging started. **Decision:** keep the current localhost Next.js server and Python
+**Date:** 2026-12-06. **Status:** conditional architecture; an isolated Tauri
+debug WebView has now been built, with no production packaging or process
+supervisor. **Decision:** keep the current localhost Next.js server and Python
 FastAPI backend for the first desktop shell spike. Evaluate Tauri 2 first as the native
 window host, with Electron as a fallback if WebKit rendering or process management
 fails measured acceptance. This is a conditional recommendation, not a framework
@@ -71,3 +72,12 @@ estimates into admission arithmetic. If the Next runtime proves too costly, sepa
 design and security-review a native same-origin transport before any static migration.
 
 No I02/I03 gate closes through this ADR. No branch merge or release tag is due.
+
+## Personal alpha spike update
+
+The [native feasibility record](../spikes/I11_PERSONAL_ALPHA_NATIVE.md) confirms
+that the existing frontend renders in a Tauri WebView. One matched run showed
+lower settled WebKit frame cadence than Chrome and high WebKit content CPU after
+minimizing. Treat Tauri as a viable visual host with unresolved performance and
+process-security work, not a selected production shell. Floating orb, menu bar,
+shortcuts and managed backend lifecycle remain architecture boundaries only.

@@ -157,3 +157,10 @@ I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](
 ## Personal alpha candidate — acceptance open
 
 The [20-topic guide](phases/PERSONAL_ALPHA.md), [integration record](../integration/PERSONAL_ALPHA_CANDIDATE.md) and [owner checklist](../integration/PERSONAL_ALPHA_ACCEPTANCE.md) distinguish source-verified changes, synthetic browser checks and unmeasured native/physical results.
+
+## I11 native shell feasibility — production acceptance open
+
+The [20-topic native guide](phases/I11_NATIVE_SHELL.md) and [measured Tauri
+spike](../spikes/I11_PERSONAL_ALPHA_NATIVE.md) document the isolated real macOS
+WebView, actual native visual observations and bounded Chrome/WebKit comparison.
+Minimized rendering cost, process supervision and security gates remain open.

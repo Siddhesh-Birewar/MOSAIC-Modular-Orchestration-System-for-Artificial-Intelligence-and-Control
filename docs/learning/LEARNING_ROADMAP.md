@@ -277,3 +277,10 @@ Read [I05](phases/I05_PRODUCTIVITY.md) after I02 auth. Trace a manual note throu
 ## Personal alpha consolidation
 
 Follow the [20-topic personal alpha guide](phases/PERSONAL_ALPHA.md) after I03–I05. Rebuild the dashboard routing conflict and distinguish fixture verification from the [owner acceptance gates](../integration/PERSONAL_ALPHA_ACCEPTANCE.md).
+
+## I11 native shell feasibility
+
+After the personal alpha guide, follow the [native shell guide](phases/I11_NATIVE_SHELL.md).
+Trace the fixed origin check and empty Tauri capabilities before comparing the
+actual WKWebView frame samples with isolated Chrome. Rebuild only with a
+disposable loopback Next server; owner chat and devices remain gated.

@@ -330,3 +330,9 @@ I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing p
 - Demonstrate a synthetic note revision conflict and manual task creation without an LLM; explain the separate private grant and why reminder approval is a different action. Keep all example text disposable.
 
 - Show one alpha screen moving from pink particle face to orb while the same silver halo persists; use only synthetic visuals. Follow with an explainer that the Voice fixture's Speaking state begins on simulated playback-start and cannot establish physical audible latency. [Source guide](phases/PERSONAL_ALPHA.md).
+
+- Compare the same synthetic MOSAIC face in Chrome and the actual Tauri
+  WebView, then explain why one matched frame run and separate RSS snapshots
+  cannot prove a memory advantage. Show the minimized CPU finding as an open
+  engineering problem, not a finished native release. Use the [I11 guide](phases/I11_NATIVE_SHELL.md)
+  and omit private prompts, credentials and owner records.

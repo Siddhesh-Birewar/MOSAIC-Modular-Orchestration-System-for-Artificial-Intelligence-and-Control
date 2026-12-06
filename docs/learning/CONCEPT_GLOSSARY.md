@@ -446,3 +446,11 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Manual operation:** an explicit note, memory or task action that uses existing storage without inference; it does not grant approval for AI proposals or reminders.
 
 **Alpha capability status:** a user-visible classification from [`capabilityFor`](../../frontend/particle-preview/lib/integration/capabilities.ts): verified live read-only diagnostics, live transport awaiting owner acceptance, explicit demonstration, disabled/locked, or resource deferred. It is descriptive and never grants access.
+
+**Native WebView shell:** a Tauri macOS window hosting the existing Next page;
+it is not a replacement for the dynamic Next server or Python backend.
+**Origin allowlist:** [allowed_navigation](../../src-tauri/src/main.rs) permits only
+the reviewed loopback scheme, host and port for top-level navigation. It does
+not prove which local process bound that port.
+**Frame cadence:** time between `requestAnimationFrame` callbacks. It helps
+compare smoothness but is not direct GPU presentation time.

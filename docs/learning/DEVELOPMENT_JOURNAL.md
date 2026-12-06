@@ -872,3 +872,14 @@ Verification: TypeScript, 31 frontend integration tests and production build pas
 ## 2026-12-06 — isolated personal alpha candidate
 
 **Source-verified:** UI polish remote tip `5cbd406`; I02/I03/I04/I05 source commits and conflicts are recorded in the [candidate log](../integration/PERSONAL_ALPHA_CANDIDATE.md). **Implemented:** selective chat polish, combined Voice/Productivity dashboard routing and typed capability labels. **Fixture-observed:** one halo, face↔orb, Voice Speaking only after simulated playback-start, Capture disclosure and 800×600 viewport width without body overflow. **Pending/unmeasured:** owner chat/private-data acceptance, native WebView, frame rate, memory and physical audio.
+
+## 2026-12-06 — isolated native personal alpha spike
+
+**Current verification:** The owner-installed Rust target/SDK worked. Starting
+from `5963925`, a fixed-origin Tauri shell built and rendered the existing Next
+frontend in a macOS WKWebView. Native captures showed the face, orb, halo and
+compact resize; Chrome/WebKit frame samples are in the [spike record](../spikes/I11_PERSONAL_ALPHA_NATIVE.md).
+**Failed/limited:** initial build lacked an icon, the first URL test fixture was
+malformed, and early capture attempts failed before the native window became
+ready. Native PNG export and minimized CPU resolution remain open. No model,
+device or owner data was accessed.

@@ -346,3 +346,9 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 
 - Reconciled I02 calibration preparation, selected UI polish, I03 Voice, I04 Capture and I05 Productivity in an isolated branch. Retained independent chat/productivity grants, resource admission, canonical chat history and fixture-only device flows.
 - Added explicit capability status labels and a bounded owner acceptance checklist. No real inference, owner-data access, native build, microphone or recording occurred.
+
+## Unreleased — isolated personal alpha native shell feasibility
+
+- Added a minimal Tauri 2 macOS WebView for the existing dynamic Next frontend, with one exact loopback origin, denied new windows and no native renderer capabilities.
+- Verified native face, orb, halo, synthetic navigation and compact resize; recorded matched Chrome/WebKit frame samples and the unresolved minimized WebKit CPU cost.
+- Kept the shell on an isolated branch without model, owner data, microphone, backend supervision, packaging or production acceptance.

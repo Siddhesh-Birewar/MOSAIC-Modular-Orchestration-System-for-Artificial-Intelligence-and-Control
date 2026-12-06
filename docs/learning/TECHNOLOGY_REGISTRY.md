@@ -329,3 +329,9 @@ I04 preparation uses only existing TypeScript and Node test runner dependencies 
 I05 adds no dependency: existing Next.js server routes, React/TypeScript, Node deterministic tests and backend FastAPI/SQLite implement the [productivity boundary](../integration/I05_PRODUCTIVITY_MATRIX.md). No model, native notification framework or cloud service is used.
 
 Personal alpha adds no runtime dependency: existing Next.js/React, FastAPI, Node tests and Chrome fixture browser cover the [candidate](../integration/PERSONAL_ALPHA_CANDIDATE.md). Rust/Tauri remain absent from the host; no native package or CLI was installed.
+
+The later isolated [I11 native spike](../spikes/I11_PERSONAL_ALPHA_NATIVE.md)
+adds Tauri 2/Rust only to `src-tauri`; Cargo locked the native dependencies.
+macOS WKWebView renders the same Next app. The existing Python backend is not
+bundled or started. Rust 1.100.1 and the arm64 target were owner-installed
+before this spike; no model or Tauri CLI was installed here.

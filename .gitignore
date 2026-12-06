@@ -12,6 +12,8 @@ __pycache__/
 .DS_Store
 dist/
 build/
+src-tauri/target/
+src-tauri/gen/
 
 # Local speech assets and recordings
 *.wav

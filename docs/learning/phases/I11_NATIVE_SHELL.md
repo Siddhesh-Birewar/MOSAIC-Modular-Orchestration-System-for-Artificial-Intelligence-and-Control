@@ -1,0 +1,27 @@
+# I11 native personal alpha feasibility — 20-topic guide
+
+**Status:** isolated Tauri debug spike; owner and production acceptance open.
+Read the [measured record](../../spikes/I11_PERSONAL_ALPHA_NATIVE.md) and the
+[desktop ADR](../../architecture/I11_DESKTOP_SHELL_ADR.md). Base revision:
+personal alpha `5963925`.
+
+1. **Problem:** The candidate was browser-tested but had no actual macOS shell evidence.
+2. **Necessity:** A native window must render the same frontend before investing in floating orb, packaging or process supervision.
+3. **Prerequisites:** Verified `5963925`, owner-installed Rust/arm64 target, selected Command Line Tools and SDK, local Node, and a disposable 127.0.0.1 frontend.
+4. **Technologies:** Tauri 2/Rust, macOS WKWebView, the existing Next.js/React app, Cargo tests and an isolated Chrome control. [Cargo manifest](../../../src-tauri/Cargo.toml).
+5. **Selection rationale:** A small Tauri host tests WebKit compatibility while preserving Next server routes and the existing Python backend boundary.
+6. **Alternatives/trade-offs:** A static Next export cannot run the current dynamic API routes. Electron would use a bundled Chromium runtime; this spike does not measure Electron. Tauri reused the UI but showed lower frame cadence in one run.
+7. **Architecture/data flow:** The native [window builder](../../../src-tauri/src/main.rs) opens fixed 127.0.0.1:3162. Next still owns request-time same-origin transport; the intentionally absent Python backend yields disconnected fixture UI. No native command reaches the page.
+8. **Algorithms/mathematics:** [allowed_navigation](../../../src-tauri/src/main.rs) checks scheme, exact IPv4 host, port and empty userinfo. The [frame probe](../../../src-tauri/scripts/frame-probe.js) computes FPS from summed `requestAnimationFrame` intervals, median and p95 from sorted intervals. RSS is not added to unified-memory availability.
+9. **Chronological implementation:** Verify tools; create a worktree from `5963925`; add fixed-origin Tauri window; resolve missing icon; correct malformed test URL; build; launch the unchanged production Next app; capture full/orb/compact native views; compare frame cadence and inspect minimized CPU.
+10. **Important code:** [main](../../../src-tauri/src/main.rs) creates the WebView and denies new windows; [allowed_navigation](../../../src-tauri/src/main.rs) confines origin; [tick](../../../src-tauri/scripts/frame-probe.js) collects optional timing. The existing [dashboard](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) owns the face/orb mode and one halo.
+11. **Communication:** The [spike record](../../spikes/I11_PERSONAL_ALPHA_NATIVE.md) labels screenshots, measurements and remaining checks. No private prompts, credentials or owner records were logged.
+12. **Commands:** From repository root, `cargo test --manifest-path src-tauri/Cargo.toml` and `cargo build --manifest-path src-tauri/Cargo.toml`. From `frontend/particle-preview`, build Next and start it on 127.0.0.1:3162 with unavailable backend port 18978; exact command is in the [shell README](../../../src-tauri/README.md).
+13. **Errors/root causes/solutions:** The first Tauri macro build lacked `icons/icon.png`; copying the existing app icon fixed it. The first URL test used a syntactically invalid port, so the malicious-host fixture was corrected. Initial CUA selection/capture failed before the window was ready; a later native window capture succeeded. Terminal screen capture did not export a file.
+14. **Performance experiments:** Matched 1440×868 CSS/2× runs recorded Chrome 54.1/55.2/55.1 FPS and WebKit 23.2/42.8/46.3 FPS, with source/limits in the [record](../../spikes/I11_PERSONAL_ALPHA_NATIVE.md). Short minimized WebKit CPU snapshots remained high; no efficiency advantage is claimed.
+15. **Security:** The [capability list](../../../src-tauri/tauri.conf.json) is empty and the WebView denies permission requests/downloads. No shell, filesystem, microphone, token, public listener, model or owner data was enabled. Capture protection is off only for disposable screenshots. The fixed port still requires app-owned server identity in production.
+16. **Testing:** The Rust origin unit test and native build passed. The unchanged Next build passed. Native AX/screenshot observations showed face, orb, halo, synthetic Notes and compact resize; native reduced-motion and actual blocked navigation remain unverified.
+17. **Git evidence:** Worktree branch `feature/personal-alpha-native-shell` began at `5963925`; the source and documentation stay isolated from main/candidate. No milestone merge/tag is authorized while manual gates remain open.
+18. **Limitations:** The debug shell neither starts nor cleans up Next/Python, signs a bundle, saves native PNGs, validates a native CSP, nor closes I02/I03/I04/I05 gates. One run cannot establish representative hardware performance.
+19. **Rebuilding exercise:** Start a disposable local Next server, run the fixed-origin test, open the Tauri window, compare its AX tree with the browser, and check the two `requestAnimationFrame` distributions without adding RSS to available memory.
+20. **Educational content idea:** Show the same face and rose orb in Chrome and WKWebView, then explain why a native wrapper that looks correct can still have a minimized CPU problem. Use only synthetic content and label the frame samples as one-run observations.

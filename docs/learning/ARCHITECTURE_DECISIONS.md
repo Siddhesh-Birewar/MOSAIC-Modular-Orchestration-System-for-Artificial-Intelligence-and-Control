@@ -449,3 +449,12 @@ I05 uses [auth.ts](../../frontend/particle-preview/lib/productivity/auth.ts) to 
 ## Personal alpha state and capability boundary
 
 The [dashboard](../../frontend/particle-preview/components/mosaic-dashboard.tsx) uses chat phase for real text presentation and one `useVoiceFixture` session for the explicitly active fixture, with playback-start controlling Speaking. The [capability model](../../frontend/particle-preview/lib/integration/capabilities.ts) labels status only; it cannot authorize actions. I02 chat and I05 productivity retain independent expiring grants. See [integration provenance](../integration/PERSONAL_ALPHA_CANDIDATE.md).
+
+## Conditional native shell decision
+
+Keep the existing dynamic Next/Python split and test Tauri as a narrow macOS
+window host; [main.rs](../../src-tauri/src/main.rs) grants no native commands.
+Do not choose a production shell yet: the [one-run comparison](../spikes/I11_PERSONAL_ALPHA_NATIVE.md)
+shows WebKit frame cadence and minimized CPU need work. Electron remains an
+unmeasured fallback. A native process supervisor must own fixed executables,
+private credential flow and cleanup before private use.

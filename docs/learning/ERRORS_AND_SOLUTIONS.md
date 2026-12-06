@@ -559,3 +559,13 @@ I04 source inspection found no HTTP start/pause/resume/stop/cancel routes. This 
 I05 first Node fixture run could not resolve a TypeScript import without `.ts`; explicit extensions fixed the isolated test runtime. The first production build rejected a route handler with an injectable second argument as Next route context; a one-argument wrapper kept test injection inside the transport. Both were code-shape errors, not backend or owner-data failures.
 
 During personal alpha integration, I03/I04/I05 cherry-picks conflicted in independently appended learning/release text. Both histories were retained; the I05 dashboard conflict combined UI draft restore, Voice fixture state and Productivity routing. System Python lacked pytest, so the existing project venv was used. A node_modules symlink outside the worktree caused a Next workspace-root error; an ignored local copy resolved it. No owner operation failed or needed a safety-policy change. [Chronology](../integration/PERSONAL_ALPHA_CANDIDATE.md).
+
+I11 native spike: Tauri `generate_context!` first failed because its required
+`icons/icon.png` was absent; copying the existing public MOSAIC icon fixed the
+build. The first origin unit test used an invalid URL with text in the port;
+correcting it to a valid lookalike host made the intended denial test run.
+Early native capture attempts failed before the WebView window was ready;
+later CUA captures succeeded. Terminal `screencapture` could not export the
+window, so no repository PNG is claimed. Minimized WebKit CPU remains an
+unresolved performance finding, not an inferred OOM or renderer crash.
+[Evidence](../spikes/I11_PERSONAL_ALPHA_NATIVE.md).
