@@ -40,6 +40,12 @@ production permission checks to simplify an exercise. Keep exercises out of the 
 feature branch unless separately requested.
 
 The [product roadmap](../ROADMAP.md) remains authoritative for development scope.
+
+For the unreleased I11 follow-up, read [the native guide](phases/I11_NATIVE_SHELL.md)
+and [measured record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md). Trace a
+visibility pause, then trace the fixed supervisor readiness and owned-child
+cleanup with synthetic services only. Reproduce a mask cadence test before
+interpreting frame-rate samples; no physical/device or owner-data gate closes.
 Phase 5 stays deferred. Phase 6 closes at v0.6.0 after practical-use acceptance; Phase 7
 implementation has not started. Studying a future phase does not authorize implementing it.
 

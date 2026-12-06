@@ -883,3 +883,13 @@ compact resize; Chrome/WebKit frame samples are in the [spike record](../spikes/
 malformed, and early capture attempts failed before the native window became
 ready. Native PNG export and minimized CPU resolution remain open. No model,
 device or owner data was accessed.
+# I11 native follow-up — 2026-12-06, current verification
+
+On the isolated native branch based at `9d72f2a`, numeric WKWebView probes
+showed that cross-context silhouette transfer dominates the combined-face
+path. The in-place `texSubImage2D` trial did not help and was reverted; mask
+removal improved cadence but violated visual acceptance and was also removed.
+The retained settled mask cadence, visibility bridge and debug-only synthetic
+service supervisor are described in the [evidence record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).
+No owner data, inference or physical device was used. Repeated real minimize,
+runtime denials and production process identity remain pending.

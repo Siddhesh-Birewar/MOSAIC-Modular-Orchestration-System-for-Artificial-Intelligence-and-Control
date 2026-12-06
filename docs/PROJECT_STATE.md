@@ -1,5 +1,24 @@
 # Project state
 
+## I11 native performance and disposable lifecycle — acceptance open
+
+On `feature/personal-alpha-native-shell`, an opt-in WKWebView numeric probe and
+decorative visibility bridge were added. A real hide sample reached zero rAF,
+WebGL draws and sampled WebContent CPU, but repeated true minimize/restore
+remains unverified. A settled silhouette-mask cadence changed from 66 to 180 ms
+after isolated profiling; one native face run improved from
+13.1/17.2/32.6 to 38/47.6/46.9 FPS, while Chrome remained 60/60/60 FPS under
+the sampled conditions. No memory/CPU shell advantage is claimed.
+
+A debug-only app-owned supervisor now starts a synthetic Python fixture and
+the existing Next server with per-launch readiness proofs, private child
+environment secrets and owned-process cleanup. Port collision and child-crash
+checks passed with disposable listeners; release launch remains disabled.
+Native screenshot export, actual repeated minimize, runtime origin/permission
+denial, CSP, packaging and owner acceptance remain open. See the
+[bounded record](spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md). I02–I05 gates,
+resource policy and production data remain unchanged. No merge or tag is due.
+
 ## I02 resource admission — protection passed; real-model acceptance blocked
 
 **Owner-reported:** the actual MacBook Air M4 Qwen3 8B attempt authenticated and

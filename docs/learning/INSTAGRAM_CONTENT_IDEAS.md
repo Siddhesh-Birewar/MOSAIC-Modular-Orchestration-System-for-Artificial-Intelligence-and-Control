@@ -336,3 +336,10 @@ I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing p
   cannot prove a memory advantage. Show the minimized CPU finding as an open
   engineering problem, not a finished native release. Use the [I11 guide](phases/I11_NATIVE_SHELL.md)
   and omit private prompts, credentials and owner records.
+# I11 teaching idea — 2026-12-06
+
+Show a synthetic pink face and rose orb in the same Chrome and WKWebView
+viewport, then explain why the orb can be near 60 FPS while the face is slower.
+Use only the sampled figures in the [native record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md),
+label them as one sequence, and show that turning off the mask is an invalid
+performance “fix” because it breaks the face/halo depth illusion.

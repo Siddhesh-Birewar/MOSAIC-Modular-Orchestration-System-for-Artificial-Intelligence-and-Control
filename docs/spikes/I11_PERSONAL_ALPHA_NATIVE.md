@@ -1,5 +1,10 @@
 # I11 personal alpha native WebView feasibility
 
+The later [performance and app-owned lifecycle follow-up](I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+updates the minimized CPU investigation and adds a disposable debug supervisor.
+The measurements below remain the earlier checkpoint and should not be treated
+as the final native acceptance result.
+
 **Status:** isolated feasibility spike on `feature/personal-alpha-native-shell`,
 based on candidate `5963925`. No main merge, release, owner data, model load,
 microphone use, recording, or production acceptance. The previous

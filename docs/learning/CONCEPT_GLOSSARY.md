@@ -454,3 +454,12 @@ the reviewed loopback scheme, host and port for top-level navigation. It does
 not prove which local process bound that port.
 **Frame cadence:** time between `requestAnimationFrame` callbacks. It helps
 compare smoothness but is not direct GPU presentation time.
+# I11 native terms — 2026-12-06
+
+**Silhouette mask cadence:** the interval between transfers of the avatar
+occlusion texture, selected by [silhouetteIntervalMs](../../frontend/particle-preview/lib/orb/mask-cadence.ts).
+**Readiness proof:** an HMAC response to a fresh nonce showing a fixed child
+has the per-launch secret, implemented by the [supervisor](../../scripts/acceptance/i11_native_services.py).
+**Native visibility signal:** the boolean minimize hint from the
+[Rust host](../../src-tauri/src/main.rs) to decorative frontend loops; it is
+not authorization to stop a conversation or inference request.

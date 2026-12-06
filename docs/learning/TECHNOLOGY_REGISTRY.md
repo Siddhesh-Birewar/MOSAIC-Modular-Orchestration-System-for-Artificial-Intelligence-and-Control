@@ -335,3 +335,12 @@ adds Tauri 2/Rust only to `src-tauri`; Cargo locked the native dependencies.
 macOS WKWebView renders the same Next app. The existing Python backend is not
 bundled or started. Rust 1.100.1 and the arm64 target were owner-installed
 before this spike; no model or Tauri CLI was installed here.
+# I11 native follow-up dependencies — 2026-12-06
+
+Existing Tauri/WKWebView hosts the unchanged Next frontend; Python standard
+library `subprocess`, `secrets` and `hmac` implement the debug-only synthetic
+service supervisor. The Next Node crypto module implements its readiness proof.
+No Electron, cloud service, model or device dependency was added. Source:
+[supervisor](../../scripts/acceptance/i11_native_services.py),
+[readiness route](../../frontend/particle-preview/app/api/native/ready/route.ts),
+[Rust host](../../src-tauri/src/main.rs).

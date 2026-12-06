@@ -41,3 +41,19 @@ process binds that port; production must own the local server lifecycle and
 credential provisioning before using this shell with private data.
 
 See the [measured spike record](../docs/spikes/I11_PERSONAL_ALPHA_NATIVE.md).
+# Disposable managed fixture follow-up
+
+From the isolated worktree, build the existing Next frontend first with
+`cd frontend/particle-preview && NEXT_TELEMETRY_DISABLED=1 npm run build`,
+then return to the repository root and run
+`cargo build --manifest-path src-tauri/Cargo.toml`. With 127.0.0.1 ports
+3162 and 18082 free, `MOSAIC_NATIVE_MANAGED_FIXTURE=1
+src-tauri/target/debug/mosaic-native-spike` starts a debug-only synthetic
+Next/FastAPI pair. This uses the already-installed temporary Python venv at
+`/private/tmp/mosaic-i01-venv` and local Node at `/opt/homebrew/bin/node`.
+It does not use owner data, models, microphone or a release build. An occupied
+port or missing prerequisite prints a sanitized startup error and exits.
+`MOSAIC_NATIVE_LIFECYCLE_PROBE=1` emits numeric visibility/render counts;
+`MOSAIC_NATIVE_SIGNAL_PROBE=1` simulates pause/resume and does not prove real
+macOS minimization. The [record](../docs/spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+contains measurements and remaining acceptance checks.

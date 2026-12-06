@@ -569,3 +569,18 @@ later CUA captures succeeded. Terminal `screencapture` could not export the
 window, so no repository PNG is claimed. Minimized WebKit CPU remains an
 unresolved performance finding, not an inferred OOM or renderer crash.
 [Evidence](../spikes/I11_PERSONAL_ALPHA_NATIVE.md).
+# I11 native follow-up errors — 2026-12-06
+
+- The original short minimized WebContent CPU snapshots remain unexplained.
+  A background `minimize()` call later left the window visible, so it was
+  discarded as evidence. One actual hide suspended rendering; repeat true
+  minimize/restore remains pending.
+- Replacing `texImage2D` with `texSubImage2D` did not improve native combined
+  face cadence and was reverted. Mask removal raised cadence but broke the
+  approved occlusion; the retained change adjusts only settled cadence.
+- A trial `about:blank` startup view rendered blank. A `data:` view required
+  extra WebView support and was removed after capture trouble. Failed debug
+  service startup now exits with a sanitized terminal reason before WebView
+  creation. A production failure view remains pending.
+
+See [measurements and provenance](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).

@@ -458,3 +458,11 @@ Do not choose a production shell yet: the [one-run comparison](../spikes/I11_PER
 shows WebKit frame cadence and minimized CPU need work. Electron remains an
 unmeasured fallback. A native process supervisor must own fixed executables,
 private credential flow and cleanup before private use.
+# I11 conditional native decision — 2026-12-06
+
+Keep Tauri as a conditional host for the existing Next/Python architecture.
+The debug fixture supervisor and per-launch HMAC readiness demonstrate a narrow
+process boundary, while the native face still measures below Chrome and the
+runtime security checks remain open. Electron remains an unmeasured fallback.
+See [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) and the
+[follow-up record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).

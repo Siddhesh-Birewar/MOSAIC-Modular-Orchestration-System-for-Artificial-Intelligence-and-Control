@@ -164,3 +164,8 @@ The [20-topic native guide](phases/I11_NATIVE_SHELL.md) and [measured Tauri
 spike](../spikes/I11_PERSONAL_ALPHA_NATIVE.md) document the isolated real macOS
 WebView, actual native visual observations and bounded Chrome/WebKit comparison.
 Minimized rendering cost, process supervision and security gates remain open.
+
+The [native lifecycle/performance follow-up](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+records measured mask-transfer cost, a debug-only synthetic service supervisor,
+failed experiments and unresolved physical/runtime gates. The
+[I11 guide](phases/I11_NATIVE_SHELL.md) now has a current 20-topic appendix.

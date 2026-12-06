@@ -25,3 +25,31 @@ personal alpha `5963925`.
 18. **Limitations:** The debug shell neither starts nor cleans up Next/Python, signs a bundle, saves native PNGs, validates a native CSP, nor closes I02/I03/I04/I05 gates. One run cannot establish representative hardware performance.
 19. **Rebuilding exercise:** Start a disposable local Next server, run the fixed-origin test, open the Tauri window, compare its AX tree with the browser, and check the two `requestAnimationFrame` distributions without adding RSS to available memory.
 20. **Educational content idea:** Show the same face and rose orb in Chrome and WKWebView, then explain why a native wrapper that looks correct can still have a minimized CPU problem. Use only synthetic content and label the frame samples as one-run observations.
+
+## Follow-up at the current branch (2026-12-06)
+
+The original 20 topics above describe checkpoint `9d72f2a`. This update is
+unreleased work. Read the [bounded follow-up record](../../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+before using its measurements or instructions. Its source links describe this
+branch, not the earlier checkpoint.
+
+1. **Problem:** The first native run exposed slow combined-face cadence and two short high-CPU minimized snapshots.
+2. **Necessity:** A native shell must preserve the approved visuals while stopping unnecessary hidden work and owning its local services.
+3. **Prerequisites:** The verified personal alpha frontend, existing temporary Python fixture runtime, local Next build, Rust target and disposable loopback ports.
+4. **Technologies:** WKWebView, Tauri 2, WebGL, Next, FastAPI, Python subprocesses and HMAC-SHA256; see the [supervisor](../../../scripts/acceptance/i11_native_services.py).
+5. **Selection rationale:** Keep the current server-side transport and a fixed-executable local test instead of changing the app architecture during a rendering spike.
+6. **Alternatives/trade-offs:** `texSubImage2D` was measured and reverted; disabling masks improved FPS but violated occlusion. Electron was not installed or measured.
+7. **Architecture/data flow:** [Rust](../../../src-tauri/src/main.rs) starts the debug supervisor, waits for authenticated readiness, then opens exact 127.0.0.1:3162. The supervisor owns only its synthetic Next/FastAPI children.
+8. **Algorithms/mathematics:** [silhouetteIntervalMs](../../../frontend/particle-preview/lib/orb/mask-cadence.ts) selects 180 ms at rest and 66 ms during movement. Readiness proofs are HMAC over service kind and random nonce; process RSS is not added to host available memory.
+9. **Chronology:** Add numeric probes; isolate face, orb and halo; test and revert texture-substitution and mask-removal diagnostics; retain cadence adjustment; add boolean native visibility; implement fixed-child readiness and cleanup; verify disposable port collision/crash/shutdown.
+10. **Important code:** [createOrbEngine](../../../frontend/particle-preview/lib/orb/orb-engine.ts) updates the mask; [decorativeRenderingPaused](../../../frontend/particle-preview/lib/native-lifecycle.ts) gates renderers; [GET](../../../frontend/particle-preview/app/api/native/ready/route.ts) proves the Next instance.
+11. **Communication:** The [record](../../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md) labels observed samples, simulated signals, failed experiments and open physical/security checks. Diagnostics contain counts and categories, not private text.
+12. **Commands:** Use the [command reference](../COMMAND_REFERENCE.md) from the isolated worktree; `node --test tests/*.test.mjs` runs frontend fixtures, while `cargo test` runs origin checks.
+13. **Errors/solutions:** A background `minimize()` call left the window visible, so it cannot establish minimized CPU. An `about:blank` error window was blank; a data URL trial broadened WebView support and was removed. Failed fixture startup now exits with a sanitized terminal reason.
+14. **Performance:** Sampled native face cadence improved from 13.1/17.2/32.6 to 38/47.6/46.9 FPS after the mask change; Chrome face was 60/60/60. The [measurement record](../../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md) gives conditions and limitations.
+15. **Security:** Fresh child-only secrets, exact loopback navigation, empty capability list and release-disable guard preserve the boundary. Runtime permission/new-window/download denial and CSP remain unverified; no owner data is permitted.
+16. **Testing:** Rust origin test, 57 frontend fixture tests, typecheck/build and disposable service startup/collision/crash/cleanup checks passed. Native screenshot export and true repeated minimize/restore remain open.
+17. **Git evidence:** This follow-up stays on `feature/personal-alpha-native-shell`; commit IDs belong in the final checkpoint after push. Manual owner acceptance is outstanding, so no merge/tag.
+18. **Limitations:** Owner-machine runtime paths, fixed debug ports, unbundled assets, unresolved startup UX and unverified native runtime denials prevent production use.
+19. **Rebuilding exercise:** With synthetic data, time a combined face, a face without halo and halo without face; then change only the settled mask interval and repeat. Verify the visual mask, not just FPS.
+20. **Educational idea:** Demonstrate why a 60 FPS orb can coexist with a slower face, and why reducing a measured texture-transfer cadence is different from removing the visual effect.

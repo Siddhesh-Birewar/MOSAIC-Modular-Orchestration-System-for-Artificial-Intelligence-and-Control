@@ -1,5 +1,10 @@
 # MOSAIC
 
+The isolated [I11 native follow-up](docs/spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+measures Chrome and WKWebView rendering, pauses decorative work when hidden,
+and prototypes a disposable app-owned Next/Python lifecycle. It is a debug
+spike; native minimize/security/packaging and I02–I05 acceptance remain open.
+
 I02 owner-supervised Qwen3 8B acceptance was safely deferred by
 `resource_memory_budget` before inference. Treat this as successful resource
 protection with real-model acceptance still blocked; see the

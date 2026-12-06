@@ -1,8 +1,8 @@
 # ADR: Desktop shell for the existing MOSAIC integration
 
 **Date:** 2026-12-06. **Status:** conditional architecture; an isolated Tauri
-debug WebView has now been built, with no production packaging or process
-supervisor. **Decision:** keep the current localhost Next.js server and Python
+debug WebView and disposable service supervisor have been built, with no
+production packaging or owner-data readiness. **Decision:** keep the current localhost Next.js server and Python
 FastAPI backend for the first desktop shell spike. Evaluate Tauri 2 first as the native
 window host, with Electron as a fallback if WebKit rendering or process management
 fails measured acceptance. This is a conditional recommendation, not a framework
@@ -80,4 +80,17 @@ that the existing frontend renders in a Tauri WebView. One matched run showed
 lower settled WebKit frame cadence than Chrome and high WebKit content CPU after
 minimizing. Treat Tauri as a viable visual host with unresolved performance and
 process-security work, not a selected production shell. Floating orb, menu bar,
-shortcuts and managed backend lifecycle remain architecture boundaries only.
+shortcuts remain architecture boundaries only.
+
+## Native performance and lifecycle follow-up
+
+The [measured follow-up](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
+isolated expensive silhouette texture transfers in native combined-face mode.
+The cadence adjustment improved the sampled face path but did not match
+Chrome; orb cadence was close to Chrome. One actual hide sample suspended
+animation, while repeated true minimize/restore remains pending. The
+debug-only supervisor uses fixed paths, per-launch HMAC readiness and owned
+child cleanup with synthetic data. It is not a signed or bundled production
+process architecture. Keep Tauri conditional; Electron remains unmeasured.
+Production selection requires sustained native performance, reviewed runtime
+denials/CSP, launch identity and owner acceptance.

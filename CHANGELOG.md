@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — I11 native rendering and disposable lifecycle
+
+- Add a boolean-only native minimize signal and pause decorative render loops,
+  CSS motion and nonessential health polling while hidden; preserve chat state.
+- Profile the face, orb, halo and mask separately. Reduce settled-face
+  silhouette texture updates to 180 ms, retaining 66 ms during interaction;
+  document repeated Chrome/WebKit samples and remaining gaps.
+- Add a debug-only fixed-executable supervisor for synthetic Next/FastAPI
+  services with per-launch readiness proofs, occupied-port refusal and
+  owned-child cleanup. Release launch remains disabled.
+- Keep the approved visual design, model budgets, authentication and other
+  acceptance gates unchanged. No private data, inference or device use.
+
 ## Unreleased — isolated Qwen3 1.7B calibration preparation
 
 - Install and verify the official `qwen3:1.7b` Q4_K_M artifact by full digest, size,

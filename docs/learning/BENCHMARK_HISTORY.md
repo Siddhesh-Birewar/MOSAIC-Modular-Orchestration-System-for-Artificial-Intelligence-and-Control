@@ -768,3 +768,18 @@ unified-memory GPU values were not summed. Two short minimized native
 WebContent CPU snapshots remained 56.5%/45.6%. Full conditions, process
 snapshots and limitations are in the [spike record](../spikes/I11_PERSONAL_ALPHA_NATIVE.md).
 No model, device-stream, generated-audio or audible timing was measured.
+
+## I11 follow-up rendering samples — 2026-12-06
+
+With the same production frontend at 1440×868 CSS and DPR 2, three 8-second
+`requestAnimationFrame` windows gave Chrome face 60/60/60 FPS and orb
+59.8/60/60. Native face before the mask cadence change gave
+13.1/17.2/32.6; native orb 57.5/60/60. A separate post-change native face
+run gave 38/47.6/46.9. Native face-only was 34.6/56.2/58.7 and halo-only
+60/60/60. These are one sequence with varying host conditions and scheduler
+timings, not GPU presentation or a production benchmark. Process CPU groups
+are not comparable memory totals. One actual hide sample yielded zero rAF,
+draws and sampled WebContent CPU, but true repeated minimize is pending.
+The [full record](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md) includes
+median/p95 intervals, CPU, host context, failed trials and visual limits.
+No inference, generated audio, device stream or physical audible timing ran.

@@ -518,3 +518,15 @@ I05 synthetic checks from `feature/i05-productivity-fixtures/frontend/particle-p
 Personal alpha candidate commands: from `frontend/particle-preview`, run `npm run test:integration`, `npm run typecheck`, `npm run build`. From `backend`, run `/private/tmp/mosaic-i01-venv/bin/python -m pytest -q tests/test_i02_text_only.py tests/test_ollama_client.py tests/test_qwen3_calibration.py tests/test_resources.py`. The [owner checklist](../integration/PERSONAL_ALPHA_ACCEPTANCE.md) separates later authorized inference, private-data, native and device steps.
 
 I11 native spike commands, from repository root: `cargo test --manifest-path src-tauri/Cargo.toml` and `cargo build --manifest-path src-tauri/Cargo.toml`. From `frontend/particle-preview`, use `NEXT_TELEMETRY_DISABLED=1 npm run build`, then the fixed disposable `next start` command in [src-tauri/README.md](../../src-tauri/README.md). The optional `MOSAIC_NATIVE_FRAME_PROBE=1` prints only numeric frame metrics; it does not authorize a model or device. The localhost backend port is intentionally unused.
+
+I11 follow-up, from the isolated native worktree: in `frontend/particle-preview`,
+run `node --test tests/*.test.mjs`, `npm run typecheck`, and
+`NEXT_TELEMETRY_DISABLED=1 npm run build`. At repository root run
+`cargo test --manifest-path src-tauri/Cargo.toml` and
+`cargo build --manifest-path src-tauri/Cargo.toml`. Only after confirming
+ports 3162/18082 are free, run
+`MOSAIC_NATIVE_MANAGED_FIXTURE=1 src-tauri/target/debug/mosaic-native-spike`
+for synthetic, app-owned services. Exit the app before reusing those ports.
+Optional `MOSAIC_NATIVE_LIFECYCLE_PROBE=1` emits numeric visibility/render
+counters; `MOSAIC_NATIVE_SIGNAL_PROBE=1` simulates pause/resume and is not a
+real minimize test. See [procedure and limits](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md).
