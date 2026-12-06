@@ -9,7 +9,7 @@ use tauri::{
     WebviewUrl, WebviewWindowBuilder,
 };
 
-const FRONTEND_ORIGIN: &str = "http://127.0.0.1:3162";
+const FRONTEND_ORIGIN: &str = "http://127.0.0.1:3162/native";
 
 fn allowed_navigation(url: &tauri::Url) -> bool {
     url.scheme() == "http"
@@ -17,6 +17,15 @@ fn allowed_navigation(url: &tauri::Url) -> bool {
         && url.port_or_known_default() == Some(3162)
         && url.username().is_empty()
         && url.password().is_none()
+        && matches!(url.path(), "/native" | "/native/")
+}
+
+fn allowed_error_navigation(url: &tauri::Url) -> bool {
+    url.scheme() == "tauri"
+        && url.host_str() == Some("localhost")
+        && matches!(url.path(), "/" | "/index.html")
+        && url.query().is_none()
+        && url.fragment().is_none()
 }
 
 #[cfg(debug_assertions)]
@@ -86,41 +95,75 @@ fn main() {
         std::process::exit(1);
     }
     #[cfg(debug_assertions)]
+    let mut startup_error = None;
+    #[cfg(debug_assertions)]
     let (mut managed_child, service_events) =
         if std::env::var_os("MOSAIC_NATIVE_MANAGED_FIXTURE").is_some() {
             match start_managed_fixture() {
                 Ok((child, events)) => (Some(child), Some(events)),
                 Err(reason) => {
                     eprintln!("native_startup_failed {reason}");
-                    std::process::exit(1);
+                    startup_error = Some(reason);
+                    (None, None)
                 }
             }
         } else {
+            eprintln!("native_startup_failed managed_fixture_required");
+            startup_error = Some("managed_fixture_required");
             (None, None)
         };
     #[cfg(not(debug_assertions))]
     let service_events: Option<mpsc::Receiver<String>> = None;
+    #[cfg(not(debug_assertions))]
+    let startup_error: Option<&'static str> = None;
+    let error_page = startup_error.is_some();
     let frontend_url = FRONTEND_ORIGIN
         .parse()
         .expect("fixed native URL must parse");
 
     let outcome = tauri::Builder::default()
         .setup(move |app| {
-            let mut builder =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::External(frontend_url))
-                    .initialization_script(include_str!("../scripts/native-visibility.js"))
-                    .title(if service_events.is_some() {
-                        "MOSAIC — Disposable Fixture"
+            let initial_url = if error_page {
+                WebviewUrl::App("index.html".into())
+            } else {
+                WebviewUrl::External(frontend_url)
+            };
+            let mut builder = WebviewWindowBuilder::new(app, "main", initial_url)
+                .initialization_script(include_str!("../scripts/native-visibility.js"))
+                .initialization_script(include_str!("../scripts/service-failure.js"))
+                .title(if error_page {
+                    "MOSAIC — Startup failed"
+                } else if service_events.is_some() {
+                    "MOSAIC — Disposable Fixture"
+                } else {
+                    "MOSAIC — Native Feasibility"
+                })
+                .inner_size(1440.0, 900.0)
+                .min_inner_size(800.0, 600.0)
+                .content_protected(false)
+                .on_navigation(move |url| {
+                    let allowed = if error_page {
+                        allowed_error_navigation(url)
                     } else {
-                        "MOSAIC — Native Feasibility"
-                    })
-                    .inner_size(1440.0, 900.0)
-                    .min_inner_size(800.0, 600.0)
-                    .content_protected(false)
-                    .on_navigation(allowed_navigation)
-                    .on_new_window(|_, _| NewWindowResponse::Deny)
-                    .on_permission_request(|_, _| PermissionResponse::Deny)
-                    .on_download(|_, _| false);
+                        allowed_navigation(url)
+                    };
+                    if !allowed {
+                        eprintln!("native_security_deny navigation");
+                    }
+                    allowed
+                })
+                .on_new_window(|_, _| {
+                    eprintln!("native_security_deny new_window");
+                    NewWindowResponse::Deny
+                })
+                .on_permission_request(|_, _| {
+                    eprintln!("native_security_deny permission");
+                    PermissionResponse::Deny
+                })
+                .on_download(|_, _| {
+                    eprintln!("native_security_deny download");
+                    false
+                });
             if std::env::var_os("MOSAIC_NATIVE_FRAME_PROBE").is_some() {
                 builder = builder
                     .initialization_script(include_str!("../scripts/frame-probe.js"))
@@ -161,6 +204,24 @@ fn main() {
                         }
                     });
             }
+            if std::env::var_os("MOSAIC_NATIVE_SECURITY_PROBE").is_some() && !error_page {
+                builder = builder
+                    .initialization_script(include_str!("../scripts/security-probe.js"))
+                    .on_document_title_changed(|_, title| {
+                        if let Some(status) = title.strip_prefix("MOSAIC_SECURITY ") {
+                            if matches!(
+                                status,
+                                "window_attempted"
+                                    | "download_attempted"
+                                    | "permission_denied"
+                                    | "permission_unexpected_grant"
+                                    | "navigation_attempted"
+                            ) {
+                                eprintln!("native_security_probe {status}");
+                            }
+                        }
+                    });
+            }
             let window = builder.build()?;
             if let Some(events) = service_events {
                 let watched_window = window.clone();
@@ -168,6 +229,7 @@ fn main() {
                     for event in events {
                         if event.starts_with("SERVICE_EXIT ") {
                             let _ = watched_window.set_title("MOSAIC — Local service unavailable");
+                            let _ = watched_window.eval("window.__mosaicServiceFailed?.()");
                             eprintln!("native_{event}");
                             break;
                         }
@@ -179,14 +241,23 @@ fn main() {
                 let mut last_minimized = false;
                 loop {
                     std::thread::sleep(std::time::Duration::from_millis(500));
-                    let Ok(minimized) = observed_window.is_minimized() else {
-                        break;
+                    let minimized = match observed_window.is_minimized() {
+                        Ok(value) => value,
+                        Err(_) => {
+                            eprintln!("native_minimize_observation_failed");
+                            break;
+                        }
                     };
                     if minimized != last_minimized {
                         last_minimized = minimized;
+                        eprintln!("native_minimized_state {}", if minimized { 1 } else { 0 });
                         let signal = if minimized { "true" } else { "false" };
-                        let _ = observed_window
-                            .eval(format!("window.__mosaicSetNativeMinimized?.({signal})"));
+                        if observed_window
+                            .eval(format!("window.__mosaicSetNativeMinimized?.({signal})"))
+                            .is_err()
+                        {
+                            eprintln!("native_minimize_signal_failed");
+                        }
                     }
                 }
             });
@@ -204,6 +275,19 @@ fn main() {
                         .is_ok()
                     {
                         eprintln!("native_resize_probe width=960 height=700");
+                    }
+                });
+            }
+            if std::env::var_os("MOSAIC_NATIVE_REAL_MINIMIZE_PROBE").is_some() {
+                let probe_window = window.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_secs(8));
+                    if probe_window.minimize().is_ok() {
+                        eprintln!("native_real_minimize_probe minimized");
+                        std::thread::sleep(Duration::from_secs(20));
+                        if probe_window.unminimize().is_ok() {
+                            eprintln!("native_real_minimize_probe restored");
+                        }
                     }
                 });
             }
@@ -246,13 +330,13 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::allowed_navigation;
+    use super::{allowed_error_navigation, allowed_navigation};
 
     #[test]
     fn navigation_is_confined_to_exact_loopback_origin() {
         for allowed in [
-            "http://127.0.0.1:3162/",
-            "http://127.0.0.1:3162/notes?fixture=1",
+            "http://127.0.0.1:3162/native",
+            "http://127.0.0.1:3162/native#notes",
         ] {
             assert!(allowed_navigation(&allowed.parse().unwrap()), "{allowed}");
         }
@@ -263,9 +347,24 @@ mod tests {
             "http://127.0.0.2:3162/",
             "http://user@127.0.0.1:3162/",
             "http://127.0.0.1.evil.test:3162/",
+            "http://127.0.0.1:3162/",
+            "http://127.0.0.1:3162/notes",
             "https://example.com/",
         ] {
             assert!(!allowed_navigation(&denied.parse().unwrap()), "{denied}");
         }
+    }
+
+    #[test]
+    fn startup_view_is_confined_to_bundled_page() {
+        assert!(allowed_error_navigation(
+            &"tauri://localhost/index.html".parse().unwrap()
+        ));
+        assert!(!allowed_error_navigation(
+            &"tauri://localhost/other".parse().unwrap()
+        ));
+        assert!(!allowed_error_navigation(
+            &"http://127.0.0.1:3162/".parse().unwrap()
+        ));
     }
 }

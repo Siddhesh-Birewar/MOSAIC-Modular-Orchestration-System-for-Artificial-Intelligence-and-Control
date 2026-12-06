@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "local.mosaic.native-spike",
   "build": {
-    "devUrl": "http://127.0.0.1:3162"
+    "frontendDist": "./error-pages"
   },
   "app": {
     "windows": [],
