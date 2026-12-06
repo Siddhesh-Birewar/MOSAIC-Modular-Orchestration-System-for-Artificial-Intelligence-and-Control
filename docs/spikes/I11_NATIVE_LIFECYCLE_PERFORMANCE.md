@@ -6,6 +6,36 @@ and the owner's MacBook Air M4. It does not close native, chat, voice, Capture,
 or private-data acceptance. The earlier [native baseline](I11_PERSONAL_ALPHA_NATIVE.md)
 remains separate.
 
+## Owner verification after checkpoint `2355461`
+
+**Owner-reported manual verification:** the production Next build and Rust
+debug build passed; the managed native fixture opened. The owner completed
+face/orb, halo, navigation, resize, minimize/restore and shutdown interactions.
+This is visual and interaction acceptance of the disposable prototype, not
+real-chat or production security acceptance.
+
+**Owner-supplied content-free lifecycle samples:**
+
+```text
+native_lifecycle_probe 1,0,3,2,0,1,0
+native_lifecycle_probe 1,0,0,0,0,1,0
+native_lifecycle_probe 0,0,45,24,0,2,0
+```
+
+The columns are document hidden, native minimized flag, rAF callbacks,
+WebGL draws, Canvas2D fills, visibility events and native-signal events.
+Repeated hidden samples included zero rAF/draw activity. Restored samples
+showed rendering resumed. The supplied native flag was **zero** throughout,
+so this is evidence of document visibility suspension and recovery, not proof
+that the native minimize bridge activated. The samples do not report sustained
+WebContent CPU, memory pressure or loop uniqueness over a long run.
+
+**Owner-reported shutdown:** `lsof` showed no listener on either
+127.0.0.1:3162 or 127.0.0.1:18082 after app close. This supports owned
+listener cleanup. It does not establish credential revocation for a future
+production service or denial of malicious local listeners. Native runtime
+security acceptance remains open.
+
 ## Visibility and minimized CPU
 
 The opt-in [lifecycle probe](../../src-tauri/scripts/lifecycle-probe.js) counts
