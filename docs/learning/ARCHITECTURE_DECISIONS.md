@@ -429,3 +429,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 ## Versioned admission decisions — 2026-12-06
 
 [ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.
+
+## Separate private productivity grant — 2026-12-06
+
+I05 uses [auth.ts](../../frontend/particle-preview/lib/productivity/auth.ts) to require a separate 15-minute owner grant rather than broadening I02 chat authority. [operations.ts](../../frontend/particle-preview/lib/productivity/operations.ts) enumerates paths and fixes manual task origin and keyword-only Knowledge search. The default [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts) is empty and in memory. No automatic AI proposal/reminder operation is exposed.

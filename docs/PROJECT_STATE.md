@@ -745,3 +745,7 @@ The owner reports a successful unlock and submission followed by an empty assist
 ## I02 resource admission reliability — diagnostic code verified; owner calibration open
 
 The owner reported 8.22 GiB terminal available memory and a later 7.22 GiB frontend reading around a 7.50 GiB cold threshold. The samples were taken at different times; no paired historical admission record exists, so the 1.00 GiB change has no established process cause. Contract 1.0.3 now exposes versioned, sanitized admission decisions and fresh selected-model assessments. The frontend shows required/available/shortfall values, preserves drafts and refreshes without inference. The provisional 3072 MiB model estimate, 512 MiB request allowance and 4096 MiB reserve remain in force. See [measurement and calibration procedure](integration/I02_RESOURCE_RELIABILITY.md).
+
+## I05 productivity integration — fixture-first, private acceptance open
+
+**Implementation:** isolated `feature/i05-productivity-fixtures` adds default empty synthetic Notes/Tasks/Memory/Knowledge UI, typed manual operations, and an enumerated same-origin server transport behind a separate 15-minute private-data unlock. The server retains the backend bearer token; no model, reminder approval or owner record was used in tests. Source-derived [capability matrix](integration/I05_PRODUCTIVITY_MATRIX.md) identifies unsupported and admission-gated operations. Private-data/security acceptance remains open; no main merge or tag.

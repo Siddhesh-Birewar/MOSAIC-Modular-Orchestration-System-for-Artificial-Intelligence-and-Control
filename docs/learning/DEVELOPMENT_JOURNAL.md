@@ -848,3 +848,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 admission reliability
 
 **Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## 2026-12-06 — I05 productivity fixture and private boundary
+
+**Source-verified:** library notes, memories, manual tasks and keyword Knowledge routes exist without model inference; semantic/indexing and reminders have separate gates. **Implementation:** isolated I05 branch adds an enumerated, separately unlocked server transport and default empty fixture UI. **Pending:** owner private-data acceptance and security review; no owner record was read or changed. See [matrix](../integration/I05_PRODUCTIVITY_MATRIX.md).

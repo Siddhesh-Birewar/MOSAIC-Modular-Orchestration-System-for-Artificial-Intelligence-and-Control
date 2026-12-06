@@ -545,3 +545,5 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+I05 first Node fixture run could not resolve a TypeScript import without `.ts`; explicit extensions fixed the isolated test runtime. The first production build rejected a route handler with an injectable second argument as Next route context; a one-argument wrapper kept test injection inside the transport. Both were code-shape errors, not backend or owner-data failures.

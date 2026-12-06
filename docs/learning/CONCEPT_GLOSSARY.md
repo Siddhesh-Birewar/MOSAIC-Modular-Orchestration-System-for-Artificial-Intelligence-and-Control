@@ -430,3 +430,7 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Admission decision:** the exact fresh host sample, resident status, configured model allowance, request allowance, protected reserve, other reservations and resulting reason at a model-request gate. A later dashboard sample can differ.
 
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
+
+**I05 private grant:** a process-local, expiring capability for enumerated productivity operations, issued only after a separate owner unlock. It cannot be obtained from the I02 chat header or stored in a cookie.
+
+**Manual operation:** an explicit note, memory or task action that uses existing storage without inference; it does not grant approval for AI proposals or reminders.

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { boundary, enabled, grant, state, unlock } from '../lib/productivity/auth.ts';
+import { handle } from '../lib/productivity/transport.ts';
+
+const host='127.0.0.1:3140',front=`http://${host}`,backend='http://127.0.0.1:8000';
+const saved={...process.env};
+function setup(){
+  process.env.MOSAIC_FRONTEND_ORIGIN=front;process.env.MOSAIC_BACKEND_ORIGIN=backend;
+  process.env.MOSAIC_API_TOKEN='a'.repeat(32);process.env.MOSAIC_PRODUCTIVITY_UNLOCK='p'.repeat(32);
+  process.env.MOSAIC_CHAT_UNLOCK='c'.repeat(32);
+  state.grants.clear();state.failures=0;state.reset=0;
+}
+function req(session,body,origin=front){return new Request(`${front}/api/productivity/operation`,{method:'POST',headers:{host,origin,'content-type':'application/json','x-mosaic-client':'i05','x-mosaic-session':session},body:JSON.stringify(body)});}
+const id='00000000-0000-4000-8000-000000000001';
+const body=(op,more={})=>({op,requestId:id,...more});
+test('I05 grant is distinct, short-lived and cannot be obtained from I02 headers',()=>{
+  setup();assert.equal(enabled(),true);
+  const session=unlock('p'.repeat(32));assert.ok(session);
+  assert.equal(grant(req(session,body('notes')))?.id,session);
+  assert.equal(boundary(req(session,body('notes'),'http://evil.invalid'),{frontend:front,backend,token:process.env.MOSAIC_API_TOKEN}),false);
+  const wrong=req(session,body('notes'));wrong.headers.set('x-mosaic-client','i02');
+  assert.equal(boundary(wrong,{frontend:front,backend,token:process.env.MOSAIC_API_TOKEN}),false);
+  state.grants.get(session).expires=Date.now()-1;assert.equal(grant(req(session,body('notes'))),null);
+  state.grants.clear();Object.assign(process.env,saved);
+});
+
+test('server forwards only enumerated, authorized routes and projects response fields',async()=>{
+  setup();const session=unlock('p'.repeat(32));let calls=0;
+  const fake=async(url,options)=>{calls++;assert.equal(url,backend+'/library/notes');assert.equal(options.method,'GET');assert.equal(options.headers.Authorization,`Bearer ${process.env.MOSAIC_API_TOKEN}`);
+    return Response.json({notes:[{id,title:'Disposable note',content:'Fixture content',category:null,subject_id:null,tags:[],archived:false,revision:1,capture:null,updated_at:'2026-01-01',extra_private_field:'discard'}]});};
+  const rejected=await handle(req(session,body('notes'),'http://evil.invalid'),fake);assert.equal(rejected.status,403);assert.equal(calls,0);
+  const accepted=await handle(req(session,body('notes')),fake);assert.equal(accepted.status,200);
+  const data=await accepted.json();assert.equal(data.notes.length,1);assert.equal('extra_private_field' in data.notes[0],false);assert.equal(calls,1);
+  assert.equal(accepted.headers.get('cache-control'),'no-store');
+  state.grants.clear();Object.assign(process.env,saved);
+});
+
+test('write is manual, idempotency guarded, and no owner data is touched',async()=>{
+  setup();const session=unlock('p'.repeat(32));let calls=0;
+  const fake=async(url,options)=>{calls++;assert.equal(url,backend+'/productivity/tasks');const data=JSON.parse(options.body);
+    assert.equal(data.origin,'manual');assert.equal(data.remind_at,null);return Response.json({id,title:data.title,description:data.description,origin:'manual',state:'open',priority:'normal',revision:1,note_id:null,reminder_state:'inactive'});};
+  const payload=body('createTask',{data:{title:'Disposable task',description:'',note_id:null,priority:'normal'}});
+  assert.equal((await handle(req(session,payload),fake)).status,200);
+  assert.equal((await handle(req(session,payload),fake)).status,409);assert.equal(calls,1);
+  assert.equal((await handle(req(session,body('deleteMemory',{id,confirmed:false})),fake)).status,400);
+  state.grants.clear();Object.assign(process.env,saved);
+});
+
+test('malformed upstream and disconnection are explicit, without leaking bodies',async()=>{
+  setup();const session=unlock('p'.repeat(32));
+  const malformed=await handle(req(session,body('notes')),async()=>new Response('private malformed text'));
+  assert.equal(malformed.status,502);assert.deepEqual(await malformed.json(),{error:'protocol'});
+  const offline=await handle(req(session,body('tasks')),async()=>{throw Error('private host detail');});
+  assert.equal(offline.status,503);assert.deepEqual(await offline.json(),{error:'backend_unavailable'});
+  state.grants.clear();Object.assign(process.env,saved);
+});
