@@ -739,3 +739,7 @@ Owner-reported 8.22 GiB terminal and later 7.22 GiB frontend samples differ by 1
 ## Desktop shell comparison — pending
 
 No Tauri/Electron memory, CPU, render or startup benchmark was run. Any possible OS-webview versus Chromium footprint difference remains an architectural hypothesis until an arm64 synthetic comparison.
+
+## I11 Tauri feasibility — no comparative benchmark
+
+No native WebView was launched. Native memory, CPU, WebGL, avatar/orb and startup/shutdown measurements remain pending. No browser number should be compared to an absent native run.

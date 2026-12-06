@@ -749,3 +749,7 @@ The owner reported 8.22 GiB terminal available memory and a later 7.22 GiB front
 ## Desktop architecture — decision record only
 
 **Source-verified:** current Next.js dynamic routes hold the server-side token and cannot be static-exported unchanged. An isolated [ADR](architecture/I11_DESKTOP_SHELL_ADR.md) proposes a Tauri-first synthetic shell comparison retaining the local Next/Python servers; Electron remains an alternative. No framework installed, resource result measured, application packaged or gate closed.
+
+## I11 Tauri feasibility — stopped at toolchain prerequisites
+
+Read-only [preflight](spikes/I11_TAURI_FEASIBILITY.md) found arm64 macOS and Xcode Command Line Tools/clang, but no Rust `cargo`/`rustc`/`rustup` or Tauri CLI. No native WebView ran, so memory, WebGL, orb and lifecycle comparison are unmeasured. No framework installed, static export attempted, privilege granted or acceptance gate closed.

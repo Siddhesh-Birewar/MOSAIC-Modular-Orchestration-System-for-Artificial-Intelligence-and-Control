@@ -141,3 +141,7 @@ I02 resource admission reliability: [source-linked resource report](../integrati
 ## Desktop shell architecture — decision only
 
 [The 20-topic I11 guide](phases/I11_DESKTOP.md) and [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) compare Tauri and Electron without installation or a completion claim.
+
+## I11 Tauri prerequisite spike — native run pending
+
+[The updated desktop guide](phases/I11_DESKTOP.md) and [preflight record](../spikes/I11_TAURI_FEASIBILITY.md) distinguish observed tool availability from unmeasured WebView behavior.

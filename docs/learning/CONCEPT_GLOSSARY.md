@@ -432,3 +432,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
 
 **Desktop shell:** a native app host for MOSAIC windows and owned local processes. It does not by itself replace the existing Next.js server-side routes or authorize model/device operations.
+
+**Toolchain prerequisite stop:** a native feasibility run ends before building because required local compiler/package tools are unavailable; it provides no WebView performance or security evidence.

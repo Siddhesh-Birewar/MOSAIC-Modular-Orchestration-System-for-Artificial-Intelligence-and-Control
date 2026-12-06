@@ -547,3 +547,5 @@ The streaming call now carries context into `ResourceManager.model`; the residen
 warm guard also prevents a residency race from becoming a cold load.
 
 Desktop architecture constraint: the current dynamic Next.js POST route handlers and server-held API token cannot be carried by a pure static export. The ADR retains the Node server for an initial shell spike; a native replacement requires separate implementation and security review.
+
+I11 native feasibility stopped because Rust commands and Tauri CLI are absent. Xcode Command Line Tools are present and sufficient for a desktop-only Tauri target per official prerequisites; full Xcode absence is not the blocker. No broad system change was attempted.

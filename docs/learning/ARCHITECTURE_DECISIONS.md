@@ -433,3 +433,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 ## Desktop shell recommendation — 2026-12-06
 
 The [I11 ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) proposes keeping the existing localhost Next.js server and Python backend behind a native shell for an initial synthetic spike. Tauri is a first candidate; Electron remains a fallback. Static export requires a separately reviewed replacement for dynamic route handlers and server-side token custody. No framework choice or memory advantage is yet measured.
+
+## Stop native spike at missing Rust prerequisite — 2026-12-06
+
+The [I11 preflight](../spikes/I11_TAURI_FEASIBILITY.md) stops before native build because Rust tools are absent. Existing local Next/Python and security boundaries remain the target architecture; no static export or privilege grant is justified by the incomplete spike.

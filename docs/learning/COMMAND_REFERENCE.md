@@ -506,3 +506,5 @@ For the I02 resource follow-up, run the read-only baseline from the integration 
 Add `--warm` only when the candidate is already resident and a warm measurement is intended. The warm preflight checks residency throughout and refuses a cold load. The owner must type the warm confirmation phrase printed by the runner; no inference begins from the flag alone.
 
 Desktop ADR review from `docs/i11-desktop-architecture`: `git diff --check` and `git status --short`. No Tauri, Electron, package build, installer or model command was executed.
+
+I11 read-only prerequisite commands from the feasibility worktree: `uname -m`, `sw_vers -productVersion`, `xcode-select -p`, `xcrun --find clang`, `command -v cargo`, `command -v rustc`, `command -v rustup`, and `npm ls @tauri-apps/cli --depth=0`. Do not install tools or start a native build as part of this checkpoint.

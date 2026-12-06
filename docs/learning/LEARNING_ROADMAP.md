@@ -261,3 +261,7 @@ I02 resource follow-up (2026-12-06): admission diagnostics and frontend shortfal
 ## I11 desktop architecture study (decision only)
 
 Read the [desktop shell guide](phases/I11_DESKTOP.md) after I01/I02. Draw the local Next/Python process and token boundaries before considering a static export or native orb.
+
+## I11 Tauri prerequisite stop
+
+Read the [desktop guide](phases/I11_DESKTOP.md) and [spike record](../spikes/I11_TAURI_FEASIBILITY.md) before installing a native toolchain or comparing memory.

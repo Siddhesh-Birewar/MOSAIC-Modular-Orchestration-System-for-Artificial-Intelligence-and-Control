@@ -319,3 +319,5 @@ I02 follow-up: installed Ollama 0.24.0 `/api/show` reported qwen3 architecture, 
 I02 resource diagnostics: `psutil.virtual_memory().available` supplies both backend telemetry and fresh admission reads, with distinct timestamps; macOS pressure comes from `kern.memorystatus_vm_pressure_level`, and Ollama `/api/ps` supplies residency. Frontend contract 1.0.3 carries `admission_diagnostics.version=1`. RSS and `size_vram` are overlapping unified-memory signals and are not added to available-memory arithmetic. [Implementation](../../backend/app/resources.py).
 
 Desktop study only: Tauri 2 (macOS webview/native host) and Electron (Chromium/Node process host) are [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) candidates, not installed dependencies. Current Next.js server and Python/FastAPI remain required by the tested transport.
+
+I11 prerequisite check: Xcode Command Line Tools/clang are present; Rust `cargo`/`rustc`/`rustup` and Tauri CLI are absent. Tauri remains an uninstalled candidate. See [preflight](../spikes/I11_TAURI_FEASIBILITY.md).

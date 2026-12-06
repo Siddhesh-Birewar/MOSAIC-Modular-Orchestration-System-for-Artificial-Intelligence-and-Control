@@ -320,3 +320,5 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 - Explain why two accurate macOS available-memory readings can differ across time, using the owner-reported 8.22 and 7.22 GiB as separately timestamped observations; show the 7.50 GiB cold gate and why RSS/GPU memory must not be added again. Keep process identities and private workloads out of the post.
 
 - Draw the proposed local Next/Python/native-shell process boundaries and show why static export cannot run a dynamic chat POST; label Tauri/Electron memory as unmeasured until a controlled arm64 comparison.
+
+- Explain why a checked Rust prerequisite and a native rendering benchmark are different evidence. Show the planned matched browser/WebView conditions without inventing a memory win.

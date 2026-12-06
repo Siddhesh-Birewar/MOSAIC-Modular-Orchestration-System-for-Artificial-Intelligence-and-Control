@@ -852,3 +852,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — desktop architecture decision record
 
 **Source-verified:** the current Next.js app has dynamic Node request handlers, so pure static export cannot retain chat and credential transport. **Decision:** propose a Tauri-first synthetic spike while retaining the local Next server and Python backend; compare Electron under identical conditions. **Pending:** no shell was installed, memory measured or bundle built. See [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md).
+
+## 2026-12-06 — Tauri prerequisite spike
+
+**Current verification:** arm64 macOS has Xcode Command Line Tools and clang, but `cargo`, `rustc`, `rustup` and Tauri CLI are absent. Official Tauri docs say CLT suffices for desktop-only macOS development. **Pending/unmeasured:** native WebView, orb rendering, memory, lifecycle and security behavior. No framework was installed. [Record](../spikes/I11_TAURI_FEASIBILITY.md).

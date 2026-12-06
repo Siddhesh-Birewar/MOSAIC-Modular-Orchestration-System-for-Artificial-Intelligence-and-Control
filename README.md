@@ -355,3 +355,5 @@ The latest owner frontend attempt unlocked and submitted successfully but return
 Repeated Qwen3 1.7B memory deferrals are now diagnosable at admission time. The frontend displays the backend’s exact memory requirement and shortfall, with a read-only assessment refresh. The 3 GiB model estimate and 4 GiB host reserve remain unchanged pending repeated owner calibration. See [I02 resource reliability](docs/integration/I02_RESOURCE_RELIABILITY.md).
 
 The [desktop shell ADR](docs/architecture/I11_DESKTOP_SHELL_ADR.md) evaluates Tauri and Electron around the current Next.js/Python localhost architecture. It is a conditional recommendation only; no packaging or static conversion has begun.
+
+The [Tauri feasibility preflight](docs/spikes/I11_TAURI_FEASIBILITY.md) stopped before native build because Rust tools are absent. No native memory or rendering comparison is claimed.

@@ -322,3 +322,7 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 
 - Document current dynamic Next.js and Python process/credential boundaries.
 - Propose a measured Tauri-first synthetic spike with Electron as a fallback; no framework, packaging or device integration was added.
+
+## Unreleased — I11 Tauri feasibility preflight
+
+- Record local arm64/Command Line Tools availability and missing Rust/Tauri prerequisites. Native WebView and memory evaluation remain unmeasured; no framework installed.
