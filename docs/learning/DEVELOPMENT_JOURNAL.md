@@ -848,3 +848,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 admission reliability
 
 **Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).
+
+2026-12-06, current verification on `feature/i02-resource-calibration`: one-minute read-only Qwen3 1.7B preflight blocked at 7.242 GiB minimum; normal pressure, no new swapouts/pageouts, no inference. An isolated 2048/4096 context selector and bounded synthetic tests were added. See [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
+
+Focused backend verification: 71 tests passed. A deliberate `--context-window 2048 --prompt-profile long` command exited before service startup, as designed. No real inference was initiated.

@@ -317,3 +317,6 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Add versioned admission decision snapshots with exact required, available and shortfall bytes, cold/warm status, context and timestamps; frontend contract 1.0.3.
 - Add read-only selected-model shortfall advisory and exact deferral display; refresh does not retry inference.
 - Add bounded synthetic short/medium/long prompt profiles to the owner calibration harness. Existing budgets and render quality remain unchanged. See `docs/integration/I02_RESOURCE_RELIABILITY.md`.
+
+### I02 resource calibration campaign (open)
+- Added an isolated 2048/4096-token owner calibration selector with bounded prompt validation; kept the 3 GiB model estimate and 4 GiB reserve. Recorded a read-only blocked preflight and synthetic frontend measurement limits.

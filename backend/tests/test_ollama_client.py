@@ -150,7 +150,8 @@ def test_stream_chunks_separate_reasoning_and_close_on_cancel(monkeypatch):
     asyncio.run(check())
 
 
-def test_stream_forwards_explicit_profile_context_and_output_limit(monkeypatch):
+@pytest.mark.parametrize('context_window',[2048,4096])
+def test_stream_forwards_explicit_profile_context_and_output_limit(monkeypatch,context_window):
     sent=[]
     class Response:
         def raise_for_status(self):return None
@@ -171,10 +172,10 @@ def test_stream_forwards_explicit_profile_context_and_output_limit(monkeypatch):
     async def check():
         events=[event async for event in OllamaClient('http://127.0.0.1:11434').stream_chat(
             'qwen3:1.7b',[{'role':'user','content':'Reply with exactly I02 OK.'}],
-            context_window=4096,num_predict=128,think=False)]
+            context_window=context_window,num_predict=128,think=False)]
         assert events[-1].done
     asyncio.run(check())
-    assert sent[0]['options']=={'num_ctx':4096,'num_predict':128}
+    assert sent[0]['options']=={'num_ctx':context_window,'num_predict':128}
     assert sent[0]['think'] is False
 
 

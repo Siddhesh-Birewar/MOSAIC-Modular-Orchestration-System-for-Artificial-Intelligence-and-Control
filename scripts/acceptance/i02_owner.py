@@ -36,6 +36,13 @@ CALIBRATION_PROMPTS={
     'medium':'Summarize this synthetic sequence in one sentence: '+('alpha beta gamma delta. '*128),
     'long':'Summarize this synthetic sequence in one sentence: '+('alpha beta gamma delta. '*300),
 }
+
+
+def _prompt_fits_context(profile: str, context_window: int) -> bool:
+    from app.knowledge.types import estimated_tokens
+    return estimated_tokens(CALIBRATION_PROMPTS[profile])+QWEN_PROMPT_SAFETY+QWEN_LIGHT_OUTPUT<=context_window
+
+
 APPROVED_RESERVE_MIB=4096
 APPROVED_REQUEST_MIB=512
 API_PORT=18082
@@ -86,7 +93,7 @@ def _vm_stat() -> dict[str, int | None]:
     return _parse_vm_stat(result.stdout)
 
 
-def _owner_snapshot(token: str,model: str) -> dict:
+def _owner_snapshot(token: str,model: str,context_window: int = QWEN_LIGHT_CONTEXT) -> dict:
     status_code,resources=request('/resources',token)
     if status_code!=200:raise RuntimeError('Owner resource telemetry is unavailable')
     try:
@@ -107,7 +114,7 @@ def _owner_snapshot(token: str,model: str) -> dict:
             'active_model_requests':resources.get('active_model_requests'),
             'reserved_bytes':resources.get('reserved_bytes'),
             'residency_available':residency.get('available'),
-            'effective_context_window_tokens':QWEN_LIGHT_CONTEXT if model==QWEN_LIGHT else None,
+            'configured_context_window_tokens':context_window if model==QWEN_LIGHT else None,
             'max_output_tokens':QWEN_LIGHT_OUTPUT if model==QWEN_LIGHT else None}
 
 
@@ -176,10 +183,11 @@ def _verify_qwen_metadata(model_rows: list[dict]) -> dict:
             'model_context_capacity':model_info['qwen3.context_length']}
 
 
-def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets, *, warm: bool = False) -> tuple[list[dict],dict,list[str]]:
+def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets, *, warm: bool = False,
+                         context_window: int = QWEN_LIGHT_CONTEXT) -> tuple[list[dict],dict,list[str]]:
     samples=[]
     for index in range(3):
-        sample=_owner_snapshot(token,model)
+        sample=_owner_snapshot(token,model,context_window)
         samples.append(sample)
         print(f'Captured baseline sample {index+1}/3.',flush=True)
         if index<2:time.sleep(30)
@@ -199,14 +207,15 @@ def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets, *, warm
     return samples,summary,blockers
 
 
-async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, prompt_profile: str = 'short', *, warm: bool = False) -> dict:
+async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, prompt_profile: str = 'short', *,
+                           warm: bool = False, context_window: int = QWEN_LIGHT_CONTEXT) -> dict:
     import httpx
     import psutil
     from app.resources import macos_pressure
     abort=asyncio.Event();finished=asyncio.Event();samples=[]
     first_token=None;done_metrics={};stream_error=None
     floor_bytes=budgets.reserve_mb*MIB+budgets.request_mb*MIB
-    origin=await asyncio.to_thread(_owner_snapshot,token,model)
+    origin=await asyncio.to_thread(_owner_snapshot,token,model,context_window)
     immediate_blockers,_=_preflight([origin],budgets,model,warm=warm)
     immediate_blockers=[value for value in immediate_blockers if value!='one_minute_baseline_incomplete']
     if immediate_blockers:
@@ -239,7 +248,7 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, promp
     async def observe() -> None:
         while not finished.is_set():
             try:
-                sample=await asyncio.to_thread(_owner_snapshot,token,model)
+                sample=await asyncio.to_thread(_owner_snapshot,token,model,context_window)
             except Exception:
                 abort.set()
                 print(json.dumps({'safety':'telemetry_unavailable; cancelling current request'}),flush=True)
@@ -324,7 +333,7 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, promp
         result={'result':'cancelled' if cancelled else 'incomplete','cleanup_verified':cleanup,
                 'prompt_profile':prompt_profile,'resident_at_dispatch':any(v.get('name')==model for v in origin['running_models']),
                 'minimum_fast_available_bytes':fast['minimum_available_bytes'],'fast_sample_count':fast['sample_count'],
-                'stream_error':stream_error,'model':model,'effective_context_window_tokens':QWEN_LIGHT_CONTEXT,
+                'stream_error':stream_error,'model':model,'configured_context_window_tokens':context_window,
                 'max_output_tokens':QWEN_LIGHT_OUTPUT,'minimum_available_bytes':min(
                     (s['available_bytes'] for s in samples if isinstance(s.get('available_bytes'),int)),default=None),
                 'automatic_retry':False,'automatic_unload':False}
@@ -333,6 +342,7 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, promp
     result={'result':'one_bounded_inference_completed','model':model,
             'prompt_profile':prompt_profile,'resident_at_dispatch':any(v.get('name')==model for v in origin['running_models']),
             'minimum_fast_available_bytes':fast['minimum_available_bytes'],'fast_sample_count':fast['sample_count'],
+            'configured_context_window_tokens':context_window,
             'effective_context_window_tokens':done_metrics.get('effective_context_window_tokens'),
             'max_output_tokens':done_metrics.get('max_output_tokens'),
             'time_to_first_token_seconds':None if first_token is None else round(first_token-request_started,6),
@@ -357,10 +367,14 @@ def main() -> None:
     parser.add_argument('--calibrate',action='store_true',help='one owner-confirmed bounded Qwen3 1.7B inference')
     parser.add_argument('--prompt-profile',choices=tuple(CALIBRATION_PROMPTS),default='short',help='fixed synthetic context for one owner-confirmed calibration')
     parser.add_argument('--warm',action='store_true',help='require only the candidate already resident; never cold-load')
+    parser.add_argument('--context-window',type=int,choices=(2048,4096),default=4096,
+                        help='explicit isolated Qwen3 profile; 2048 excludes the long prompt')
     args=parser.parse_args()
     if args.preflight_only and args.calibrate:raise SystemExit('Choose --preflight-only or --calibrate')
     if (args.preflight_only or args.calibrate) and args.model!=QWEN_LIGHT:
         raise SystemExit(f'Calibration modes require --model {QWEN_LIGHT}')
+    if args.calibrate and not _prompt_fits_context(args.prompt_profile,args.context_window):
+        raise SystemExit('Selected synthetic prompt exceeds the bounded context profile; no service or inference started')
     from app.security.local_service import local_model_name
     local_model_name(args.model)
     API_PORT=_free_local_port()
@@ -376,7 +390,7 @@ def main() -> None:
     if args.serve:
         unlock=getpass.getpass('Choose a NEW chat unlock passphrase (32+ characters; never your backend token): ')
         if not 32<=len(unlock)<=128:raise SystemExit('Unlock must be 32–128 characters')
-    env=dict(os.environ,MOSAIC_I02_OWNER_CHECK_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_BACKEND_ORIGIN=f'http://127.0.0.1:{API_PORT}',MOSAIC_FRONTEND_ORIGIN=f'http://127.0.0.1:{frontend_port or 3140}',MOSAIC_I02_BACKEND_PORT=str(API_PORT),MOSAIC_I02_CHECK_MODEL=args.model,MOSAIC_I02_WARM_ONLY='1' if args.warm else '0',PYTHONPATH=str(ROOT/'backend'),NEXT_TELEMETRY_DISABLED='1')
+    env=dict(os.environ,MOSAIC_I02_OWNER_CHECK_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_BACKEND_ORIGIN=f'http://127.0.0.1:{API_PORT}',MOSAIC_FRONTEND_ORIGIN=f'http://127.0.0.1:{frontend_port or 3140}',MOSAIC_I02_BACKEND_PORT=str(API_PORT),MOSAIC_I02_CHECK_MODEL=args.model,MOSAIC_I02_CONTEXT_WINDOW=str(args.context_window),MOSAIC_I02_WARM_ONLY='1' if args.warm else '0',PYTHONPATH=str(ROOT/'backend'),NEXT_TELEMETRY_DISABLED='1')
     # Explicit safe settings; do not inherit owner service configuration or databases.
     code="""from app.main import create_app
 from app.core.config import Settings,ModelRuntimeProfile
@@ -389,7 +403,7 @@ model_budgets=dict(base.model_mb)
 profiles={}
 if model=='qwen3:1.7b':
     model_budgets[model]=3072  # provisional isolated calibration estimate; not a production measurement
-    profiles[model]=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True,require_resident=os.environ.get('MOSAIC_I02_WARM_ONLY')=='1')
+    profiles[model]=ModelRuntimeProfile(context_window=int(os.environ['MOSAIC_I02_CONTEXT_WINDOW']),max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True,require_resident=os.environ.get('MOSAIC_I02_WARM_ONLY')=='1')
 resources=replace(base,enabled=True,exclusive_ollama=False,reserve_mb=max(base.reserve_mb,4096),request_mb=max(base.request_mb,512),background_cpu_percent=min(base.background_cpu_percent,80),resident_limit_mb=min(base.resident_limit_mb,18432),model_mb=model_budgets)
 app=create_app(Settings(api_token=os.environ['MOSAIC_I02_OWNER_CHECK_TOKEN'],database_path=':memory:',primary_model=model,allowed_models=(model,),model_profiles=profiles,neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),resources=resources,max_orchestration_seconds=180,request_timeout=180))
 uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT']),log_level='warning',access_log=False)
@@ -413,7 +427,7 @@ uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT'])
                 if runtime[0]!=200 or args.model not in {v.get('name') for v in models.get('models',[])}:
                     raise RuntimeError('Selected installed model/runtime unavailable; no inference requested')
                 budgets=_isolated_budgets(args.model,os.environ)
-                _,_,blockers=_one_minute_baseline(token,args.model,budgets,warm=args.warm)
+                _,_,blockers=_one_minute_baseline(token,args.model,budgets,warm=args.warm,context_window=args.context_window)
                 if blockers:
                     print('Preflight blocked; no inference requested.',flush=True)
                     raise SystemExit(2)
@@ -426,7 +440,7 @@ uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT'])
                     print('Owner cancelled; no inference requested.',flush=True)
                     return
                 print('Starting one bounded calibration request. Stream text and prompts will not be printed; no retry or unload will occur.',flush=True)
-                asyncio.run(_run_calibration(token,args.model,budgets,args.prompt_profile,warm=args.warm))
+                asyncio.run(_run_calibration(token,args.model,budgets,args.prompt_profile,warm=args.warm,context_window=args.context_window))
                 return
             if not args.serve:
                 api.terminate();api.wait(timeout=10);api=backend();assert request('/health',token)[0]==200;print('Isolated connection recovery passed; no inference requested.',flush=True);return

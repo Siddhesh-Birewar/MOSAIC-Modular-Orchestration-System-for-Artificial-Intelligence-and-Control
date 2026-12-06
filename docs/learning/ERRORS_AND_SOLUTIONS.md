@@ -545,3 +545,5 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+Owner-reported I02 `resource_memory_budget` at 7.13 versus 7.50 GiB was a correct protective rejection. The later read-only baseline also blocked. A synthetic 2048-context/long-prompt combination is rejected before service startup; use an eligible bounded prompt, not a raised output limit. See [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
