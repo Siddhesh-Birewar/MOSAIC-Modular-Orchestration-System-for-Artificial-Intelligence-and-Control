@@ -429,3 +429,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 ## Versioned admission decisions — 2026-12-06
 
 [ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.
+
+## I04 typed bridge without invented HTTP controls — 2026-12-06
+
+[CaptureSessionPort](../../frontend/particle-preview/lib/capture/integration.ts) models the existing local Python lifecycle, but registers no route and grants no device access. A future reviewed native bridge must preserve authentication, private journal isolation, pending acknowledgments and cancel cleanup. The current [fixture](../../frontend/particle-preview/lib/capture/fixture.ts) is memory-only. See [integration matrix](../integration/I04_CAPTURE_MATRIX.md).

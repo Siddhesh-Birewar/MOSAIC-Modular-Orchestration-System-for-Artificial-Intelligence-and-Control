@@ -545,3 +545,5 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+I04 source inspection found no HTTP start/pause/resume/stop/cancel routes. This is an integration gap, not a failed API call; the typed `CaptureSessionPort` and route matrix keep future transport work explicit. No route was invented or enabled.

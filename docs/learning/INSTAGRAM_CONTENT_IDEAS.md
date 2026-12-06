@@ -318,3 +318,5 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 - Explain the I02 empty-response debugging lesson using only safe counts: 128/128 tokens and no visible content timestamp; show how a thinking-capable model can consume a bounded allowance, and why a blank answer must never be stored as success. Label the owner observation separately from the unmeasured hidden-thinking count.
 
 - Explain why two accurate macOS available-memory readings can differ across time, using the owner-reported 8.22 and 7.22 GiB as separately timestamped observations; show the 7.50 GiB cold gate and why RSS/GPU memory must not be added again. Keep process identities and private workloads out of the post.
+
+- Show a synthetic Capture state timeline where `pausing` precedes `paused`; explain why the UI waits for a worker acknowledgment and why event references contain no transcript text. Label it fixture-only, not a microphone demo.

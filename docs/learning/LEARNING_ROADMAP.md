@@ -257,3 +257,7 @@ remain unverified. Resolve auth and complete frontend streaming acceptance befor
 I02 2026-12-06 follow-up: owner reported a blank qwen3:1.7b answer after successful unlock. Source traced default thinking and blank `done` persistence; isolated `think: false` and empty-response rejection are code verified with fake streams. Owner real-model acceptance remains pending. See [I02 phase guide](phases/I02_CHAT.md).
 
 I02 resource follow-up (2026-12-06): admission diagnostics and frontend shortfall presentation are code verified under contract 1.0.3; repeated physical cold/warm calibration remains pending. [Evidence](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## I04 Capture preparation (fixture only)
+
+After the voice boundary, read the [I04 guide](phases/I04_CAPTURE.md) and trace `CaptureSession.start` through pending worker acknowledgment, events and private journal checkpoints. Rebuild the in-memory fixture before considering a native bridge.

@@ -848,3 +848,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 admission reliability
 
 **Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## 2026-12-06 — I04 Capture boundary preparation
+
+**Source-verified:** `CaptureSession` supports local controls and sequenced events, while HTTP exposes formatting and approved library import/notes endpoints only. **Implementation:** a typed projection and synthetic in-memory session cover pending acknowledgments, duration, checkpoint references and stale-event rejection. **Pending:** any native bridge, microphone use, owner data mutation and physical acceptance. See [matrix](../integration/I04_CAPTURE_MATRIX.md).

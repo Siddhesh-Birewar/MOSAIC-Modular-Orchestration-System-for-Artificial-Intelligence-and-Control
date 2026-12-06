@@ -430,3 +430,7 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Admission decision:** the exact fresh host sample, resident status, configured model allowance, request allowance, protected reserve, other reservations and resulting reason at a model-request gate. A later dashboard sample can differ.
 
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
+
+**Pending Capture control:** the controller has accepted a start/pause/resume/stop/cancel command but its worker has not yet acknowledged the resulting state. A returned pending snapshot is not proof of a completed device transition.
+
+**Checkpoint reference:** a C#### identifier and frame coverage in a Capture event; transcript text remains in a separate private journal read.
