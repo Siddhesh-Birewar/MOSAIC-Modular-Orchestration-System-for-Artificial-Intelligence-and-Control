@@ -429,3 +429,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 ## Versioned admission decisions — 2026-12-06
 
 [ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.
+
+## Preserve separate acceptance during consolidation — 2026-12-06
+
+The [branch plan](../integration/BRANCH_CONSOLIDATION_REVIEW.md) orders I02 security and resource rules before UI polish, voice fixtures, Capture fixtures and I05 productivity. Each mode retains its own source of truth; final presence is selected explicitly. This is a review decision, not an applied merge.

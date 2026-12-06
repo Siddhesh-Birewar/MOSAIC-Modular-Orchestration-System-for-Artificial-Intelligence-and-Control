@@ -745,3 +745,7 @@ The owner reports a successful unlock and submission followed by an empty assist
 ## I02 resource admission reliability — diagnostic code verified; owner calibration open
 
 The owner reported 8.22 GiB terminal available memory and a later 7.22 GiB frontend reading around a 7.50 GiB cold threshold. The samples were taken at different times; no paired historical admission record exists, so the 1.00 GiB change has no established process cause. Contract 1.0.3 now exposes versioned, sanitized admission decisions and fresh selected-model assessments. The frontend shows required/available/shortfall values, preserves drafts and refreshes without inference. The provisional 3072 MiB model estimate, 512 MiB request allowance and 4096 MiB reserve remain in force. See [measurement and calibration procedure](integration/I02_RESOURCE_RELIABILITY.md).
+
+## Integration consolidation review — plan only
+
+A read-only [branch review](integration/BRANCH_CONSOLIDATION_REVIEW.md) identifies UI/I02 chat and documentation conflicts, shared dashboard routing, contract dependencies and a staged test order. No branch was merged, no fixture was activated as live functionality and acceptance gates remain open.

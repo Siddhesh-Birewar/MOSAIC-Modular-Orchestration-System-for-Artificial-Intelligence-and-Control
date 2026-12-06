@@ -317,3 +317,7 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Add versioned admission decision snapshots with exact required, available and shortfall bytes, cold/warm status, context and timestamps; frontend contract 1.0.3.
 - Add read-only selected-model shortfall advisory and exact deferral display; refresh does not retry inference.
 - Add bounded synthetic short/medium/long prompt profiles to the owner calibration harness. Existing budgets and render quality remain unchanged. See `docs/integration/I02_RESOURCE_RELIABILITY.md`.
+
+## Unreleased — integration consolidation review
+
+- Record common ancestry, shared source, read-only merge conflicts and ordered regression gates. No merge, activation or tag.

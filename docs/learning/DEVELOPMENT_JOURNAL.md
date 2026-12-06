@@ -848,3 +848,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 admission reliability
 
 **Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## 2026-12-06 — controlled branch review
+
+**Current verification:** Git ancestry and read-only merge-tree output show UI polish diverged before integration `6e1d55c`, while I03/I04/calibration/ADR descend from it. Chat state/view, I02 acceptance script and shared docs have content conflicts; dashboard still needs semantic review even if text auto-merges. No merge was applied. See [plan](../integration/BRANCH_CONSOLIDATION_REVIEW.md).

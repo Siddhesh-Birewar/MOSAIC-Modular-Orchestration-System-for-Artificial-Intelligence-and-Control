@@ -545,3 +545,5 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+The UI branch forked before later I02 integration commits. Read-only merge simulation reports conflicts in chat state/view, the I02 local acceptance script and shared learning/release docs. Resolve by preserving both draft recovery and I02 auth/empty-response/resource guards; no destructive merge recovery was attempted.

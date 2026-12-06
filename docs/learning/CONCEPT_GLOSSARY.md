@@ -430,3 +430,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Admission decision:** the exact fresh host sample, resident status, configured model allowance, request allowance, protected reserve, other reservations and resulting reason at a model-request gate. A later dashboard sample can differ.
 
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
+
+**Semantic merge conflict:** code may auto-merge textually while combined state transitions or permissions behave incorrectly; the dashboard requires tests even if Git reports no conflict.
