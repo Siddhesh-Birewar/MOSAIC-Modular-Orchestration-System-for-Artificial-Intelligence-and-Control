@@ -852,3 +852,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 2026-12-06, current verification on `feature/i02-resource-calibration`: one-minute read-only Qwen3 1.7B preflight blocked at 7.242 GiB minimum; normal pressure, no new swapouts/pageouts, no inference. An isolated 2048/4096 context selector and bounded synthetic tests were added. See [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
 
 Focused backend verification: 71 tests passed. A deliberate `--context-window 2048 --prompt-profile long` command exited before service startup, as designed. No real inference was initiated.
+
+2026-12-06, current verification on `feature/i03-voice-fixtures`: existing speech contracts and avatar/orb modes were inspected; typed injected ports and deterministic cancellation/permission/defer fixtures were added. No device, model or backend request was made. See [I03 guide](phases/I03_VOICE.md).
+
+Verification: TypeScript, 31 frontend integration tests and production build passed. An initial build failed on a worktree-external dependency symlink; a local copy-on-write dependency copy restored the normal build path. No device or model was used.

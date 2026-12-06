@@ -506,3 +506,5 @@ For the I02 resource follow-up, run the read-only baseline from the integration 
 Add `--warm` only when the candidate is already resident and a warm measurement is intended. The warm preflight checks residency throughout and refuses a cold load. The owner must type the warm confirmation phrase printed by the runner; no inference begins from the flag alone.
 
 I02 read-only command, from `/private/tmp/mosaic-resource-calibration`: `PYTHONPATH=backend:. /private/tmp/mosaic-i01-venv/bin/python scripts/acceptance/i02_owner.py --preflight-only --model qwen3:1.7b`. Owner-confirmed `--calibrate` is separate; see [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
+
+I03 fixture command, from `/private/tmp/mosaic-i03-fixtures/frontend/particle-preview`: `npm run typecheck && npm run test:integration`. This command does not use microphone, speakers or an Ollama model.

@@ -259,3 +259,5 @@ I02 2026-12-06 follow-up: owner reported a blank qwen3:1.7b answer after success
 I02 resource follow-up (2026-12-06): admission diagnostics and frontend shortfall presentation are code verified under contract 1.0.3; repeated physical cold/warm calibration remains pending. [Evidence](../integration/I02_RESOURCE_RELIABILITY.md).
 
 I02 calibration study: compare [the read-only gate and owner campaign](../integration/I02_CALIBRATION_CAMPAIGN.md) before changing any provisional memory estimate.
+
+I03 study: rebuild the [fixture-only voice lifecycle](phases/I03_VOICE.md) after I02 chat transport is understood; do not treat synthetic motion as physical speech acceptance.

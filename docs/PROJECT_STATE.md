@@ -749,3 +749,7 @@ The owner reported 8.22 GiB terminal available memory and a later 7.22 GiB front
 ## I02 resource calibration campaign — owner trials pending
 
 The owner reported a contract 1.0.3 cold admission at 7.13 GiB available against 7.50 GiB required. A new one-minute read-only preflight reached 7.242 GiB minimum, normal pressure and zero additional swapouts/pageouts, so inference remained blocked. Isolated owner commands can compare 2048 and 4096 context with bounded synthetic prompts; no model was loaded or queried. The 3072 MiB estimate, 512 MiB request allowance and 4096 MiB protected reserve are unchanged. Synthetic frontend measurements do not establish host RAM savings. See [the campaign](integration/I02_CALIBRATION_CAMPAIGN.md).
+
+## I03 voice preparation — fixtures only
+
+An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, avatar/orb state mapping, cancellation and bounded-input fixtures. No device, live backend voice or production UI wiring was enabled. I02 real chat acceptance and owner physical/security checks remain blockers. See [I03 preparation](integration/I03_VOICE_PREPARATION.md).

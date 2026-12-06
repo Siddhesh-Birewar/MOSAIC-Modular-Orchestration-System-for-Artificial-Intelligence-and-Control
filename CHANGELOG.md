@@ -320,3 +320,6 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 
 ### I02 resource calibration campaign (open)
 - Added an isolated 2048/4096-token owner calibration selector with bounded prompt validation; kept the 3 GiB model estimate and 4 GiB reserve. Recorded a read-only blocked preflight and synthetic frontend measurement limits.
+
+### I03 voice preparation (fixture-only, open)
+- Added typed permission/capture/transcription/response/synthesis/playback ports, a cancellable one-utterance lifecycle and deterministic frontend fixtures. No live device or backend connection was enabled.

@@ -320,3 +320,5 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
 - Explain why two accurate macOS available-memory readings can differ across time, using the owner-reported 8.22 and 7.22 GiB as separately timestamped observations; show the 7.50 GiB cold gate and why RSS/GPU memory must not be added again. Keep process identities and private workloads out of the post.
 
 I02 teaching idea: show why a correct 7.50 GiB admission gate can reject a 7.13 GiB host reading, and why one cold-load sample or JavaScript heap value cannot safely justify a smaller model budget. Use synthetic numbers from the [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md), not private prompts.
+
+I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing pink face and orb states while microphone, speaker and private chat remain disconnected. Label the demo as a fixture, following the [I03 guide](phases/I03_VOICE.md).

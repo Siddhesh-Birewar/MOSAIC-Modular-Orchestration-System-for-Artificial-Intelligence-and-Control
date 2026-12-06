@@ -355,3 +355,5 @@ The latest owner frontend attempt unlocked and submitted successfully but return
 Repeated Qwen3 1.7B memory deferrals are now diagnosable at admission time. The frontend displays the backend’s exact memory requirement and shortfall, with a read-only assessment refresh. The 3 GiB model estimate and 4 GiB host reserve remain unchanged pending repeated owner calibration. See [I02 resource reliability](docs/integration/I02_RESOURCE_RELIABILITY.md).
 
 The [I02 calibration campaign](docs/integration/I02_CALIBRATION_CAMPAIGN.md) records the owner-triggered cold/warm measurement matrix and frontend resource evidence. No production budget or model selection changes are included.
+
+[I03 voice preparation](docs/integration/I03_VOICE_PREPARATION.md) contains typed, fixture-only lifecycle scaffolding. Real microphone and playback remain disabled pending I02 and physical/security acceptance.
