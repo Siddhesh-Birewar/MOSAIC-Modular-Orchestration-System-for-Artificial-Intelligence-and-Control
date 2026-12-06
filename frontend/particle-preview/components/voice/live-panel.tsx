@@ -15,6 +15,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const chat = useChat();
   const terminal = ['idle','deferred','disconnected','cancelled','error'].includes(voice.state.phase);
   const blocked = voice.state.phase === 'playback_ready' && voice.diagnostics.at(-1)?.stage === 'playback_blocked';
+  const speakerBlocked = blocked && voice.diagnostics.at(-1)?.source === 'speaker_test';
   return <section aria-label="I03 live voice acceptance" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
     <div className="eyebrow"><span className="eyebrow-line"/> I03 / OWNER CONTROLLED · ENGLISH</div>
     <h2 style={{fontSize:'clamp(22px,3vw,34px)',fontWeight:400,margin:'12px 0 6px'}}>Push to talk</h2>
@@ -26,7 +27,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       <button className="feature-button" type="button" disabled={!chat.unlocked || !voice.speakerReady || voice.busy} onClick={voice.testSpeaker}>Test speaker</button>
       {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={voice.start}>Start talking</button>}
       {voice.state.phase === 'listening' && <button className="feature-button" type="button" onClick={voice.release}>Release and send</button>}
-      {voice.state.phase === 'playback_ready' && <button className="feature-button" type="button" onClick={voice.speakResponse}>Speak response</button>}
+      {voice.state.phase === 'playback_ready' && <button className="feature-button" type="button" onClick={voice.speakResponse}>{speakerBlocked ? 'Play speaker test' : 'Speak response'}</button>}
       {terminal && voice.responseReady && <button className="feature-button" type="button" disabled={!chat.unlocked} onClick={voice.replayResponse}>Replay response</button>}
       {voice.busy && <button className="feature-button" type="button" onClick={() => voice.cancel('owner_stop')}>Stop and cancel</button>}
     </div>
@@ -34,7 +35,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     {!chat.model && <p className="feature-muted">Select Qwen3 1.7B in private chat first.</p>}
     {voice.transcript && <div style={{marginTop:14}}><small className="eyebrow">TRANSCRIPTION PREVIEW</small><p>{voice.transcript}</p></div>}
     {voice.answer && <div style={{marginTop:14}}><small className="eyebrow">RESPONSE</small><p>{voice.answer}</p></div>}
-    {blocked && <p role="alert" style={{color:'#e9c4d5'}}>WKWebView blocked automatic playback. Press Speak response to start the already synthesized audio.</p>}
+    {blocked && <p role="alert" style={{color:'#e9c4d5'}}>Playback needs a direct click. Press {speakerBlocked ? 'Play speaker test' : 'Speak response'} to start the already synthesized audio.</p>}
     {voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : voice.state.reason === 'playback_not_allowed' ? 'Audio playback needs a direct click. Press Replay response.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
     <details style={{marginTop:18}}><summary>Audio diagnostics · no content stored</summary>
       <ol aria-label="Audio stage diagnostics" style={{paddingLeft:22,lineHeight:1.7}}>{voice.diagnostics.map((event,index) =>
