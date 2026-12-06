@@ -19,7 +19,8 @@ The owner evidence commit is `bdc3165`; the debug implementation is `5aa1161`.
   are generated per run, kept out of arguments, stdout and assets, and die with
   the disposable children. No persistent grant is created in this fixture.
 - The debug asset guard requires the reviewed source tree, non-symlinked entry
-  files, a built Next `BUILD_ID` and a Homebrew Node executable. This is a
+  files, a built Next `BUILD_ID`, a Homebrew Node executable and a Python
+  symlink resolving into the expected Homebrew Python 3.14 installation. This is a
   local debug prerequisite, **not** a signed packaged-runtime identity proof.
 - On backend fixture termination, the native window displayed a `role=alert`
   message and changed title to “Local service unavailable.” Closing it left
