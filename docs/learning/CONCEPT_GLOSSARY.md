@@ -436,3 +436,7 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Voice port:** an injected interface for one permission, hardware or backend action. **Voice phase:** a sanitized lifecycle state mapped to existing avatar/orb modes by [voicePresence](../../frontend/particle-preview/lib/voice/session.ts); neither term implies real device acceptance.
 
 **Playback-ready:** synthetic or real speech bytes exist, but playback has not reported starting. The avatar remains Thinking. **Playback-start event:** the adapter signal that playback actually begins; only then can the session enter Speaking.
+
+**Pending Capture control:** the controller has accepted a start/pause/resume/stop/cancel command but its worker has not yet acknowledged the resulting state. A returned pending snapshot is not proof of a completed device transition.
+
+**Checkpoint reference:** a C#### identifier and frame coverage in a Capture event; transcript text remains in a separate private journal read.

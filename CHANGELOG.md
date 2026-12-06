@@ -329,3 +329,9 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Add a labeled synthetic push-to-talk panel with permission, transcription, thinking, synthesis, playback, cancellation, resource and disconnect states.
 - Drive avatar/orb from the same `VoiceSession`; enter Speaking only on playback-start and ignore late events after cancellation.
 - Keep live microphone, backend voice and audible playback disabled.
+
+## Unreleased — I04 Capture integration preparation
+
+- Add a typed Capture session projection and memory-only deterministic fixture on an isolated branch.
+- Document existing local controls and authenticated format/library routes; no session-control HTTP routes were added.
+- Keep recording, owner data mutation and physical acceptance disabled.

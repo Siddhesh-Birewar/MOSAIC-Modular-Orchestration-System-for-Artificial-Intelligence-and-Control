@@ -860,3 +860,7 @@ Verification: TypeScript, 31 frontend integration tests and production build pas
 ## 2026-12-06 — I03 frontend voice fixtures
 
 **Current verification:** 34/34 frontend integration tests, TypeScript typecheck, production build and isolated localhost UI flow passed. The UI displayed Listening, Thinking through synthesis, then Speaking after a synthetic playback-start event. **Implementation:** a fixture-only push-to-talk panel uses one `VoiceSession` to drive avatar/orb presence. **Pending:** real microphone, backend voice, audible playback and I02 acceptance. See [integration record](../integration/I03_VOICE_PREPARATION.md).
+
+## 2026-12-06 — I04 Capture boundary preparation
+
+**Source-verified:** `CaptureSession` supports local controls and sequenced events, while HTTP exposes formatting and approved library import/notes endpoints only. **Implementation:** a typed projection and synthetic in-memory session cover pending acknowledgments, duration, checkpoint references and stale-event rejection. **Pending:** any native bridge, microphone use, owner data mutation and physical acceptance. See [matrix](../integration/I04_CAPTURE_MATRIX.md).

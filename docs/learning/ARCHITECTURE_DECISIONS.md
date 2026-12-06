@@ -437,3 +437,7 @@ I03 preparation decision: [VoicePorts](../../frontend/particle-preview/lib/voice
 ## Playback-gated I03 Speaking state — 2026-12-06
 
 [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) keeps `synthesizing` and `playback_ready` separate from `speaking`. Only the playback port's `onStarted` event may enter Speaking, so text or synthesized bytes cannot falsely animate audible output. The [fixture panel](../../frontend/particle-preview/components/voice/fixture-panel.tsx) uses the same state for avatar/orb while live device ports remain absent.
+
+## I04 typed bridge without invented HTTP controls — 2026-12-06
+
+[CaptureSessionPort](../../frontend/particle-preview/lib/capture/integration.ts) models the existing local Python lifecycle, but registers no route and grants no device access. A future reviewed native bridge must preserve authentication, private journal isolation, pending acknowledgments and cancel cleanup. The current [fixture](../../frontend/particle-preview/lib/capture/fixture.ts) is memory-only. See [integration matrix](../integration/I04_CAPTURE_MATRIX.md).

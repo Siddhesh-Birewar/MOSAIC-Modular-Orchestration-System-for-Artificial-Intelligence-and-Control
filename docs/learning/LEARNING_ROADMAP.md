@@ -265,3 +265,7 @@ I03 study: rebuild the [fixture-only voice lifecycle](phases/I03_VOICE.md) after
 ## I03 voice frontend fixture (acceptance pending)
 
 Read the [I03 guide](phases/I03_VOICE.md), then trace `VoiceSession.run` and the labeled fixture panel. Test the synthetic playback-start event before studying Speaking; no physical audio is exercised.
+
+## I04 Capture preparation (fixture only)
+
+After the voice boundary, read the [I04 guide](phases/I04_CAPTURE.md) and trace `CaptureSession.start` through pending worker acknowledgment, events and private journal checkpoints. Rebuild the in-memory fixture before considering a native bridge.

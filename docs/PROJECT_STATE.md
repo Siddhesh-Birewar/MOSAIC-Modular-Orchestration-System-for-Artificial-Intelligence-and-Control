@@ -757,3 +757,7 @@ An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, a
 ## I03 frontend voice integration — fixture only
 
 **Current verification:** isolated `feature/i03-voice-fixtures` has a labeled synthetic push-to-talk panel, permission/listening/transcription/thinking/synthesis/playback/cancel/resource/disconnect states and shared avatar/orb mapping. Speaking begins only after a simulated playback-start event. Frontend 34/34 integration tests, typecheck, build and local browser flow passed. No live microphone, model, backend voice call or sound was used. I02 and physical I03 acceptance remain open; no merge or tag. See [preparation record](integration/I03_VOICE_PREPARATION.md).
+
+## I04 Capture integration preparation — fixture only
+
+**Source-verified:** Capture controls exist on local `CaptureSession`/CLI, not HTTP. The authenticated API already has formatting, approved import, notes revision and export operations. **Implementation:** isolated branch `feature/i04-capture-fixtures` adds typed projections, an in-memory synthetic session and route-accurate [matrix](integration/I04_CAPTURE_MATRIX.md). No microphone, backend call, model load or owner-data mutation. I02/I03 acceptance remains open; no merge or tag.

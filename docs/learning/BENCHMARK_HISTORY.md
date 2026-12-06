@@ -743,3 +743,7 @@ I03 preparation has no generated-audio, device-stream or physical audible timing
 ## I03 fixture timing status — 2026-12-06
 
 No generated-audio, device-stream or physical audible timing was measured. The browser flow and deterministic tests are synthetic lifecycle checks; their durations are not voice latency benchmarks.
+
+## I04 fixture performance status — 2026-12-06
+
+No device-stream, transcription, physical audible or app-memory benchmark was run. Synthetic `CaptureFixture.advance` duration and frame counts are deterministic arithmetic, not measurements.

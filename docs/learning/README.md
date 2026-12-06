@@ -145,3 +145,7 @@ I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](
 ## I03 voice frontend fixture — physical acceptance pending
 
 [The 20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover the labeled push-to-talk UI, one lifecycle state and playback-gated Speaking. No real device/backend voice is enabled.
+
+## I04 Capture preparation — acceptance pending
+
+[The 20-topic I04 guide](phases/I04_CAPTURE.md) and [integration matrix](../integration/I04_CAPTURE_MATRIX.md) explain the typed, synthetic boundary. They do not enable recording or close I02/I03 gates.

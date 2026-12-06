@@ -324,3 +324,5 @@ I02 teaching idea: show why a correct 7.50 GiB admission gate can reject a 7.13 
 I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing pink face and orb states while microphone, speaker and private chat remain disconnected. Label the demo as a fixture, following the [I03 guide](phases/I03_VOICE.md).
 
 - Explain why a speech animation must wait for playback-start, using the I03 synthetic fixture timeline and labeling every example as silent simulation rather than physical audible output.
+
+- Show a synthetic Capture state timeline where `pausing` precedes `paused`; explain why the UI waits for a worker acknowledgment and why event references contain no transcript text. Label it fixture-only, not a microphone demo.

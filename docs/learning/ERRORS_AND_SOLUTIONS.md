@@ -553,3 +553,5 @@ I03 fixture correction: Node strip-only TypeScript rejected a parameter-property
 The first I03 Next.js build could not resolve `next/package.json` through a worktree-external `node_modules` symlink. A local APFS copy-on-write dependency copy inside the isolated worktree resolved the build; no package or source dependency changed.
 
 I03 lifecycle risk: marking Speaking when answer text or synthesis completes misstates actual audio output. The session now waits for `playback.play(..., onStarted)`; deterministic tests reject a late start after cancellation and a completion without playback start. No real device defect is claimed.
+
+I04 source inspection found no HTTP start/pause/resume/stop/cancel routes. This is an integration gap, not a failed API call; the typed `CaptureSessionPort` and route matrix keep future transport work explicit. No route was invented or enabled.
