@@ -864,3 +864,7 @@ Verification: TypeScript, 31 frontend integration tests and production build pas
 ## 2026-12-06 — I04 Capture boundary preparation
 
 **Source-verified:** `CaptureSession` supports local controls and sequenced events, while HTTP exposes formatting and approved library import/notes endpoints only. **Implementation:** a typed projection and synthetic in-memory session cover pending acknowledgments, duration, checkpoint references and stale-event rejection. **Pending:** any native bridge, microphone use, owner data mutation and physical acceptance. See [matrix](../integration/I04_CAPTURE_MATRIX.md).
+
+## 2026-12-06 — I05 productivity fixture and private boundary
+
+**Source-verified:** library notes, memories, manual tasks and keyword Knowledge routes exist without model inference; semantic/indexing and reminders have separate gates. **Implementation:** isolated I05 branch adds an enumerated, separately unlocked server transport and default empty fixture UI. **Pending:** owner private-data acceptance and security review; no owner record was read or changed. See [matrix](../integration/I05_PRODUCTIVITY_MATRIX.md).

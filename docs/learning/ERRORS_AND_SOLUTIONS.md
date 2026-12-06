@@ -555,3 +555,5 @@ The first I03 Next.js build could not resolve `next/package.json` through a work
 I03 lifecycle risk: marking Speaking when answer text or synthesis completes misstates actual audio output. The session now waits for `playback.play(..., onStarted)`; deterministic tests reject a late start after cancellation and a completion without playback start. No real device defect is claimed.
 
 I04 source inspection found no HTTP start/pause/resume/stop/cancel routes. This is an integration gap, not a failed API call; the typed `CaptureSessionPort` and route matrix keep future transport work explicit. No route was invented or enabled.
+
+I05 first Node fixture run could not resolve a TypeScript import without `.ts`; explicit extensions fixed the isolated test runtime. The first production build rejected a route handler with an injectable second argument as Next route context; a one-argument wrapper kept test injection inside the transport. Both were code-shape errors, not backend or owner-data failures.

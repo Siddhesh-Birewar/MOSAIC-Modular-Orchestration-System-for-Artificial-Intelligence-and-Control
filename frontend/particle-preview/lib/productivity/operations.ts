@@ -1,0 +1,66 @@
+/** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
+export type Operation = 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+  'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
+  'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
+  'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
+export type Input = { op:Operation; requestId:string; id?:string; query?:string; data?:unknown; confirmed?:boolean };
+export type Plan = { path:string; method:'GET'|'POST'|'PUT'|'DELETE'; payload?:Record<string,unknown>; mutation:boolean; markdown?:boolean };
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const isUuid=(v:unknown):v is string=>typeof v==='string' && UUID.test(v);
+const record=(v:unknown):Record<string,unknown>=>{ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('invalid_data');return v as Record<string,unknown>; };
+const keys=(v:Record<string,unknown>,allowed:string[])=>{ if(Object.keys(v).some(k=>!allowed.includes(k)))throw Error('invalid_data'); };
+const str=(v:unknown,max:number,empty=false)=>{ if(typeof v!=='string'||v.length>max||(!empty&&!v.trim()))throw Error('invalid_data');return v; };
+const nullable=(v:unknown,max:number)=>v==null?null:str(v,max);
+const revision=(v:unknown)=>{ if(!Number.isSafeInteger(v)||Number(v)<1)throw Error('invalid_data');return Number(v); };
+function note(v:unknown,withRevision=false):Record<string,unknown> {
+  const d=record(v);keys(d,['title','content','category','subject_id','tags','archived',...(withRevision?['revision']:[])]);
+  if(!Array.isArray(d.tags)||d.tags.length>20||d.tags.some(t=>typeof t!=='string'||!t.trim()||t.length>40))throw Error('invalid_data');
+  if(d.subject_id!=null&&!isUuid(d.subject_id))throw Error('invalid_data');
+  if(typeof d.archived!=='boolean')throw Error('invalid_data');
+  return {title:str(d.title,200),content:str(d.content,50000),category:nullable(d.category,80),subject_id:d.subject_id??null,
+    tags:d.tags.map(t=>str(t,40)),archived:d.archived,...(withRevision?{revision:revision(d.revision)}:{})};
+}
+function task(v:unknown,withRevision=false):Record<string,unknown> {
+  const d=record(v);keys(d,['title','description','note_id','priority',...(withRevision?['revision']:[])]);
+  if(d.note_id!=null&&!isUuid(d.note_id))throw Error('invalid_data');
+  if(!['low','normal','high'].includes(String(d.priority)))throw Error('invalid_data');
+  return {title:str(d.title,200),description:str(d.description??'',4000,true),note_id:d.note_id??null,
+    origin:'manual',priority:d.priority,due_at:null,remind_at:null,...(withRevision?{revision:revision(d.revision)}:{})};
+}
+function memory(v:unknown):Record<string,unknown> {
+  const d=record(v);keys(d,['text','category','source','enabled','importance']);
+  if(typeof d.enabled!=='boolean'||(d.importance!=null&&(!Number.isInteger(d.importance)||Number(d.importance)<1||Number(d.importance)>5)))throw Error('invalid_data');
+  return {text:str(d.text,4000),category:nullable(d.category,80),source:nullable(d.source,200),enabled:d.enabled,importance:d.importance??null};
+}
+export function plan(v:unknown):Plan {
+  const d=record(v);keys(d,['op','requestId','id','query','data','confirmed']);
+  if(typeof d.op!=='string'||!isUuid(d.requestId))throw Error('invalid_request');
+  const id=()=>{if(!isUuid(d.id))throw Error('invalid_id');return d.id;};
+  const query=(max:number)=>encodeURIComponent(str(d.query,max));
+  const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
+  const write=(path:string,method:'POST'|'PUT'|'DELETE',payload?:Record<string,unknown>):Plan=>({path,method,payload,mutation:true});
+  switch(d.op as Operation) {
+    case 'notes':return get('/library/notes'+(d.query?`?q=${query(2000)}`:''));
+    case 'note':return get(`/library/notes/${id()}`);
+    case 'createNote':return write('/library/notes','POST',note(d.data));
+    case 'updateNote':return write(`/library/notes/${id()}`,'PUT',note(d.data,true));
+    case 'noteRevisions':return get(`/library/notes/${id()}/revisions`);
+    case 'archiveNote':{const data=record(d.data);keys(data,['revision','archived']);if(typeof data.archived!=='boolean')throw Error('invalid_data');return write(`/library/notes/${id()}/archive`,'PUT',{revision:revision(data.revision),archived:data.archived});}
+    case 'exportNote':return get(`/library/notes/${id()}/export`,true);
+    case 'tasks':return get('/productivity/tasks');
+    case 'createTask':return write('/productivity/tasks','POST',task(d.data));
+    case 'updateTask':return write(`/productivity/tasks/${id()}`,'PUT',task(d.data,true));
+    case 'completeTask':return write(`/productivity/tasks/${id()}/complete`,'POST',{revision:revision(record(d.data).revision)});
+    case 'cancelTask':return write(`/productivity/tasks/${id()}/cancel`,'POST',{revision:revision(record(d.data).revision)});
+    case 'memories':return get('/memories');
+    case 'searchMemories':return get(`/memories/search?q=${query(200)}`);
+    case 'createMemory':return write('/memories','POST',memory(d.data));
+    case 'updateMemory':return write(`/memories/${id()}`,'PUT',memory(d.data));
+    case 'deleteMemory':if(d.confirmed!==true)throw Error('confirmation_required');return write(`/memories/${id()}`,'DELETE');
+    case 'knowledgeCollections':return get('/knowledge/collections');
+    case 'knowledgeDocuments':return get('/knowledge/documents');
+    case 'keywordKnowledge':return {path:'/knowledge/search',method:'POST',mutation:false,
+      payload:{query:str(d.query,2000),mode:'keyword',collection_ids:[],document_ids:[],top_k:5,neighbors:false}};
+    default:throw Error('unsupported_operation');
+  }
+}

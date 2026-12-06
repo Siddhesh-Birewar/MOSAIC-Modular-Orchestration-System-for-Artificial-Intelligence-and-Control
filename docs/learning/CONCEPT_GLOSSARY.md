@@ -440,3 +440,7 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Pending Capture control:** the controller has accepted a start/pause/resume/stop/cancel command but its worker has not yet acknowledged the resulting state. A returned pending snapshot is not proof of a completed device transition.
 
 **Checkpoint reference:** a C#### identifier and frame coverage in a Capture event; transcript text remains in a separate private journal read.
+
+**I05 private grant:** a process-local, expiring capability for enumerated productivity operations, issued only after a separate owner unlock. It cannot be obtained from the I02 chat header or stored in a cookie.
+
+**Manual operation:** an explicit note, memory or task action that uses existing storage without inference; it does not grant approval for AI proposals or reminders.

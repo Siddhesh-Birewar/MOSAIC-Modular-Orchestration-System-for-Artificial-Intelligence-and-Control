@@ -326,3 +326,5 @@ I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing p
 - Explain why a speech animation must wait for playback-start, using the I03 synthetic fixture timeline and labeling every example as silent simulation rather than physical audible output.
 
 - Show a synthetic Capture state timeline where `pausing` precedes `paused`; explain why the UI waits for a worker acknowledgment and why event references contain no transcript text. Label it fixture-only, not a microphone demo.
+
+- Demonstrate a synthetic note revision conflict and manual task creation without an LLM; explain the separate private grant and why reminder approval is a different action. Keep all example text disposable.

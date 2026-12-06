@@ -50,6 +50,7 @@ import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSetti
 import { FeatureWorkspace, type FeatureSection } from '@/components/feature-workspace'
 import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
 import { voicePresence } from '@/lib/voice/session'
+import { ProductivityWorkspace } from '@/components/productivity-workspace'
 
 type SectionId =
   | 'overview'
@@ -442,7 +443,8 @@ export function MosaicDashboard() {
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
         )}
         {mode === 'chat' && <RealChatScreen onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('resources')} />}
-        {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : isFeatureSection(activeSection)
+        {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
+          ? <ProductivityWorkspace section={activeSection} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={voiceFixture} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} />}

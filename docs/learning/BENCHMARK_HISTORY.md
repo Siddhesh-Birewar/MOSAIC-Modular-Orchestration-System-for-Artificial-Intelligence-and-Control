@@ -747,3 +747,7 @@ No generated-audio, device-stream or physical audible timing was measured. The b
 ## I04 fixture performance status — 2026-12-06
 
 No device-stream, transcription, physical audible or app-memory benchmark was run. Synthetic `CaptureFixture.advance` duration and frame counts are deterministic arithmetic, not measurements.
+
+## I05 performance status — 2026-12-06
+
+No owner-data, model, memory, native or physical performance measurement was run. Synthetic fixture and build durations are verification costs, not application latency benchmarks.

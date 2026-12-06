@@ -441,3 +441,7 @@ I03 preparation decision: [VoicePorts](../../frontend/particle-preview/lib/voice
 ## I04 typed bridge without invented HTTP controls — 2026-12-06
 
 [CaptureSessionPort](../../frontend/particle-preview/lib/capture/integration.ts) models the existing local Python lifecycle, but registers no route and grants no device access. A future reviewed native bridge must preserve authentication, private journal isolation, pending acknowledgments and cancel cleanup. The current [fixture](../../frontend/particle-preview/lib/capture/fixture.ts) is memory-only. See [integration matrix](../integration/I04_CAPTURE_MATRIX.md).
+
+## Separate private productivity grant — 2026-12-06
+
+I05 uses [auth.ts](../../frontend/particle-preview/lib/productivity/auth.ts) to require a separate 15-minute owner grant rather than broadening I02 chat authority. [operations.ts](../../frontend/particle-preview/lib/productivity/operations.ts) enumerates paths and fixes manual task origin and keyword-only Knowledge search. The default [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts) is empty and in memory. No automatic AI proposal/reminder operation is exposed.

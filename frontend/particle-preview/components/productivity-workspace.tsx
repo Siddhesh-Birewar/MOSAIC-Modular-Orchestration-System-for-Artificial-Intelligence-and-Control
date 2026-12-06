@@ -1,0 +1,158 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PrivateProductivityClient, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
+import { ProductivityFixture } from '@/lib/productivity/fixture';
+
+type Section='notes'|'tasks'|'memory'|'knowledge';
+type Mode='fixture'|'private';
+const glass:CSSProperties={border:'1px solid rgba(255,255,255,.11)',borderRadius:26,
+  background:'linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015))',
+  boxShadow:'0 20px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)',padding:24};
+const action:CSSProperties={border:'1px solid rgba(255,255,255,.16)',borderRadius:999,
+  background:'rgba(255,255,255,.07)',color:'inherit',padding:'9px 16px',cursor:'pointer'};
+const field:CSSProperties={width:'100%',border:'1px solid rgba(255,255,255,.15)',borderRadius:14,
+  background:'rgba(255,255,255,.045)',color:'inherit',padding:'11px 14px'};
+const EMPTY_NOTE:NoteInput={title:'',content:'',category:null,subject_id:null,tags:[],archived:false};
+const EMPTY_TASK:TaskInput={title:'',description:'',note_id:null,priority:'normal'};
+function provenance(value:unknown):string|null {
+  if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  const checkpoints=(value as {checkpoints?:unknown}).checkpoints;
+  if(!Array.isArray(checkpoints))return 'Capture provenance attached · review required';
+  const ids=checkpoints.map(row=>row&&typeof row==='object'?(row as {source_id?:unknown}).source_id:null)
+    .filter((id):id is string=>typeof id==='string'&&/^C[0-9]{4}$/.test(id)).slice(0,8);
+  return ids.length?`Capture sources ${ids.join(', ')} · recognition unverified`:'Capture provenance attached · review required';
+}
+
+export function ProductivityWorkspace({section}:{section:Section}) {
+  const fixture=useMemo(()=>new ProductivityFixture(),[]);
+  const privateClient=useMemo(()=>new PrivateProductivityClient(),[]);
+  const [mode,setMode]=useState<Mode>('fixture');
+  const [unlocked,setUnlocked]=useState(false);
+  const [enabled,setEnabled]=useState<boolean|null>(null);
+  const [code,setCode]=useState('');
+  const [query,setQuery]=useState('');
+  const [searchTerm,setSearchTerm]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [notes,setNotes]=useState<Note[]>([]);
+  const [tasks,setTasks]=useState<Task[]>([]);
+  const [memories,setMemories]=useState<Memory[]>([]);
+  const [documents,setDocuments]=useState<KnowledgeDocument[]>([]);
+  const [hits,setHits]=useState<unknown[]>([]);
+  const [selected,setSelected]=useState<Note|null>(null);
+  const [history,setHistory]=useState<Note[]|null>(null);
+  const [noteDraft,setNoteDraft]=useState<NoteInput>(EMPTY_NOTE);
+  const [tagsText,setTagsText]=useState('');
+  const [taskDraft,setTaskDraft]=useState<TaskInput>(EMPTY_TASK);
+  const [editingTask,setEditingTask]=useState<Task|null>(null);
+  const [memoryDraft,setMemoryDraft]=useState('');
+  const [editingMemory,setEditingMemory]=useState<Memory|null>(null);
+  const [pendingDelete,setPendingDelete]=useState<string|null>(null);
+  const [editing,setEditing]=useState(false);
+  const generation=useRef(0);
+  const readSequence=useRef(0);
+  const port=mode==='fixture'?fixture:privateClient;
+
+  const refresh=useCallback(async()=>{
+    const current=generation.current,sequence=++readSequence.current;
+    if(mode==='private'&&!unlocked){setNotes([]);setTasks([]);setMemories([]);setDocuments([]);return;}
+    setLoading(true);setError('');
+    try {
+      if(section==='notes'){const rows=await port.notes(searchTerm);if(generation.current===current&&readSequence.current===sequence)setNotes(rows);}
+      if(section==='tasks'){const rows=await port.tasks();if(generation.current===current&&readSequence.current===sequence)setTasks(rows);}
+      if(section==='memory'){const rows=searchTerm?await port.searchMemories(searchTerm):await port.memories();if(generation.current===current&&readSequence.current===sequence)setMemories(rows);}
+      if(section==='knowledge'){const rows=await port.knowledgeDocuments();if(generation.current===current&&readSequence.current===sequence)setDocuments(rows);}
+    }catch(e){if(generation.current===current&&readSequence.current===sequence)setError(e instanceof Error?e.message:'backend_unavailable');}
+    finally{if(generation.current===current&&readSequence.current===sequence)setLoading(false);}
+  },[mode,unlocked,section,port,searchTerm]);
+  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>()=>{void privateClient.lock();},[privateClient]);
+
+  async function run(work:()=>Promise<unknown>,after='Saved'){
+    const current=generation.current;
+    setError('');setNotice('');setLoading(true);
+    try {await work();if(generation.current!==current)return false;setNotice(after);await refresh();return true;}
+    catch(e){if(generation.current===current)setError(e instanceof Error?e.message:'backend_unavailable');return false;}
+    finally{if(generation.current===current)setLoading(false);}
+  }
+  async function unlockPrivate(){
+    const current=generation.current;setError('');
+    try {await privateClient.unlock(code);if(generation.current!==current){void privateClient.lock();return;}setCode('');setUnlocked(true);setNotice('Private collection unlocked for this session.');}
+    catch(e){if(generation.current===current)setError(e instanceof Error?e.message:'unlock_rejected');}
+  }
+  function switchMode(next:Mode){
+    if(next===mode)return;
+    generation.current++;readSequence.current++;
+    if(mode==='private'){void privateClient.lock();setUnlocked(false);}
+    setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
+    setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
+    setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');
+    setError('');setNotice('');setPendingDelete(null);setLoading(false);
+    if(next==='private')void privateClient.status().then(v=>setEnabled(v.enabled)).catch(()=>setEnabled(false));
+  }
+  function editNote(row:Note|null){setSelected(row);setNoteDraft(row?{title:row.title,content:row.content,category:row.category,subject_id:row.subject_id,tags:row.tags,archived:row.archived}:EMPTY_NOTE);setTagsText(row?.tags.join(', ')||'');setEditing(true);setHistory(null);}
+  async function saveNote(){
+    if(!noteDraft.title.trim()||!noteDraft.content.trim()){setError('A title and content are required.');return;}
+    const tags=tagsText.split(',').map(t=>t.trim()).filter(Boolean);
+    if(tags.length>20||tags.some(t=>t.length>40)){setError('Use at most 20 tags, each up to 40 characters.');return;}
+    const input={...noteDraft,tags};
+    const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input),'Note saved.');
+    if(okay){setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}
+  }
+  async function saveTask(){
+    if(!taskDraft.title.trim()){setError('A task title is required.');return;}
+    const okay=await run(()=>editingTask?port.updateTask(editingTask.id,taskDraft,editingTask.revision):port.createTask(taskDraft),'Manual task saved without a model or reminder.');
+    if(okay){setTaskDraft(EMPTY_TASK);setEditingTask(null);}
+  }
+  async function exportNote(row:Note){
+    await run(async()=>{const markdown=await port.exportNote(row.id);const url=URL.createObjectURL(new Blob([markdown],{type:'text/markdown'}));
+      const link=document.createElement('a');link.href=url;link.download='mosaic-note.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'Note exported.');
+  }
+  const title={notes:'Notes',tasks:'Tasks',memory:'Memory',knowledge:'Knowledge base'}[section];
+  return <div className="screen-content work-content" aria-label={`${title} productivity workspace`}>
+    <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> I05 / {mode==='fixture'?'DISPOSABLE FIXTURE':'PRIVATE LOCAL DATA'}</div><h1>{title}<span>.</span></h1><p>{mode==='fixture'?'This workspace uses synthetic in-memory records.':'Private records are read only after a separate, expiring owner unlock.'}</p></div></div>
+    <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
+      <button style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
+      <button style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>
+      {mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
+    </div>
+    {mode==='private'&&!unlocked&&<form style={glass} onSubmit={e=>{e.preventDefault();void unlockPrivate();}}>
+      <h2>Unlock private productivity</h2><p className="feature-muted">Separate from private chat. Grant expires after 15 minutes and is cleared on refresh.</p>
+      {enabled===false&&<p role="status">Private productivity is not configured on this local server.</p>}
+      <input style={field} type="password" aria-label="Private productivity passphrase" autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} maxLength={256}/>
+      <button style={{...action,marginTop:12}} type="submit" disabled={enabled!==true||!code}>Unlock</button>
+    </form>}
+    {(mode==='fixture'||unlocked)&&<>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>
+        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} placeholder={section==='knowledge'?'Keyword search only':'Search by keyword'}/>}
+        {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(await port.keywordKnowledge(query)),'Keyword search completed without a model.');}} disabled={!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>setSearchTerm(query)}>Search</button>}
+        <button style={action} type="button" onClick={()=>{void refresh();}}>Refresh</button>
+        {section==='notes'&&<button style={action} type="button" onClick={()=>editNote(null)}>New note</button>}
+      </div>
+      {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
+      {section==='notes'&&<>
+        {editing&&<div style={glass}><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Unsaved changes stay here if saving fails.':'Manual creation uses no AI model.'}</p>
+          <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>
+          <textarea style={{...field,marginTop:10,minHeight:130}} aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={e=>setNoteDraft({...noteDraft,content:e.target.value})} placeholder="Write your note"/>
+          <input style={{...field,marginTop:10}} aria-label="Note tags" value={tagsText} onChange={e=>setTagsText(e.target.value)} placeholder="Tags, separated by commas"/>
+          <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
+        </div>}
+        {!loading&&notes.length===0&&<p role="status">No notes found. Create a manual note or change your search.</p>}
+        <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p><small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
+          {provenance(row.capture)&&<p>{provenance(row.capture)}</p>}
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}><button style={action} type="button" onClick={()=>editNote(row)}>Edit</button><button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,true),'Note archived.');}}>Archive</button></div>
+        </article>)}</div>
+        {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}</p>)}</div>}
+      </>}
+      {section==='tasks'&&<><div style={glass}><h2>{editingTask?'Edit manual task':'New manual task'}</h2><p className="feature-muted">Creating or editing a task does not schedule a reminder. Reminder approval remains separate.</p><input style={field} aria-label="Task title" maxLength={200} value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="Task title"/><textarea style={{...field,marginTop:10}} aria-label="Task description" maxLength={4000} value={taskDraft.description} onChange={e=>setTaskDraft({...taskDraft,description:e.target.value})} placeholder="Details (optional)"/><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{void saveTask();}}>{editingTask?'Save task':'Create task'}</button>{editingTask&&<button style={action} type="button" onClick={()=>{setEditingTask(null);setTaskDraft(EMPTY_TASK);}}>Cancel edit</button>}</div></div>
+        {!loading&&tasks.length===0&&<p role="status">No tasks yet.</p>}{tasks.map(row=><div className="task-row" key={row.id}><span className="task-copy"><strong>{row.title}</strong><small>{row.description||row.priority} · {row.state} · {row.reminder_state}{row.reminder_state!=='inactive'?' · reminder-linked editing requires separate review':''}</small></span><div style={{display:'flex',gap:6}}>{row.state==='open'&&<>{row.origin==='manual'&&row.reminder_state==='inactive'&&<button style={action} type="button" onClick={()=>{setEditingTask(row);setTaskDraft({title:row.title,description:row.description,note_id:row.note_id,priority:row.priority});}}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(()=>port.completeTask(row.id,row.revision),'Task completed.');}}>Complete</button><button style={action} type="button" onClick={()=>{void run(()=>port.cancelTask(row.id,row.revision),'Task cancelled.');}}>Cancel</button></>}</div></div>)}</>}
+      {section==='memory'&&<><div style={glass}><h2>{editingMemory?'Edit manual memory':'Manual memory'}</h2><p className="feature-muted">Only your explicit action saves a memory. AI proposals require separate approval.</p><textarea style={field} aria-label="Memory text" maxLength={4000} value={memoryDraft} onChange={e=>setMemoryDraft(e.target.value)} placeholder="A fact you choose to retain"/><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{if(!memoryDraft.trim()){setError('Memory text is required.');return;}void run(()=>editingMemory?port.updateMemory(editingMemory.id,{text:memoryDraft,category:editingMemory.category,source:editingMemory.source,enabled:editingMemory.enabled,importance:editingMemory.importance}):port.createMemory({text:memoryDraft,category:null,source:'manual',enabled:true,importance:null}),'Manual memory saved.').then(ok=>{if(ok){setMemoryDraft('');setEditingMemory(null);}});}}>{editingMemory?'Save edit':'Save memory'}</button>{editingMemory&&<button style={action} type="button" onClick={()=>{setEditingMemory(null);setMemoryDraft('');}}>Cancel edit</button>}</div></div>
+        {!loading&&memories.length===0&&<p role="status">No memories found.</p>}{memories.map(row=><div style={{...glass,marginTop:10}} key={row.id}><p>{row.text}</p><small>{row.enabled?'Active':'Disabled'} · {row.category||'Uncategorized'}</small><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{setEditingMemory(row);setMemoryDraft(row.text);}}>Edit</button><button style={action} type="button" onClick={()=>{void run(()=>port.updateMemory(row.id,{text:row.text,category:row.category,source:row.source,enabled:!row.enabled,importance:row.importance}),'Memory updated.');}}>{row.enabled?'Disable':'Enable'}</button><button style={action} type="button" onClick={()=>setPendingDelete(row.id)}>Delete</button></div>{pendingDelete===row.id&&<div role="alert" style={{marginTop:10}}>Delete this memory permanently? <button style={action} type="button" onClick={()=>{void run(()=>port.deleteMemory(row.id,true),'Memory deleted.');setPendingDelete(null);}}>Confirm delete</button> <button style={action} type="button" onClick={()=>setPendingDelete(null)}>Keep memory</button></div>}</div>)}</>}
+      {section==='knowledge'&&<><p className="feature-muted">Keyword search works without a model. Semantic search and indexing remain resource-admitted AI operations and are unavailable in this fixture.</p>{!loading&&documents.length===0&&<p role="status">No knowledge documents found.</p>}{documents.map(row=><div style={{...glass,marginTop:10}} key={row.id}><strong>{row.title}</strong><small> · {row.status}</small></div>)}{hits.length>0&&<p role="status">{hits.length} keyword results. Open the source document in the reviewed Knowledge flow.</p>}</>}
+    </>}
+    {notice&&<p role="status">{notice}</p>}
+    {error&&<p role="alert">{error==='productivity_locked'||error==='unlock_rejected'?'Unlock private productivity again.':error==='backend_unavailable'?'Local backend disconnected. Your pending input remains here.':error==='note_revision_changed'||error==='task_revision_changed'?'Record changed elsewhere. Refresh and review before saving again.':error.startsWith('resource_')?'AI feature deferred by resource safeguards. Manual operations remain available.':error.replaceAll('_',' ')}</p>}
+  </div>;
+}

@@ -335,3 +335,9 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Add a typed Capture session projection and memory-only deterministic fixture on an isolated branch.
 - Document existing local controls and authenticated format/library routes; no session-control HTTP routes were added.
 - Keep recording, owner data mutation and physical acceptance disabled.
+
+## Unreleased — I05 productivity integration preparation
+
+- Add default empty synthetic Notes/Tasks/Memory/Knowledge workflows and deterministic contract fixtures.
+- Add a separate expiring private-data grant and enumerated same-origin server transport; ordinary manual operations do not load a model.
+- Keep AI proposals, reminders, semantic indexing and owner-data acceptance gated.

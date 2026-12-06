@@ -512,3 +512,5 @@ I03 fixture command, from `/private/tmp/mosaic-i03-fixtures/frontend/particle-pr
 I03 frontend fixture checks from `feature/i03-voice-fixtures/frontend/particle-preview`: `npm run test:integration`, `npm run typecheck` and `npm run build`. An isolated `next start --hostname 127.0.0.1 --port 3158` browser flow exercised only synthetic UI; it did not call the backend voice API or request device access.
 
 I04 fixture checks from `feature/i04-capture-fixtures/frontend/particle-preview`: `node --experimental-strip-types --test tests/capture-fixture.test.mjs`, `npm run typecheck`, and `npm run test:integration`. They use in-memory synthetic events and do not access a microphone, backend or model.
+
+I05 synthetic checks from `feature/i05-productivity-fixtures/frontend/particle-preview`: `npm run test:integration`, `npm run typecheck`, `npm run build`. The test fetcher is disposable; do not point it at an owner backend or populate `MOSAIC_PRODUCTIVITY_UNLOCK` during fixture verification.

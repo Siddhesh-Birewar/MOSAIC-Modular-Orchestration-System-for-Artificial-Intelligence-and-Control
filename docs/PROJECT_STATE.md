@@ -761,3 +761,7 @@ An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, a
 ## I04 Capture integration preparation — fixture only
 
 **Source-verified:** Capture controls exist on local `CaptureSession`/CLI, not HTTP. The authenticated API already has formatting, approved import, notes revision and export operations. **Implementation:** isolated branch `feature/i04-capture-fixtures` adds typed projections, an in-memory synthetic session and route-accurate [matrix](integration/I04_CAPTURE_MATRIX.md). No microphone, backend call, model load or owner-data mutation. I02/I03 acceptance remains open; no merge or tag.
+
+## I05 productivity integration — fixture-first, private acceptance open
+
+**Implementation:** isolated `feature/i05-productivity-fixtures` adds default empty synthetic Notes/Tasks/Memory/Knowledge UI, typed manual operations, and an enumerated same-origin server transport behind a separate 15-minute private-data unlock. The server retains the backend bearer token; no model, reminder approval or owner record was used in tests. Source-derived [capability matrix](integration/I05_PRODUCTIVITY_MATRIX.md) identifies unsupported and admission-gated operations. Private-data/security acceptance remains open; no main merge or tag.

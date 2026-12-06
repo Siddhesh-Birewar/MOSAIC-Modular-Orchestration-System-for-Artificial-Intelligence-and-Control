@@ -325,3 +325,5 @@ I03 fixture layer uses TypeScript types, `AbortController` and the existing Node
 I03 frontend preparation uses existing React state and TypeScript ports in [useVoiceFixture](../../frontend/particle-preview/components/voice/use-voice-fixture.ts), with Node deterministic tests. No browser microphone, audio package or new service dependency was added.
 
 I04 preparation uses only existing TypeScript and Node test runner dependencies for [Capture projections](../../frontend/particle-preview/lib/capture/integration.ts). Python [CaptureSession](../../backend/app/capture_session.py) remains the local implementation; no desktop framework, audio package or HTTP Capture-control service was installed.
+
+I05 adds no dependency: existing Next.js server routes, React/TypeScript, Node deterministic tests and backend FastAPI/SQLite implement the [productivity boundary](../integration/I05_PRODUCTIVITY_MATRIX.md). No model, native notification framework or cloud service is used.

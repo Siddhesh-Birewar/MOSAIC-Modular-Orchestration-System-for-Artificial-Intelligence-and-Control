@@ -149,3 +149,7 @@ I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](
 ## I04 Capture preparation — acceptance pending
 
 [The 20-topic I04 guide](phases/I04_CAPTURE.md) and [integration matrix](../integration/I04_CAPTURE_MATRIX.md) explain the typed, synthetic boundary. They do not enable recording or close I02/I03 gates.
+
+## I05 productivity integration — owner-data acceptance pending
+
+[The 20-topic guide](phases/I05_PRODUCTIVITY.md) and [capability matrix](../integration/I05_PRODUCTIVITY_MATRIX.md) separate manual no-model operations, explicit approvals and unsupported native/AI capabilities.

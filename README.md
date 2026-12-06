@@ -361,3 +361,5 @@ The [I02 calibration campaign](docs/integration/I02_CALIBRATION_CAMPAIGN.md) rec
 The [I03 voice fixture](docs/integration/I03_VOICE_PREPARATION.md) adds a clearly labeled synthetic push-to-talk preview. Avatar/orb Speaking follows only a simulated playback-start event; live microphone and audio remain disabled pending I02 and physical acceptance.
 
 I04 Capture preparation remains fixture-only: the [integration matrix](docs/integration/I04_CAPTURE_MATRIX.md) maps local controller operations and real HTTP endpoints without enabling recording or data import.
+
+[I05 productivity preparation](docs/integration/I05_PRODUCTIVITY_MATRIX.md) adds fixture-first Notes, Tasks, Memory and Knowledge workflows and a separately unlocked, enumerated local transport for manual no-model operations. Owner private-data acceptance remains pending.

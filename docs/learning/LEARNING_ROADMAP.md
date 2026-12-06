@@ -269,3 +269,7 @@ Read the [I03 guide](phases/I03_VOICE.md), then trace `VoiceSession.run` and the
 ## I04 Capture preparation (fixture only)
 
 After the voice boundary, read the [I04 guide](phases/I04_CAPTURE.md) and trace `CaptureSession.start` through pending worker acknowledgment, events and private journal checkpoints. Rebuild the in-memory fixture before considering a native bridge.
+
+## I05 productivity integration (fixture-first)
+
+Read [I05](phases/I05_PRODUCTIVITY.md) after I02 auth. Trace a manual note through the enumerated server route, synthetic fixture and revision conflict before considering real private records.
