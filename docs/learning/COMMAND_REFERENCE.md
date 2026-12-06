@@ -508,3 +508,5 @@ Add `--warm` only when the candidate is already resident and a warm measurement 
 I02 read-only command, from `/private/tmp/mosaic-resource-calibration`: `PYTHONPATH=backend:. /private/tmp/mosaic-i01-venv/bin/python scripts/acceptance/i02_owner.py --preflight-only --model qwen3:1.7b`. Owner-confirmed `--calibrate` is separate; see [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
 
 I03 fixture command, from `/private/tmp/mosaic-i03-fixtures/frontend/particle-preview`: `npm run typecheck && npm run test:integration`. This command does not use microphone, speakers or an Ollama model.
+
+I03 frontend fixture checks from `feature/i03-voice-fixtures/frontend/particle-preview`: `npm run test:integration`, `npm run typecheck` and `npm run build`. An isolated `next start --hostname 127.0.0.1 --port 3158` browser flow exercised only synthetic UI; it did not call the backend voice API or request device access.

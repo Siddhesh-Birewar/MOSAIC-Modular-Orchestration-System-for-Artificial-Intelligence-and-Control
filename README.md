@@ -357,3 +357,5 @@ Repeated Qwen3 1.7B memory deferrals are now diagnosable at admission time. The 
 The [I02 calibration campaign](docs/integration/I02_CALIBRATION_CAMPAIGN.md) records the owner-triggered cold/warm measurement matrix and frontend resource evidence. No production budget or model selection changes are included.
 
 [I03 voice preparation](docs/integration/I03_VOICE_PREPARATION.md) contains typed, fixture-only lifecycle scaffolding. Real microphone and playback remain disabled pending I02 and physical/security acceptance.
+
+The [I03 voice fixture](docs/integration/I03_VOICE_PREPARATION.md) adds a clearly labeled synthetic push-to-talk preview. Avatar/orb Speaking follows only a simulated playback-start event; live microphone and audio remain disabled pending I02 and physical acceptance.

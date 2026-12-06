@@ -27,7 +27,7 @@ to browser JavaScript or place transcripts in diagnostics.
 
 The one-utterance state path is:
 
-`idle → permission → listening → transcribing → thinking → speaking → idle`.
+`idle → permission → listening → transcribing → thinking → synthesizing → playback_ready → speaking → idle`.
 
 Denied permission ends in `error` before capture. An empty transcript or model answer
 ends in `error` before later stages. Resource deferral ends in `deferred` without retry.
@@ -36,14 +36,22 @@ stop. The session settles promptly even if an injected port has not yet settled,
 late capture results are released. A second run is refused while active. The
 capture bound is 2 MB, and synthesized text is capped at the backend's 1,000-character
 request limit. The future adapter remains responsible for WAV-format validation and
-physical-device error categories.
+physical-device error categories. `Speaking` begins only after the playback port calls
+`onStarted`; generating text or synthetic speech bytes leaves the assistant in Thinking.
+The port must report the start of actual playback when implemented for hardware.
 
 The pure [voicePresence](../../frontend/particle-preview/lib/voice/session.ts) mapping
 uses existing [avatar moods](../../frontend/particle-preview/lib/particle-head.ts) and
 [orb visual modes](../../frontend/particle-preview/lib/orb/orb-engine.ts): listening,
 transcribing/thinking, speaking, idle and deferred/error. It does not mutate the
-approved avatar, orb, halo or active dashboard. The dashboard's microphone button
-remains disabled for live use until I03 gates pass.
+approved avatar, orb or halo. The [fixture panel](../../frontend/particle-preview/components/voice/fixture-panel.tsx)
+uses the [same session state](../../frontend/particle-preview/components/voice/use-voice-fixture.ts)
+to drive the existing dashboard avatar/orb presence. It offers synthetic push-to-talk,
+permission denial, transcript preview, thinking, synthesis, playback-start/end,
+stop/cancel, deferral, disconnection and error recovery. It uses fixed synthetic
+text and bytes and explicit manual stage controls; no real mic, HTTP voice call,
+model or sound runs. Leaving Voice cancels and clears the fixture. The normal
+dashboard microphone button remains disabled for live use until I03 gates pass.
 
 ## Deterministic verification and remaining work
 
@@ -51,11 +59,16 @@ remains disabled for live use until I03 gates pass.
 exercise successful synthetic stage ordering, permission denial, resource deferral,
 listening and speaking cancellation, late capture cleanup, duplicate-run rejection,
 oversized/empty inputs and speech-text bounds. They use synthetic bytes and strings,
-with no backend service, audio device or model request. Source typecheck and the full
-frontend integration suite are required before pushing this branch.
+with no backend service, audio device or model request. The added
+[fixture-flow tests](../../frontend/particle-preview/tests/voice-fixture-flow.test.mjs)
+cover manual stage advancement, playback-gated Speaking, late-event suppression,
+deferral, disconnection and recovery. **Current verification:** frontend integration
+suite 34/34, TypeScript typecheck and Next.js production build passed. An isolated
+localhost browser run displayed Listening, Thinking before playback, then Speaking
+after the synthetic start event. No physical microphone or audible playback was tested.
 
 After I02 real chat is accepted, a separate reviewed step can implement the concrete
-credential-safe HTTP/audio adapters, permission UI, streamed answer handoff and
+credential-safe HTTP/audio adapters, real permission UI, streamed answer handoff and
 canonical conversation reconciliation. Then run disposable HTTP fixtures and explicit
 owner-supervised physical microphone, audible playback, cancellation and security
 checks. Until then, I03 is architecture preparation only; no completion, merge or tag.

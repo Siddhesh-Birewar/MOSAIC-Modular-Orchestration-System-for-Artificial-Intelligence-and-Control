@@ -753,3 +753,7 @@ The owner reported a contract 1.0.3 cold admission at 7.13 GiB available against
 ## I03 voice preparation — fixtures only
 
 An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, avatar/orb state mapping, cancellation and bounded-input fixtures. No device, live backend voice or production UI wiring was enabled. I02 real chat acceptance and owner physical/security checks remain blockers. See [I03 preparation](integration/I03_VOICE_PREPARATION.md).
+
+## I03 frontend voice integration — fixture only
+
+**Current verification:** isolated `feature/i03-voice-fixtures` has a labeled synthetic push-to-talk panel, permission/listening/transcription/thinking/synthesis/playback/cancel/resource/disconnect states and shared avatar/orb mapping. Speaking begins only after a simulated playback-start event. Frontend 34/34 integration tests, typecheck, build and local browser flow passed. No live microphone, model, backend voice call or sound was used. I02 and physical I03 acceptance remain open; no merge or tag. See [preparation record](integration/I03_VOICE_PREPARATION.md).

@@ -433,3 +433,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 I02 calibration decision (pending evidence): keep [ResourceManager](../../backend/app/resources.py) budgets intact while the isolated owner harness compares explicit context sizes and cold/warm requests. See [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
 
 I03 preparation decision: [VoicePorts](../../frontend/particle-preview/lib/voice/session.ts) inject hardware and network boundaries so the lifecycle can be tested without activating devices or exposing credentials. Concrete adapters wait for I02 acceptance.
+
+## Playback-gated I03 Speaking state — 2026-12-06
+
+[VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) keeps `synthesizing` and `playback_ready` separate from `speaking`. Only the playback port's `onStarted` event may enter Speaking, so text or synthesized bytes cannot falsely animate audible output. The [fixture panel](../../frontend/particle-preview/components/voice/fixture-panel.tsx) uses the same state for avatar/orb while live device ports remain absent.

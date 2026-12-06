@@ -323,3 +323,9 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 
 ### I03 voice preparation (fixture-only, open)
 - Added typed permission/capture/transcription/response/synthesis/playback ports, a cancellable one-utterance lifecycle and deterministic frontend fixtures. No live device or backend connection was enabled.
+
+## Unreleased — I03 voice frontend fixtures
+
+- Add a labeled synthetic push-to-talk panel with permission, transcription, thinking, synthesis, playback, cancellation, resource and disconnect states.
+- Drive avatar/orb from the same `VoiceSession`; enter Speaking only on playback-start and ignore late events after cancellation.
+- Keep live microphone, backend voice and audible playback disabled.

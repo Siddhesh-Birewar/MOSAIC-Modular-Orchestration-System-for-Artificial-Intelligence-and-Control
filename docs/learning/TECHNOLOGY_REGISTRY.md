@@ -321,3 +321,5 @@ I02 resource diagnostics: `psutil.virtual_memory().available` supplies both back
 I02 measurement: `psutil` supplies host available memory; macOS pressure comes from XNU; `vm_stat` supplies compressor and pageout/swapout counters in the [owner harness](../../scripts/acceptance/i02_owner.py). Browser `performance.memory` is only a volatile JavaScript-heap signal.
 
 I03 fixture layer uses TypeScript types, `AbortController` and the existing Node test runner; it introduces no device library, cloud service or runtime dependency. See [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts).
+
+I03 frontend preparation uses existing React state and TypeScript ports in [useVoiceFixture](../../frontend/particle-preview/components/voice/use-voice-fixture.ts), with Node deterministic tests. No browser microphone, audio package or new service dependency was added.

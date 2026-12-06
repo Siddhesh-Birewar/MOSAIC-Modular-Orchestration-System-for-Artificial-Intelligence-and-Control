@@ -141,3 +141,7 @@ I02 resource admission reliability: [source-linked resource report](../integrati
 I02 controlled calibration: [campaign and measured preflight](../integration/I02_CALIBRATION_CAMPAIGN.md) distinguish owner-reported admission, fresh read-only verification, synthetic frontend profiling and future owner-triggered inference.
 
 I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover typed ports, deterministic fixtures and pending real-device gates.
+
+## I03 voice frontend fixture — physical acceptance pending
+
+[The 20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover the labeled push-to-talk UI, one lifecycle state and playback-gated Speaking. No real device/backend voice is enabled.

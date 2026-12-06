@@ -48,6 +48,8 @@ import {
 import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
 import { FeatureWorkspace, type FeatureSection } from '@/components/feature-workspace'
+import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
+import { voicePresence } from '@/lib/voice/session'
 
 type SectionId =
   | 'overview'
@@ -229,7 +231,9 @@ export function MosaicDashboard() {
   const connectionLabel = connection.mode === 'demo' ? 'DEMO / PREVIEW' : connection.pending && !backend ? 'CONNECTING' : backend?.health.ok ? 'LOCAL BACKEND' : 'DISCONNECTED'
   const [activeSection, setActiveSection] = useState<SectionId>('overview')
   const [mode, setMode] = useState<Mode>('overview')
-  const [assistantState, setAssistantState] = useState<AssistantState>('idle')
+  const [baseAssistantState, setBaseAssistantState] = useState<AssistantState>('idle')
+  const voiceFixture = useVoiceFixture()
+  const assistantState: AssistantState = voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
   const [orbMode, setOrbMode] = useState(false)
@@ -291,9 +295,10 @@ export function MosaicDashboard() {
   }, [])
 
   function selectSection(section: SectionId) {
+    if (section !== 'voice' && voiceFixture.active) voiceFixture.reset()
     if (assistantState === 'listening') {
       stopMicrophone()
-      setAssistantState('idle')
+      setBaseAssistantState('idle')
     }
     setActiveSection(section)
     setSystemPanelOpen(false)
@@ -323,11 +328,11 @@ export function MosaicDashboard() {
   }
 
   function nextAssistantState() {
-    if (connection.mode === 'live') return
+    if (connection.mode === 'live' || voiceFixture.active) return
 
     if (assistantState === 'listening') stopMicrophone()
     const nextIndex = (stateOrder.indexOf(assistantState) + 1) % stateOrder.length
-    setAssistantState(stateOrder[nextIndex])
+    setBaseAssistantState(stateOrder[nextIndex])
   }
 
   async function toggleMicrophone() { showNotice('Voice input is unavailable until I03.') }
@@ -339,9 +344,9 @@ export function MosaicDashboard() {
 
   const activeLabel = navGroups.flatMap((group) => group.items).find((item) => item.id === activeSection)?.label ?? 'Overview'
   useEffect(() => {
-    setAssistantState(chat.phase === 'thinking' || chat.phase === 'responding' ? 'thinking' : chat.phase === 'deferred' || chat.phase === 'error' ? 'approval' : chat.phase === 'disconnected' ? 'sleeping' : 'idle')
+    setBaseAssistantState(chat.phase === 'thinking' || chat.phase === 'responding' ? 'thinking' : chat.phase === 'deferred' || chat.phase === 'error' ? 'approval' : chat.phase === 'disconnected' ? 'sleeping' : 'idle')
   }, [chat.phase])
-  const presenceNote = assistantState === 'speaking'
+  const presenceNote = voiceFixture.active ? 'I03 FIXTURE ONLY · NO MICROPHONE OR AUDIO' : assistantState === 'speaking'
     ? 'SPEECH CUES NOT CONNECTED · NO AUDIO SYNC'
     : assistantState === 'listening'
       ? microphoneActive ? 'MIC LEVEL · LOCAL ONLY · NOT RECORDED' : 'LISTENING MOTION · MICROPHONE OFF'
@@ -356,8 +361,8 @@ export function MosaicDashboard() {
         <div className="presence-atmosphere" aria-hidden="true" />
         <div className="presence-caption">
           <div className="presence-wordmark"><span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span><span>MOSAIC</span></div>
-          <button className={`presence-state-control state-${assistantState}`} type="button" onClick={nextAssistantState} aria-label={`MOSAIC is ${presenceLabel}. Change presence state`}>
-            <span className="state-indicator" />{presenceLabel}<ChevronDown />
+          <button className={`presence-state-control state-${assistantState}`} type="button" onClick={nextAssistantState} aria-label={`MOSAIC is ${voiceFixture.active ? stateLabels[assistantState] : presenceLabel}. Change presence state`}>
+            <span className="state-indicator" />{voiceFixture.active ? stateLabels[assistantState] : presenceLabel}<ChevronDown />
           </button>
           <span className="presence-note">{presenceNote}</span>
         </div>
@@ -438,7 +443,7 @@ export function MosaicDashboard() {
         )}
         {mode === 'chat' && <RealChatScreen onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('resources')} />}
         {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : isFeatureSection(activeSection)
-          ? <FeatureWorkspace section={activeSection} onNotice={showNotice} />
+          ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={voiceFixture} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} />}
 

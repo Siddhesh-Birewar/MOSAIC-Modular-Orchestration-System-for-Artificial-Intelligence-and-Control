@@ -739,3 +739,7 @@ Owner-reported 8.22 GiB terminal and later 7.22 GiB frontend samples differ by 1
 Current verification, 2026-12-06: Qwen3 1.7B read-only one-minute preflight sampled 7.317/7.242/7.280 GiB available, normal pressure, zero additional swapouts/pageouts and no resident model; blocked before inference. A separate 1280×633 synthetic browser sample held about 60 FPS across several visual modes but did not measure host RAM savings. See [provenance](../integration/I02_CALIBRATION_CAMPAIGN.md).
 
 I03 preparation has no generated-audio, device-stream or physical audible timing measurements. Deterministic [voice fixtures](../../frontend/particle-preview/tests/voice-session.test.mjs) verify control flow only.
+
+## I03 fixture timing status — 2026-12-06
+
+No generated-audio, device-stream or physical audible timing was measured. The browser flow and deterministic tests are synthetic lifecycle checks; their durations are not voice latency benchmarks.

@@ -434,3 +434,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Calibration peak:** lowest sampled available memory during a bounded owner-triggered run; a 0.5-second sampler may miss a shorter true peak. **Context profile:** explicit Ollama `num_ctx` limit, independently tested at 2048 and 4096 tokens in the isolated [campaign](../integration/I02_CALIBRATION_CAMPAIGN.md).
 
 **Voice port:** an injected interface for one permission, hardware or backend action. **Voice phase:** a sanitized lifecycle state mapped to existing avatar/orb modes by [voicePresence](../../frontend/particle-preview/lib/voice/session.ts); neither term implies real device acceptance.
+
+**Playback-ready:** synthetic or real speech bytes exist, but playback has not reported starting. The avatar remains Thinking. **Playback-start event:** the adapter signal that playback actually begins; only then can the session enter Speaking.

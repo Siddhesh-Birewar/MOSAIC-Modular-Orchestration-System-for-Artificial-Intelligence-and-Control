@@ -551,3 +551,5 @@ Owner-reported I02 `resource_memory_budget` at 7.13 versus 7.50 GiB was a correc
 I03 fixture correction: Node strip-only TypeScript rejected a parameter-property constructor; explicit class fields resolved it. This is a test-runtime syntax limitation, not evidence about audio devices. See [session.ts](../../frontend/particle-preview/lib/voice/session.ts).
 
 The first I03 Next.js build could not resolve `next/package.json` through a worktree-external `node_modules` symlink. A local APFS copy-on-write dependency copy inside the isolated worktree resolved the build; no package or source dependency changed.
+
+I03 lifecycle risk: marking Speaking when answer text or synthesis completes misstates actual audio output. The session now waits for `playback.play(..., onStarted)`; deterministic tests reject a late start after cancellation and a completion without playback start. No real device defect is claimed.

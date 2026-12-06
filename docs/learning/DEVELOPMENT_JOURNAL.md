@@ -856,3 +856,7 @@ Focused backend verification: 71 tests passed. A deliberate `--context-window 20
 2026-12-06, current verification on `feature/i03-voice-fixtures`: existing speech contracts and avatar/orb modes were inspected; typed injected ports and deterministic cancellation/permission/defer fixtures were added. No device, model or backend request was made. See [I03 guide](phases/I03_VOICE.md).
 
 Verification: TypeScript, 31 frontend integration tests and production build passed. An initial build failed on a worktree-external dependency symlink; a local copy-on-write dependency copy restored the normal build path. No device or model was used.
+
+## 2026-12-06 — I03 frontend voice fixtures
+
+**Current verification:** 34/34 frontend integration tests, TypeScript typecheck, production build and isolated localhost UI flow passed. The UI displayed Listening, Thinking through synthesis, then Speaking after a synthetic playback-start event. **Implementation:** a fixture-only push-to-talk panel uses one `VoiceSession` to drive avatar/orb presence. **Pending:** real microphone, backend voice, audible playback and I02 acceptance. See [integration record](../integration/I03_VOICE_PREPARATION.md).
