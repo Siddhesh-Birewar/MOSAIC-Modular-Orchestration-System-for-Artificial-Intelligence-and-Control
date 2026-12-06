@@ -1,3 +1,5 @@
+import type { AdmissionDecision } from '../integration/types.ts';
+
 export interface ResourceDeferralCopy {
     title: string;
     explanation: string;
@@ -29,4 +31,13 @@ export function resourceDeferralCopy(error: string): ResourceDeferralCopy | null
 
 export function formatGiB(bytes: number | null): string {
     return bytes === null ? 'Unavailable' : `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
+}
+/** Explain the backend's admission arithmetic without treating resident weight as new load. */
+export function admissionBreakdown(decision: AdmissionDecision): { modelState: string; threshold: string } {
+    const modelState = decision.resident
+        ? `Model resident: its allocation is already reflected in available memory; measured resident bytes are not reported. Cold-load model budget ${formatGiB(decision.model_estimate_bytes)} is informational here.`
+        : `Model not resident; cold-load model budget ${formatGiB(decision.model_estimate_bytes)}.`;
+    const other = decision.other_reservations_bytes ? ` + ${formatGiB(decision.other_reservations_bytes)} other reservations` : '';
+    const threshold = `Total admission requirement ${formatGiB(decision.total_required_bytes)} (${formatGiB(decision.additional_model_bytes)} additional model load + ${formatGiB(decision.request_allowance_bytes)} request allowance + ${formatGiB(decision.protected_reserve_bytes)} protected headroom${other}).`;
+    return { modelState, threshold };
 }

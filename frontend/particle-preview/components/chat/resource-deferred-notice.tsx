@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useConnection } from '@/components/integration/connection';
-import { formatGiB, resourceDeferralCopy } from '@/lib/chat/resource-deferred';
+import { admissionBreakdown, formatGiB, resourceDeferralCopy } from '@/lib/chat/resource-deferred';
 
 export function ResourceDeferredNotice({ error, model }: { error: string; model: string }) {
     const connection = useConnection();
@@ -30,7 +30,10 @@ export function ResourceDeferredNotice({ error, model }: { error: string; model:
         <div><dt>Memory required · total with reserve</dt><dd>{formatGiB(matched?.total_required_bytes ?? null)}</dd></div>
         <div><dt>Available memory · {sampleLabel}</dt><dd>{formatGiB(available)}</dd></div>
         {matched?.shortfall_bytes != null && <div><dt>Shortfall</dt><dd>{formatGiB(matched.shortfall_bytes)}</dd></div>}
-        {matched && <div><dt>Model estimate / request allowance</dt><dd>{formatGiB(matched.model_estimate_bytes)} / {formatGiB(matched.request_allowance_bytes)}</dd></div>}
+        {matched && <div><dt>Model state</dt><dd>{matched.resident ? 'Resident · allocation already in available memory' : 'Cold load required'}</dd></div>}
+        {matched && <div><dt>Cold-load model budget</dt><dd>{formatGiB(matched.model_estimate_bytes)}</dd></div>}
+        {matched && <div><dt>Additional model load / request</dt><dd>{formatGiB(matched.additional_model_bytes)} / {formatGiB(matched.request_allowance_bytes)}</dd></div>}
+        {matched && matched.other_reservations_bytes !== null && matched.other_reservations_bytes > 0 && <div><dt>Other reservations</dt><dd>{formatGiB(matched.other_reservations_bytes)}</dd></div>}
         {reserve !== null && <div><dt>Protected headroom</dt><dd>{formatGiB(reserve)}</dd></div>}
       </dl>
       <div className="resource-deferred-footer">
@@ -51,5 +54,6 @@ export function ResourceAssessmentNotice({ model }: { model: string }) {
       <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button>
     </p>;
     const time = assessment.sampled_at == null ? 'unknown time' : new Date(assessment.sampled_at * 1000).toLocaleTimeString();
-    return <p role="status" style={{color:'#d7bdca',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>Resource assessment for {model} at {time}: {formatGiB(assessment.available_bytes)} available; {formatGiB(assessment.total_required_bytes)} required ({formatGiB(assessment.model_estimate_bytes)} model + {formatGiB(assessment.request_allowance_bytes)} request + {formatGiB(assessment.protected_reserve_bytes)} protected headroom). {assessment.admitted ? 'Advisory: admitted at this reading.' : `Advisory: ${(assessment.reason || 'unavailable').replaceAll('_',' ')}; shortfall ${formatGiB(assessment.shortfall_bytes)}.`} The backend makes a fresh decision at submission. <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button></p>;
+    const breakdown = admissionBreakdown(assessment);
+    return <p role="status" style={{color:'#d7bdca',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>Resource assessment for {model} at {time}: {formatGiB(assessment.available_bytes)} available. {breakdown.modelState} {breakdown.threshold} {assessment.admitted ? 'Advisory: admitted at this reading.' : `Advisory: ${(assessment.reason || 'unavailable').replaceAll('_',' ')}; shortfall ${formatGiB(assessment.shortfall_bytes)}.`} The backend makes a fresh decision at submission. <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button></p>;
 }
