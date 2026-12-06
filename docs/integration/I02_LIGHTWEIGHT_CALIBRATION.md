@@ -157,3 +157,7 @@ recorded in [I02 private-chat evidence](I02_CHAT.md). The owner credential was n
 so a wrong passphrase cannot be distinguished from the configured rate limit using that
 run's report alone. Frontend real-model acceptance remains pending. No model was loaded or
 inference requested during this auth investigation.
+
+## Resource reliability follow-up
+
+The earlier 1.76 GiB Ollama residency and approximately 1.32 GiB host-available reduction are separate measurements and must not be summed. The provisional 3 GiB budget remains unchanged. Fresh decision snapshots and the repeated owner-supervised short/medium/long protocol are documented in [I02 resource reliability](I02_RESOURCE_RELIABILITY.md).

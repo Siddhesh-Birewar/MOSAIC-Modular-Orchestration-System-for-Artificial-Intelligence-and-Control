@@ -527,3 +527,21 @@ discards token payloads by design.
 ## I02 blank assistant turn — 2026-12-06
 
 Owner-observed: 128/128 generated tokens, no visible content timestamp, and a later completed frontend turn with blank assistant text. Source found omitted `think` on the isolated request, a parser that intentionally hides `message.thinking`, and backend completion that persisted an empty answer. The captured metrics do not prove the hidden-reasoning length. The isolated profile now sends `think: false`; empty, reasoning-only and output-limit-without-content streams become errors with content-free counters and no persisted blank turn. Frontend input remains available for an explicit retry and canonical history is reloaded.
+
+## I02 admission numbers unavailable to frontend — 2026-12-06
+
+The prior UI showed only a periodically refreshed host sample and “Memory required: Not reported by backend.” The admission path sampled memory later and did not export its decision, so the owner’s 8.22 and 7.22 GiB readings could not be reconciled. Added a versioned, sanitized last-decision snapshot and a separate current assessment; the UI labels their timestamps and shows required/available/shortfall values. The historical 1.00 GiB change remains unattributed. [Source and arithmetic](../integration/I02_RESOURCE_RELIABILITY.md).
+
+The first synthetic long calibration prompt exceeded the test's 2500-token margin at
+2577 estimated tokens. It was shortened before any model request. The test now checks
+all three fixed profiles against the context bound.
+
+The first HTTP contract fixture assertion looked for the backend's
+`admission_diagnostics` key inside the frontend's projected snapshot. The frontend
+intentionally names its decoded field `admission`; the assertion was corrected and
+rerun. This was a fixture expectation error, with no owner request or model load.
+
+Code review found that the first decision-record patch passed `context_window` to the
+nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
+The streaming call now carries context into `ResourceManager.model`; the resident-only
+warm guard also prevents a residency race from becoming a cold load.

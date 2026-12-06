@@ -31,6 +31,11 @@ QWEN_LIGHT_BUDGET_MIB=3072
 QWEN_LIGHT_CONTEXT=4096
 QWEN_LIGHT_OUTPUT=128
 QWEN_PROMPT_SAFETY=512
+CALIBRATION_PROMPTS={
+    'short':'Reply with exactly CALIBRATION OK.',
+    'medium':'Summarize this synthetic sequence in one sentence: '+('alpha beta gamma delta. '*128),
+    'long':'Summarize this synthetic sequence in one sentence: '+('alpha beta gamma delta. '*300),
+}
 APPROVED_RESERVE_MIB=4096
 APPROVED_REQUEST_MIB=512
 API_PORT=18082
@@ -95,6 +100,7 @@ def _owner_snapshot(token: str,model: str) -> dict:
             'cpu_percent':host.get('cpu_percent'),'swap_used_bytes':host.get('swap_used_bytes'),
             'compressed_bytes':vm['compressed_bytes'],'pageouts':vm['pageouts'],'swapouts':vm['swapouts'],
             'backend_rss_bytes':host.get('backend_rss_bytes'),
+            'admission_diagnostics':resources.get('admission_diagnostics'),
             'running_models':[{'name':m.get('name') or m.get('model'),'size_bytes':m.get('size'),
                                'size_vram_bytes':m.get('size_vram'),'context_length':m.get('context_length'),
                                'processor':m.get('processor')} for m in running],
@@ -105,10 +111,10 @@ def _owner_snapshot(token: str,model: str) -> dict:
             'max_output_tokens':QWEN_LIGHT_OUTPUT if model==QWEN_LIGHT else None}
 
 
-def _preflight(samples: list[dict],budgets: ResourceBudgets,model: str) -> tuple[list[str],dict]:
+def _preflight(samples: list[dict],budgets: ResourceBudgets,model: str, *, warm: bool = False) -> tuple[list[str],dict]:
     estimate=budgets.model_mb.get(model)
     if estimate is None:raise RuntimeError('Isolated model memory estimate is missing')
-    base_required=(budgets.reserve_mb+budgets.request_mb+estimate)*MIB
+    base_required=(budgets.reserve_mb+budgets.request_mb+(0 if warm else estimate))*MIB
     minimum_available=min((s['available_bytes'] for s in samples if isinstance(s.get('available_bytes'),int)),default=None)
     cpu_values=[s['cpu_percent'] for s in samples if isinstance(s.get('cpu_percent'),(int,float))]
     latest_cpu=samples[-1].get('cpu_percent') if samples else None
@@ -125,16 +131,20 @@ def _preflight(samples: list[dict],budgets: ResourceBudgets,model: str) -> tuple
     if any(s.get('residency_available') is not True for s in samples):blockers.append('model_residency_unavailable')
     if any(s.get('active_model_requests')!=0 or s.get('reserved_bytes')!=0 for s in samples):
         blockers.append('conflicting_owner_model_request')
-    if any(s.get('running_models') for s in samples):blockers.append('resident_ollama_model_present; do not unload it')
-    if any(any(m.get('name')==model for m in s.get('running_models',[])) for s in samples):
-        blockers.append('candidate_is_not_cold')
+    if warm:
+        if any([m.get('name') for m in s.get('running_models',[])] != [model] for s in samples):
+            blockers.append('candidate_is_not_exclusively_warm')
+    else:
+        if any(s.get('running_models') for s in samples):blockers.append('resident_ollama_model_present; do not unload it')
+        if any(any(m.get('name')==model for m in s.get('running_models',[])) for s in samples):
+            blockers.append('candidate_is_not_cold')
     resident_limit=budgets.resident_limit_mb*MIB
     resident_size=max((sum(int(m.get('size_bytes') or 0) for m in s.get('running_models',[])) for s in samples),default=0)
-    if resident_size+estimate*MIB>resident_limit:blockers.append('model_residency_capacity_exceeded')
+    if resident_size+(0 if warm else estimate*MIB)>resident_limit:blockers.append('model_residency_capacity_exceeded')
     return blockers,{'base_admission_threshold_bytes':base_required,
                      'minimum_available_bytes':minimum_available,'cpu_limit_percent':budgets.background_cpu_percent,
                      'latest_cpu_percent':latest_cpu,'resident_size_bytes':resident_size,
-                     'resident_limit_bytes':resident_limit}
+                     'resident_limit_bytes':resident_limit,'expected_residency':'warm' if warm else 'cold'}
 
 def request(path: str, token: str, port: int|None=None) -> tuple[int,dict]:
     port=API_PORT if port is None else port
@@ -166,7 +176,7 @@ def _verify_qwen_metadata(model_rows: list[dict]) -> dict:
             'model_context_capacity':model_info['qwen3.context_length']}
 
 
-def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets) -> tuple[list[dict],dict,list[str]]:
+def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets, *, warm: bool = False) -> tuple[list[dict],dict,list[str]]:
     samples=[]
     for index in range(3):
         sample=_owner_snapshot(token,model)
@@ -182,27 +192,49 @@ def _one_minute_baseline(token: str,model: str,budgets: ResourceBudgets) -> tupl
         sample['swapouts_delta']=(None if first['swapouts'] is None or sample['swapouts'] is None
                                   else sample['swapouts']-first['swapouts'])
         print(json.dumps({'baseline_sample':index,**sample},sort_keys=True),flush=True)
-    blockers,summary=_preflight(samples,budgets,model)
+    blockers,summary=_preflight(samples,budgets,model,warm=warm)
     print(json.dumps({'preflight':'blocked' if blockers else 'passed','blockers':blockers,
                       'summary':summary,'baseline_seconds':60,
                       'candidate_budget_provisional':model==QWEN_LIGHT},sort_keys=True),flush=True)
     return samples,summary,blockers
 
 
-async def _run_calibration(token: str,model: str,budgets: ResourceBudgets) -> dict:
+async def _run_calibration(token: str,model: str,budgets: ResourceBudgets, prompt_profile: str = 'short', *, warm: bool = False) -> dict:
     import httpx
+    import psutil
+    from app.resources import macos_pressure
     abort=asyncio.Event();finished=asyncio.Event();samples=[]
     first_token=None;done_metrics={};stream_error=None
     floor_bytes=budgets.reserve_mb*MIB+budgets.request_mb*MIB
     origin=await asyncio.to_thread(_owner_snapshot,token,model)
-    immediate_blockers,_=_preflight([origin],budgets,model)
+    immediate_blockers,_=_preflight([origin],budgets,model,warm=warm)
     immediate_blockers=[value for value in immediate_blockers if value!='one_minute_baseline_incomplete']
     if immediate_blockers:
         print(json.dumps({'preflight':'blocked_before_dispatch','blockers':immediate_blockers,
                           'snapshot':origin},sort_keys=True),flush=True)
         return {'result':'preflight_blocked','inference_started':False}
     samples.append(origin)
+    fast={'minimum_available_bytes':origin.get('available_bytes'),'sample_count':0}
     print(json.dumps({'pre_dispatch_sample':origin},sort_keys=True),flush=True)
+
+    async def observe_fast() -> None:
+        while not finished.is_set():
+            try:
+                available=psutil.virtual_memory().available
+                pressure=macos_pressure()
+            except Exception:
+                abort.set()
+                print(json.dumps({'safety':'fast memory telemetry unavailable; cancelling current request'}),flush=True)
+                return
+            fast['sample_count']+=1
+            if fast['minimum_available_bytes'] is None or available<fast['minimum_available_bytes']:
+                fast['minimum_available_bytes']=available
+            if pressure!='normal' or available<floor_bytes:
+                abort.set()
+                print(json.dumps({'safety':'fast sample found pressure or protected floor crossing; cancelling current request'}),flush=True)
+                return
+            try:await asyncio.wait_for(finished.wait(),timeout=.5)
+            except TimeoutError:pass
 
     async def observe() -> None:
         while not finished.is_set():
@@ -229,8 +261,9 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets) -> di
             except TimeoutError:pass
 
     monitor=asyncio.create_task(observe())
+    fast_monitor=asyncio.create_task(observe_fast())
     request_started=time.monotonic()
-    body={'model':model,'message':'Reply with exactly CALIBRATION OK.','text_only':True}
+    body={'model':model,'message':CALIBRATION_PROMPTS[prompt_profile],'text_only':True}
     completed=False;cancelled=False
     try:
         timeout=httpx.Timeout(connect=5,read=None,write=10,pool=5)
@@ -278,7 +311,7 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets) -> di
         stream_error=type(exc).__name__
     finally:
         finished.set()
-        await asyncio.gather(monitor,return_exceptions=True)
+        await asyncio.gather(monitor,fast_monitor,return_exceptions=True)
     if cancelled or not completed:
         cleanup=None
         for _ in range(20):
@@ -289,6 +322,8 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets) -> di
             except Exception:pass
             await asyncio.sleep(.5)
         result={'result':'cancelled' if cancelled else 'incomplete','cleanup_verified':cleanup,
+                'prompt_profile':prompt_profile,'resident_at_dispatch':any(v.get('name')==model for v in origin['running_models']),
+                'minimum_fast_available_bytes':fast['minimum_available_bytes'],'fast_sample_count':fast['sample_count'],
                 'stream_error':stream_error,'model':model,'effective_context_window_tokens':QWEN_LIGHT_CONTEXT,
                 'max_output_tokens':QWEN_LIGHT_OUTPUT,'minimum_available_bytes':min(
                     (s['available_bytes'] for s in samples if isinstance(s.get('available_bytes'),int)),default=None),
@@ -296,6 +331,8 @@ async def _run_calibration(token: str,model: str,budgets: ResourceBudgets) -> di
         print(json.dumps(result,sort_keys=True),flush=True)
         return result
     result={'result':'one_bounded_inference_completed','model':model,
+            'prompt_profile':prompt_profile,'resident_at_dispatch':any(v.get('name')==model for v in origin['running_models']),
+            'minimum_fast_available_bytes':fast['minimum_available_bytes'],'fast_sample_count':fast['sample_count'],
             'effective_context_window_tokens':done_metrics.get('effective_context_window_tokens'),
             'max_output_tokens':done_metrics.get('max_output_tokens'),
             'time_to_first_token_seconds':None if first_token is None else round(first_token-request_started,6),
@@ -318,6 +355,8 @@ def main() -> None:
     parser=argparse.ArgumentParser();parser.add_argument('--serve',action='store_true');parser.add_argument('--model',default='qwen3:8b')
     parser.add_argument('--preflight-only',action='store_true',help='collect a one-minute baseline and never request inference')
     parser.add_argument('--calibrate',action='store_true',help='one owner-confirmed bounded Qwen3 1.7B inference')
+    parser.add_argument('--prompt-profile',choices=tuple(CALIBRATION_PROMPTS),default='short',help='fixed synthetic context for one owner-confirmed calibration')
+    parser.add_argument('--warm',action='store_true',help='require only the candidate already resident; never cold-load')
     args=parser.parse_args()
     if args.preflight_only and args.calibrate:raise SystemExit('Choose --preflight-only or --calibrate')
     if (args.preflight_only or args.calibrate) and args.model!=QWEN_LIGHT:
@@ -337,7 +376,7 @@ def main() -> None:
     if args.serve:
         unlock=getpass.getpass('Choose a NEW chat unlock passphrase (32+ characters; never your backend token): ')
         if not 32<=len(unlock)<=128:raise SystemExit('Unlock must be 32–128 characters')
-    env=dict(os.environ,MOSAIC_I02_OWNER_CHECK_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_BACKEND_ORIGIN=f'http://127.0.0.1:{API_PORT}',MOSAIC_FRONTEND_ORIGIN=f'http://127.0.0.1:{frontend_port or 3140}',MOSAIC_I02_BACKEND_PORT=str(API_PORT),MOSAIC_I02_CHECK_MODEL=args.model,PYTHONPATH=str(ROOT/'backend'),NEXT_TELEMETRY_DISABLED='1')
+    env=dict(os.environ,MOSAIC_I02_OWNER_CHECK_TOKEN=token,MOSAIC_API_TOKEN=token,MOSAIC_CHAT_UNLOCK=unlock,MOSAIC_BACKEND_ORIGIN=f'http://127.0.0.1:{API_PORT}',MOSAIC_FRONTEND_ORIGIN=f'http://127.0.0.1:{frontend_port or 3140}',MOSAIC_I02_BACKEND_PORT=str(API_PORT),MOSAIC_I02_CHECK_MODEL=args.model,MOSAIC_I02_WARM_ONLY='1' if args.warm else '0',PYTHONPATH=str(ROOT/'backend'),NEXT_TELEMETRY_DISABLED='1')
     # Explicit safe settings; do not inherit owner service configuration or databases.
     code="""from app.main import create_app
 from app.core.config import Settings,ModelRuntimeProfile
@@ -350,7 +389,7 @@ model_budgets=dict(base.model_mb)
 profiles={}
 if model=='qwen3:1.7b':
     model_budgets[model]=3072  # provisional isolated calibration estimate; not a production measurement
-    profiles[model]=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True)
+    profiles[model]=ModelRuntimeProfile(context_window=4096,max_output_tokens=128,prompt_safety_tokens=512,disable_thinking=True,require_resident=os.environ.get('MOSAIC_I02_WARM_ONLY')=='1')
 resources=replace(base,enabled=True,exclusive_ollama=False,reserve_mb=max(base.reserve_mb,4096),request_mb=max(base.request_mb,512),background_cpu_percent=min(base.background_cpu_percent,80),resident_limit_mb=min(base.resident_limit_mb,18432),model_mb=model_budgets)
 app=create_app(Settings(api_token=os.environ['MOSAIC_I02_OWNER_CHECK_TOKEN'],database_path=':memory:',primary_model=model,allowed_models=(model,),model_profiles=profiles,neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),resources=resources,max_orchestration_seconds=180,request_timeout=180))
 uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT']),log_level='warning',access_log=False)
@@ -374,19 +413,20 @@ uvicorn.run(app,host='127.0.0.1',port=int(os.environ['MOSAIC_I02_BACKEND_PORT'])
                 if runtime[0]!=200 or args.model not in {v.get('name') for v in models.get('models',[])}:
                     raise RuntimeError('Selected installed model/runtime unavailable; no inference requested')
                 budgets=_isolated_budgets(args.model,os.environ)
-                _,_,blockers=_one_minute_baseline(token,args.model,budgets)
+                _,_,blockers=_one_minute_baseline(token,args.model,budgets,warm=args.warm)
                 if blockers:
                     print('Preflight blocked; no inference requested.',flush=True)
                     raise SystemExit(2)
                 if args.preflight_only:
                     print('Preflight passed; no inference requested.',flush=True)
                     return
-                phrase=input('Type exactly LOAD QWEN3:1.7B ONCE to authorize one cold calibration request: ')
-                if phrase!='LOAD QWEN3:1.7B ONCE':
+                confirmation='RUN WARM QWEN3:1.7B ONCE' if args.warm else 'LOAD QWEN3:1.7B ONCE'
+                phrase=input(f'Type exactly {confirmation} to authorize one bounded calibration request: ')
+                if phrase!=confirmation:
                     print('Owner cancelled; no inference requested.',flush=True)
                     return
                 print('Starting one bounded calibration request. Stream text and prompts will not be printed; no retry or unload will occur.',flush=True)
-                asyncio.run(_run_calibration(token,args.model,budgets))
+                asyncio.run(_run_calibration(token,args.model,budgets,args.prompt_profile,warm=args.warm))
                 return
             if not args.serve:
                 api.terminate();api.wait(timeout=10);api=backend();assert request('/health',token)[0]==200;print('Isolated connection recovery passed; no inference requested.',flush=True);return

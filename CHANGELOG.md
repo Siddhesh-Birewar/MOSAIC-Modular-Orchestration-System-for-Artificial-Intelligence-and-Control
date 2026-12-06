@@ -311,3 +311,9 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Scope the isolated qwen3:1.7b conversation profile to Ollama `think: false`, retaining the 4096 context, 128 output limit and existing admission budgets.
 - Count hidden reasoning characters without retaining their text; report sanitized output limit, reasoning only or empty response errors. Blank assistant turns no longer persist or complete successfully.
 - Preserve the draft and restore canonical history after failed streaming; make the error readable. Deterministic backend and frontend checks passed; owner real-model acceptance remains open.
+
+## Unreleased — I02 resource admission diagnostics
+
+- Add versioned admission decision snapshots with exact required, available and shortfall bytes, cold/warm status, context and timestamps; frontend contract 1.0.3.
+- Add read-only selected-model shortfall advisory and exact deferral display; refresh does not retry inference.
+- Add bounded synthetic short/medium/long prompt profiles to the owner calibration harness. Existing budgets and render quality remain unchanged. See `docs/integration/I02_RESOURCE_RELIABILITY.md`.

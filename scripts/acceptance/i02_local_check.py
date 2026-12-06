@@ -62,6 +62,11 @@ def main() -> None:
                 except OSError:pass
                 time.sleep(.1)
             else:raise RuntimeError('I02 frontend readiness failed')
+            connection_request=urllib.request.Request(frontend_origin+'/api/connection',headers={'X-Mosaic-Client':'i01'})
+            with urllib.request.urlopen(connection_request,timeout=15) as response:
+                snapshot=json.load(response)
+            assert snapshot['contract']=='1.0.3' and snapshot['resources']['ok']
+            assert snapshot['resources']['data']['admission']['version']==1
             status,lock_state=request('/api/chat/session');assert status==200 and lock_state=={'enabled':True,'unlocked':False}
             assert request('/api/chat/operation',{'op':'list','requestId':str(uuid4())})[0]==401
             status,rejected=request('/api/chat/session',{'code':'incorrect'});assert status==401 and rejected.get('error')=='unlock_rejected'

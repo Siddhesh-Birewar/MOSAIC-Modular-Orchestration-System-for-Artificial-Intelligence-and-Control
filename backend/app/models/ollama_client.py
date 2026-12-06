@@ -169,7 +169,7 @@ class OllamaClient:
         context_window: int | None = None,
         num_predict: int | None = None,
     ) -> tuple[str, dict[str, Any]]:
-        context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
+        context = self.resources.model(model, keep_alive, context_window=context_window) if self.resources else nullcontext(None)
         async with context as lease:
             keep_alive = lease.keep_alive if lease is not None else keep_alive
             body: dict[str, Any] = {
@@ -206,8 +206,14 @@ class OllamaClient:
         think: str | bool | None = None,
         context_window: int | None = None,
         num_predict: int | None = None,
+        require_resident: bool = False,
     ) -> AsyncIterator[StreamEvent]:
-        context = self.resources.model(model, keep_alive) if self.resources else nullcontext(None)
+        if require_resident and self.resources is None:
+            raise OllamaInferenceError("Resident-only request requires resource admission")
+        resource_options = {'context_window':context_window}
+        if require_resident:
+            resource_options['require_resident'] = True
+        context = self.resources.model(model, keep_alive, **resource_options) if self.resources else nullcontext(None)
         async with context as lease:
             keep_alive = lease.keep_alive if lease is not None else keep_alive
             started = time.monotonic()

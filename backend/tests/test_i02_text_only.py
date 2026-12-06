@@ -1,4 +1,5 @@
 """Focused I02 safety gate; deterministic stream, no model or device services."""
+import asyncio
 from app.core.config import ModelRuntimeProfile, Settings
 from app.main import create_app
 from app.resources import ResourceBudgets
@@ -73,6 +74,15 @@ def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_
         assert runtime.runtime_options=={'context_window':4096,'num_predict':128,'think':False}
         done=[line for line in response.text.splitlines() if line.startswith('data:')][-1]
         assert 'effective_context_window_tokens' in done
+
+
+def test_warm_only_profile_forwards_residency_guard_without_changing_token_limits():
+    from app.api.intelligence import _model_request_options
+    profile=ModelRuntimeProfile(4096,128,512,disable_thinking=True,require_resident=True)
+    configured=Settings(model_profiles={'qwen3:1.7b':profile})
+    options=asyncio.run(_model_request_options(TextRuntime(),configured,'qwen3:1.7b',
+        [{'role':'user','content':'short synthetic prompt'}],None))
+    assert options=={'context_window':4096,'num_predict':128,'require_resident':True}
 
 
 @pytest.mark.parametrize('chunks,code',[

@@ -167,7 +167,8 @@ class ModelLease:
 class ResourceManager:
     def __init__(self, budgets: ResourceBudgets, ollama: Any, inference_lock: asyncio.Lock,
                  managed_models: set[str], monitor: HostMonitor | None = None,
-                 *, clock: Callable[[], float] = time.monotonic) -> None:
+                 *, clock: Callable[[], float] = time.monotonic,
+                 profile_contexts: Mapping[str, int] | None = None) -> None:
         self.budgets, self.ollama, self.inference_lock = budgets, ollama, inference_lock
         self.managed_models = frozenset(managed_models)
         self.monitor, self.clock = monitor or HostMonitor(), clock
@@ -182,6 +183,8 @@ class ResourceManager:
         self.residency_available = False
         self.voice_identity: int | None = None
         self.sequence = 0
+        self.profile_contexts = dict(profile_contexts or {})
+        self.last_model_admission: dict[str, Any] | None = None
         self.task: asyncio.Task | None = None
 
     def deny(self, code: str) -> None:
@@ -325,8 +328,41 @@ class ResourceManager:
             seconds = min(seconds, original)
         return f'{seconds:g}s'
 
+    def model_decision(self, name: str, sample: HostSample, rows: list[dict],
+                       *, context_window: int | None = None, require_resident: bool = False) -> dict[str, Any]:
+        resident = any(row['name'] == name for row in rows)
+        estimate = self.budgets.model_mb.get(name)
+        other = sum(self.reservations.values())
+        model_bytes = estimate*MIB if estimate is not None else None
+        additional = 0 if resident else model_bytes
+        required = (self.budgets.reserve_mb+self.budgets.request_mb)*MIB + other + additional if additional is not None else None
+        available = sample.available_bytes
+        reason = ('resource_model_not_resident' if require_resident and not resident else
+                  'resource_model_unmanaged' if name not in self.managed_models else
+                  'resource_model_budget_unknown' if additional is None else
+                  self.memory_reason(sample, self.budgets.request_mb*MIB+additional))
+        if not reason and not resident and sample.memory_pressure != 'normal':
+            reason = 'resource_memory_pressure'
+        if not reason and not resident and sample.cpu_percent is None:
+            reason = 'resource_telemetry_unavailable'
+        if not reason and not resident and sample.cpu_percent >= self.budgets.background_cpu_percent:
+            reason = 'resource_cpu_busy'
+        total_residency = sum(row['size_bytes'] for row in rows) + (0 if resident else model_bytes or 0)
+        if not reason and total_residency > self.budgets.resident_limit_mb*MIB:
+            reason = 'resource_residency_budget'
+        return {'model':name,'sampled_at':sample.sampled_at,'available_bytes':available,
+                'model_estimate_bytes':model_bytes,'additional_model_bytes':additional,
+                'request_allowance_bytes':self.budgets.request_mb*MIB,
+                'protected_reserve_bytes':self.budgets.reserve_mb*MIB,'other_reservations_bytes':other,
+                'resident':resident,'context_window_tokens':context_window if context_window is not None else self.profile_contexts.get(name),
+                'total_required_bytes':required,
+                'shortfall_bytes':max(0,required-available) if required is not None and available is not None else None,
+                'memory_pressure':sample.memory_pressure,'cpu_percent':sample.cpu_percent,
+                'reason':reason,'admitted':reason is None}
+
     @asynccontextmanager
-    async def model(self, name: str, keep_alive: str | int) -> AsyncIterator[ModelLease]:
+    async def model(self, name: str, keep_alive: str | int, *, context_window: int | None = None,
+                    require_resident: bool = False) -> AsyncIterator[ModelLease]:
         if not self.budgets.enabled:
             yield ModelLease(self, 0, name, keep_alive)
             return
@@ -336,24 +372,13 @@ class ResourceManager:
             if name not in self.managed_models:
                 self.deny('resource_model_unmanaged')
             rows = await self.refresh_models()
-            resident = any(r['name'] == name for r in rows)
-            estimate = self.budgets.model_mb.get(name)
-            if not resident and estimate is None:
-                self.deny('resource_model_budget_unknown')
-            needed = self.budgets.request_mb*MIB + (0 if resident else estimate*MIB)
             sample = self.monitor.read()  # fresh admission, not cached dashboard data
-            reason = self.memory_reason(sample, needed)
-            if not reason and not resident and sample.memory_pressure != 'normal':
-                reason = 'resource_memory_pressure'
-            if not reason and not resident and sample.cpu_percent is None:
-                reason = 'resource_telemetry_unavailable'
-            if not reason and not resident and sample.cpu_percent is not None and sample.cpu_percent >= self.budgets.background_cpu_percent:
-                reason = 'resource_cpu_busy'
-            total = sum(r['size_bytes'] for r in rows) + (0 if resident else estimate*MIB)
-            if not reason and total > self.budgets.resident_limit_mb*MIB:
-                reason = 'resource_residency_budget'
-            if reason:
-                self.deny(reason)
+            decision = self.model_decision(name,sample,rows,context_window=context_window,require_resident=require_resident)
+            self.last_model_admission = decision
+            if decision['reason']:
+                self.deny(decision['reason'])
+            resident = decision['resident']
+            needed = self.budgets.request_mb*MIB + decision['additional_model_bytes']
             self.sequence += 1
             identity = self.sequence
             self.reservations[identity] = needed
@@ -409,10 +434,11 @@ class ResourceManager:
 
     async def status(self) -> dict:
         try:
-            await self.refresh_models()
+            rows = await self.refresh_models()
         except KnowledgeError:
-            pass
-        return {'host':asdict(self.monitor.read()),
+            rows = None
+        sample = self.monitor.read()
+        return {'host':asdict(sample),
                 'policy':{'enabled':self.budgets.enabled,'exclusive_ollama':self.budgets.exclusive_ollama,
                           'reserve_bytes':self.budgets.reserve_mb*MIB,
                           'local_voice_budget_bytes':self.budgets.voice_mb*MIB,
@@ -424,4 +450,6 @@ class ResourceManager:
                              'models':[r for r in self.models if r['name'] in self.managed_models],
                              'unmanaged_count':sum(r['name'] not in self.managed_models for r in self.models)},
                 'active_model_requests':sum(self.active.values()),'reserved_bytes':sum(self.reservations.values()),
-                'counters':dict(self.counts),'last_reason':self.last_reason}
+                'counters':dict(self.counts),'last_reason':self.last_reason,
+                'admission_diagnostics':{'version':1,'last_decision':self.last_model_admission,
+                    'assessments':[self.model_decision(name,sample,rows) for name in sorted(self.managed_models)[:64]] if self.budgets.enabled and rows is not None else []}}

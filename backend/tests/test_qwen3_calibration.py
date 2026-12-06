@@ -5,7 +5,8 @@ import json
 import pytest
 
 from scripts.acceptance.i02_owner import (_parse_vm_stat,_preflight,_isolated_budgets,
-    _verify_qwen_metadata,QWEN_LIGHT,QWEN_LIGHT_DIGEST,QWEN_LIGHT_ARTIFACT_BYTES)
+    _verify_qwen_metadata,QWEN_LIGHT,QWEN_LIGHT_DIGEST,QWEN_LIGHT_ARTIFACT_BYTES,CALIBRATION_PROMPTS)
+from app.knowledge.types import estimated_tokens
 
 
 def _sample(**overrides):
@@ -41,6 +42,12 @@ def test_approved_qwen_profile_preserves_memory_floors_and_cold_threshold():
     assert summary['base_admission_threshold_bytes']==7680*1024**2
 
 
+def test_fixed_calibration_prompts_are_bounded_and_ordered():
+    sizes=[estimated_tokens(CALIBRATION_PROMPTS[name]) for name in ('short','medium','long')]
+    assert sizes[0]<sizes[1]<sizes[2]<2500
+    assert all('CALIBRATION' in value or 'synthetic sequence' in value for value in CALIBRATION_PROMPTS.values())
+
+
 def test_preflight_stops_for_pressure_cpu_reservation_or_resident_models():
     budgets=_isolated_budgets(QWEN_LIGHT,{})
     samples=[_sample(),_sample(memory_pressure='warning'),
@@ -51,6 +58,16 @@ def test_preflight_stops_for_pressure_cpu_reservation_or_resident_models():
     assert 'cpu_sample_missing_or_above_admission_limit' in blockers
     assert 'conflicting_owner_model_request' in blockers
     assert 'resident_ollama_model_present; do not unload it' in blockers
+
+
+def test_warm_preflight_requires_only_candidate_resident_and_uses_4_5_gib_floor():
+    budgets=_isolated_budgets(QWEN_LIGHT,{})
+    resident=[{'name':QWEN_LIGHT,'size_bytes':int(1.76*1024**3)}]
+    samples=[_sample(available_bytes=6*1024**3,running_models=resident) for _ in range(3)]
+    blockers,summary=_preflight(samples,budgets,QWEN_LIGHT,warm=True)
+    assert blockers==[] and summary['base_admission_threshold_bytes']==4608*1024**2
+    missing,_=_preflight([_sample()]*3,budgets,QWEN_LIGHT,warm=True)
+    assert 'candidate_is_not_exclusively_warm' in missing
 
 
 def test_vm_stat_reader_extracts_compressed_memory_and_counter_values():

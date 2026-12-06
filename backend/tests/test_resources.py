@@ -64,6 +64,53 @@ def test_resident_model_only_reserves_request_headroom_and_shared_retention_unch
         assert not m.active and not m.reservations and not m.owned
     asyncio.run(check())
 
+def test_admission_snapshot_uses_fresh_sample_and_reports_exact_cold_shortfall():
+    async def check():
+        monitor=Monitor(available_bytes=int(7.22*1024**3),sampled_at=123)
+        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072})
+        manager=ResourceManager(budgets,Models(),asyncio.Lock(),{'qwen3:1.7b'},monitor,
+                                profile_contexts={'qwen3:1.7b':4096})
+        with pytest.raises(KnowledgeError) as error:
+            async with manager.model('qwen3:1.7b','5m',context_window=4096):pass
+        assert error.value.code=='resource_memory_budget'
+        decision=manager.last_model_admission
+        assert decision['total_required_bytes']==7680*MIB
+        assert decision['shortfall_bytes']==7680*MIB-monitor.sample.available_bytes
+        assert decision['context_window_tokens']==4096 and decision['other_reservations_bytes']==0
+        assert decision['sampled_at']==123 and not decision['resident']
+        monitor.sample=replace(monitor.sample,available_bytes=int(8.22*1024**3),sampled_at=124)
+        status=await manager.status()
+        assert status['admission_diagnostics']['version']==1
+        assert status['admission_diagnostics']['last_decision']==decision
+        assert status['admission_diagnostics']['assessments'][0]['admitted']
+        assert status['host']['sampled_at']==124
+        manager.reservations[99]=256*MIB
+        reserved=(await manager.status())['admission_diagnostics']['assessments'][0]
+        assert reserved['other_reservations_bytes']==256*MIB
+        assert reserved['total_required_bytes']==7936*MIB
+        manager.reservations.clear()
+        manager.ollama.rows=[{'name':'qwen3:1.7b','size':int(1.76*1024**3)}]
+        warm=(await manager.status())['admission_diagnostics']['assessments'][0]
+        assert warm['resident'] and warm['additional_model_bytes']==0
+        assert warm['total_required_bytes']==4608*MIB
+    asyncio.run(check())
+
+def test_resident_only_calibration_cannot_turn_into_cold_load():
+    async def check():
+        monitor=Monitor(available_bytes=9*1024**3)
+        models=Models()
+        manager=ResourceManager(ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}),
+            models,asyncio.Lock(),{'qwen3:1.7b'},monitor)
+        with pytest.raises(KnowledgeError) as error:
+            async with manager.model('qwen3:1.7b','5m',context_window=4096,require_resident=True):pass
+        assert error.value.code=='resource_model_not_resident'
+        assert manager.last_model_admission['context_window_tokens']==4096
+        assert not manager.reservations and not manager.active
+        models.rows=[{'name':'qwen3:1.7b','size':int(1.76*1024**3)}]
+        async with manager.model('qwen3:1.7b','5m',context_window=4096,require_resident=True) as lease:
+            assert not lease.cold
+    asyncio.run(check())
+
 def test_cancellation_releases_reservations_and_never_unloads_shared_models():
     async def check():
         m=manager()

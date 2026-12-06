@@ -25,7 +25,7 @@ from app.capture_session import CaptureEvent
 from scripts.voice import VoiceEvent
 from app.voice.diagnostics import CATEGORIES
 
-VERSION='1.0.2'
+VERSION='1.0.3'
 
 
 def routes(items: Iterable[Any]) -> Iterator[APIRoute]:
@@ -83,6 +83,7 @@ def build() -> tuple[dict,dict]:
             if shape not in bucket:bucket.append(shape)
     paths=sorted(set(p.relative_to(ROOT).as_posix() for pattern in
         ('backend/app/api/*.py','backend/app/personal/*.py','backend/app/automation/contracts.py',
+         'backend/app/resources.py',
          'backend/app/schemas.py','backend/app/capture_session.py','backend/app/voice/diagnostics.py',
          'backend/app/security/auth.py','backend/app/security/http_boundary.py','scripts/voice.py',
          'scripts/export_frontend_contract.py') for p in ROOT.glob(pattern)))

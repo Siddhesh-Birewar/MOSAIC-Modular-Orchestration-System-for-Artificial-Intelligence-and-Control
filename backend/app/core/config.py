@@ -18,10 +18,13 @@ class ModelRuntimeProfile:
     max_output_tokens: int
     prompt_safety_tokens: int = 512
     disable_thinking: bool = False
+    require_resident: bool = False
 
     def __post_init__(self) -> None:
         if type(self.disable_thinking) is not bool:
             raise ValueError("Invalid model thinking setting")
+        if type(self.require_resident) is not bool:
+            raise ValueError("Invalid resident-only setting")
         if type(self.context_window) is not int or not 512 <= self.context_window <= 1_000_000:
             raise ValueError("Invalid model context window")
         if type(self.max_output_tokens) is not int or self.max_output_tokens < 1:

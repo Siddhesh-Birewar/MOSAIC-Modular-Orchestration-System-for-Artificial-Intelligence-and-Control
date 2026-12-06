@@ -425,3 +425,7 @@ does not distinguish byte mismatch from rate-limit/capacity failure.
 ## I02 isolated direct-answer profile and empty-turn guard — 2026-12-06
 
 For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: false` through `ModelRuntimeProfile.disable_thinking`. The default remains unchanged for other models. Reject a terminal stream with no visible assistant content before `ConversationStore.append_turn`; emit sanitized output-limit, reasoning-only or empty-response codes. This preserves the 128-token budget and keeps resource admission active. See [request profile](../../backend/app/core/config.py), [stream guard](../../backend/app/api/intelligence.py) and [I02 evidence](../integration/I02_CHAT.md).
+
+## Versioned admission decisions — 2026-12-06
+
+[ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.

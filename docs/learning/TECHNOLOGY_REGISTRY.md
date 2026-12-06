@@ -315,3 +315,5 @@ See the [20-topic source-linked I01 guide](phases/I01_INTEGRATION_FOUNDATION.md)
   credentials are ephemeral and logs are checked for credential absence.
 
 I02 follow-up: installed Ollama 0.24.0 `/api/show` reported qwen3 architecture, Q4_K_M and `thinking` capability for qwen3:1.7b without loading it. Official Ollama API documentation supports top-level `think: false`. The isolated owner profile now uses that flag; existing model budgets and host reserve remain unchanged. [Ollama client](../../backend/app/models/ollama_client.py).
+
+I02 resource diagnostics: `psutil.virtual_memory().available` supplies both backend telemetry and fresh admission reads, with distinct timestamps; macOS pressure comes from `kern.memorystatus_vm_pressure_level`, and Ollama `/api/ps` supplies residency. Frontend contract 1.0.3 carries `admission_diagnostics.version=1`. RSS and `size_vram` are overlapping unified-memory signals and are not added to available-memory arithmetic. [Implementation](../../backend/app/resources.py).

@@ -155,12 +155,14 @@ def _enforce_model_prompt_budget(messages: list[dict[str, str]], profile: Any | 
 
 
 async def _model_request_options(ollama: OllamaClient, settings: Any, model: str,
-                                messages: list[dict[str, str]], evidence: Evidence | None) -> dict[str, int]:
+                                messages: list[dict[str, str]], evidence: Evidence | None) -> dict[str, int | bool]:
     profile = settings.model_profiles.get(model)
     _enforce_model_prompt_budget(messages, profile)
-    options: dict[str, int] = {}
+    options: dict[str, int | bool] = {}
     if profile is not None:
         options = {'context_window': profile.context_window, 'num_predict': profile.max_output_tokens}
+        if profile.require_resident:
+            options['require_resident'] = True
     if evidence is not None:
         evidence_window = await _rag_window(ollama, model)
         options['context_window'] = min(options.get('context_window', evidence_window), evidence_window)

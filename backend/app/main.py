@@ -82,7 +82,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.inference_lock = asyncio.Lock()
             app.state.resources = ResourceManager(config.resources, app.state.ollama,
                 app.state.inference_lock, set(config.allowed_models) | {config.embedding_model, config.ocr_model},
-                HostMonitor(str(Path(config.database_path).parent)))
+                HostMonitor(str(Path(config.database_path).parent)),
+                profile_contexts={name:profile.context_window for name,profile in config.model_profiles.items()})
             if config.resources.enabled:
                 app.state.resources.monitor.read()  # Prime CPU interval without loading models.
             cleanup.push_async_callback(app.state.resources.close)

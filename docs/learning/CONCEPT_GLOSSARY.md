@@ -426,3 +426,7 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Reasoning-only completion:** an Ollama stream that ends with hidden `message.thinking` text and no visible `message.content`. MOSAIC now treats this as an unsuccessful chat turn and does not store a blank assistant message.
 
 **Output-limit-without-content:** a terminal response that reaches the configured token cap without visible answer text. It is an explicit error, not a completed conversation.
+
+**Admission decision:** the exact fresh host sample, resident status, configured model allowance, request allowance, protected reserve, other reservations and resulting reason at a model-request gate. A later dashboard sample can differ.
+
+**Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.

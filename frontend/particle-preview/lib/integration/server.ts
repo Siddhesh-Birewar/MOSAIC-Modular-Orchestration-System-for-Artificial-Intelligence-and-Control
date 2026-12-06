@@ -1,5 +1,5 @@
 /** Server-only credential boundary. No generic forwarding or mutation routes. */
-import type { Failure, Model, Resources, Result, Snapshot } from './types';
+import type { AdmissionDecision, Failure, Model, Resources, Result, Snapshot } from './types';
 export interface Config {
     backend: string;
     frontend: string;
@@ -39,7 +39,14 @@ export function decodeModels(v: unknown): Model[] {
 }
 export function decodeResources(v: unknown): Resources {
     const r = object(v), h = object(r.host), p = object(r.policy), residency = object(r.residency);
-    return { host: { sampled_at: number(h.sampled_at), total_bytes: number(h.total_bytes), available_bytes: number(h.available_bytes), cpu_percent: typeof h.cpu_percent === 'number' && h.cpu_percent <= 100 ? number(h.cpu_percent) : null, disk_free_bytes: number(h.disk_free_bytes), backend_rss_bytes: number(h.backend_rss_bytes), memory_pressure: ['normal', 'warning', 'critical', 'unknown'].includes(String(h.memory_pressure)) ? String(h.memory_pressure) : 'unknown' }, active_model_requests: number(r.active_model_requests), reserved_bytes: number(r.reserved_bytes), reserve_bytes: number(p.reserve_bytes), last_reason: typeof r.last_reason === 'string' && /^resource_[a-z_]{1,80}$/.test(r.last_reason) ? r.last_reason : null, policy_enabled: boolean(p.enabled), residency_available: boolean(residency.available) };
+    const diagnostic = object(r.admission_diagnostics);
+    if (diagnostic.version !== 1 || !Array.isArray(diagnostic.assessments) || diagnostic.assessments.length > 64) throw Error('Invalid admission contract');
+    const decision = (value: unknown): AdmissionDecision => {
+        const d = object(value);
+        if (typeof d.model !== 'string' || d.model.length > 200 || !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(d.model) || d.model.includes('..') || typeof d.resident !== 'boolean' || typeof d.admitted !== 'boolean') throw Error('Invalid admission decision');
+        return { model:d.model, sampled_at:number(d.sampled_at), available_bytes:number(d.available_bytes), model_estimate_bytes:number(d.model_estimate_bytes), additional_model_bytes:number(d.additional_model_bytes), request_allowance_bytes:number(d.request_allowance_bytes), protected_reserve_bytes:number(d.protected_reserve_bytes), other_reservations_bytes:number(d.other_reservations_bytes), resident:d.resident, context_window_tokens:number(d.context_window_tokens), total_required_bytes:number(d.total_required_bytes), shortfall_bytes:number(d.shortfall_bytes), memory_pressure:['normal','warning','critical','unknown'].includes(String(d.memory_pressure)) ? String(d.memory_pressure) : 'unknown', cpu_percent:number(d.cpu_percent), reason:typeof d.reason === 'string' && /^resource_[a-z_]{1,80}$/.test(d.reason) ? d.reason : null, admitted:d.admitted };
+    };
+    return { admission:{version:1,last_decision:diagnostic.last_decision == null ? null : decision(diagnostic.last_decision),assessments:diagnostic.assessments.map(decision)}, host: { sampled_at: number(h.sampled_at), total_bytes: number(h.total_bytes), available_bytes: number(h.available_bytes), cpu_percent: typeof h.cpu_percent === 'number' && h.cpu_percent <= 100 ? number(h.cpu_percent) : null, disk_free_bytes: number(h.disk_free_bytes), backend_rss_bytes: number(h.backend_rss_bytes), memory_pressure: ['normal', 'warning', 'critical', 'unknown'].includes(String(h.memory_pressure)) ? String(h.memory_pressure) : 'unknown' }, active_model_requests: number(r.active_model_requests), reserved_bytes: number(r.reserved_bytes), reserve_bytes: number(p.reserve_bytes), last_reason: typeof r.last_reason === 'string' && /^resource_[a-z_]{1,80}$/.test(r.last_reason) ? r.last_reason : null, policy_enabled: boolean(p.enabled), residency_available: boolean(residency.available) };
 }
 export async function collect(config: Config, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<Snapshot> {
     async function get<T>(path: '/health' | '/health/ollama' | '/models' | '/resources', decode: (v: unknown) => T): Promise<Result<T>> {
@@ -79,5 +86,5 @@ export async function collect(config: Config, signal: AbortSignal, fetcher: type
     }
     const [health, runtime, models, resources] = await Promise.all([get('/health', decodeHealth), get('/health/ollama', decodeHealth), get('/models', decodeModels), get('/resources', decodeResources)]);
     const authentication = resources.ok ? 'authenticated' : resources.reason === 'missing_credential' ? 'missing' : resources.reason === 'unauthorized' ? 'rejected' : resources.reason === 'forbidden' ? 'forbidden' : resources.reason === 'capability_disabled' ? 'disabled' : 'unknown';
-    return { contract: '1.0.2', mode: 'live', sampledAt: new Date().toISOString(), health, runtime, models, resources, authentication, capabilities: { discovery: models.ok, resources: resources.ok } };
+    return { contract: '1.0.3', mode: 'live', sampledAt: new Date().toISOString(), health, runtime, models, resources, authentication, capabilities: { discovery: models.ok, resources: resources.ok } };
 }

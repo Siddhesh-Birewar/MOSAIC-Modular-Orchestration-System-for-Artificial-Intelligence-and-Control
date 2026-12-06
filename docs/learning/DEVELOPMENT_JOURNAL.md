@@ -844,3 +844,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 empty response
 
 **Owner-reported:** 128/128 generated tokens, 58.271 tokens/second, no first visible content or streamed token timestamp; later frontend unlock and submission succeeded but assistant text was empty. **Source-verified:** the isolated request omitted `think`; Ollama parsing forwarded content only; backend persisted blank assistant content and emitted `done`. **Inference:** the output allowance was likely spent on thinking; no owner thinking-length or termination-reason record proves that subcause. **Change:** isolated Qwen profile sends `think: false`; empty model output yields sanitized errors and no persisted turn; frontend retains draft and restores canonical history. No new real inference was run.
+
+## 2026-12-06 — I02 admission reliability
+
+**Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).

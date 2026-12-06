@@ -162,3 +162,12 @@ quality until the owner calibration has actually run.
 ## 2026-12-06 direct-answer calibration follow-up
 
 Owner-reported 128/128 token calibration with null visible-content and token timestamps. Source verification found no explicit thinking mode in the isolated request, while installed Ollama 0.24.0 metadata advertises Qwen3 thinking. This supports, but does not prove, reasoning exhaustion. The isolated profile now sends `think: false` and keeps 4096 context, 128 output tokens, 3072 MiB provisional model budget, 512 MiB request allowance and 4096 MiB host headroom. Fake stream regressions cover empty, reasoning-only and output-limit completion without touching the model. Owner real-model frontend retest is pending.
+
+## 2026-12-06 admission calibration addendum
+
+The existing 1.76 GiB residency and approximately 1.32 GiB available-memory reduction are owner-reported and overlap on Apple Silicon; they do not justify changing the 3072 MiB provisional estimate. The [owner harness](../../../scripts/acceptance/i02_owner.py) now offers fixed bounded short/medium/long prompt profiles, one explicit owner-confirmed request per run. Capture sampled minima, pressure, swap/pageout deltas, warm/cold status and the versioned admission decision under realistic frontend usage. A two-second monitor can miss a brief peak; repeat across workloads before considering policy changes. No automatic model switch, retry, unloading or rendering-quality change was made.
+
+A separate low-overhead 0.5-second sampler records the minimum available memory and
+pressure during an owner-triggered run. It improves coverage but still does not prove an
+instantaneous peak. The warm mode has a backend resident-only guard, so a race after
+preflight cannot silently turn the warm request into a cold load.
