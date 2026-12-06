@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — owner real-chat observation
+
+- Record the owner-confirmed native Qwen3 1.7B visible `I02 OK` reply and Ready state. Progressive display and reopened canonical history remain separate manual checks before full I02 closure.
+
 ## Unreleased — permanent native development recovery
 
 - Recover pushed native checkpoint `baea872` in a permanent Git worktree and recreate ignored Python/frontend dependencies from their manifests.

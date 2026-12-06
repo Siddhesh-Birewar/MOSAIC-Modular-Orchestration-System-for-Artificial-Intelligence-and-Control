@@ -1,5 +1,20 @@
 # Project state
 
+## I02 native real-model owner result — visible reply confirmed, history evidence pending
+
+**Owner-reported, 2026-12-07:** in the real native application, private chat
+authenticated, the owner submitted `Reply with exactly I02 OK.`, Qwen3 1.7B
+displayed `I02 OK`, and the assistant returned to Ready. The owner subsequently
+confirmed that it works. A later owner-observed warm resource advisory showed
+8.11 GiB available and 4.50 GiB required. This is strong evidence of actual
+model generation and a completed visible turn, but no saved event trace or
+reopened-history observation was supplied for this run. Deterministic transport
+tests cover progressive SSE and canonical history separately; they do not
+prove those two behaviors in the owner's physical run. Keep I02's full manual
+acceptance gate open until both are confirmed. The [acceptance record](integration/I11_NATIVE_REAL_ACCEPTANCE.md)
+separates owner observation, code/fixture evidence and remaining checks. Native
+minimize and packaged release remain open.
+
 ## Permanent I11 development recovery — owner chat acceptance still open
 
 The persistent repository is `~/Projects/MOSAIC`, and the native branch was

@@ -1,5 +1,12 @@
 # I02 — private local text conversations
 
+**Native owner update, 2026-12-07:** the owner reports a successful real
+`qwen3:1.7b` response of `I02 OK` to the bounded prompt, followed by Ready.
+This supersedes the older empty-response and admission-blocked attempts for
+that particular native run. The exact progressive-stream and reopened-history
+observations have not yet been supplied; the full manual gate remains open.
+See [native acceptance evidence](I11_NATIVE_REAL_ACCEPTANCE.md).
+
 Implementation on `integration/mosaic-desktop-mvp`, based on I01 `b1fee96`. Qwen3 1.7B cold calibration is owner-reported complete; a later frontend attempt unlocked and submitted but returned an empty assistant response. No merge, release tag, Phase 11 acceptance or audio/native gate closure.
 
 ## Bounded actual I01 environment acceptance

@@ -1,5 +1,7 @@
 # Benchmark history
 
+**I02 owner advisory, not a benchmark:** after the successful native response, the owner reported 8.11 GiB available and 4.50 GiB warm admission requirement. This is a time-specific UI observation without a saved backend sample or inference timing. [Record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 recovery verification, not a performance benchmark:** the restored environment completed a Next production build, Rust debug build, 10 native Python unit checks, 85 focused backend tests, 57 frontend integration tests and 2 Rust tests. A synthetic real-mode launch reached `/native` with its real label; no model generation or memory benchmark was run. [Procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 read-only resource advisory (not inference allocation):** a later local snapshot at epoch `1796570690.449019` reported 5,688,754,176 bytes available, 8,053,063,680 required, 2,364,309,504 shortfall, warning pressure, 4,096-token context and zero other reservations. This is a time-specific advisory, not a submitted request or cold-load benchmark. [Provenance](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

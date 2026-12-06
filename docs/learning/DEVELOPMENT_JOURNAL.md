@@ -1,5 +1,7 @@
 # Development journal
 
+**I02 native owner observation, 2026-12-07:** the owner saw Qwen3 1.7B return `I02 OK` and Ready in the real native app. A later warm advisory showed 8.11 GiB available and 4.50 GiB required. No agent inference was run; progressive display and reopened history were not captured. [Acceptance record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 recovery, verified after restart:** `~/Projects/MOSAIC` had unrelated local changes, so native `baea872` was restored in a separate permanent worktree. Four missing temporary worktree registrations were pruned after checking their paths. An ignored `backend/.venv` was installed from `pyproject.toml`, and pnpm reused 350 locked packages. Next/Rust builds and focused tests passed. A disposable owner-launcher smoke reached the actual local backend and real page label, then owned listeners cleared; no inference was submitted. [Current procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 real acceptance preparation (verified, no inference):** added an explicit Rust/Python real mode, fixed Qwen3 1.7B settings and temporary SQLite, then observed contract 1.0.3 and the native real-mode title. Synthetic wrong/correct unlock, grant isolation/revocation, note revisions/search/export, manual task completion and confirmed memory deletion passed. A read-only resource advisory later reported warning pressure and `resource_memory_budget`; no chat submission occurred. [Record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

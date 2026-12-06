@@ -8,6 +8,22 @@ The existing synthetic fixture remains available through
 `MOSAIC_NATIVE_MANAGED_FIXTURE=1`. Both modes are labeled in the native window.
 Release execution is disabled.
 
+## Owner real-chat result — 2026-12-07
+
+The owner reports that the real native app authenticated private chat, sent
+`Reply with exactly I02 OK.` to local `qwen3:1.7b`, displayed `I02 OK`,
+returned to Ready and was subsequently confirmed working. The subsequent
+warm-model advisory showed 8.11 GiB available and 4.50 GiB required. This is
+owner evidence of an actual visible model response, not independently captured
+SSE timing or a new inference by the agent. The disposable database and
+process-local grants were removed on app exit, so this checkpoint cannot
+independently inspect that turn's canonical history. Existing deterministic
+tests verify progressive SSE parsing, complete-turn persistence and history
+retrieval with fixtures. Full I02 manual closure awaits explicit confirmation
+that text appeared progressively and the completed conversation was reopened
+from history. The procedure below remains the bounded verification path; do
+not automatically repeat inference merely to collect missing evidence.
+
 ## Owner launch
 
 From the permanent isolated worktree, build and launch from a terminal:
