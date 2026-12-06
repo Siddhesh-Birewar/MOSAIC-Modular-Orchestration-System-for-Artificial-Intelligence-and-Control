@@ -34,4 +34,7 @@ test('owner unlock and empty response errors retain their specific recovery guid
   const empty = chatStatusCopy('The model returned no visible answer. Your input is retained.', 'error')
   assert.equal(empty.title, 'No visible answer')
   assert.match(empty.message, /input is retained/)
+  const unavailable = chatStatusCopy('Private chat is disabled for this owner test. Start the matching owner test with private chat configured.', 'error')
+  assert.equal(unavailable.title, 'Private chat unavailable')
+  assert.match(unavailable.message, /matching owner test/)
 })

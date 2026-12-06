@@ -957,6 +957,9 @@ body { font-size: var(--text-ui); }
 .feature-card-title small, .feature-muted, .feature-notice, .feature-field, .feature-list-copy strong, .feature-list-copy small, .feature-steps, .settings-section-heading p, .settings-section-heading span { font-size: max(var(--text-meta), 11px); }
 .feature-button { min-height: 36px; font-size: var(--text-meta); }
 button:disabled { cursor: not-allowed; }
+.capability-line { display: inline-block; margin-top: 7px; color: #b8b1b4; font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; line-height: 1.5; }
+.capability-line[data-capability="resource-deferred"] { color: #e6c194; }
+.capability-line[data-capability="verified-live"] { color: #bacbc4; }
 
 @media (max-width: 760px) {
   .chat-content { padding-top: 15px; gap: 7px; }

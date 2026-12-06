@@ -7,6 +7,7 @@ import { useConnection } from '@/components/integration/connection';
 import { ResourceAssessmentNotice, ResourceDeferredNotice } from './resource-deferred-notice';
 import type { Model } from '@/lib/integration/types';
 import { chatStatusCopy, visibleMessages } from '@/lib/chat/view-model';
+import { capabilityFor } from '@/lib/integration/capabilities';
 
 export function safeLink(url: string): string | undefined {
   try {
@@ -123,9 +124,10 @@ export function RealChatScreen({ onRestoreDraft, onViewResources }: { onRestoreD
   const pendingUserIndex = chat.busy ? renderedMessages.reduce((found, message, index) => message.role === 'user' ? index : found, -1) : -1;
   const runtime = connection.snapshot?.runtime;
   const runtimeStatus = !runtime ? 'Unknown' : runtime.ok ? 'Available' : runtime.reason;
+  const capability = capabilityFor('chat',{demo:chat.demo,deferred:chat.phase==='deferred'});
 
   return <div className="screen-content chat-content">
-    <div className="chat-heading"><div><div className="eyebrow"><span className="eyebrow-line" />CONVERSATION / {chat.demo ? 'DEMO' : 'LOCAL'}</div><h1>Let’s think together<span>.</span></h1><p>{chat.demo ? 'Synthetic history · separate from real conversations.' : 'Private text conversations · voice and tools are off.'}</p></div><button className="icon-button" aria-label="Start a new conversation" onClick={chat.fresh} disabled={chat.busy}><Plus /></button></div>
+    <div className="chat-heading"><div><div className="eyebrow"><span className="eyebrow-line" />CONVERSATION / {chat.demo ? 'DEMO' : 'LOCAL'}</div><h1>Let’s think together<span>.</span></h1><p>{chat.demo ? 'Synthetic history · separate from real conversations.' : 'Private text conversations · voice and tools are off.'}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div><button className="icon-button" aria-label="Start a new conversation" onClick={chat.fresh} disabled={chat.busy}><Plus /></button></div>
 
     {!chat.demo && !chat.unlocked && <form className="feature-toolbar chat-unlock" onSubmit={event => { event.preventDefault(); const value = code; setCode(''); void chat.unlock(value); }}><label className="feature-field">{chat.enabled ? 'Owner chat unlock' : 'Private chat disabled · provision a server-side owner unlock first'}<input aria-label="Owner chat unlock" type="password" value={code} autoComplete="off" onChange={event => setCode(event.target.value)} disabled={!chat.enabled} /></label><button className="feature-button" type="submit" disabled={!chat.enabled || !code}>Unlock private chat</button></form>}
 

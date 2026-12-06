@@ -363,3 +363,5 @@ The [I03 voice fixture](docs/integration/I03_VOICE_PREPARATION.md) adds a clearl
 I04 Capture preparation remains fixture-only: the [integration matrix](docs/integration/I04_CAPTURE_MATRIX.md) maps local controller operations and real HTTP endpoints without enabling recording or data import.
 
 [I05 productivity preparation](docs/integration/I05_PRODUCTIVITY_MATRIX.md) adds fixture-first Notes, Tasks, Memory and Knowledge workflows and a separately unlocked, enumerated local transport for manual no-model operations. Owner private-data acceptance remains pending.
+
+The [personal alpha integration candidate](docs/integration/PERSONAL_ALPHA_CANDIDATE.md) combines the reviewed UI, I02 calibration preparation and I03–I05 fixtures on `integration/mosaic-personal-alpha`. Its [owner checklist](docs/integration/PERSONAL_ALPHA_ACCEPTANCE.md) keeps real chat, private data, native and physical acceptance open; main is unchanged.

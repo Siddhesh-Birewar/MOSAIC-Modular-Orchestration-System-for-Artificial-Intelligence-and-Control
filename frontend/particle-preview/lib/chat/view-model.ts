@@ -12,6 +12,9 @@ export function chatStatusCopy(error: string, phase: string): ChatStatus {
   if (/unlock private chat (again|before)/i.test(error) || error.startsWith('Unlock was rejected')) {
     return { title: 'Unlock private chat again', message: error, code: '' };
   }
+  if (error.startsWith('Private chat is disabled') || error.startsWith('Private chat status is unavailable')) {
+    return { title: 'Private chat unavailable', message: error, code: '' };
+  }
   if (/^The model (reached its output limit|finished reasoning|returned no visible answer)/.test(error)) {
     return { title: 'No visible answer', message: error, code: '' };
   }

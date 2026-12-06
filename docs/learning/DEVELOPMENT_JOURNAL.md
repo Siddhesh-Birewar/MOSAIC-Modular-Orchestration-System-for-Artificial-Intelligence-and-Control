@@ -868,3 +868,7 @@ Verification: TypeScript, 31 frontend integration tests and production build pas
 ## 2026-12-06 — I05 productivity fixture and private boundary
 
 **Source-verified:** library notes, memories, manual tasks and keyword Knowledge routes exist without model inference; semantic/indexing and reminders have separate gates. **Implementation:** isolated I05 branch adds an enumerated, separately unlocked server transport and default empty fixture UI. **Pending:** owner private-data acceptance and security review; no owner record was read or changed. See [matrix](../integration/I05_PRODUCTIVITY_MATRIX.md).
+
+## 2026-12-06 — isolated personal alpha candidate
+
+**Source-verified:** UI polish remote tip `5cbd406`; I02/I03/I04/I05 source commits and conflicts are recorded in the [candidate log](../integration/PERSONAL_ALPHA_CANDIDATE.md). **Implemented:** selective chat polish, combined Voice/Productivity dashboard routing and typed capability labels. **Fixture-observed:** one halo, face↔orb, Voice Speaking only after simulated playback-start, Capture disclosure and 800×600 viewport width without body overflow. **Pending/unmeasured:** owner chat/private-data acceptance, native WebView, frame rate, memory and physical audio.

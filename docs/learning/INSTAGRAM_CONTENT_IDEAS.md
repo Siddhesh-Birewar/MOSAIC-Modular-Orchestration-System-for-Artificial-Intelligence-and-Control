@@ -328,3 +328,5 @@ I03 teaching idea: illustrate a synthetic voice lifecycle driving the existing p
 - Show a synthetic Capture state timeline where `pausing` precedes `paused`; explain why the UI waits for a worker acknowledgment and why event references contain no transcript text. Label it fixture-only, not a microphone demo.
 
 - Demonstrate a synthetic note revision conflict and manual task creation without an LLM; explain the separate private grant and why reminder approval is a different action. Keep all example text disposable.
+
+- Show one alpha screen moving from pink particle face to orb while the same silver halo persists; use only synthetic visuals. Follow with an explainer that the Voice fixture's Speaking state begins on simulated playback-start and cannot establish physical audible latency. [Source guide](phases/PERSONAL_ALPHA.md).

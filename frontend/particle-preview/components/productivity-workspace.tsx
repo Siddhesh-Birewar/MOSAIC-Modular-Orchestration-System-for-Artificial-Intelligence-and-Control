@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PrivateProductivityClient, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
 import { ProductivityFixture } from '@/lib/productivity/fixture';
+import { capabilityFor } from '@/lib/integration/capabilities';
 
 type Section='notes'|'tasks'|'memory'|'knowledge';
 type Mode='fixture'|'private';
@@ -111,8 +112,9 @@ export function ProductivityWorkspace({section}:{section:Section}) {
       const link=document.createElement('a');link.href=url;link.download='mosaic-note.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'Note exported.');
   }
   const title={notes:'Notes',tasks:'Tasks',memory:'Memory',knowledge:'Knowledge base'}[section];
+  const capability=capabilityFor(section,{demo:mode==='fixture',privateUnlocked:unlocked});
   return <div className="screen-content work-content" aria-label={`${title} productivity workspace`}>
-    <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> I05 / {mode==='fixture'?'DISPOSABLE FIXTURE':'PRIVATE LOCAL DATA'}</div><h1>{title}<span>.</span></h1><p>{mode==='fixture'?'This workspace uses synthetic in-memory records.':'Private records are read only after a separate, expiring owner unlock.'}</p></div></div>
+    <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> I05 / {mode==='fixture'?'DISPOSABLE FIXTURE':'PRIVATE LOCAL DATA'}</div><h1>{title}<span>.</span></h1><p>{mode==='fixture'?'This workspace uses synthetic in-memory records.':'Private records are read only after a separate, expiring owner unlock.'}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div></div>
     <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
       <button style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
       <button style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>

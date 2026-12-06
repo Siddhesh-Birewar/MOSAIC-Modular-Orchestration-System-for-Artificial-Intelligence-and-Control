@@ -444,3 +444,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **I05 private grant:** a process-local, expiring capability for enumerated productivity operations, issued only after a separate owner unlock. It cannot be obtained from the I02 chat header or stored in a cookie.
 
 **Manual operation:** an explicit note, memory or task action that uses existing storage without inference; it does not grant approval for AI proposals or reminders.
+
+**Alpha capability status:** a user-visible classification from [`capabilityFor`](../../frontend/particle-preview/lib/integration/capabilities.ts): verified live read-only diagnostics, live transport awaiting owner acceptance, explicit demonstration, disabled/locked, or resource deferred. It is descriptive and never grants access.

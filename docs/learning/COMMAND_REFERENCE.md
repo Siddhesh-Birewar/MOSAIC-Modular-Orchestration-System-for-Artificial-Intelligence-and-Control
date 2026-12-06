@@ -514,3 +514,5 @@ I03 frontend fixture checks from `feature/i03-voice-fixtures/frontend/particle-p
 I04 fixture checks from `feature/i04-capture-fixtures/frontend/particle-preview`: `node --experimental-strip-types --test tests/capture-fixture.test.mjs`, `npm run typecheck`, and `npm run test:integration`. They use in-memory synthetic events and do not access a microphone, backend or model.
 
 I05 synthetic checks from `feature/i05-productivity-fixtures/frontend/particle-preview`: `npm run test:integration`, `npm run typecheck`, `npm run build`. The test fetcher is disposable; do not point it at an owner backend or populate `MOSAIC_PRODUCTIVITY_UNLOCK` during fixture verification.
+
+Personal alpha candidate commands: from `frontend/particle-preview`, run `npm run test:integration`, `npm run typecheck`, `npm run build`. From `backend`, run `/private/tmp/mosaic-i01-venv/bin/python -m pytest -q tests/test_i02_text_only.py tests/test_ollama_client.py tests/test_qwen3_calibration.py tests/test_resources.py`. The [owner checklist](../integration/PERSONAL_ALPHA_ACCEPTANCE.md) separates later authorized inference, private-data, native and device steps.

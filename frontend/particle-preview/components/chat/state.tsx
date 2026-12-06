@@ -61,6 +61,7 @@ function useController() {
     const stop = useCallback(() => { const a = active.current; if (!a)
         return; generation.current++; a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
     useEffect(() => {
+        if (demo) { setEnabled(false); return; }
         const controller = new AbortController();
         void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal })
             .then(async response => {
@@ -80,7 +81,7 @@ function useController() {
             })
             .catch(() => { if (!controller.signal.aborted) setError('Private chat status is unavailable. Keep the owner test open and refresh this page.'); });
         return () => controller.abort();
-    }, []);
+    }, [demo]);
     useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
         void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
             setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)

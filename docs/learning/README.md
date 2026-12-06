@@ -153,3 +153,7 @@ I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](
 ## I05 productivity integration — owner-data acceptance pending
 
 [The 20-topic guide](phases/I05_PRODUCTIVITY.md) and [capability matrix](../integration/I05_PRODUCTIVITY_MATRIX.md) separate manual no-model operations, explicit approvals and unsupported native/AI capabilities.
+
+## Personal alpha candidate — acceptance open
+
+The [20-topic guide](phases/PERSONAL_ALPHA.md), [integration record](../integration/PERSONAL_ALPHA_CANDIDATE.md) and [owner checklist](../integration/PERSONAL_ALPHA_ACCEPTANCE.md) distinguish source-verified changes, synthetic browser checks and unmeasured native/physical results.

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { VoiceFixturePanel } from '@/components/voice/fixture-panel'
 import type { VoiceFixtureController } from '@/components/voice/use-voice-fixture'
+import { capabilityFor } from '@/lib/integration/capabilities'
 import {
   Activity, AudioLines, BookOpen, BrainCircuit, CalendarDays, Check, ChevronLeft, ChevronRight,
   Clock3, Cpu, FileText, Headphones, Library, Mic, Pause, Play, Plug, Plus, Search,
@@ -49,10 +50,11 @@ const sampleTasks = [
 
 export function FeatureWorkspace({ section, onNotice, voiceFixture }: FeatureWorkspaceProps) {
   const { title, description, icon: Icon } = details[section]
+  const capability = capabilityFor(section)
   return (
     <div className="screen-content work-content feature-workspace">
       <div className="work-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{title}<span>.</span></h1><p>{description}</p></div>
+        <div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{title}<span>.</span></h1><p>{description}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div>
         <span className="feature-page-mark"><Icon aria-hidden="true" /></span>
       </div>
       {section === 'capture' && <CaptureFeature onNotice={onNotice} />}

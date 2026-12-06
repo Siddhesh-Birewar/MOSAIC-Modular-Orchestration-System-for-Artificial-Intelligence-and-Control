@@ -341,3 +341,8 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Add default empty synthetic Notes/Tasks/Memory/Knowledge workflows and deterministic contract fixtures.
 - Add a separate expiring private-data grant and enumerated same-origin server transport; ordinary manual operations do not load a model.
 - Keep AI proposals, reminders, semantic indexing and owner-data acceptance gated.
+
+## Unreleased — personal alpha integration candidate
+
+- Reconciled I02 calibration preparation, selected UI polish, I03 Voice, I04 Capture and I05 Productivity in an isolated branch. Retained independent chat/productivity grants, resource admission, canonical chat history and fixture-only device flows.
+- Added explicit capability status labels and a bounded owner acceptance checklist. No real inference, owner-data access, native build, microphone or recording occurred.

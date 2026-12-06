@@ -445,3 +445,7 @@ I03 preparation decision: [VoicePorts](../../frontend/particle-preview/lib/voice
 ## Separate private productivity grant — 2026-12-06
 
 I05 uses [auth.ts](../../frontend/particle-preview/lib/productivity/auth.ts) to require a separate 15-minute owner grant rather than broadening I02 chat authority. [operations.ts](../../frontend/particle-preview/lib/productivity/operations.ts) enumerates paths and fixes manual task origin and keyword-only Knowledge search. The default [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts) is empty and in memory. No automatic AI proposal/reminder operation is exposed.
+
+## Personal alpha state and capability boundary
+
+The [dashboard](../../frontend/particle-preview/components/mosaic-dashboard.tsx) uses chat phase for real text presentation and one `useVoiceFixture` session for the explicitly active fixture, with playback-start controlling Speaking. The [capability model](../../frontend/particle-preview/lib/integration/capabilities.ts) labels status only; it cannot authorize actions. I02 chat and I05 productivity retain independent expiring grants. See [integration provenance](../integration/PERSONAL_ALPHA_CANDIDATE.md).

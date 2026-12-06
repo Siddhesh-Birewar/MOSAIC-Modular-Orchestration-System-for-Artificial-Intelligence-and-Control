@@ -327,3 +327,5 @@ I03 frontend preparation uses existing React state and TypeScript ports in [useV
 I04 preparation uses only existing TypeScript and Node test runner dependencies for [Capture projections](../../frontend/particle-preview/lib/capture/integration.ts). Python [CaptureSession](../../backend/app/capture_session.py) remains the local implementation; no desktop framework, audio package or HTTP Capture-control service was installed.
 
 I05 adds no dependency: existing Next.js server routes, React/TypeScript, Node deterministic tests and backend FastAPI/SQLite implement the [productivity boundary](../integration/I05_PRODUCTIVITY_MATRIX.md). No model, native notification framework or cloud service is used.
+
+Personal alpha adds no runtime dependency: existing Next.js/React, FastAPI, Node tests and Chrome fixture browser cover the [candidate](../integration/PERSONAL_ALPHA_CANDIDATE.md). Rust/Tauri remain absent from the host; no native package or CLI was installed.

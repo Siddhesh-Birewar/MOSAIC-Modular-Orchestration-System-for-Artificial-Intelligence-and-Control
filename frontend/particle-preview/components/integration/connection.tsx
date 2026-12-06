@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef, type ReactNode } from 'react';
 import { BackendProvider, DemoProvider } from '@/lib/integration/providers';
 import type { Snapshot, Result } from '@/lib/integration/types';
+import { capabilityFor } from '@/lib/integration/capabilities';
 type State = {
     snapshot: Snapshot | null;
     mode: 'live' | 'demo';
@@ -70,8 +71,9 @@ export function BackendWorkspace({ section }: {
     const c = useConnection(), s = c.snapshot;
     const bytes = (v: number | null | undefined) => v == null ? 'Unavailable' : `${(v / 1024 ** 3).toFixed(2)} GiB`;
     const h = s?.resources.ok ? s.resources.data.host : null;
+    const capability = capabilityFor(section,{demo:c.mode==='demo',connected:section==='models'?s?.models.ok===true:s?.resources.ok===true});
     return <div className="screen-content work-content feature-workspace">
-      <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{section === 'models' ? 'Models' : 'Resources'}<span>.</span></h1><p>{section === 'models' ? 'Discover the models available in your local runtime.' : 'Read the current local resource status.'}</p></div></div>
+      <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{section === 'models' ? 'Models' : 'Resources'}<span>.</span></h1><p>{section === 'models' ? 'Discover the models available in your local runtime.' : 'Read the current local resource status.'}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div></div>
       <div className="feature-toolbar"><ConnectionControls /></div>
       <section className="feature-card"><div className="feature-card-body">
         <div className="feature-notice">Health: {resultLabel(s?.health)} · Authentication: {s?.authentication || 'unknown'} · Runtime: {resultLabel(s?.runtime)}</div>

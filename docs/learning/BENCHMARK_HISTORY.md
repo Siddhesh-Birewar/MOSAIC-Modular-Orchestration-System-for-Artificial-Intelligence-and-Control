@@ -751,3 +751,7 @@ No device-stream, transcription, physical audible or app-memory benchmark was ru
 ## I05 performance status — 2026-12-06
 
 No owner-data, model, memory, native or physical performance measurement was run. Synthetic fixture and build durations are verification costs, not application latency benchmarks.
+
+## Personal alpha measurement status — 2026-12-06
+
+The isolated browser showed one halo and an 800×600 body scroll width of 800 pixels; screenshots are linked in the [candidate record](../integration/PERSONAL_ALPHA_CANDIDATE.md). These are visual/layout observations. No FPS, CPU, process/host memory, native WebView, real inference, device-stream or physical audible timing was measured in this consolidation.

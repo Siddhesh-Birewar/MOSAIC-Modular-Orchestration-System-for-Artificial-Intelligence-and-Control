@@ -273,3 +273,7 @@ After the voice boundary, read the [I04 guide](phases/I04_CAPTURE.md) and trace 
 ## I05 productivity integration (fixture-first)
 
 Read [I05](phases/I05_PRODUCTIVITY.md) after I02 auth. Trace a manual note through the enumerated server route, synthetic fixture and revision conflict before considering real private records.
+
+## Personal alpha consolidation
+
+Follow the [20-topic personal alpha guide](phases/PERSONAL_ALPHA.md) after I03–I05. Rebuild the dashboard routing conflict and distinguish fixture verification from the [owner acceptance gates](../integration/PERSONAL_ALPHA_ACCEPTANCE.md).

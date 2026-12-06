@@ -765,3 +765,7 @@ An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, a
 ## I05 productivity integration — fixture-first, private acceptance open
 
 **Implementation:** isolated `feature/i05-productivity-fixtures` adds default empty synthetic Notes/Tasks/Memory/Knowledge UI, typed manual operations, and an enumerated same-origin server transport behind a separate 15-minute private-data unlock. The server retains the backend bearer token; no model, reminder approval or owner record was used in tests. Source-derived [capability matrix](integration/I05_PRODUCTIVITY_MATRIX.md) identifies unsupported and admission-gated operations. Private-data/security acceptance remains open; no main merge or tag.
+
+## Personal alpha integration candidate — owner acceptance pending
+
+`integration/mosaic-personal-alpha` starts at `6e1d55c` and incrementally incorporates the I02 calibration campaign, reviewed UI polish, I03 Voice fixture, I04 Capture adapter and I05 Productivity. One dashboard Voice fixture session controls fixture presence; the existing single halo and face/orb renderer remain shared across workspaces. The [candidate record](integration/PERSONAL_ALPHA_CANDIDATE.md) lists exact source/target commits and synthetic verification. The [owner checklist](integration/PERSONAL_ALPHA_ACCEPTANCE.md) leaves real-model, private-data, native and physical gates open. No main merge, milestone tag or production acceptance is claimed.
