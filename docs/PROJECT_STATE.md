@@ -745,3 +745,7 @@ The owner reports a successful unlock and submission followed by an empty assist
 ## I02 resource admission reliability — diagnostic code verified; owner calibration open
 
 The owner reported 8.22 GiB terminal available memory and a later 7.22 GiB frontend reading around a 7.50 GiB cold threshold. The samples were taken at different times; no paired historical admission record exists, so the 1.00 GiB change has no established process cause. Contract 1.0.3 now exposes versioned, sanitized admission decisions and fresh selected-model assessments. The frontend shows required/available/shortfall values, preserves drafts and refreshes without inference. The provisional 3072 MiB model estimate, 512 MiB request allowance and 4096 MiB reserve remain in force. See [measurement and calibration procedure](integration/I02_RESOURCE_RELIABILITY.md).
+
+## Desktop architecture — decision record only
+
+**Source-verified:** current Next.js dynamic routes hold the server-side token and cannot be static-exported unchanged. An isolated [ADR](architecture/I11_DESKTOP_SHELL_ADR.md) proposes a Tauri-first synthetic shell comparison retaining the local Next/Python servers; Electron remains an alternative. No framework installed, resource result measured, application packaged or gate closed.

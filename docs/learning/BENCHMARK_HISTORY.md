@@ -735,3 +735,7 @@ The owner reported 128 generated tokens at 58.271 tokens/second in 4.436934 seco
 ## Resource admission snapshots — 2026-12-06
 
 Owner-reported 8.22 GiB terminal and later 7.22 GiB frontend samples differ by 1.00 GiB; their exact timestamps and admission-time bytes were not retained. New read-only local observation: 8,165,720,064 available bytes (7.60 GiB), empty Ollama residency, and 3,075,538,944 swap bytes already used. A separate two-second pair showed normal pressure, unchanged swap used and zero new pageouts/swapouts. No real model was loaded in this investigation. The 1.76 GiB residency, approximately 1.32 GiB available-memory reduction and 58.271 tokens/second remain owner-reported earlier calibration metrics; no budget recalibration follows from these alone.
+
+## Desktop shell comparison — pending
+
+No Tauri/Electron memory, CPU, render or startup benchmark was run. Any possible OS-webview versus Chromium footprint difference remains an architectural hypothesis until an arm64 synthetic comparison.

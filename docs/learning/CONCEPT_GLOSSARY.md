@@ -430,3 +430,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Admission decision:** the exact fresh host sample, resident status, configured model allowance, request allowance, protected reserve, other reservations and resulting reason at a model-request gate. A later dashboard sample can differ.
 
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
+
+**Desktop shell:** a native app host for MOSAIC windows and owned local processes. It does not by itself replace the existing Next.js server-side routes or authorize model/device operations.

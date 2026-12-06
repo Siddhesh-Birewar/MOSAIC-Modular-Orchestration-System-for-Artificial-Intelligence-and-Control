@@ -848,3 +848,7 @@ uses synthetic model behavior only; the owner frontend acceptance remains open.
 ## 2026-12-06 — I02 admission reliability
 
 **Owner-reported:** terminal 8.22 GiB then frontend 7.22 GiB; repeated cold deferrals. **Source-verified:** frontend `/resources` poll and admission use distinct psutil samples, and cold threshold is 7680 MiB plus other reservations. **Fresh read-only observation:** 8,165,720,064 bytes available and empty Ollama residency; later two-second samples had normal pressure, unchanged swap and zero pageout/swapout delta. These later samples cannot explain the historical 1.00 GiB change. **Implementation:** bounded version-1 decision records and frontend advisory; no budget or rendering changes. [Full provenance](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## 2026-12-06 — desktop architecture decision record
+
+**Source-verified:** the current Next.js app has dynamic Node request handlers, so pure static export cannot retain chat and credential transport. **Decision:** propose a Tauri-first synthetic spike while retaining the local Next server and Python backend; compare Electron under identical conditions. **Pending:** no shell was installed, memory measured or bundle built. See [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md).

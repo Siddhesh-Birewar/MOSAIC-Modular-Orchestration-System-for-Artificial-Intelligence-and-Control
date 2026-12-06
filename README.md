@@ -353,3 +353,5 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 The latest owner frontend attempt unlocked and submitted successfully but returned an empty assistant response. The isolated Qwen3 1.7B profile now sends `think: false`; empty completions become visible errors and do not persist blank turns. The 128-token calibration result supports thinking exhaustion but did not record hidden-reasoning length, so the exact generation content remains unmeasured until the next owner test. See [I02 chat evidence](docs/integration/I02_CHAT.md).
 
 Repeated Qwen3 1.7B memory deferrals are now diagnosable at admission time. The frontend displays the backend’s exact memory requirement and shortfall, with a read-only assessment refresh. The 3 GiB model estimate and 4 GiB host reserve remain unchanged pending repeated owner calibration. See [I02 resource reliability](docs/integration/I02_RESOURCE_RELIABILITY.md).
+
+The [desktop shell ADR](docs/architecture/I11_DESKTOP_SHELL_ADR.md) evaluates Tauri and Electron around the current Next.js/Python localhost architecture. It is a conditional recommendation only; no packaging or static conversion has begun.

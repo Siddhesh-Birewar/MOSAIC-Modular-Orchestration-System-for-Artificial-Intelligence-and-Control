@@ -545,3 +545,5 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+Desktop architecture constraint: the current dynamic Next.js POST route handlers and server-held API token cannot be carried by a pure static export. The ADR retains the Node server for an initial shell spike; a native replacement requires separate implementation and security review.

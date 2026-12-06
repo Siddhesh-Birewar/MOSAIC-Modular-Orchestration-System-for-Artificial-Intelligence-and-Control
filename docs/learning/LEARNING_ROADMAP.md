@@ -257,3 +257,7 @@ remain unverified. Resolve auth and complete frontend streaming acceptance befor
 I02 2026-12-06 follow-up: owner reported a blank qwen3:1.7b answer after successful unlock. Source traced default thinking and blank `done` persistence; isolated `think: false` and empty-response rejection are code verified with fake streams. Owner real-model acceptance remains pending. See [I02 phase guide](phases/I02_CHAT.md).
 
 I02 resource follow-up (2026-12-06): admission diagnostics and frontend shortfall presentation are code verified under contract 1.0.3; repeated physical cold/warm calibration remains pending. [Evidence](../integration/I02_RESOURCE_RELIABILITY.md).
+
+## I11 desktop architecture study (decision only)
+
+Read the [desktop shell guide](phases/I11_DESKTOP.md) after I01/I02. Draw the local Next/Python process and token boundaries before considering a static export or native orb.

@@ -504,3 +504,5 @@ I02 empty-response check from the integration worktree: run `backend/.venv/bin/p
 For the I02 resource follow-up, run the read-only baseline from the integration checkout with `PYTHONPATH=backend:. backend/.venv/bin/python scripts/acceptance/i02_owner.py --preflight-only --model qwen3:1.7b`. One owner-confirmed inference per separate invocation uses `--calibrate --model qwen3:1.7b --prompt-profile short|medium|long` (choose one profile; do not type the pipe characters). The runner prompts for explicit authorization after preflight. [Procedure](../integration/I02_RESOURCE_RELIABILITY.md).
 
 Add `--warm` only when the candidate is already resident and a warm measurement is intended. The warm preflight checks residency throughout and refuses a cold load. The owner must type the warm confirmation phrase printed by the runner; no inference begins from the flag alone.
+
+Desktop ADR review from `docs/i11-desktop-architecture`: `git diff --check` and `git status --short`. No Tauri, Electron, package build, installer or model command was executed.

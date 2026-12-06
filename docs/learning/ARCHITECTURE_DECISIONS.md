@@ -429,3 +429,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 ## Versioned admission decisions — 2026-12-06
 
 [ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.
+
+## Desktop shell recommendation — 2026-12-06
+
+The [I11 ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) proposes keeping the existing localhost Next.js server and Python backend behind a native shell for an initial synthetic spike. Tauri is a first candidate; Electron remains a fallback. Static export requires a separately reviewed replacement for dynamic route handlers and server-side token custody. No framework choice or memory advantage is yet measured.
