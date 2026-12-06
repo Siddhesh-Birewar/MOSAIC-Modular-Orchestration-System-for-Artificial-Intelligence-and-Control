@@ -432,3 +432,5 @@ page refresh loses its reference and starts locked; server-side grants still exp
 **Read-only assessment:** the same arithmetic applied to a current telemetry refresh before submission; it does not reserve memory or guarantee a later admission.
 
 **Voice port:** an injected interface for one permission, hardware or backend action. **Voice phase:** a sanitized lifecycle state mapped to existing avatar/orb modes by [voicePresence](../../frontend/particle-preview/lib/voice/session.ts); neither term implies real device acceptance.
+
+**Playback-ready:** synthetic or real speech bytes exist, but playback has not reported starting. The avatar remains Thinking. **Playback-start event:** the adapter signal that playback actually begins; only then can the session enter Speaking.

@@ -139,3 +139,7 @@ I02 empty-response follow-up: see [I02 chat guide](phases/I02_CHAT.md), [lightwe
 I02 resource admission reliability: [source-linked resource report](../integration/I02_RESOURCE_RELIABILITY.md), [I02 phase guide](phases/I02_CHAT.md) and [lightweight model guide](phases/I02_LIGHTWEIGHT_MODEL.md) separate owner observations, synthetic decision tests and pending real calibration.
 
 I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover typed ports, deterministic fixtures and pending real-device gates.
+
+## I03 voice frontend fixture — physical acceptance pending
+
+[The 20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover the labeled push-to-talk UI, one lifecycle state and playback-gated Speaking. No real device/backend voice is enabled.

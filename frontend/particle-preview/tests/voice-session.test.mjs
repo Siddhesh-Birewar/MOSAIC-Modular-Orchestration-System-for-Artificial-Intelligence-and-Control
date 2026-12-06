@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { VoiceDeferredError, VoiceSession, voicePresence } from '../lib/voice/session.ts';
+import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, voicePresence } from '../lib/voice/session.ts';
 
 function fixture(overrides = {}) {
   const phases = [];
   const calls = { release:0, captureCancel:0, playbackStop:0, played:0, generated:0 };
   const ports = {
     permission:{ request:async () => 'granted' },
-    capture:{ record:async () => ({wav:new Uint8Array([82,73,70,70]),release:()=>{calls.release++;}}), cancel:()=>{calls.captureCancel++;} },
+    capture:{ record:async () => ({wav:new Uint8Array([82,73,70,70]),release:()=>{calls.release++;}}), stop:()=>{},cancel:()=>{calls.captureCancel++;} },
     transcription:{ transcribe:async () => 'synthetic transcript' },
     response:{ generate:async () => {calls.generated++;return 'synthetic response';} },
     synthesis:{ synthesize:async () => new Uint8Array([82,73,70,70]) },
-    playback:{ play:async () => {calls.played++;},stop:()=>{calls.playbackStop++;} },
+    playback:{ play:async (_wav,_signal,onStarted) => {onStarted();calls.played++;},stop:()=>{calls.playbackStop++;} },
     ...overrides,
   };
   return { session:new VoiceSession(ports, state=>phases.push(state.phase)),phases,calls,ports };
@@ -20,7 +20,7 @@ function fixture(overrides = {}) {
 test('synthetic lifecycle maps to existing avatar and orb modes and releases capture', async () => {
   const {session,phases,calls} = fixture();
   assert.deepEqual(await session.run(),{phase:'idle',reason:null});
-  assert.deepEqual(phases,['permission','listening','transcribing','thinking','speaking','idle']);
+  assert.deepEqual(phases,['permission','listening','transcribing','thinking','synthesizing','playback_ready','speaking','idle']);
   assert.equal(calls.release,1);assert.equal(calls.played,1);
   assert.deepEqual(voicePresence({phase:'transcribing',reason:null}),
     {assistant:'thinking',avatar:'thinking',orb:'transcribing'});
@@ -45,7 +45,7 @@ test('resource deferral is terminal and does not retry synthesis', async () => {
 
 test('cancel during listening aborts ports and releases a late capture result', async () => {
   let finish;
-  const {session,phases,calls} = fixture({capture:{record:()=>new Promise(resolve=>{finish=resolve;}),cancel:()=>{calls.captureCancel++;}}});
+  const {session,phases,calls} = fixture({capture:{record:()=>new Promise(resolve=>{finish=resolve;}),stop:()=>{},cancel:()=>{calls.captureCancel++;}}});
   const pending=session.run();
   await new Promise(resolve=>setImmediate(resolve));
   session.cancel();
@@ -58,7 +58,7 @@ test('cancel during listening aborts ports and releases a late capture result', 
 });
 
 test('oversized audio and empty transcript are rejected before model work', async () => {
-  const tooLarge=fixture({capture:{record:async()=>({wav:new Uint8Array(2*1024*1024+1),release:()=>{}}),cancel:()=>{}}});
+  const tooLarge=fixture({capture:{record:async()=>({wav:new Uint8Array(2*1024*1024+1),release:()=>{}}),stop:()=>{},cancel:()=>{}}});
   assert.deepEqual(await tooLarge.session.run(),{phase:'error',reason:'invalid_audio'});
   assert.equal(tooLarge.calls.generated,0);
   const empty=fixture({transcription:{transcribe:async()=> '  '}});
@@ -77,7 +77,7 @@ test('second run is refused while a session is active', async () => {
 
 test('cancel during speaking stops playback and leaves a recoverable terminal state', async () => {
   let finish;
-  const {session,phases,calls}=fixture({playback:{play:()=>new Promise(resolve=>{finish=resolve;}),stop:()=>{calls.playbackStop++;}}});
+  const {session,phases,calls}=fixture({playback:{play:(_wav,_signal,onStarted)=>new Promise(resolve=>{onStarted();finish=resolve;}),stop:()=>{calls.playbackStop++;}}});
   const pending=session.run();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(session.state.phase,'speaking');

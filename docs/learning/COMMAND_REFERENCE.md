@@ -506,3 +506,5 @@ For the I02 resource follow-up, run the read-only baseline from the integration 
 Add `--warm` only when the candidate is already resident and a warm measurement is intended. The warm preflight checks residency throughout and refuses a cold load. The owner must type the warm confirmation phrase printed by the runner; no inference begins from the flag alone.
 
 I03 fixture command, from `/private/tmp/mosaic-i03-fixtures/frontend/particle-preview`: `npm run typecheck && npm run test:integration`. This command does not use microphone, speakers or an Ollama model.
+
+I03 frontend fixture checks from `feature/i03-voice-fixtures/frontend/particle-preview`: `npm run test:integration`, `npm run typecheck` and `npm run build`. An isolated `next start --hostname 127.0.0.1 --port 3158` browser flow exercised only synthetic UI; it did not call the backend voice API or request device access.

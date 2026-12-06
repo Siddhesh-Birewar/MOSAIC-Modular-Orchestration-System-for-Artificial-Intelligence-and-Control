@@ -355,3 +355,5 @@ The latest owner frontend attempt unlocked and submitted successfully but return
 Repeated Qwen3 1.7B memory deferrals are now diagnosable at admission time. The frontend displays the backend’s exact memory requirement and shortfall, with a read-only assessment refresh. The 3 GiB model estimate and 4 GiB host reserve remain unchanged pending repeated owner calibration. See [I02 resource reliability](docs/integration/I02_RESOURCE_RELIABILITY.md).
 
 [I03 voice preparation](docs/integration/I03_VOICE_PREPARATION.md) contains typed, fixture-only lifecycle scaffolding. Real microphone and playback remain disabled pending I02 and physical/security acceptance.
+
+The [I03 voice fixture](docs/integration/I03_VOICE_PREPARATION.md) adds a clearly labeled synthetic push-to-talk preview. Avatar/orb Speaking follows only a simulated playback-start event; live microphone and audio remain disabled pending I02 and physical acceptance.

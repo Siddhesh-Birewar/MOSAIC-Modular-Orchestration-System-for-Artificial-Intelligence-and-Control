@@ -431,3 +431,7 @@ For the owner Qwen3 1.7B conversational profile, set top-level Ollama `think: fa
 [ResourceManager.model_decision](../../backend/app/resources.py) is shared by the actual admission path and read-only advisory assessments. A decision records the fresh sample and all arithmetic terms; an assessment never reserves or loads. `admission_diagnostics.version=1` under owner-authenticated `/resources` is decoded through a bounded whitelist in [frontend server](../../frontend/particle-preview/lib/integration/server.ts). This exposes the exact reason without prompt or credential data. Keep current budgets until repeated cold/warm evidence supports a review.
 
 I03 preparation decision: [VoicePorts](../../frontend/particle-preview/lib/voice/session.ts) inject hardware and network boundaries so the lifecycle can be tested without activating devices or exposing credentials. Concrete adapters wait for I02 acceptance.
+
+## Playback-gated I03 Speaking state — 2026-12-06
+
+[VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) keeps `synthesizing` and `playback_ready` separate from `speaking`. Only the playback port's `onStarted` event may enter Speaking, so text or synthesized bytes cannot falsely animate audible output. The [fixture panel](../../frontend/particle-preview/components/voice/fixture-panel.tsx) uses the same state for avatar/orb while live device ports remain absent.

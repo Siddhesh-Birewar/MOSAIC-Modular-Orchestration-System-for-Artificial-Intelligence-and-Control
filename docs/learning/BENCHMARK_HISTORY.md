@@ -737,3 +737,7 @@ The owner reported 128 generated tokens at 58.271 tokens/second in 4.436934 seco
 Owner-reported 8.22 GiB terminal and later 7.22 GiB frontend samples differ by 1.00 GiB; their exact timestamps and admission-time bytes were not retained. New read-only local observation: 8,165,720,064 available bytes (7.60 GiB), empty Ollama residency, and 3,075,538,944 swap bytes already used. A separate two-second pair showed normal pressure, unchanged swap used and zero new pageouts/swapouts. No real model was loaded in this investigation. The 1.76 GiB residency, approximately 1.32 GiB available-memory reduction and 58.271 tokens/second remain owner-reported earlier calibration metrics; no budget recalibration follows from these alone.
 
 I03 preparation has no generated-audio, device-stream or physical audible timing measurements. Deterministic [voice fixtures](../../frontend/particle-preview/tests/voice-session.test.mjs) verify control flow only.
+
+## I03 fixture timing status — 2026-12-06
+
+No generated-audio, device-stream or physical audible timing was measured. The browser flow and deterministic tests are synthetic lifecycle checks; their durations are not voice latency benchmarks.

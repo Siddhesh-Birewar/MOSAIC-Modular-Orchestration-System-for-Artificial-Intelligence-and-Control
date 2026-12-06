@@ -3,10 +3,13 @@ import type { OrbVisualMode } from '../orb/orb-engine';
 import type { AvatarMood } from '../particle-head';
 
 export type VoicePhase = 'idle' | 'permission' | 'listening' | 'transcribing' |
-  'thinking' | 'speaking' | 'deferred' | 'cancelled' | 'error';
+  'thinking' | 'synthesizing' | 'playback_ready' | 'speaking' |
+  'deferred' | 'disconnected' | 'cancelled' | 'error';
 export type VoiceFailure = 'permission_denied' | 'resource_deferred' |
-  'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' | 'adapter_error';
+  'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
+  'playback_not_started' | 'disconnected' | 'adapter_error';
 export type VoiceState = { phase: VoicePhase; reason: VoiceFailure | null };
+export interface VoiceEvents { onTranscript?(text: string): void; onAnswer?(text: string): void }
 
 export interface CaptureResult {
   /** Bounded WAV bytes; callers must not retain this after the session. */
@@ -15,11 +18,11 @@ export interface CaptureResult {
 }
 export interface VoicePorts {
   permission: { request(signal: AbortSignal): Promise<'granted' | 'denied'> };
-  capture: { record(signal: AbortSignal): Promise<CaptureResult>; cancel(): void };
+  capture: { record(signal: AbortSignal): Promise<CaptureResult>; stop(): void; cancel(): void };
   transcription: { transcribe(wav: Uint8Array, signal: AbortSignal): Promise<string> };
   response: { generate(transcript: string, signal: AbortSignal): Promise<string> };
   synthesis: { synthesize(text: string, signal: AbortSignal): Promise<Uint8Array> };
-  playback: { play(wav: Uint8Array, signal: AbortSignal): Promise<void>; stop(): void };
+  playback: { play(wav: Uint8Array, signal: AbortSignal, onStarted: () => void): Promise<void>; stop(): void };
 }
 
 export interface VoicePresence {
@@ -32,9 +35,12 @@ export function voicePresence(state: VoiceState): VoicePresence {
   switch (state.phase) {
     case 'listening': return { assistant:'listening', avatar:'listening', orb:'listening' };
     case 'transcribing': return { assistant:'thinking', avatar:'thinking', orb:'transcribing' };
-    case 'thinking': return { assistant:'thinking', avatar:'thinking', orb:'thinking' };
+    case 'thinking':
+    case 'synthesizing':
+    case 'playback_ready': return { assistant:'thinking', avatar:'thinking', orb:'thinking' };
     case 'speaking': return { assistant:'speaking', avatar:'speaking', orb:'speaking' };
     case 'deferred': return { assistant:'approval', avatar:'idle', orb:'error' };
+    case 'disconnected': return { assistant:'approval', avatar:'idle', orb:'error' };
     case 'error': return { assistant:'approval', avatar:'idle', orb:'error' };
     default: return { assistant:'idle', avatar:'idle', orb:'idle' };
   }
@@ -42,6 +48,9 @@ export function voicePresence(state: VoiceState): VoicePresence {
 
 export class VoiceDeferredError extends Error {
   constructor() { super('resource_deferred'); }
+}
+export class VoiceDisconnectedError extends Error {
+  constructor() { super('disconnected'); }
 }
 
 /** Settle promptly on cancellation even if an injected adapter does not. */
@@ -67,10 +76,12 @@ export class VoiceSession {
   private current: VoiceState = { phase:'idle', reason:null };
   private readonly ports: VoicePorts;
   private readonly onState: (state: VoiceState) => void;
+  private readonly events: VoiceEvents;
 
-  constructor(ports: VoicePorts, onState: (state: VoiceState) => void) {
+  constructor(ports: VoicePorts, onState: (state: VoiceState) => void, events: VoiceEvents = {}) {
     this.ports = ports;
     this.onState = onState;
+    this.events = events;
   }
   get state(): VoiceState { return this.current; }
 
@@ -84,6 +95,11 @@ export class VoiceSession {
     this.controller.abort();
     try { this.ports.capture.cancel(); } catch { /* Adapter failure cannot undo abort. */ }
     try { this.ports.playback.stop(); } catch { /* Playback is still locally cancelled. */ }
+  }
+
+  stopListening(): void {
+    if (this.current.phase !== 'listening' || !this.controller || this.controller.signal.aborted) return;
+    this.ports.capture.stop();
   }
 
   async run(): Promise<VoiceState> {
@@ -111,25 +127,36 @@ export class VoiceSession {
       captured = null;
       finishedCapture.release();
       if (!transcript.trim()) return this.setFailure('empty_transcript');
+      this.events.onTranscript?.(transcript);
 
       this.set('thinking');
       const answer = await awaitAbort(this.ports.response.generate(transcript, controller.signal), controller.signal);
       if (controller.signal.aborted) return this.setCancelled();
       if (!answer.trim()) return this.setFailure('empty_response');
       if (answer.length > 1000) return this.setFailure('speech_text_too_long');
+      this.events.onAnswer?.(answer);
 
-      this.set('speaking');
+      this.set('synthesizing');
       const audio = await awaitAbort(this.ports.synthesis.synthesize(answer, controller.signal), controller.signal);
       if (controller.signal.aborted) return this.setCancelled();
       if (!(audio instanceof Uint8Array) || audio.byteLength === 0 || audio.byteLength > 8 * 1024 * 1024)
         return this.setFailure('invalid_audio');
-      await awaitAbort(this.ports.playback.play(audio, controller.signal), controller.signal);
+      this.set('playback_ready');
+      let started = false;
+      const onStarted = () => {
+        if (started || this.controller !== controller || controller.signal.aborted || this.current.phase !== 'playback_ready') return;
+        started = true;
+        this.set('speaking');
+      };
+      await awaitAbort(this.ports.playback.play(audio, controller.signal, onStarted), controller.signal);
       if (controller.signal.aborted) return this.setCancelled();
+      if (!started) return this.setFailure('playback_not_started');
       this.set('idle');
       return this.current;
     } catch (error) {
       if (controller.signal.aborted) return this.setCancelled();
-      return this.setFailure(error instanceof VoiceDeferredError ? 'resource_deferred' : 'adapter_error');
+      return this.setFailure(error instanceof VoiceDeferredError ? 'resource_deferred' :
+        error instanceof VoiceDisconnectedError ? 'disconnected' : 'adapter_error');
     } finally {
       try { captured?.release(); } catch { /* Keep cancellation and error state deterministic. */ }
       this.controller = null;
@@ -138,7 +165,7 @@ export class VoiceSession {
 
   private setCancelled(): VoiceState { this.set('cancelled'); return this.current; }
   private setFailure(reason: VoiceFailure): VoiceState {
-    this.set(reason === 'resource_deferred' ? 'deferred' : 'error', reason);
+    this.set(reason === 'resource_deferred' ? 'deferred' : reason === 'disconnected' ? 'disconnected' : 'error', reason);
     return this.current;
   }
 }

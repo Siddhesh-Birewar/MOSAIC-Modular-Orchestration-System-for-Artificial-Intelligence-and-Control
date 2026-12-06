@@ -319,3 +319,5 @@ I02 follow-up: installed Ollama 0.24.0 `/api/show` reported qwen3 architecture, 
 I02 resource diagnostics: `psutil.virtual_memory().available` supplies both backend telemetry and fresh admission reads, with distinct timestamps; macOS pressure comes from `kern.memorystatus_vm_pressure_level`, and Ollama `/api/ps` supplies residency. Frontend contract 1.0.3 carries `admission_diagnostics.version=1`. RSS and `size_vram` are overlapping unified-memory signals and are not added to available-memory arithmetic. [Implementation](../../backend/app/resources.py).
 
 I03 fixture layer uses TypeScript types, `AbortController` and the existing Node test runner; it introduces no device library, cloud service or runtime dependency. See [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts).
+
+I03 frontend preparation uses existing React state and TypeScript ports in [useVoiceFixture](../../frontend/particle-preview/components/voice/use-voice-fixture.ts), with Node deterministic tests. No browser microphone, audio package or new service dependency was added.
