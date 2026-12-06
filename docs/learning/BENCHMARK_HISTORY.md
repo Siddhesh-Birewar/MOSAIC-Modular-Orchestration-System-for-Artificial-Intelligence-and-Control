@@ -795,3 +795,7 @@ No inference, generated audio, device stream or physical audible timing ran.
 ## I03 live native voice — pending physical measurements
 
 No new-device timing or memory benchmark was run for the [opt-in voice path](../integration/I03_VOICE_PREPARATION.md). The earlier 58.271 tokens/sec Qwen3 calibration is owner-reported and does not measure speech. Record generated-audio duration, playback device-stream start and physically audible time separately in the owner trial. Do not infer an OOM from a worker exit signal.
+
+## I03 playback follow-up — no new physical benchmark
+
+The owner reported silence, not a timed generated-audio, device-stream or audible sample. [Audio diagnostics](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts) can report WAV byte count, duration, rate, RMS and peak on the next supervised run. `playing` is not evidence of physical sound. No timing or memory savings are claimed.

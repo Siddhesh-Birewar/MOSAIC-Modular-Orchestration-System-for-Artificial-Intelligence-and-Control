@@ -475,3 +475,7 @@ not authorization to stop a conversation or inference request.
 ## I03 voice terms
 
 **Push to talk:** An explicit owner click starts a bounded utterance; Release stops the [microphone stream](../../frontend/particle-preview/lib/voice/live-audio.ts) before transcription. **Playback-start gate:** [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) enters Speaking only after the audio element emits `playing`. **Voice grant:** The existing expiring private-chat grant authorizes the fixed same-origin voice proxy; it is distinct from the server-only backend bearer token. Physical behavior is pending verification.
+
+## I03 playback terms
+
+**User activation:** A browser gesture that may be required when calling `HTMLAudioElement.play()`. **Autoplay block:** `NotAllowedError` from `play()`; [browserAudio](../../frontend/particle-preview/lib/voice/live-audio.ts) now waits at Audio ready for an owner click. **RMS amplitude:** Content-free normalized measure of WAV signal energy, not proof that sound reached the selected speaker.

@@ -75,3 +75,26 @@ with [the typed session](../../../frontend/particle-preview/lib/voice/session.ts
 18. **Limitations:** English only, one utterance, debug native app, prebuilt local Whisper Small, no continuous streaming STT, no verified physical timing, no production package, and unresolved native minimize behavior.
 19. **Rebuilding exercise:** With disposable fixtures, deny microphone, cancel while capture is pending and make the playback `playing` event late; assert no model call after denial and no late Speaking.
 20. **Educational content idea:** Show how an actual playback event, rather than generated text, controls a single animated assistant state.
+
+## 2026-12-07 silent-output follow-up (owner audible retest pending)
+
+1. **Problem:** Owner heard no speech after a visible real Qwen3 answer; the Voice view ended `Ready · Stopped`.
+2. **Necessity:** The previous adapter collapsed playback failures into `adapter_error`, obscuring whether synthesis, decoding, autoplay or output routing failed.
+3. **Prerequisites:** Owner verified capture, transcription, admission and answer; no new microphone or STT work is needed for this focused follow-up.
+4. **Technologies:** Existing `/usr/bin/say`, FastAPI WAV route, `HTMLAudioElement`, Blob URLs and WKWebView; no new TTS model.
+5. **Selection rationale:** Reuse the [same VoiceSession](../../../frontend/particle-preview/lib/voice/session.ts) for playback gating and add content-free diagnostics at its concrete audio port.
+6. **Alternatives/trade-offs:** Installed Wry already defaults autoplay on; changing native policy is unsupported by the evidence. A direct owner-click playback retry handles a specific `NotAllowedError` without policy changes. Pre-synthesizing a fixed speaker-test phrase lets its Test button call `play()` during the click.
+7. **Architecture/data flow:** TTS response → [WAV summary](../../../frontend/particle-preview/lib/voice/audio-diagnostics.ts) → Blob URL → `play()` → `playing` → Speaking → `ended` → Ready. On `NotAllowedError`, Audio ready waits for Speak response.
+8. **Algorithms/mathematics:** PCM16 mono RMS is the square root of the mean squared normalized samples; peak is the maximum absolute normalized sample. Duration equals data bytes divided by sample rate and two bytes/sample. The summary stores no speech content.
+9. **Chronological implementation:** Inspected backend synthesis, native CSP and installed Wry code; added WAV validation/error taxonomy, blocked-playback retry, speaker test/replay, fixtures, then owner retest steps.
+10. **Important code:** [MacOSTTS.synthesize](../../../backend/app/voice/providers.py), [synthesize route](../../../backend/app/api/voice.py), [browserAudio](../../../frontend/particle-preview/lib/voice/live-audio.ts), [useVoiceLive](../../../frontend/particle-preview/components/voice/use-voice-live.ts) and [LiveVoicePanel](../../../frontend/particle-preview/components/voice/live-panel.tsx).
+11. **Communication:** Stage diagnostics contain event category, byte count, duration, rate and amplitude only; no transcript, answer, credential or raw audio is logged. Cancellation origin is sanitized.
+12. **Commands:** From the worktree, `cd frontend/particle-preview && pnpm run typecheck && pnpm run test:integration && pnpm run build`; owner-only launch is in the [I03 record](../../integration/I03_VOICE_PREPARATION.md).
+13. **Errors/root causes/solutions:** The actual earlier silent cause is unknown without playback telemetry. Source confirms `Stopped` is cancellation; Wry's default autoplay setting weakens the expired-activation hypothesis. `NotAllowedError`, if observed, is now recoverable with a direct click.
+14. **Performance experiments:** No physical audible timing was measured by this change. WAV summary cost and generated-audio time are separate from device-stream and audible timing.
+15. **Security:** Only the existing authenticated fixed synthesis route is used. Speaker test sends a fixed phrase; replay uses cached bounded WAV. CSP and native permissions are unchanged.
+16. **Testing:** Deterministic fake audio tests exercise blocked autoplay, direct-click retry, unsupported/decoding failures, cancellation and playback-only session behavior. They cannot verify the owner output device.
+17. **Git milestones:** The I03 native branch remains work in progress; audible owner acceptance is required before any milestone merge or tag.
+18. **Limitations:** Output-device routing and sound reaching speakers cannot be inferred from `playing`; WKWebView behavior in the owner run remains to be observed.
+19. **Rebuilding exercise:** Make fake `play()` reject `NotAllowedError`, then accept after a simulated click; assert one VoiceSession stays Audio ready and Speaking starts only on `playing`.
+20. **Educational content idea:** Compare “WAV generated,” “player started,” and “sound heard” as three distinct evidence levels.

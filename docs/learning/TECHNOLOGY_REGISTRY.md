@@ -354,3 +354,7 @@ No Electron, cloud service, model or device dependency was added. Source:
 ## I03 native voice adapter — current branch
 
 Existing Web Audio APIs encode bounded PCM WAV in [live-audio.ts](../../frontend/particle-preview/lib/voice/live-audio.ts); existing HTML audio reports actual playback start. Existing Tauri/WKWebView grants microphone only in the debug opt-in [shell](../../src-tauri/src/main.rs). Existing Whisper Small, `whisper-cli`, macOS `say`, FastAPI and Qwen3 1.7B remain local. No new runtime dependency or model download was added. Physical device compatibility is pending.
+
+## I03 playback follow-up
+
+Existing browser `HTMLAudioElement`, Blob URLs and `DataView` inspect returned WAV in [audio-diagnostics.ts](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts); existing macOS `say` remains the speech provider. No new package, model or WebView permission was added. Physical output device behavior remains pending.

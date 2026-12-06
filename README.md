@@ -397,6 +397,11 @@ authenticated text chat and macOS playback to the disposable debug app. Launch
 requires `--voice`; no microphone request or inference starts on launch.
 Physical voice quality, audible playback and cancellation still require owner verification.
 
+The owner subsequently verified capture, transcription and a visible Qwen3 answer, but
+heard no speech. The [playback follow-up](docs/integration/I03_VOICE_PREPARATION.md)
+adds a speaker test, direct-click response playback and sanitized stage diagnostics.
+Audible playback and output-device routing still need owner verification.
+
 After a restart removed the earlier temporary checkout, the native branch was
 restored at `~/Projects/MOSAIC-worktrees/personal-alpha-native`. Its ignored
 Python environment is `backend/.venv`; frontend packages come from the tracked

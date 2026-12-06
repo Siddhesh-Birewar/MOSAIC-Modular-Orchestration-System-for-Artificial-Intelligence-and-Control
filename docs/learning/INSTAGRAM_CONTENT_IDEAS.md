@@ -353,3 +353,7 @@ performance “fix” because it breaks the face/halo depth illusion.
 ## I03 voice development idea — acceptance pending
 
 Explain, using the [state machine](../../frontend/particle-preview/lib/voice/session.ts), why an avatar should animate Speaking only after actual playback begins. A follow-up can show bounded 16 kHz WAV capture and explicit cancellation without recording private audio in a demo. Label all current tests synthetic; do not present an audible owner result before physical acceptance.
+
+## I03 audio troubleshooting idea
+
+Use synthetic WAV and [fake playback tests](../../frontend/particle-preview/tests/voice-playback.test.mjs) to show the difference between synthesis completed, playback started and audible sound. Explain `NotAllowedError` and direct-click recovery without exposing a private answer or claiming physical acceptance.

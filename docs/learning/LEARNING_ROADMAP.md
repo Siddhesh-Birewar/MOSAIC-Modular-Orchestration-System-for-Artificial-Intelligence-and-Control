@@ -302,3 +302,7 @@ disposable loopback Next server; owner chat and devices remain gated.
 ## I03 owner-controlled native voice (2026-12-07)
 
 Study [I02 chat](phases/I02_CHAT.md), then [I03 live adapter and owner gate](phases/I03_VOICE.md). Trace the fixed [proxy](../../frontend/particle-preview/lib/voice/transport.ts), [WAV encoder](../../frontend/particle-preview/lib/voice/live-audio.ts), and [playback-gated state](../../frontend/particle-preview/lib/voice/session.ts). Rebuild with synthetic ports first. Physical English microphone and audible acceptance remain pending.
+
+## I03 playback diagnosis
+
+After the [I03 lifecycle](phases/I03_VOICE.md), trace [WAV validation](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts), [browser playback](../../frontend/particle-preview/lib/voice/live-audio.ts) and playback-only replay. Keep synthesized bytes, player start and physical audibility as separate evidence. The owner audible retest is pending.

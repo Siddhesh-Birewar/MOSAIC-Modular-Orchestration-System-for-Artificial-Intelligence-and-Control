@@ -1,6 +1,7 @@
 'use client';
 
 import type { CaptureResult, VoicePorts } from './session';
+import { PlaybackFailure, playbackError, summarizeAudio, type AudioDiagnostic } from './audio-diagnostics.ts';
 
 const MAX_SECONDS = 30;
 const TARGET_RATE = 16000;
@@ -29,7 +30,8 @@ export function encodeWav(chunks: Float32Array[], rate: number): Uint8Array {
   return wav;
 }
 
-export function browserAudio(): Pick<VoicePorts, 'permission' | 'capture' | 'playback'> {
+export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = () => {}, sourceKind: AudioDiagnostic['source'] = 'response'):
+  Pick<VoicePorts, 'permission' | 'capture' | 'playback'> & { resumePlayback(): void } {
   let stream: MediaStream | null = null;
   let context: AudioContext | null = null;
   let source: MediaStreamAudioSourceNode | null = null;
@@ -38,6 +40,7 @@ export function browserAudio(): Pick<VoicePorts, 'permission' | 'capture' | 'pla
   let finish: (() => void) | null = null;
   let audio: HTMLAudioElement | null = null;
   let objectUrl: string | null = null;
+  let resumePlayback: (() => void) | null = null;
   const releaseCapture = () => {
     processor?.disconnect(); source?.disconnect(); sink?.disconnect();
     processor = null; source = null; sink = null;
@@ -46,6 +49,7 @@ export function browserAudio(): Pick<VoicePorts, 'permission' | 'capture' | 'pla
     context = null;
   };
   const stopPlayback = () => {
+    resumePlayback = null;
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
     if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
   };
@@ -96,25 +100,81 @@ export function browserAudio(): Pick<VoicePorts, 'permission' | 'capture' | 'pla
     },
     playback: {
       async play(wav, signal, onStarted) {
-        if (signal.aborted) throw Error('cancelled');
-        objectUrl = URL.createObjectURL(new Blob([new Uint8Array(wav)], { type:'audio/wav' }));
-        audio = new Audio(objectUrl);
+        if (signal.aborted) throw new PlaybackFailure('cancelled');
+        const summary = summarizeAudio(wav);
+        try {
+          objectUrl = URL.createObjectURL(new Blob([new Uint8Array(wav)], { type:'audio/wav' }));
+          audio = new Audio(objectUrl);
+        } catch (error) { stopPlayback(); throw new PlaybackFailure(playbackError(error)); }
         const player = audio;
         try {
           await new Promise<void>((resolve, reject) => {
-            const started = () => { if (!signal.aborted) onStarted(); };
-            const ended = () => resolve();
-            const failed = () => reject(Error('playback_failed'));
-            const aborted = () => reject(Error('cancelled'));
-            player.addEventListener('playing', started, { once:true });
-            player.addEventListener('ended', ended, { once:true });
-            player.addEventListener('error', failed, { once:true });
+            let settled = false, started = false;
+            let startTimer: ReturnType<typeof setTimeout> | null = null;
+            let endTimer: ReturnType<typeof setTimeout> | null = null;
+            const failedOutput = () => {
+              onDiagnostic({stage:'playback_failed',source:sourceKind,category:'output_error'});
+              finish(new PlaybackFailure('output_error'));
+            };
+            const finish = (failure?: PlaybackFailure) => {
+              if (settled) return;
+              settled = true; resumePlayback = null;
+              if (startTimer) clearTimeout(startTimer);
+              if (endTimer) clearTimeout(endTimer);
+              player.removeEventListener('playing', playing);
+              player.removeEventListener('ended', ended);
+              player.removeEventListener('error', failed);
+              signal.removeEventListener('abort', aborted);
+              if (failure) reject(failure); else resolve();
+            };
+            const playing = () => {
+              if (signal.aborted || settled || started) return;
+              started = true; resumePlayback = null;
+              if (startTimer) clearTimeout(startTimer);
+              endTimer = setTimeout(failedOutput, Math.min(130000, Math.ceil((summary.durationSeconds * 2 + 10) * 1000)));
+              onDiagnostic({stage:'playback_started',source:sourceKind,audio:summary});
+              onStarted();
+            };
+            const ended = () => { onDiagnostic({stage:'playback_completed',source:sourceKind}); finish(); };
+            const failed = () => {
+              const category = playbackError(null, player.error?.code);
+              onDiagnostic({stage:'playback_failed',source:sourceKind,category});
+              finish(new PlaybackFailure(category));
+            };
+            const aborted = () => {
+              onDiagnostic({stage:'playback_cancelled',source:sourceKind,category:'cancelled'});
+              finish(new PlaybackFailure('cancelled'));
+            };
+            const requestPlayback = () => {
+              if (signal.aborted || settled || started) return;
+              onDiagnostic({stage:'playback_requested',source:sourceKind,audio:summary});
+              if (startTimer) clearTimeout(startTimer);
+              startTimer = setTimeout(failedOutput, 10000);
+              const rejected = (error: unknown) => {
+                if (signal.aborted || settled) return;
+                const category = playbackError(error);
+                if (category === 'not_allowed') {
+                  if (startTimer) clearTimeout(startTimer);
+                  onDiagnostic({stage:'playback_blocked',source:sourceKind,category});
+                  return; // Keep the same VoiceSession at playback_ready for an owner click.
+                }
+                onDiagnostic({stage:'playback_failed',source:sourceKind,category});
+                finish(new PlaybackFailure(category));
+              };
+              try { void player.play().catch(rejected); }
+              catch (error) { rejected(error); }
+            };
+            player.addEventListener('playing', playing);
+            player.addEventListener('ended', ended);
+            player.addEventListener('error', failed);
             signal.addEventListener('abort', aborted, { once:true });
-            void player.play().catch(failed);
+            resumePlayback = requestPlayback;
+            requestPlayback();
           });
         } finally { stopPlayback(); }
       },
       stop: stopPlayback,
     },
+    resumePlayback() { resumePlayback?.(); },
   };
 }

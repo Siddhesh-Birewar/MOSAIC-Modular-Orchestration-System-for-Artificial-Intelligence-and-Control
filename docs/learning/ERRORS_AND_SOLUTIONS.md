@@ -594,3 +594,7 @@ See [measurements and provenance](../spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
 ## I03 synthetic launcher argument issue — 2026-12-07
 
 **Current verification:** The updated launcher test initially passed unittest's arguments to `argparse`, producing `unrecognized arguments`. `main` now receives explicit arguments and only the script entry point reads `sys.argv`. This was a test-invocation defect, not evidence of a native microphone failure. See [launcher](../../scripts/acceptance/i11_native_owner_launch.py) and [fixture](../../scripts/acceptance/test_i11_native_owner_launch.py). Physical voice errors remain unmeasured.
+
+## I03 silent native playback — cause pending
+
+**User-reported:** Voice answer appeared but no sound was heard; the UI read `Ready · Stopped`. The earlier client discarded `play()` rejection details. [New categories](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts) distinguish blocked user activation, unsupported media, decoding, cancellation and output errors. A direct-click retry handles a confirmed `NotAllowedError`; the owner must provide new stage evidence before assigning the historical root cause.

@@ -1,13 +1,15 @@
-/** I03 preparation only: injected ports, with no device or network implementation. */
+/** One authoritative voice lifecycle; concrete audio and network ports stay injected. */
 import type { OrbVisualMode } from '../orb/orb-engine';
 import type { AvatarMood } from '../particle-head';
+import { PlaybackFailure } from './audio-diagnostics.ts';
 
 export type VoicePhase = 'idle' | 'permission' | 'listening' | 'transcribing' |
   'thinking' | 'synthesizing' | 'playback_ready' | 'speaking' |
   'deferred' | 'disconnected' | 'cancelled' | 'error';
 export type VoiceFailure = 'permission_denied' | 'resource_deferred' |
   'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
-  'playback_not_started' | 'disconnected' | 'adapter_error';
+  'playback_not_started' | 'playback_not_allowed' | 'playback_not_supported' |
+  'playback_decode_error' | 'playback_cancelled' | 'playback_output_error' | 'disconnected' | 'adapter_error';
 export type VoiceState = { phase: VoicePhase; reason: VoiceFailure | null };
 export interface VoiceEvents { onTranscript?(text: string): void; onAnswer?(text: string): void }
 
@@ -102,6 +104,24 @@ export class VoiceSession {
     this.ports.capture.stop();
   }
 
+  /** Owner-clicked speaker test or replay; no capture, transcription or model call. */
+  async playPrepared(wav: Uint8Array): Promise<VoiceState> {
+    if (this.controller) throw new Error('Voice session already active');
+    const controller = new AbortController();
+    this.controller = controller;
+    try {
+      if (!(wav instanceof Uint8Array) || wav.byteLength === 0 || wav.byteLength > 8 * 1024 * 1024)
+        return this.setFailure('invalid_audio');
+      this.set('playback_ready');
+      await this.playAudio(wav, controller);
+      if (controller.signal.aborted) return this.setCancelled();
+      this.set('idle');
+      return this.current;
+    } catch (error) {
+      return controller.signal.aborted ? this.setCancelled() : this.setFailure(this.failure(error));
+    } finally { this.controller = null; }
+  }
+
   async run(): Promise<VoiceState> {
     if (this.controller) throw new Error('Voice session already active');
     const controller = new AbortController();
@@ -142,25 +162,36 @@ export class VoiceSession {
       if (!(audio instanceof Uint8Array) || audio.byteLength === 0 || audio.byteLength > 8 * 1024 * 1024)
         return this.setFailure('invalid_audio');
       this.set('playback_ready');
-      let started = false;
-      const onStarted = () => {
-        if (started || this.controller !== controller || controller.signal.aborted || this.current.phase !== 'playback_ready') return;
-        started = true;
-        this.set('speaking');
-      };
-      await awaitAbort(this.ports.playback.play(audio, controller.signal, onStarted), controller.signal);
+      await this.playAudio(audio, controller);
       if (controller.signal.aborted) return this.setCancelled();
-      if (!started) return this.setFailure('playback_not_started');
       this.set('idle');
       return this.current;
     } catch (error) {
       if (controller.signal.aborted) return this.setCancelled();
-      return this.setFailure(error instanceof VoiceDeferredError ? 'resource_deferred' :
-        error instanceof VoiceDisconnectedError ? 'disconnected' : 'adapter_error');
+      return this.setFailure(this.failure(error));
     } finally {
       try { captured?.release(); } catch { /* Keep cancellation and error state deterministic. */ }
       this.controller = null;
     }
+  }
+
+  private async playAudio(audio: Uint8Array, controller: AbortController): Promise<void> {
+    let started = false;
+    const onStarted = () => {
+      if (started || this.controller !== controller || controller.signal.aborted || this.current.phase !== 'playback_ready') return;
+      started = true;
+      this.set('speaking');
+    };
+    await awaitAbort(this.ports.playback.play(audio, controller.signal, onStarted), controller.signal);
+    if (!controller.signal.aborted && !started) throw Error('playback_not_started');
+  }
+
+  private failure(error: unknown): VoiceFailure {
+    if (error instanceof VoiceDeferredError) return 'resource_deferred';
+    if (error instanceof VoiceDisconnectedError) return 'disconnected';
+    if (error instanceof PlaybackFailure) return `playback_${error.category}` as VoiceFailure;
+    if (error instanceof Error && error.message === 'playback_not_started') return 'playback_not_started';
+    return 'adapter_error';
   }
 
   private setCancelled(): VoiceState { this.set('cancelled'); return this.current; }

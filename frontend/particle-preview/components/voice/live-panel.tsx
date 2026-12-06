@@ -14,6 +14,7 @@ const labels = {
 export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const chat = useChat();
   const terminal = ['idle','deferred','disconnected','cancelled','error'].includes(voice.state.phase);
+  const blocked = voice.state.phase === 'playback_ready' && voice.diagnostics.at(-1)?.stage === 'playback_blocked';
   return <section aria-label="I03 live voice acceptance" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
     <div className="eyebrow"><span className="eyebrow-line"/> I03 / OWNER CONTROLLED · ENGLISH</div>
     <h2 style={{fontSize:'clamp(22px,3vw,34px)',fontWeight:400,margin:'12px 0 6px'}}>Push to talk</h2>
@@ -21,15 +22,27 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <p role="status" aria-live="polite">Voice service: {voice.readiness === 'ready' ? 'ready' : voice.readiness === 'unknown' ? 'not assessed' : 'unavailable'} · {labels[voice.state.phase]}</p>
     {chat.model && <ResourceAssessmentNotice model={chat.model} />}
     <div className="feature-actions" style={{marginTop:18}}>
-      <button className="feature-button" type="button" disabled={voice.busy} onClick={() => void voice.assess()}>Check voice readiness</button>
-      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.readiness !== 'ready'} onClick={voice.start}>Start talking</button>}
+      <button className="feature-button" type="button" disabled={voice.busy || voice.speakerPreparing} onClick={() => void voice.assess()}>{voice.speakerPreparing ? 'Preparing speaker sample…' : 'Check voice & prepare speaker test'}</button>
+      <button className="feature-button" type="button" disabled={!chat.unlocked || !voice.speakerReady || voice.busy} onClick={voice.testSpeaker}>Test speaker</button>
+      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={voice.start}>Start talking</button>}
       {voice.state.phase === 'listening' && <button className="feature-button" type="button" onClick={voice.release}>Release and send</button>}
-      {voice.busy && <button className="feature-button" type="button" onClick={voice.cancel}>Stop and cancel</button>}
+      {voice.state.phase === 'playback_ready' && <button className="feature-button" type="button" onClick={voice.speakResponse}>Speak response</button>}
+      {terminal && voice.responseReady && <button className="feature-button" type="button" disabled={!chat.unlocked} onClick={voice.replayResponse}>Replay response</button>}
+      {voice.busy && <button className="feature-button" type="button" onClick={() => voice.cancel('owner_stop')}>Stop and cancel</button>}
     </div>
     {!chat.unlocked && <p className="feature-muted">Unlock private chat in the Chat workspace first.</p>}
     {!chat.model && <p className="feature-muted">Select Qwen3 1.7B in private chat first.</p>}
     {voice.transcript && <div style={{marginTop:14}}><small className="eyebrow">TRANSCRIPTION PREVIEW</small><p>{voice.transcript}</p></div>}
     {voice.answer && <div style={{marginTop:14}}><small className="eyebrow">RESPONSE</small><p>{voice.answer}</p></div>}
-    {voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
+    {blocked && <p role="alert" style={{color:'#e9c4d5'}}>WKWebView blocked automatic playback. Press Speak response to start the already synthesized audio.</p>}
+    {voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : voice.state.reason === 'playback_not_allowed' ? 'Audio playback needs a direct click. Press Replay response.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
+    <details style={{marginTop:18}}><summary>Audio diagnostics · no content stored</summary>
+      <ol aria-label="Audio stage diagnostics" style={{paddingLeft:22,lineHeight:1.7}}>{voice.diagnostics.map((event,index) =>
+        <li key={index}>{event.source === 'speaker_test' ? 'Speaker test' : 'Response'} · {event.stage.replaceAll('_',' ')}
+          {event.audio && ` · ${event.audio.mimeType} · ${event.audio.bytes} bytes · ${event.audio.durationSeconds}s · ${event.audio.sampleRate} Hz · RMS ${event.audio.rms} · peak ${event.audio.peak}`}
+          {event.category && ` · ${event.category.replaceAll('_',' ')}`}</li>)}</ol>
+      {voice.diagnostics.length === 0 && <p className="feature-muted">No synthesis or playback attempt has been made in this page session.</p>}
+      <p className="feature-muted">A playback-start event confirms the web player started, not that sound reached the selected output device.</p>
+    </details>
   </section>;
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — native voice playback follow-up
+
+- Add content-free synthesis, WAV and playback stage diagnostics with exact sanitized media error categories and cancellation source.
+- Keep the existing voice session at Audio ready when automatic playback is blocked; an owner click can speak the synthesized response.
+- Add a prepared local speaker test and response replay without microphone capture or model inference. Physical audible acceptance remains open.
+
 ## Unreleased — opt-in native English voice acceptance
 
 - Add an explicit `--voice` debug launch path using existing local Whisper Small, Qwen3 1.7B admission, macOS speech and disposable app-owned services.

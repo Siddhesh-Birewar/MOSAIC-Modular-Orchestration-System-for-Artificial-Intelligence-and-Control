@@ -905,3 +905,7 @@ runtime denials and production process identity remain pending.
 ## 2026-12-07 — native I02 owner closure and I03 live preparation
 
 **User-reported:** Native Qwen3 1.7B produced visible `I02 OK`, streamed progressively, returned to Ready, and the owner reopened the completed history. No production event trace was captured independently. **Current verification:** An explicit `--voice` debug path, bounded local voice proxy, WAV capture, and playback-gated avatar/orb lifecycle were built and tested with disposable fixtures. No agent microphone, inference or audible test occurred. See [I03 evidence](../integration/I03_VOICE_PREPARATION.md). Physical acceptance, minimize and packaging remain open.
+
+## 2026-12-07 — owner silent-output report and targeted fix
+
+**User-reported:** Microphone, STT, resource admission and visible Qwen3 answer succeeded; no sound was heard and the view showed `Ready · Stopped`. **Source-verified:** `Stopped` is cancellation, CSP allows blob media, and the prior player collapsed error categories. The exact earlier silent cause is unmeasured. **Current verification:** deterministic audio fixtures exercise WAV summary, blocked-playback retry and playback-only replay; physical audible acceptance remains open. See [I03 record](../integration/I03_VOICE_PREPARATION.md).

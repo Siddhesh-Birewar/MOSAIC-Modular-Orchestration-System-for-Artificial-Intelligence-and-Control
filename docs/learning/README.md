@@ -188,3 +188,7 @@ instructions; no inference was used to verify recovery.
 ## Current native voice learning path
 
 [The I03 guide](phases/I03_VOICE.md) now includes the opt-in debug adapter and its source symbols. [The integration record](../integration/I03_VOICE_PREPARATION.md) separates synthetic verification from the pending owner microphone and audible test. I02 native chat is owner-confirmed; I03 physical acceptance is still open.
+
+## Native audio follow-up
+
+[The I03 guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) now distinguish the owner silent-output report, source-supported possibilities, deterministic playback fixtures and the still-pending audible owner test.

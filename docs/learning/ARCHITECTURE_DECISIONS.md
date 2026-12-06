@@ -476,3 +476,7 @@ See [ADR](../architecture/I11_DESKTOP_SHELL_ADR.md) and the
 ## I03 debug voice boundary — 2026-12-07
 
 Reuse the [one-utterance VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) and existing [I02 chat state](../../frontend/particle-preview/components/chat/state.tsx). The explicit `--voice` native mode permits only microphone access; the [same-origin proxy](../../frontend/particle-preview/lib/voice/transport.ts) keeps the backend bearer secret server-side and accepts fixed operations. Web Audio is sufficient for an owner-controlled English spike, with its deprecated ScriptProcessor and physical timing left for later evaluation. No production permission decision is implied.
+
+## I03 playback recovery boundary
+
+Keep native permissions and CSP unchanged. [browserAudio](../../frontend/particle-preview/lib/voice/live-audio.ts) retains Audio ready after `NotAllowedError` and retries `play()` only on an owner click; [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) still enters Speaking from `playing`. A local fixed-phrase speaker test and cached response replay use the same authoritative session abstraction. Autoplay as the owner-run root cause remains unconfirmed.

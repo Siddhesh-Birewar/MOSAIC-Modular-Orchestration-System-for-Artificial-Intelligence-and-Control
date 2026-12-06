@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChat } from '@/components/chat/state';
 import { browserAudio } from '@/lib/voice/live-audio';
 import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePorts, type VoiceState } from '@/lib/voice/session';
+import { PlaybackFailure, summarizeAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
 
 const initial: VoiceState = { phase:'idle', reason:null };
 const ongoing = new Set(['permission','listening','transcribing','thinking','synthesizing','playback_ready','speaking']);
@@ -15,17 +16,28 @@ export function useVoiceLive(enabled: boolean) {
   const [answer, setAnswer] = useState('');
   const [readiness, setReadiness] = useState<'unknown'|'ready'|'unavailable'>('unknown');
   const [active, setActive] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<AudioDiagnostic[]>([]);
+  const [speakerReady, setSpeakerReady] = useState(false);
+  const [speakerPreparing, setSpeakerPreparing] = useState(false);
+  const [responseReady, setResponseReady] = useState(false);
   const session = useRef<VoiceSession | null>(null);
+  const playback = useRef<ReturnType<typeof browserAudio> | null>(null);
+  const speakerAudio = useRef<Uint8Array | null>(null);
+  const responseAudio = useRef<Uint8Array | null>(null);
+  const currentSource = useRef<AudioDiagnostic['source']>('response');
   const voiceId = useRef('');
   const generation = useRef(0);
   const grant = chat.voiceGrant();
   const busy = ongoing.has(state.phase);
+  const record = useCallback((event: AudioDiagnostic) => {
+    setDiagnostics(rows => [...rows.slice(-15), event]);
+  }, []);
 
-  const request = useCallback(async (operation: 'transcribe'|'synthesize', body: Uint8Array | string, signal: AbortSignal) => {
+  const request = useCallback(async (operation: 'transcribe'|'synthesize', body: Uint8Array | string, signal: AbortSignal, id = voiceId.current) => {
     const response = await fetch('/api/voice/operation', {
       method:'POST', credentials:'omit', signal,
       headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant,
-        'X-Mosaic-Voice-Operation':operation, 'X-Mosaic-Voice-Session':voiceId.current,
+        'X-Mosaic-Voice-Operation':operation, 'X-Mosaic-Voice-Session':id,
         'Content-Type': operation === 'transcribe' ? 'audio/wav' : 'application/json' },
       body: typeof body === 'string' ? body : new Uint8Array(body),
     });
@@ -39,33 +51,69 @@ export function useVoiceLive(enabled: boolean) {
     return response;
   }, [grant]);
 
-  const cancel = useCallback(() => {
+  const cancel = useCallback((origin: 'owner_stop'|'navigation'|'auth_lost'|'mode_disabled' = 'owner_stop') => {
+    if (session.current && ongoing.has(session.current.state.phase)) record({stage:'voice_cancelled',source:currentSource.current,category:origin});
     session.current?.cancel();
     const id = voiceId.current;
     if (id && grant) void fetch('/api/voice/operation', { method:'POST', credentials:'omit',
       headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant,
         'X-Mosaic-Voice-Operation':'cancel', 'X-Mosaic-Voice-Session':id } }).catch(() => {});
-  }, [grant]);
-  const reset = useCallback(() => { cancel(); generation.current++; session.current = null; voiceId.current = ''; setState(initial); setTranscript(''); setAnswer(''); setActive(false); }, [cancel]);
+  }, [grant, record]);
+  const reset = useCallback(() => { cancel('navigation'); generation.current++; session.current = null; playback.current = null; voiceId.current = ''; speakerAudio.current = null; responseAudio.current = null; setSpeakerReady(false); setSpeakerPreparing(false); setResponseReady(false); setState(initial); setTranscript(''); setAnswer(''); setActive(false); }, [cancel]);
   useEffect(() => () => { generation.current++; session.current?.cancel(); }, []);
-  useEffect(() => { if (!enabled) cancel(); }, [enabled, cancel]);
-  useEffect(() => { if (enabled && !grant) cancel(); }, [enabled, grant, cancel]);
+  useEffect(() => { if (!enabled) cancel('mode_disabled'); }, [enabled, cancel]);
+  useEffect(() => {
+    if (enabled && !grant) {
+      cancel('auth_lost');
+      responseAudio.current = null; setResponseReady(false);
+      speakerAudio.current = null; setSpeakerReady(false); setReadiness('unknown');
+      setTranscript(''); setAnswer('');
+    }
+  }, [enabled, grant, cancel]);
+
+  const synthesize = useCallback(async (text: string, source: AudioDiagnostic['source'], signal: AbortSignal, id?: string) => {
+    record({stage:'synthesis_started',source});
+    try {
+      const response = await request('synthesize', JSON.stringify({ text }), signal, id);
+      if (!response.headers.get('content-type')?.startsWith('audio/wav')) throw Error('speech_protocol');
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const audio = summarizeAudio(bytes);
+      record({stage:'synthesis_completed',source,audio});
+      return bytes;
+    } catch (error) {
+      record({stage:'synthesis_failed',source,category:error instanceof PlaybackFailure ? error.category : signal.aborted ? 'cancelled' : 'output_error'});
+      throw error;
+    }
+  }, [record, request]);
 
   const assess = useCallback(async () => {
     if (!enabled || !grant) { setReadiness('unavailable'); return; }
+    let ready = false;
     try {
       const response = await fetch('/api/voice/operation', { credentials:'omit', cache:'no-store',
         headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant } });
       const value = await response.json();
-      setReadiness(response.ok && value.stt_ready === true && value.tts === 'macos' ? 'ready' : 'unavailable');
-    } catch { setReadiness('unavailable'); }
-  }, [enabled, grant]);
+      ready = response.ok && value.stt_ready === true && value.tts === 'macos';
+      setReadiness(ready ? 'ready' : 'unavailable');
+    } catch { setReadiness('unavailable'); return; }
+    if (ready && !speakerAudio.current && !busy && !speakerPreparing) {
+      setSpeakerPreparing(true);
+      try {
+        const prepared = await synthesize('MOSAIC speaker test.', 'speaker_test', new AbortController().signal, crypto.randomUUID());
+        speakerAudio.current = prepared; setSpeakerReady(true);
+        record({stage:'speaker_test_ready',source:'speaker_test',audio:summarizeAudio(prepared)});
+      } catch { /* Readiness remains truthful; diagnostics show synthesis failure. */ }
+      finally { setSpeakerPreparing(false); }
+    }
+  }, [enabled, grant, busy, speakerPreparing, synthesize, record]);
 
   const start = useCallback(() => {
-    if (!enabled || !grant || !chat.unlocked || chat.demo || !chat.model || chat.busy || readiness !== 'ready' || session.current && ongoing.has(session.current.state.phase)) return;
+    if (!enabled || !grant || !chat.unlocked || chat.demo || !chat.model || chat.busy || speakerPreparing || readiness !== 'ready' || session.current && ongoing.has(session.current.state.phase)) return;
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
-    const audio = browserAudio();
+    setDiagnostics([]); responseAudio.current = null; setResponseReady(false);
+    currentSource.current = 'response';
+    const audio = browserAudio(record, 'response'); playback.current = audio;
     const ports: VoicePorts = {
       ...audio,
       transcription: { async transcribe(wav, signal) {
@@ -76,9 +124,8 @@ export function useVoiceLive(enabled: boolean) {
       } },
       response: { generate: (text, signal) => chat.sendForVoice(text, signal) },
       synthesis: { async synthesize(text, signal) {
-        const response = await request('synthesize', JSON.stringify({ text }), signal);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        if (bytes.byteLength > 8 * 1024 * 1024) throw Error('speech_too_large');
+        const bytes = await synthesize(text, 'response', signal);
+        responseAudio.current = bytes; setResponseReady(true);
         return bytes;
       } },
     };
@@ -89,8 +136,27 @@ export function useVoiceLive(enabled: boolean) {
     session.current = next;
     setTranscript(''); setAnswer(''); setActive(true);
     void next.run().finally(() => { if (generation.current === epoch) voiceId.current = ''; });
-  }, [enabled, grant, chat, readiness, request]);
+  }, [enabled, grant, chat, readiness, speakerPreparing, request, record, synthesize]);
 
-  return { state, active, busy, transcript, answer, readiness, assess, start, release: () => session.current?.stopListening(), cancel, reset };
+  const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
+    if (!enabled || !grant || !bytes || busy) return;
+    currentSource.current = source;
+    const audio = browserAudio(record, source); playback.current = audio;
+    const ports: VoicePorts = { ...audio,
+      transcription:{transcribe:async()=>{throw Error('playback_only');}},
+      response:{generate:async()=>{throw Error('playback_only');}},
+      synthesis:{synthesize:async()=>{throw Error('playback_only');}},
+    };
+    const epoch = ++generation.current;
+    const next = new VoiceSession(ports, value => { if (generation.current === epoch) setState(value); });
+    session.current = next; setActive(true);
+    void next.playPrepared(bytes);
+  }, [enabled, grant, busy, record]);
+
+  return { state, active, busy, transcript, answer, readiness, diagnostics, speakerReady, speakerPreparing, responseReady,
+    assess, start, release: () => session.current?.stopListening(), cancel, reset,
+    speakResponse: () => playback.current?.resumePlayback(),
+    testSpeaker: () => playPrepared(speakerAudio.current, 'speaker_test'),
+    replayResponse: () => playPrepared(responseAudio.current, 'response') };
 }
 export type LiveVoiceController = ReturnType<typeof useVoiceLive>;
