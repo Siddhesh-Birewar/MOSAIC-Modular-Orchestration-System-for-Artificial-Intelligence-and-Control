@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — I11 owner-controlled real native acceptance
+
+- Add an opt-in debug native launcher for actual FastAPI/Ollama with Qwen3 1.7B,
+  preserved resource budgets, temporary SQLite and separate private unlocks.
+- Show a real-mode label and complete pre-submit resource advisory. Keep fixture
+  mode explicit and fail closed when the real runtime or model is unavailable.
+- Verify real service startup, contract 1.0.3, synthetic productivity CRUD and
+  grant revocation without generating model text. Owner streaming is pending.
+
 ## Unreleased — I11 secure native fixture follow-up
 
 - Record owner manual fixture checks; retain native minimize/CPU acceptance as open.

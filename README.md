@@ -382,3 +382,8 @@ The [secure native fixture follow-up](docs/spikes/I11_SECURE_DESKTOP_INTEGRATION
 records owner visual evidence, inherited loopback listeners, CSP and native
 runtime denial checks. The debug shell still uses disposable services only;
 native minimize signaling, signed packaging and real-chat acceptance are open.
+
+The [real native acceptance procedure](docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md)
+now offers an explicit, owner-triggered debug mode with the actual local backend,
+Qwen3 1.7B, protected resource admission and disposable data. No real inference
+was initiated during preparation; visible streaming acceptance remains open.

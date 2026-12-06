@@ -174,3 +174,8 @@ The [secure desktop follow-up](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md)
 records owner fixture checks, inherited sockets, actual WKWebView security
 probes and an unresolved true-minimize signal. Signed packaging and real-chat
 acceptance remain open.
+
+The [real native owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md)
+records a no-inference live-backend launch, disposable productivity checks and
+the still-open visible-stream gate. The [I11 20-topic guide](phases/I11_NATIVE_SHELL.md)
+now includes this acceptance preparation.

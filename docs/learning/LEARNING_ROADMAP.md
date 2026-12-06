@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**I11 next gate:** the [real native acceptance guide](../integration/I11_NATIVE_REAL_ACCEPTANCE.md) now launches actual FastAPI/Ollama with disposable storage. The owner must still verify one visible stream and history; fixture tests do not close I02.
+
 **I11 debug follow-up (acceptance open):** study the [secure desktop record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md), then repeat synthetic readiness, CSP and crash checks. Signed packaging, real chat and native minimize acceptance are later gates.
 
 Study in dependency order. The checkpoints below are study goals, not new product phases.

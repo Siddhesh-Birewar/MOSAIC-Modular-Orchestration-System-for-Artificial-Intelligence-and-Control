@@ -1,7 +1,7 @@
-"""Disposable app-owned Next + synthetic backend services for the I11 debug shell.
+"""App-owned disposable fixture or explicit real-backend native acceptance.
 
 The parent owns this process through stdin. Only fixed reviewed executables and
-repository scripts are used. No owner database, model, device, or credential file.
+repository scripts are used. No owner database, device, or credential file.
 """
 import hashlib
 import hmac
@@ -84,9 +84,43 @@ def stop(child: subprocess.Popen) -> None:
         child.wait(timeout=5)
 
 
-def main() -> int:
+def real_unlocks() -> tuple[str, str] | None:
+    chat = os.environ.get('MOSAIC_NATIVE_CHAT_UNLOCK', '')
+    productivity = os.environ.get('MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK', '')
+    if (not 32 <= len(chat) <= 128 or not 32 <= len(productivity) <= 128
+            or not chat.isascii() or not productivity.isascii()
+            or not chat.isprintable() or not productivity.isprintable()
+            or secrets.compare_digest(chat.encode(), productivity.encode())):
+        return None
+    return chat, productivity
+
+
+def real_runtime_ready(port: int) -> None:
+    """Read installed-model metadata only; never call generation or load APIs."""
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{port}/health/ollama', timeout=3) as response:
+            if response.status != 200:
+                raise RuntimeError('runtime_unavailable')
+        with urllib.request.urlopen(f'http://127.0.0.1:{port}/models', timeout=3) as response:
+            if response.status != 200:
+                raise RuntimeError('runtime_unavailable')
+            models = json.loads(response.read(128 * 1024)).get('models', [])
+        if not isinstance(models, list) or not any(isinstance(row, dict) and row.get('name') == 'qwen3:1.7b' for row in models):
+            raise RuntimeError('model_unavailable')
+    except (OSError, ValueError, KeyError) as error:
+        raise RuntimeError('runtime_unavailable') from error
+
+
+def main(mode: str = 'fixture') -> int:
+    if mode not in {'fixture', 'real'}:
+        print('STARTUP_FAILED invalid_mode', flush=True)
+        return 1
     if not validate_asset_paths(ROOT, FRONTEND, NODE):
         print('STARTUP_FAILED prerequisites', flush=True)
+        return 1
+    unlocks = real_unlocks() if mode == 'real' else None
+    if mode == 'real' and unlocks is None:
+        print('STARTUP_FAILED unlocks_missing', flush=True)
         return 1
     listeners: list[socket.socket] = []
     try:
@@ -100,7 +134,9 @@ def main() -> int:
 
     children: list[tuple[str, subprocess.Popen]] = []
     try:
-        with tempfile.TemporaryDirectory(prefix='mosaic-native-fixture-') as temp:
+        with tempfile.TemporaryDirectory(prefix=f'mosaic-native-{mode}-') as temp:
+            data = Path(temp) / 'data'
+            data.mkdir(mode=0o700)
             token = secrets.token_hex(40)
             backend_secret = secrets.token_hex(40)
             frontend_secret = secrets.token_hex(40)
@@ -111,8 +147,8 @@ def main() -> int:
                 'PYTHONPATH': f'{ROOT / "backend"}{os.pathsep}{ROOT}',
                 'NEXT_TELEMETRY_DISABLED': '1',
                 'MOSAIC_NATIVE_CSP': '1',
+                'MOSAIC_NATIVE_MODE': mode,
                 'MOSAIC_API_TOKEN': token,
-                'MOSAIC_I01_FIXTURE_TOKEN': token,
                 'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{FRONTEND_PORT}',
                 'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{BACKEND_PORT}',
                 'MOSAIC_ALLOWED_ROOTS': '',
@@ -121,25 +157,41 @@ def main() -> int:
                 'MOSAIC_NEURAL_WARMUP': '0',
             }
             try:
+                backend_env = {**base, 'MOSAIC_NATIVE_READY_SECRET': backend_secret}
+                if mode == 'real':
+                    backend_env.update({
+                        'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                        'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                    })
+                else:
+                    backend_env['MOSAIC_I01_FIXTURE_TOKEN'] = token
+                backend_module = ('scripts.acceptance.i11_native_real_backend:app' if mode == 'real'
+                                  else 'scripts.acceptance.i01_backend_fixture:app')
                 backend = subprocess.Popen(
-                    [sys.executable, '-m', 'uvicorn', 'scripts.acceptance.i01_backend_fixture:app',
+                    [sys.executable, '-m', 'uvicorn', backend_module,
                      '--fd', str(listeners[0].fileno()), '--no-access-log', '--log-level', 'warning'],
-                    cwd=ROOT, env={**base, 'MOSAIC_NATIVE_READY_SECRET': backend_secret},
+                    cwd=ROOT, env=backend_env,
                     pass_fds=(listeners[0].fileno(),),
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 children.append(('backend', backend))
                 authenticated_ready(BACKEND_PORT, 'backend', backend_secret, backend)
+                if mode == 'real':
+                    real_runtime_ready(BACKEND_PORT)
+                frontend_env = {**base, 'MOSAIC_NATIVE_READY_SECRET': frontend_secret,
+                                'MOSAIC_NATIVE_LISTEN_FD': str(listeners[1].fileno())}
+                if unlocks:
+                    frontend_env.update({'MOSAIC_CHAT_UNLOCK': unlocks[0],
+                                         'MOSAIC_PRODUCTIVITY_UNLOCK': unlocks[1]})
                 frontend = subprocess.Popen(
                     [str(NODE), 'native-server.mjs'],
-                    cwd=FRONTEND, env={**base, 'MOSAIC_NATIVE_READY_SECRET': frontend_secret,
-                                       'MOSAIC_NATIVE_LISTEN_FD': str(listeners[1].fileno())},
+                    cwd=FRONTEND, env=frontend_env,
                     pass_fds=(listeners[1].fileno(),),
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 children.append(('frontend', frontend))
                 authenticated_ready(FRONTEND_PORT, 'frontend', frontend_secret, frontend)
-                print('READY', flush=True)
+                print('READY real' if mode == 'real' else 'READY fixture', flush=True)
                 while True:
                     for kind, child in children:
                         if child.poll() is not None:
@@ -163,6 +215,6 @@ def main() -> int:
 
 if __name__ == '__main__':
     try:
-        raise SystemExit(main())
+        raise SystemExit(main(sys.argv[1] if len(sys.argv) == 2 else 'fixture'))
     except KeyboardInterrupt:
         raise SystemExit(0)

@@ -1,5 +1,7 @@
 # Development journal
 
+**I11 real acceptance preparation (verified, no inference):** added an explicit Rust/Python real mode, fixed Qwen3 1.7B settings and temporary SQLite, then observed contract 1.0.3 and the native real-mode title. Synthetic wrong/correct unlock, grant isolation/revocation, note revisions/search/export, manual task completion and confirmed memory deletion passed. A read-only resource advisory later reported warning pressure and `resource_memory_budget`; no chat submission occurred. [Record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 follow-up, verified in isolated debug worktree:** owner reported manual visual/interaction checks after `2355461`. We held loopback listeners through startup, tested wrong HMAC proof, observed a native CSP-rendered face/orb/halo, denied synthetic navigation/window/download/location, and observed a crash alert and listener cleanup. An actual `minimize()` call returned success but the native flag stayed zero and WebGL draws continued; this failed lifecycle experiment remains open. [Evidence](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
 
 Entries before 2026-11-26 are reconstructed from Git and recorded verification, not

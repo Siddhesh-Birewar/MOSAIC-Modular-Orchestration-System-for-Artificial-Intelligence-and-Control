@@ -1,9 +1,11 @@
 # MOSAIC native WebView debug shell
 
 This isolated Tauri 2 macOS shell uses the unchanged dynamic Next frontend at
-`http://127.0.0.1:3162/native` and a disposable FastAPI fixture. It is based
-on personal alpha `5963925`; real inference, owner data, microphone, Capture,
-signed packaging and release execution remain disabled. The original
+`http://127.0.0.1:3162/native`. It supports an explicit disposable fixture and
+an owner-controlled real-backend acceptance mode. It is based on personal
+alpha `5963925`; owner data, microphone, Capture, signed packaging and release
+execution remain disabled. Real inference occurs only after the owner submits
+a text request. The original
 [feasibility record](../docs/spikes/I11_PERSONAL_ALPHA_NATIVE.md) is historical;
 the [secure follow-up](../docs/spikes/I11_SECURE_DESKTOP_INTEGRATION.md) describes
 current checks and limitations.
@@ -38,3 +40,10 @@ on the exact loopback origin, denies new windows, downloads and permissions,
 and exposes no Tauri capabilities to the page. A native-only nonce CSP is in
 the [Next proxy](../frontend/particle-preview/proxy.ts). The fixed debug
 runtime and source tree are not a signed self-contained package.
+
+For actual local FastAPI/Ollama acceptance, follow the separate
+[owner launch and verification procedure](../docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+The launcher prompts for distinct unlocks without echoing them. The real mode
+uses a temporary SQLite database and stops if the runtime or Qwen3 1.7B tag is
+unavailable; it never substitutes the fixture. Leave the window visible during
+the single owner-triggered chat test.

@@ -1,5 +1,19 @@
 # Project state
 
+## I11 real native assistant acceptance — owner submission pending
+
+An explicit debug-only real acceptance mode now launches the actual FastAPI
+backend with existing Ollama, Qwen3 1.7B, the approved 3,072/512/4,096 MiB
+resource profile, expiring private unlocks and a disposable SQLite database.
+It keeps the app-owned socket/readiness boundary and has no fixture fallback.
+The actual native window and read-only contract 1.0.3 connection were observed;
+synthetic manual productivity CRUD and lock/revocation checks passed without
+inference. A later resource advisory reported 5,688,754,176 available versus
+8,053,063,680 required bytes with warning pressure. I02 visible streaming and
+canonical history acceptance require one owner-triggered request. The
+[owner procedure](integration/I11_NATIVE_REAL_ACCEPTANCE.md) gives exact
+commands. Native minimize and release packaging remain open; main is unchanged.
+
 ## I11 native performance and disposable lifecycle — acceptance open
 
 **Follow-up after owner checkpoint `2355461`:** owner-reported manual visual,

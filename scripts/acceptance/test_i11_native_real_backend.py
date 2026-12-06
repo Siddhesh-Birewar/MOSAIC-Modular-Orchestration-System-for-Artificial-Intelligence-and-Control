@@ -1,0 +1,62 @@
+"""No-inference checks for the isolated real native acceptance profile."""
+import importlib
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'backend'))
+
+
+class RealNativeProfileTest(unittest.TestCase):
+    def test_qwen_profile_preserves_admission_and_disposable_database(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp) / 'data'
+            data.mkdir(mode=0o700)
+            env = {'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                   'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                   'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40,
+                   'MOSAIC_NATIVE_READY_SECRET': 'b' * 80}
+            with patch.dict(os.environ, env, clear=True):
+                module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                config = module.acceptance_settings(env)
+            self.assertEqual(config.allowed_models, ('qwen3:1.7b',))
+            self.assertEqual(config.primary_model, 'qwen3:1.7b')
+            self.assertEqual(config.database_path, env['MOSAIC_NATIVE_DB_PATH'])
+            self.assertEqual(config.ollama_url, 'http://127.0.0.1:11434')
+            self.assertEqual(config.resources.model_mb['qwen3:1.7b'], 3072)
+            self.assertEqual(config.resources.model_mb['qwen3:8b'], 7168)
+            self.assertEqual(config.resources.model_mb['gpt-oss:20b'], 16384)
+            self.assertEqual(config.resources.request_mb, 512)
+            self.assertEqual(config.resources.reserve_mb, 4096)
+            self.assertTrue(config.resources.enabled)
+            self.assertFalse(config.resources.exclusive_ollama)
+            profile = config.model_profiles['qwen3:1.7b']
+            self.assertEqual((profile.context_window, profile.max_output_tokens), (4096, 128))
+            self.assertTrue(profile.disable_thinking)
+            self.assertFalse(config.neural_warmup)
+            self.assertFalse(config.automation_enabled)
+            self.assertEqual(config.allowed_roots, ())
+            self.assertEqual(config.allowed_applications, ())
+            self.assertFalse(Path(env['MOSAIC_NATIVE_DB_PATH']).exists())
+
+    def test_refuses_database_outside_disposable_root(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp) / 'data'
+            data.mkdir(mode=0o700)
+            valid = {'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                     'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                     'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40}
+            with patch.dict(os.environ, valid, clear=True):
+                module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
+            with self.assertRaisesRegex(ValueError, 'invalid_disposable_database'):
+                module.acceptance_settings({'MOSAIC_NATIVE_TEMP_ROOT': temp,
+                    'MOSAIC_NATIVE_DB_PATH': str(ROOT / 'owner.sqlite3'),
+                    'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40})
+
+
+if __name__ == '__main__':
+    unittest.main()

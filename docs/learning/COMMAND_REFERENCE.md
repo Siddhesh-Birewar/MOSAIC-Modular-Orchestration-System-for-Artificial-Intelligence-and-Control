@@ -1,5 +1,7 @@
 # Command reference
 
+**I11 owner real-mode command (isolated worktree):** build Next from `frontend/particle-preview` with `npm run build`; from repository root run `cargo build --locked --manifest-path src-tauri/Cargo.toml` then `/private/tmp/mosaic-i01-venv/bin/python scripts/acceptance/i11_native_owner_launch.py`. The launcher prompts for two distinct unlocks and performs no inference; [exact steps and cleanup checks](../integration/I11_NATIVE_REAL_ACCEPTANCE.md). Fixture remains `MOSAIC_NATIVE_MANAGED_FIXTURE=1 src-tauri/target/debug/mosaic-native-spike`.
+
 **I11 synthetic follow-up (from the isolated native worktree):** `/private/tmp/mosaic-i01-venv/bin/python -m unittest scripts.acceptance.test_i11_native_services -v`; `cd src-tauri && cargo fmt --check && cargo test --locked && cargo build --locked`; `cd frontend/particle-preview && npm run typecheck && npm run build`. The temporary Python path is a debug prerequisite, not a package path. Runtime probes and outcomes are in the [record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
 
 Commands below describe the current branch. Run from the repository root unless stated

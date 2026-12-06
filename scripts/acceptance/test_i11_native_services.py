@@ -1,6 +1,7 @@
 """Synthetic security checks for the disposable native service supervisor."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import os
 import socket
 import tempfile
 import threading
@@ -92,6 +93,51 @@ class NativeServicesTest(unittest.TestCase):
             self.assertEqual(services.main(), 1)
         self.assertTrue(child.stopped)
         self.assertTrue(all(listener.closed for listener in listeners))
+
+    def test_real_mode_requires_separate_printable_unlocks(self) -> None:
+        with patch.dict(os.environ, {'MOSAIC_NATIVE_CHAT_UNLOCK': 'c' * 40,
+                                     'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK': 'p' * 40}):
+            self.assertEqual(services.real_unlocks(), ('c' * 40, 'p' * 40))
+        with patch.dict(os.environ, {'MOSAIC_NATIVE_CHAT_UNLOCK': 'c' * 40,
+                                     'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK': 'c' * 40}):
+            self.assertIsNone(services.real_unlocks())
+        with patch.dict(os.environ, {'MOSAIC_NATIVE_CHAT_UNLOCK': 'c' * 39 + '\n',
+                                     'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK': 'p' * 40}):
+            self.assertIsNone(services.real_unlocks())
+
+    def test_real_runtime_failure_never_starts_fixture_or_frontend(self) -> None:
+        class Listener:
+            def fileno(self) -> int:
+                return 8
+
+            def close(self) -> None:
+                pass
+
+        class Child:
+            stopped = False
+
+            def poll(self) -> int | None:
+                return 0 if self.stopped else None
+
+            def terminate(self) -> None:
+                self.stopped = True
+
+            def wait(self, timeout: int | None = None) -> int:
+                return 0
+
+        child = Child()
+        with (patch.dict(os.environ, {'MOSAIC_NATIVE_CHAT_UNLOCK': 'c' * 40,
+                                     'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK': 'p' * 40}),
+              patch.object(services, 'validate_asset_paths', return_value=True),
+              patch.object(services, 'reserve', side_effect=[Listener(), Listener()]),
+              patch.object(services, 'authenticated_ready'),
+              patch.object(services, 'real_runtime_ready', side_effect=RuntimeError('runtime_unavailable')),
+              patch.object(services.subprocess, 'Popen', return_value=child) as spawn):
+            self.assertEqual(services.main('real'), 1)
+        self.assertEqual(spawn.call_count, 1)
+        self.assertTrue(any('i11_native_real_backend:app' in part
+                            for part in spawn.call_args.args[0]))
+        self.assertTrue(child.stopped)
 
 
 if __name__ == '__main__':

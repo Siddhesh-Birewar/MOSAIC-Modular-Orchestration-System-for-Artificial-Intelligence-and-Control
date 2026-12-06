@@ -1,5 +1,7 @@
 # Errors and solutions
 
+**I11 preparation:** a test database path under macOS `/var` compared unequal to its canonical `/private/var` parent. Comparing resolved parent directories while retaining exact leaf-name and symlink checks fixed disposable-path validation in [acceptance_settings](../../scripts/acceptance/i11_native_real_backend.py). The first HTTP smoke returned 403 because its synthetic request omitted the required `X-Mosaic-Client: i01` boundary header; adding that header verified the existing contract without changing security. [Evidence](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 unresolved:** a native `minimize()` probe reported success but `is_minimized()` and the page's native visibility flag remained false while WebGL draws continued. Do not treat a successful API return as measured suspension; use native state, draw and CPU evidence together. A startup-failure `WebviewUrl::App` view required a bundled static `frontendDist`; the [error page](../../src-tauri/error-pages/index.html) then rendered accessibly. [Evidence](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
 
 This is an evidence-backed troubleshooting record, not a list of imagined incidents.

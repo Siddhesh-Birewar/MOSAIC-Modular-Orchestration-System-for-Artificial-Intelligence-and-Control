@@ -1,5 +1,7 @@
 # Technology registry
 
+**I11 real-mode use:** FastAPI `create_app` and existing `OllamaClient` run in the [acceptance backend](../../scripts/acceptance/i11_native_real_backend.py); `tempfile.TemporaryDirectory` owns SQLite lifetime in the [supervisor](../../scripts/acceptance/i11_native_services.py). The [owner launcher](../../scripts/acceptance/i11_native_owner_launch.py) uses `getpass` and starts the native debug binary without credential arguments.
+
 **I11 additions:** Node `http.createServer` accepts the inherited frontend socket in [native-server.mjs](../../frontend/particle-preview/native-server.mjs); Next Proxy adds a per-request nonce CSP to `/native` in [proxy.ts](../../frontend/particle-preview/proxy.ts); Tauri 2 WKWebView callbacks deny runtime navigation, windows, downloads and permissions in [main.rs](../../src-tauri/src/main.rs). These are debug-verified, not signed-package acceptance.
 
 Roles below are verified from source/configuration. Selection explanations come from

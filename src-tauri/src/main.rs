@@ -29,7 +29,7 @@ fn allowed_error_navigation(url: &tauri::Url) -> bool {
 }
 
 #[cfg(debug_assertions)]
-fn start_managed_fixture() -> Result<(Child, mpsc::Receiver<String>), &'static str> {
+fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>), &'static str> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("fixture_root_missing")?;
@@ -44,11 +44,34 @@ fn start_managed_fixture() -> Result<(Child, mpsc::Receiver<String>), &'static s
     if !reviewed_script || !reviewed_python || !python.is_file() {
         return Err("fixture_runtime_missing");
     }
-    let mut child = Command::new(python)
+    let mut command = Command::new(python);
+    command
         .arg(script)
-        .current_dir(root)
+        .arg(if real { "real" } else { "fixture" })
         .env_clear()
-        .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin")
+        .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin");
+    if real {
+        let chat = std::env::var("MOSAIC_NATIVE_CHAT_UNLOCK").map_err(|_| "unlocks_missing")?;
+        let productivity =
+            std::env::var("MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK").map_err(|_| "unlocks_missing")?;
+        if !(32..=128).contains(&chat.len())
+            || !(32..=128).contains(&productivity.len())
+            || !chat
+                .bytes()
+                .all(|byte| byte.is_ascii_graphic() || byte == b' ')
+            || !productivity
+                .bytes()
+                .all(|byte| byte.is_ascii_graphic() || byte == b' ')
+            || chat == productivity
+        {
+            return Err("unlocks_missing");
+        }
+        command
+            .env("MOSAIC_NATIVE_CHAT_UNLOCK", chat)
+            .env("MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK", productivity);
+    }
+    let mut child = command
+        .current_dir(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -65,7 +88,8 @@ fn start_managed_fixture() -> Result<(Child, mpsc::Receiver<String>), &'static s
     std::thread::spawn(move || {
         for line in BufReader::new(stdout).lines() {
             let Ok(line) = line else { break };
-            if line == "READY"
+            if line == "READY real"
+                || line == "READY fixture"
                 || line == "SERVICE_EXIT backend"
                 || line == "SERVICE_EXIT frontend"
                 || line.starts_with("STARTUP_FAILED ")
@@ -77,7 +101,9 @@ fn start_managed_fixture() -> Result<(Child, mpsc::Receiver<String>), &'static s
         }
     });
     match receiver.recv_timeout(Duration::from_secs(40)) {
-        Ok(line) if line == "READY" => Ok((child, receiver)),
+        Ok(line) if line == if real { "READY real" } else { "READY fixture" } => {
+            Ok((child, receiver))
+        }
         Ok(line) if line == "STARTUP_FAILED port_occupied" => {
             let _ = child.wait();
             Err("port_occupied")
@@ -85,6 +111,18 @@ fn start_managed_fixture() -> Result<(Child, mpsc::Receiver<String>), &'static s
         Ok(line) if line == "STARTUP_FAILED prerequisites" => {
             let _ = child.wait();
             Err("fixture_prerequisites_missing")
+        }
+        Ok(line) if line == "STARTUP_FAILED unlocks_missing" => {
+            let _ = child.wait();
+            Err("unlocks_missing")
+        }
+        Ok(line) if line == "STARTUP_FAILED runtime_unavailable" => {
+            let _ = child.wait();
+            Err("runtime_unavailable")
+        }
+        Ok(line) if line == "STARTUP_FAILED model_unavailable" => {
+            let _ = child.wait();
+            Err("model_unavailable")
         }
         _ => {
             let _ = child.kill();
@@ -103,21 +141,26 @@ fn main() {
     #[cfg(debug_assertions)]
     let mut startup_error = None;
     #[cfg(debug_assertions)]
-    let (mut managed_child, service_events) =
-        if std::env::var_os("MOSAIC_NATIVE_MANAGED_FIXTURE").is_some() {
-            match start_managed_fixture() {
-                Ok((child, events)) => (Some(child), Some(events)),
-                Err(reason) => {
-                    eprintln!("native_startup_failed {reason}");
-                    startup_error = Some(reason);
-                    (None, None)
-                }
+    let fixture_mode = std::env::var("MOSAIC_NATIVE_MANAGED_FIXTURE").as_deref() == Ok("1");
+    #[cfg(debug_assertions)]
+    let real_mode = std::env::var("MOSAIC_NATIVE_REAL_ACCEPTANCE").as_deref() == Ok("1");
+    #[cfg(not(debug_assertions))]
+    let real_mode = false;
+    #[cfg(debug_assertions)]
+    let (mut managed_child, service_events) = if fixture_mode ^ real_mode {
+        match start_managed_services(real_mode) {
+            Ok((child, events)) => (Some(child), Some(events)),
+            Err(reason) => {
+                eprintln!("native_startup_failed {reason}");
+                startup_error = Some(reason);
+                (None, None)
             }
-        } else {
-            eprintln!("native_startup_failed managed_fixture_required");
-            startup_error = Some("managed_fixture_required");
-            (None, None)
-        };
+        }
+    } else {
+        eprintln!("native_startup_failed explicit_mode_required");
+        startup_error = Some("explicit_mode_required");
+        (None, None)
+    };
     #[cfg(not(debug_assertions))]
     let service_events: Option<mpsc::Receiver<String>> = None;
     #[cfg(not(debug_assertions))]
@@ -139,6 +182,8 @@ fn main() {
                 .initialization_script(include_str!("../scripts/service-failure.js"))
                 .title(if error_page {
                     "MOSAIC — Startup failed"
+                } else if real_mode {
+                    "MOSAIC — Real AI Acceptance · Disposable Data"
                 } else if service_events.is_some() {
                     "MOSAIC — Disposable Fixture"
                 } else {
@@ -146,7 +191,7 @@ fn main() {
                 })
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(800.0, 600.0)
-                .content_protected(false)
+                .content_protected(real_mode)
                 .on_navigation(move |url| {
                     let allowed = if error_page {
                         allowed_error_navigation(url)
@@ -210,7 +255,10 @@ fn main() {
                         }
                     });
             }
-            if std::env::var_os("MOSAIC_NATIVE_SECURITY_PROBE").is_some() && !error_page {
+            if std::env::var_os("MOSAIC_NATIVE_SECURITY_PROBE").is_some()
+                && !error_page
+                && !real_mode
+            {
                 builder = builder
                     .initialization_script(include_str!("../scripts/security-probe.js"))
                     .on_document_title_changed(|_, title| {

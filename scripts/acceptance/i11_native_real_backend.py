@@ -1,0 +1,64 @@
+"""Opt-in native acceptance backend: real Ollama, disposable data, no devices.
+
+Imported only by the native supervisor's explicit real-acceptance mode.
+No model request is initiated during startup or readiness checks.
+"""
+import hashlib
+import hmac
+import os
+import re
+from collections.abc import Mapping
+from pathlib import Path
+
+from dataclasses import replace
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from app.core.config import ModelRuntimeProfile, Settings
+from app.main import create_app
+from app.resources import ResourceBudgets
+
+MODEL = 'qwen3:1.7b'
+
+
+def acceptance_settings(env: Mapping[str, str]) -> Settings:
+    """Construct a closed profile; never inherit an owner's normal DB or tools."""
+    root = Path(env['MOSAIC_NATIVE_TEMP_ROOT']).resolve(strict=True)
+    database = Path(env['MOSAIC_NATIVE_DB_PATH'])
+    if database.name != 'mosaic.sqlite3' or not database.parent.is_dir():
+        raise ValueError('invalid_disposable_database')
+    if database.is_symlink() or database.parent.is_symlink() or database.parent.resolve() != root / 'data':
+        raise ValueError('invalid_disposable_database')
+    base = ResourceBudgets()
+    resources = replace(base, enabled=True, exclusive_ollama=False,
+                        reserve_mb=4096, request_mb=512,
+                        model_mb={**base.model_mb, MODEL: 3072})
+    return Settings(
+        api_token=env['MOSAIC_API_TOKEN'],
+        database_path=str(database),
+        ollama_url='http://127.0.0.1:11434',
+        primary_model=MODEL,
+        allowed_models=(MODEL,),
+        model_profiles={MODEL: ModelRuntimeProfile(context_window=4096,
+            max_output_tokens=128, prompt_safety_tokens=512, disable_thinking=True)},
+        resources=resources,
+        neural_warmup=False,
+        automation_enabled=False,
+        allowed_roots=(),
+        allowed_applications=(),
+        request_timeout=180,
+        max_orchestration_seconds=180,
+    )
+
+
+app = create_app(acceptance_settings(os.environ))
+
+
+@app.get('/native/ready')
+async def native_ready(request: Request):
+    secret = os.environ.get('MOSAIC_NATIVE_READY_SECRET', '')
+    nonce = request.query_params.get('nonce', '')
+    if len(secret) < 64 or not re.fullmatch(r'[a-f0-9]{32}', nonce):
+        return JSONResponse({'error': 'unavailable'}, status_code=404)
+    proof = hmac.new(secret.encode(), f'backend:{nonce}'.encode(), hashlib.sha256).hexdigest()
+    return JSONResponse({'proof': proof}, headers={'Cache-Control': 'no-store'})

@@ -502,7 +502,7 @@ function OverviewScreen({ assistantState, onChangeState, onSelectSection }: { as
 
       <div className="overview-presence-row">
         <StateButton state={assistantState} onClick={onChangeState} />
-        <span className="overview-disclosure">Preview responses are simulated · no model connected</span>
+        <span className="overview-disclosure">Open Chat to review the current connection, unlock, and model</span>
       </div>
     </div>
   )
@@ -628,7 +628,7 @@ function SettingsPanel({ graphicsMode, setGraphicsMode, adaptiveQualityEnabled, 
           <input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} />
         </label>
       </div>
-      <div className="settings-privacy-note"><ShieldCheck /><p><strong>Preview boundaries</strong><br />No model or storage is connected. Microphone input is requested only when you press the voice control, sampled locally, and never recorded or sent.</p></div>
+      <div className="settings-privacy-note"><ShieldCheck /><p><strong>Connection boundaries</strong><br />Model and storage access depend on the selected local or demo mode. Voice input is unavailable in this acceptance build.</p></div>
     </section>
   )
 }

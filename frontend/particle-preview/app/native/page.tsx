@@ -4,5 +4,12 @@ import Page from '../page'
 /** The native shell uses the same dashboard with request-time CSP nonces. */
 export default async function NativePage() {
   await connection()
-  return <Page />
+  const real = process.env.MOSAIC_NATIVE_MODE === 'real'
+  return <>
+    <Page />
+    <p role="status" style={{position:'fixed',left:16,top:68,zIndex:1000,
+      color:'#b9a9b2',fontSize:11,letterSpacing:'0.12em',pointerEvents:'none'}}>
+      {real ? 'REAL AI ACCEPTANCE · DISPOSABLE DATA' : 'DISPOSABLE FIXTURE · SYNTHETIC BACKEND'}
+    </p>
+  </>
 }
