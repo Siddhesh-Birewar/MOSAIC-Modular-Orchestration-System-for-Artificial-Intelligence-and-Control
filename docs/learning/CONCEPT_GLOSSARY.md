@@ -1,5 +1,7 @@
 # Concept glossary
 
+**Persistent development worktree:** a Git-linked checkout under a stable project directory; unlike a temporary checkout, it survives a routine restart. **Disposable runtime data:** per-launch SQLite, tokens and socket state intentionally removed after the owned services stop. See the [native supervisor](../../scripts/acceptance/i11_native_services.py) and [recovery procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **Disposable real acceptance:** a genuine local backend and model runtime with a temporary database and fresh unlocks, unlike a synthetic response fixture. **Advisory resource assessment:** a pre-submit estimate; the backend repeats admission at submission. See [mode and sample](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **Inherited listener:** a server receives an already-bound loopback socket from its supervisor, avoiding the gap between port checking and binding. **Nonce CSP:** a per-response random script token that lets reviewed Next scripts run while blocking unapproved inline scripts. See [supervisor](../../scripts/acceptance/i11_native_services.py) and [proxy](../../frontend/particle-preview/proxy.ts).

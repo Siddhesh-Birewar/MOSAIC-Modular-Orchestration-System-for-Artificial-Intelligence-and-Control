@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**I11 teaching idea:** show why a pushed Git checkpoint can recover code after a reboot but cannot restore ignored build artifacts. Demonstrate a permanent worktree, recreated venv and lockfile install using synthetic data only. [Recovery procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 teaching idea:** compare a clearly labeled synthetic fixture with a real local FastAPI/Ollama window. Show the model profile, separate chat/productivity unlocks and the pre-submit memory shortfall; explain why no generated text is claimed until the owner sends once. [Source](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 teaching idea:** show a synthetic port race with a bind-then-release check versus an inherited socket; explain why an HMAC readiness proof and a native visible crash alert are separate safeguards. Label the demo as a debug fixture and the true minimized CPU result as pending. [Source](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).

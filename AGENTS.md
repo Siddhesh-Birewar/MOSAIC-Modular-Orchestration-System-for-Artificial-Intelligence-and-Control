@@ -4,6 +4,7 @@
 - Prefer Python standard library and existing dependencies; avoid cloud services, paid APIs, microservices, and premature features.
 - Bind development services to localhost. Do not add unrestricted shell execution. Future tools require validation and explicit permission checks.
 - Never commit credentials, private data, local databases, or `.env` files. Do not put prompts or personal data in logs.
+- Keep persistent Git worktrees, development virtual environments, frontend dependencies and irreplaceable development artifacts under a permanent project directory. Do not place them under `/tmp` or `/private/tmp`; those locations are only for disposable runtime data that can be recreated after a restart. Verify the destination exists before registering a new worktree.
 - Do not download large models without explicit user approval.
 - Preserve existing work, add focused tests for behavior, and update `docs/PROJECT_STATE.md` when implementation status changes.
 - Use type hints, clear interfaces, and focused changes. Stop at the requested roadmap phase.

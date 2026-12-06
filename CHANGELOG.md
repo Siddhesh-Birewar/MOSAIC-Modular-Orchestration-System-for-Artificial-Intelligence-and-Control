@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — permanent native development recovery
+
+- Recover pushed native checkpoint `baea872` in a permanent Git worktree and recreate ignored Python/frontend dependencies from their manifests.
+- Resolve the native Python runtime from the worktree's `backend/.venv` while retaining the Homebrew executable identity check; update owner commands and permanent-workspace guidance.
+- Rebuild Next and Rust and verify a disposable real-mode launch without inference. Owner chat acceptance remains open.
+
 ## Unreleased — I11 owner-controlled real native acceptance
 
 - Add an opt-in debug native launcher for actual FastAPI/Ollama with Qwen3 1.7B,

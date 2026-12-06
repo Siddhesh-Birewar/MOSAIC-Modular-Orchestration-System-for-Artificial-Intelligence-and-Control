@@ -1,11 +1,12 @@
 # Command reference
 
-**I11 owner real-mode command (isolated worktree):** build Next from `frontend/particle-preview` with `npm run build`; from repository root run `cargo build --locked --manifest-path src-tauri/Cargo.toml` then `/private/tmp/mosaic-i01-venv/bin/python scripts/acceptance/i11_native_owner_launch.py`. The launcher prompts for two distinct unlocks and performs no inference; [exact steps and cleanup checks](../integration/I11_NATIVE_REAL_ACCEPTANCE.md). Fixture remains `MOSAIC_NATIVE_MANAGED_FIXTURE=1 src-tauri/target/debug/mosaic-native-spike`.
+**Current I11 owner real-mode command:** from `~/Projects/MOSAIC-worktrees/personal-alpha-native`, install frontend dependencies with `cd frontend/particle-preview && pnpm install --frozen-lockfile && pnpm run build`, return to the worktree root, run `cargo build --locked --manifest-path src-tauri/Cargo.toml`, then `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py`. Recreate the ignored venv from `backend/pyproject.toml` if absent. The launcher prompts for two distinct unlocks and performs no inference; [exact steps](../integration/I11_NATIVE_REAL_ACCEPTANCE.md). Fixture remains `MOSAIC_NATIVE_MANAGED_FIXTURE=1 src-tauri/target/debug/mosaic-native-spike`.
 
-**I11 synthetic follow-up (from the isolated native worktree):** `/private/tmp/mosaic-i01-venv/bin/python -m unittest scripts.acceptance.test_i11_native_services -v`; `cd src-tauri && cargo fmt --check && cargo test --locked && cargo build --locked`; `cd frontend/particle-preview && npm run typecheck && npm run build`. The temporary Python path is a debug prerequisite, not a package path. Runtime probes and outcomes are in the [record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
+**Current I11 synthetic checks:** from the permanent native worktree, run `backend/.venv/bin/python -m unittest scripts.acceptance.test_i11_native_services scripts.acceptance.test_i11_native_real_backend scripts.acceptance.test_i11_native_owner_launch`; `cargo fmt --check --manifest-path src-tauri/Cargo.toml && cargo test --locked --manifest-path src-tauri/Cargo.toml`; and `cd frontend/particle-preview && pnpm run test:integration && pnpm run build`. Older `/private/tmp` commands below are historical and invalid after reboot. Runtime probes and outcomes are in the [record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
 
-Commands below describe the current branch. Run from the repository root unless stated
-otherwise. They are instructions for deliberate use, not a record that every command ran.
+Commands below record earlier phases and may contain temporary paths that no longer
+exist. Use the current I11 commands above for native acceptance. Historical commands
+were instructions for deliberate use, not a record that every command ran.
 Use existing environments where available; do not reinstall packages or download weights
 just to read this guide. Never paste secret-bearing output into documentation or videos.
 

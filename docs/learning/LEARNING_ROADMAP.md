@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**I11 recovery checkpoint:** study Git worktree registrations, ignored dependencies, `pyproject.toml`, `pnpm-lock.yaml` and the [repository-relative native runtime check](../../src-tauri/src/main.rs). Then follow the [permanent owner launch](../integration/I11_NATIVE_REAL_ACCEPTANCE.md); real streamed chat remains an owner gate.
+
 **I11 next gate:** the [real native acceptance guide](../integration/I11_NATIVE_REAL_ACCEPTANCE.md) now launches actual FastAPI/Ollama with disposable storage. The owner must still verify one visible stream and history; fixture tests do not close I02.
 
 **I11 debug follow-up (acceptance open):** study the [secure desktop record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md), then repeat synthetic readiness, CSP and crash checks. Signed packaging, real chat and native minimize acceptance are later gates.

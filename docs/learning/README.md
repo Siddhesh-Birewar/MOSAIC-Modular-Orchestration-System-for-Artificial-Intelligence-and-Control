@@ -179,3 +179,8 @@ The [real native owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md)
 records a no-inference live-backend launch, disposable productivity checks and
 the still-open visible-stream gate. The [I11 20-topic guide](phases/I11_NATIVE_SHELL.md)
 now includes this acceptance preparation.
+
+The current [native recovery record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md)
+uses a permanent worktree and ignored local dependencies. Historical commands
+under `/private/tmp` document earlier runs and are no longer current launch
+instructions; no inference was used to verify recovery.

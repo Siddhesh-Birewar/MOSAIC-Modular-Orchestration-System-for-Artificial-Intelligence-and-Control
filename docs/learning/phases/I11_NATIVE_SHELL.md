@@ -56,3 +56,37 @@ branch, not the earlier checkpoint.
 18. **Limitations:** Owner-machine runtime paths, fixed debug ports, unsigned assets and unresolved native minimize signaling prevent production use. Real mode is owner-controlled and disposable; its grants end with Next and its database is temporary. The latest advisory was resource-blocked; no visible model stream is claimed. The [packaging checklist](../../spikes/I11_SECURE_DESKTOP_INTEGRATION.md) is preparation only.
 19. **Rebuilding exercise:** With synthetic data, repeat a wrong HMAC proof, missing runtime, separate unlock, note revision and confirmed memory deletion check. Then inspect the real-mode advisory without sending a model request. Keep the prior mask-cadence exercise separate.
 20. **Educational idea:** Show why an actual backend connection and a passing disposable CRUD check still do not prove streamed model acceptance; explain an advisory 7.5 GiB cold requirement versus a changing host-memory reading.
+
+## Permanent workspace recovery after restart (2026-12-06)
+
+The follow-up's 20 topics remain the I11 guide; this recovery updates its
+prerequisites, implementation chronology, commands, tests, security and Git
+evidence. The original `/private/tmp` checkout and venv disappeared after the
+owner restarted macOS. The original persistent repository at `~/Projects/MOSAIC`
+had unrelated local changes, so `git fetch` and `git worktree add` restored the
+pushed native checkpoint `baea872` at
+`~/Projects/MOSAIC-worktrees/personal-alpha-native` without changing that
+checkout. Four registered temporary worktrees were pruned only after their
+paths were verified missing; no branch was reset. The ignored Python
+`backend/.venv` was recreated from [pyproject.toml](../../../backend/pyproject.toml)
+and 350 frontend packages were reused from the tracked
+[pnpm lockfile](../../../frontend/particle-preview/pnpm-lock.yaml). There is no
+Python lockfile, so its manifest bounds, rather than exact historical package
+versions, define the recovered environment.
+
+The [Rust supervisor launch](../../../src-tauri/src/main.rs) now resolves
+`backend/.venv/bin/python` under its compiled worktree instead of a temporary
+absolute path. It still requires a real venv directory and canonical Homebrew
+Python 3.14 executable. The [owner launcher](../../../scripts/acceptance/i11_native_owner_launch.py)
+remains repository-relative. Next and Rust builds, 10 native Python checks,
+85 focused backend tests, 57 frontend integration tests and 2 Rust tests passed.
+A disposable no-inference launcher smoke reached `/native` with the real-mode
+label and cleaned up both owned listeners. This is not a chat or performance
+measurement. A test that overlapped the first Next build failed before
+`.next/BUILD_ID` existed and passed when rerun after the build. Owner visible
+streaming and native minimize acceptance remain open. Use the
+[current command](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md), not the
+historical temporary paths above. A rebuilding exercise is to recreate only
+ignored dependencies after cloning the pushed branch; never commit unlocks or
+temporary SQLite. A teaching post can explain how Git restores source but a
+lockfile or manifest is needed to recreate dependencies.

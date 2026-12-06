@@ -1,5 +1,21 @@
 # Project state
 
+## Permanent I11 development recovery — owner chat acceptance still open
+
+The persistent repository is `~/Projects/MOSAIC`, and the native branch was
+restored from pushed `baea872` at
+`~/Projects/MOSAIC-worktrees/personal-alpha-native`. Unrelated modifications
+in the persistent repository were preserved. Four registered `/private/tmp`
+worktrees were pruned only after their paths were confirmed absent; their Git
+branches were not reset. The worktree now owns ignored `backend/.venv` and
+lockfile-restored frontend dependencies. Rust resolves this venv relative to
+its compiled checkout and still checks the canonical Homebrew Python identity.
+Next/Rust builds, focused tests and a disposable no-inference real-mode launch
+passed. Runtime records in the lost temporary directories cannot be recovered;
+the pushed implementation was restored intact. See the
+[current owner command](integration/I11_NATIVE_REAL_ACCEPTANCE.md). I02
+visible streaming, native minimize and release packaging remain open.
+
 ## I11 real native assistant acceptance — owner submission pending
 
 An explicit debug-only real acceptance mode now launches the actual FastAPI

@@ -387,3 +387,8 @@ The [real native acceptance procedure](docs/integration/I11_NATIVE_REAL_ACCEPTAN
 now offers an explicit, owner-triggered debug mode with the actual local backend,
 Qwen3 1.7B, protected resource admission and disposable data. No real inference
 was initiated during preparation; visible streaming acceptance remains open.
+
+After a restart removed the earlier temporary checkout, the native branch was
+restored at `~/Projects/MOSAIC-worktrees/personal-alpha-native`. Its ignored
+Python environment is `backend/.venv`; frontend packages come from the tracked
+`pnpm-lock.yaml`. Use the updated [owner launch steps](docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md).

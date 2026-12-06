@@ -10,22 +10,26 @@ a text request. The original
 the [secure follow-up](../docs/spikes/I11_SECURE_DESKTOP_INTEGRATION.md) describes
 current checks and limitations.
 
-From the isolated worktree, with the existing dependencies installed:
+From the permanent isolated worktree, with `backend/.venv` created from
+`backend/pyproject.toml` and frontend dependencies installed with
+`pnpm install --frozen-lockfile`:
 
 ```sh
-cd frontend/particle-preview && NEXT_TELEMETRY_DISABLED=1 npm run build
+cd frontend/particle-preview && NEXT_TELEMETRY_DISABLED=1 pnpm run build
 cd ../..
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo build --manifest-path src-tauri/Cargo.toml
 MOSAIC_NATIVE_MANAGED_FIXTURE=1 src-tauri/target/debug/mosaic-native-spike
 ```
 
-The supervisor requires the already-installed disposable Python runtime at
-`/private/tmp/mosaic-i01-venv/bin/python` and Homebrew Node. Ports 3162 and
+The supervisor requires the ignored, persistent Python environment at
+`backend/.venv/bin/python` inside this worktree and Homebrew Node. Recreate
+the environment from `backend/pyproject.toml` using the
+[owner procedure](../docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md). Ports 3162 and
 18082 must be free. It binds both loopback sockets, passes them to its children,
 proves each child's identity with a fresh HMAC challenge and stops owned
 children on exit. A missing prerequisite or occupied port opens a bundled,
-accessible startup-failure view. These owner-machine paths are **debug only**.
+accessible startup-failure view. The Homebrew executable checks remain **debug only**.
 
 Optional content-free probes are `MOSAIC_NATIVE_FRAME_PROBE=1`,
 `MOSAIC_NATIVE_LIFECYCLE_PROBE=1`, `MOSAIC_NATIVE_RESIZE_PROBE=1` and

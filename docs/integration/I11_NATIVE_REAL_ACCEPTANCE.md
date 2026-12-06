@@ -10,14 +10,21 @@ Release execution is disabled.
 
 ## Owner launch
 
-From the isolated worktree, build and launch from a terminal:
+From the permanent isolated worktree, build and launch from a terminal:
 
 ```sh
-cd /private/tmp/mosaic-personal-alpha-native
-(cd frontend/particle-preview && npm run build)
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+(cd frontend/particle-preview && pnpm install --frozen-lockfile && pnpm run build)
 cargo build --locked --manifest-path src-tauri/Cargo.toml
-/private/tmp/mosaic-i01-venv/bin/python scripts/acceptance/i11_native_owner_launch.py
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py
 ```
+
+The Python environment lives at `backend/.venv` in this persistent worktree.
+If missing, recreate it from `backend/pyproject.toml` with
+`python3 -m venv backend/.venv` and
+`backend/.venv/bin/python -m pip install -e './backend[dev]'` from the worktree
+root. Python dependencies are constrained by the project manifest; this
+branch has no Python lockfile. The frontend uses the tracked `pnpm-lock.yaml`.
 
 The launcher asks for a **new** chat unlock and a **different** productivity
 unlock, each 32–128 printable ASCII characters. `getpass` does not echo them;

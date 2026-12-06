@@ -34,17 +34,22 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         .parent()
         .ok_or("fixture_root_missing")?;
     let script = root.join("scripts/acceptance/i11_native_services.py");
-    let python = std::path::Path::new("/private/tmp/mosaic-i01-venv/bin/python");
+    let venv = root.join("backend/.venv");
+    let python = venv.join("bin/python");
     let reviewed_script = script
         .symlink_metadata()
         .is_ok_and(|metadata| metadata.is_file() && !metadata.file_type().is_symlink());
+    let reviewed_venv = venv
+        .symlink_metadata()
+        .is_ok_and(|metadata| metadata.is_dir() && !metadata.file_type().is_symlink())
+        && venv.join("pyvenv.cfg").is_file();
     let reviewed_python = python
         .canonicalize()
         .is_ok_and(|resolved| resolved.starts_with("/opt/homebrew/Cellar/python@3.14/"));
-    if !reviewed_script || !reviewed_python || !python.is_file() {
+    if !reviewed_script || !reviewed_venv || !reviewed_python || !python.is_file() {
         return Err("fixture_runtime_missing");
     }
-    let mut command = Command::new(python);
+    let mut command = Command::new(&python);
     command
         .arg(script)
         .arg(if real { "real" } else { "fixture" })

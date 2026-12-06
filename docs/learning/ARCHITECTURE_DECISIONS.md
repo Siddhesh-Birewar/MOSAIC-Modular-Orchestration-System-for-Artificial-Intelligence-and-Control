@@ -1,5 +1,7 @@
 # Architecture decisions for learners
 
+**I11 recovery decision:** keep the Python venv inside the ignored, permanent native worktree and derive its path from Rust's compiled repository root in [start_managed_services](../../src-tauri/src/main.rs). The canonical Homebrew Python check and app-owned service boundary remain. Temporary directories stay limited to disposable per-launch data. [Owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 acceptance boundary:** keep one [supervisor](../../scripts/acceptance/i11_native_services.py) for fixture and real modes, selected by mutually exclusive explicit native flags. Real mode uses [closed settings](../../scripts/acceptance/i11_native_real_backend.py), an owned temporary database and the same Next transport. Missing Ollama/model metadata fails startup; there is no fixture fallback. This is debug acceptance, not signed packaging. [Procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 debug choice:** pass prebound loopback sockets to the existing dynamic Next and FastAPI services so another process cannot take a released port between validation and launch. Require a separate signed runtime manifest before packaged release; the present [supervisor](../../scripts/acceptance/i11_native_services.py) checks only debug paths. [Rationale and limits](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).

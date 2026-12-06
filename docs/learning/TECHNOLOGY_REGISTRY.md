@@ -1,5 +1,7 @@
 # Technology registry
 
+**I11 recovery tools:** `git worktree` restored pushed `baea872` without touching the original audit checkout; Python `venv` and pip installed `backend[dev]` from [pyproject.toml](../../backend/pyproject.toml), and pnpm installed the tracked [lockfile](../../frontend/particle-preview/pnpm-lock.yaml) with `--frozen-lockfile`. The runtime [Rust path check](../../src-tauri/src/main.rs) remains bound to Homebrew Python 3.14.
+
 **I11 real-mode use:** FastAPI `create_app` and existing `OllamaClient` run in the [acceptance backend](../../scripts/acceptance/i11_native_real_backend.py); `tempfile.TemporaryDirectory` owns SQLite lifetime in the [supervisor](../../scripts/acceptance/i11_native_services.py). The [owner launcher](../../scripts/acceptance/i11_native_owner_launch.py) uses `getpass` and starts the native debug binary without credential arguments.
 
 **I11 additions:** Node `http.createServer` accepts the inherited frontend socket in [native-server.mjs](../../frontend/particle-preview/native-server.mjs); Next Proxy adds a per-request nonce CSP to `/native` in [proxy.ts](../../frontend/particle-preview/proxy.ts); Tauri 2 WKWebView callbacks deny runtime navigation, windows, downloads and permissions in [main.rs](../../src-tauri/src/main.rs). These are debug-verified, not signed-package acceptance.

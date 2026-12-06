@@ -1,5 +1,7 @@
 # Benchmark history
 
+**I11 recovery verification, not a performance benchmark:** the restored environment completed a Next production build, Rust debug build, 10 native Python unit checks, 85 focused backend tests, 57 frontend integration tests and 2 Rust tests. A synthetic real-mode launch reached `/native` with its real label; no model generation or memory benchmark was run. [Procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
 **I11 read-only resource advisory (not inference allocation):** a later local snapshot at epoch `1796570690.449019` reported 5,688,754,176 bytes available, 8,053,063,680 required, 2,364,309,504 shortfall, warning pressure, 4,096-token context and zero other reservations. This is a time-specific advisory, not a submitted request or cold-load benchmark. [Provenance](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 follow-up (not an accepted minimize benchmark):** after UI minimize interaction, 10 `ps` WebContent samples over about 20 seconds had median 11.8% CPU, but the automation could have raised the window. During a separate 20-second programmatic minimize interval, the native flag stayed zero and draws continued; 10 samples crossing active/minimize states had median 47.9% CPU. Neither series proves minimized CPU. [Conditions and limits](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md).
