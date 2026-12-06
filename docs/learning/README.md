@@ -137,3 +137,5 @@ unverified. Disposable auth fixtures passed without loading Ollama.
 I02 empty-response follow-up: see [I02 chat guide](phases/I02_CHAT.md), [lightweight profile](phases/I02_LIGHTWEIGHT_MODEL.md) and [integration evidence](../integration/I02_CHAT.md) for source links, verified fixture tests and the pending owner frontend retest.
 
 I02 resource admission reliability: [source-linked resource report](../integration/I02_RESOURCE_RELIABILITY.md), [I02 phase guide](phases/I02_CHAT.md) and [lightweight model guide](phases/I02_LIGHTWEIGHT_MODEL.md) separate owner observations, synthetic decision tests and pending real calibration.
+
+I03 preparation: [20-topic guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) cover typed ports, deterministic fixtures and pending real-device gates.

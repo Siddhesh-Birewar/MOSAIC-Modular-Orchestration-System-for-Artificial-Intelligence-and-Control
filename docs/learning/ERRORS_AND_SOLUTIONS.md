@@ -545,3 +545,7 @@ Code review found that the first decision-record patch passed `context_window` t
 nonstream Ollama client but missed `OllamaClient.stream_chat`, which the I02 path uses.
 The streaming call now carries context into `ResourceManager.model`; the resident-only
 warm guard also prevents a residency race from becoming a cold load.
+
+I03 fixture correction: Node strip-only TypeScript rejected a parameter-property constructor; explicit class fields resolved it. This is a test-runtime syntax limitation, not evidence about audio devices. See [session.ts](../../frontend/particle-preview/lib/voice/session.ts).
+
+The first I03 Next.js build could not resolve `next/package.json` through a worktree-external `node_modules` symlink. A local APFS copy-on-write dependency copy inside the isolated worktree resolved the build; no package or source dependency changed.
