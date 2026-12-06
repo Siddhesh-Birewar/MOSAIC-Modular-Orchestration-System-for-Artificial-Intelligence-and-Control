@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef, type ReactNode } from 'react';
 import { BackendProvider, DemoProvider } from '@/lib/integration/providers';
 import type { Snapshot, Result } from '@/lib/integration/types';
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle';
 import { capabilityFor } from '@/lib/integration/capabilities';
 type State = {
     snapshot: Snapshot | null;
@@ -23,7 +24,7 @@ export function ConnectionBoundary({ children }: {
         let disposed = false, timer: ReturnType<typeof setTimeout> | undefined;
         const provider = mode === 'live' ? new BackendProvider() : new DemoProvider();
         async function load() {
-            if (disposed || document.hidden)
+            if (disposed || decorativeRenderingPaused())
                 return;
             const controller = new AbortController();
             request.current = controller;
@@ -49,11 +50,11 @@ export function ConnectionBoundary({ children }: {
                 }
             }
         }
-        const visibility = () => { clearTimeout(timer); request.current?.abort(); if (!document.hidden)
+        const visibility = () => { clearTimeout(timer); request.current?.abort(); if (!decorativeRenderingPaused())
             void load(); };
-        document.addEventListener('visibilitychange', visibility);
+        const disposeVisibility = observeDecorativeVisibility(visibility);
         void load();
-        return () => { disposed = true; clearTimeout(timer); request.current?.abort(); document.removeEventListener('visibilitychange', visibility); };
+        return () => { disposed = true; clearTimeout(timer); request.current?.abort(); disposeVisibility(); };
     }, [mode, revision]);
     const value = useMemo(() => ({ snapshot, mode, pending, error, refresh, setMode: changeMode }), [snapshot, mode, pending, error, refresh, changeMode]);
     return <Context.Provider value={value}>{children}</Context.Provider>;

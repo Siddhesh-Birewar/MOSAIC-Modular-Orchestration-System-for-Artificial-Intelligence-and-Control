@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 export type ParticleQuality = 'economy' | 'balanced' | 'high'
 
@@ -476,7 +477,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
     const stop = () => { running = false; cancelAnimationFrame(frame); frame = 0 }
     const sync = () => {
       const current = settingsRef.current
-      if (document.hidden || !isVisible || !current.enabled || lost) {
+      if (decorativeRenderingPaused() || !isVisible || !current.enabled || lost) {
         stop()
         gl.clear(gl.COLOR_BUFFER_BIT)
         return
@@ -513,7 +514,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
     const onLayout = () => scheduleLayoutRefresh()
     const onContextLost = (event: Event) => { event.preventDefault(); lost = true; stop() }
     const onContextRestored = () => { lost = false; sync() }
-    document.addEventListener('visibilitychange', onVisibility)
+    const disposeVisibility = observeDecorativeVisibility(onVisibility)
     window.addEventListener('resize', onLayout, { passive: true })
     app?.addEventListener('scroll', onLayout, { passive: true, capture: true })
     canvas.addEventListener('webglcontextlost', onContextLost)
@@ -529,7 +530,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
       layoutObserver?.disconnect()
-      document.removeEventListener('visibilitychange', onVisibility)
+      disposeVisibility()
       window.removeEventListener('resize', onLayout)
       app?.removeEventListener('scroll', onLayout, true)
       canvas.removeEventListener('webglcontextlost', onContextLost)

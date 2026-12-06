@@ -987,6 +987,9 @@ button:disabled { cursor: not-allowed; }
 [data-render-tier="lightweight"] .composer,
 [data-render-tier="lightweight"] .editorial-link,
 [data-render-tier="lightweight"] .project-entry { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html[data-mosaic-native-minimized="true"] *,
+html[data-mosaic-native-minimized="true"] *::before,
+html[data-mosaic-native-minimized="true"] *::after { animation-play-state: paused !important; }
 @media (max-width: 760px) {
   .mosaic-app .presence-zone { opacity: 1; }
   .presence-zone .particle-canvas { opacity: .42; }

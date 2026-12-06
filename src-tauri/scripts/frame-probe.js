@@ -36,6 +36,7 @@
       height: window.innerHeight,
       orb: document.querySelector('.mosaic-app')?.classList.contains('orb-mode') ? 1 : 0,
       canvases: document.querySelectorAll('canvas').length,
+      tier: ({ high: 0, balanced: 1, lightweight: 2 })[document.querySelector('.mosaic-app')?.dataset.renderTier] ?? 9,
       sample: completed + 1,
     };
     window.__mosaicFrameProbeResult = result;

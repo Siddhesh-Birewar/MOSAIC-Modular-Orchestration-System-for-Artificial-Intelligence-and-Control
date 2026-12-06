@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Eye, EyeOff, RotateCcw } from 'lucide-react'
 import { addAvatarLighting, createParticleHead, type AvatarMood, type AvatarViseme, type ParticleHead } from '@/lib/particle-head'
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type AssistantState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'executing' | 'approval' | 'sleeping'
 type GraphicsMode = 'cinematic' | 'balanced' | 'efficiency'
@@ -146,7 +147,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
     }
 
     function renderOnce() {
-      if (disposed || document.hidden) return
+      if (disposed || decorativeRenderingPaused()) return
       const elapsed = (performance.now() - startTime) / 1000
       const pointMaterial = avatar.group.children.find((object) => object instanceof THREE.Points)?.material
       if (pointMaterial instanceof THREE.ShaderMaterial) pointMaterial.uniforms.uTime.value = elapsed
@@ -155,7 +156,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
 
     const updateFrame = (now: number) => {
       animationFrame = 0
-      if (disposed || document.hidden) return
+      if (disposed || decorativeRenderingPaused()) return
       const elapsed = (now - startTime) / 1000
       const motionAllowed = !reducedMotionRef.current
       const currentState = stateRef.current
@@ -202,7 +203,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
     }
 
     const invalidate = () => {
-      if (animationFrame || disposed || document.hidden) return
+      if (animationFrame || disposed || decorativeRenderingPaused()) return
       animationFrame = requestAnimationFrame(updateFrame)
     }
     requestRenderRef.current = invalidate
@@ -251,7 +252,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
       invalidate()
     }
     const onVisibility = () => {
-      if (document.hidden) {
+      if (decorativeRenderingPaused()) {
         cancelAnimationFrame(animationFrame)
         animationFrame = 0
       } else {
@@ -269,7 +270,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
     canvas.addEventListener('pointerleave', onPointerLeave)
     canvas.addEventListener('dblclick', onDoubleClick)
     canvas.addEventListener('keydown', onKeyDown)
-    document.addEventListener('visibilitychange', onVisibility)
+    const disposeVisibility = observeDecorativeVisibility(onVisibility)
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(canvas)
     resize()
@@ -289,7 +290,7 @@ export function ParticlePresence({ state, graphicsMode, reducedMotion, microphon
       canvas.removeEventListener('pointerleave', onPointerLeave)
       canvas.removeEventListener('dblclick', onDoubleClick)
       canvas.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('visibilitychange', onVisibility)
+      disposeVisibility()
       rendererRef.current = null
       controlsRef.current = null
       sceneRef.current = null

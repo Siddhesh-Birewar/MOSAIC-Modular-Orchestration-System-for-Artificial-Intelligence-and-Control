@@ -51,6 +51,7 @@ import { FeatureWorkspace, type FeatureSection } from '@/components/feature-work
 import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
 import { voicePresence } from '@/lib/voice/session'
 import { ProductivityWorkspace } from '@/components/productivity-workspace'
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type SectionId =
   | 'overview'
@@ -95,10 +96,10 @@ function useAdaptiveQuality(enabled: boolean): { scale: number; tier: AdaptiveTi
     let samples: number[] = []
     let pressureWindows = 0
     let headroomWindows = 0
-    const start = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(sample) }
+    const start = () => { if (!frame && !decorativeRenderingPaused()) frame = requestAnimationFrame(sample) }
     const sample = (now: number) => {
       frame = 0
-      if (document.hidden) { last = 0; return }
+      if (decorativeRenderingPaused()) { last = 0; return }
       if (last) samples.push(now - last)
       last = now
       if (samples.length >= 90) {
@@ -131,12 +132,12 @@ function useAdaptiveQuality(enabled: boolean): { scale: number; tier: AdaptiveTi
       frame = requestAnimationFrame(sample)
     }
     const onVisibility = () => {
-      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; last = 0 }
+      if (decorativeRenderingPaused()) { cancelAnimationFrame(frame); frame = 0; last = 0 }
       else start()
     }
-    document.addEventListener('visibilitychange', onVisibility)
+    const disposeVisibility = observeDecorativeVisibility(onVisibility)
     start()
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', onVisibility) }
+    return () => { cancelAnimationFrame(frame); disposeVisibility() }
   }, [enabled])
 
   return { scale: enabled ? ADAPTIVE_SCALE[tier] : 1, tier: enabled ? tier : 'high' }

@@ -15,6 +15,8 @@ import {
   createLcg,
   createOrbSeeds,
 } from './orb-geometry';
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '../native-lifecycle';
+import { silhouetteIntervalMs } from './mask-cadence';
 
 export type OrbVisualMode = 'idle' | 'listening' | 'thinking' | 'speaking' | 'transcribing' | 'error';
 export type OrbRendererName = 'WebGL2' | 'Canvas 2D';
@@ -501,7 +503,11 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
   }
 
   function updateSilhouetteMask(active: Grain[], now: number, currentMorph: number, currentShrinkMix: number): void {
-    if (!silhouetteCanvas || !silhouetteContext || !silhouetteScratchContext || now - silhouetteLastRender < 66) return;
+    const maskIntervalMs = silhouetteIntervalMs({
+      pointerActive: pointer.active, pointerDown: pointer.down, burst,
+      speaking, spinning: spin, morph: currentMorph, morphTarget,
+    });
+    if (!silhouetteCanvas || !silhouetteContext || !silhouetteScratchContext || now - silhouetteLastRender < maskIntervalMs) return;
     silhouetteLastRender = now;
     silhouetteScratchContext.setTransform(silhouetteScaleX, 0, 0, silhouetteScaleY, 0, 0);
     silhouetteScratchContext.clearRect(0, 0, W, H);
@@ -778,7 +784,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       frameWindowStart = now;
     }
 
-    if (isVisible && !document.hidden && !disposed) rafId = requestAnimationFrame(animate);
+    if (isVisible && !decorativeRenderingPaused() && !disposed) rafId = requestAnimationFrame(animate);
     else rafId = 0;
   }
 
@@ -894,7 +900,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
   }
 
   function onVisibilityChange(): void {
-    if (document.hidden || !isVisible || disposed) {
+    if (decorativeRenderingPaused() || !isVisible || disposed) {
       cancelAnimationFrame(rafId);
       rafId = 0;
       last = 0;
@@ -942,7 +948,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
   window.addEventListener('resize', onWindowResize);
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  const disposeVisibility = observeDecorativeVisibility(onVisibilityChange);
   resizeObserver?.observe(canvas);
   visibilityObserver?.observe(canvas);
 
@@ -1017,7 +1023,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('resize', onWindowResize);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      disposeVisibility();
       if (gl) {
         if (gpu.dynamicBuffer) gl.deleteBuffer(gpu.dynamicBuffer);
         if (gpu.colorBuffer) gl.deleteBuffer(gpu.colorBuffer);

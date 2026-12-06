@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Circle, RotateCcw, Sparkles } from 'lucide-react'
 import { createOrbEngine, type OrbEngine, type OrbVisualMode } from '@/lib/orb/orb-engine'
+import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type AssistantState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'executing' | 'approval' | 'sleeping'
 type GraphicsMode = 'cinematic' | 'balanced' | 'efficiency'
@@ -89,11 +90,17 @@ export function PinkParticlePresence({ state, graphicsMode, adaptiveScale, reduc
     }
     let frame = 0
     const sample = () => {
+      if (decorativeRenderingPaused()) { frame = 0; return }
       engineRef.current?.setSimulatedLevel(microphoneLevelRef.current)
       frame = requestAnimationFrame(sample)
     }
-    sample()
-    return () => cancelAnimationFrame(frame)
+    const onVisibility = () => {
+      if (decorativeRenderingPaused()) { cancelAnimationFrame(frame); frame = 0 }
+      else if (!frame) sample()
+    }
+    const disposeVisibility = observeDecorativeVisibility(onVisibility)
+    onVisibility()
+    return () => { cancelAnimationFrame(frame); disposeVisibility() }
   }, [state, reducedMotion, microphoneLevelRef])
 
   return (
