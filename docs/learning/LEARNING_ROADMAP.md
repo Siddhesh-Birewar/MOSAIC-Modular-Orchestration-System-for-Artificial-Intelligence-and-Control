@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**Current I03 exercise:** follow the [Bella restoration section](phases/I03_VOICE.md) from native settings through the [voice proxy](../../frontend/particle-preview/lib/voice/transport.ts), backend [VoiceEngine](../../backend/app/voice/neural.py), and playback session. Explain why owner audible confirmation remains necessary after 73 frontend and 147 backend fixture checks.
+
 **Current study path (native integration audit):** read the [20-topic audit guide](phases/NATIVE_FEATURE_AUDIT.md), then trace F01 Chat, F05 Notes and F29 Capture in the [feature matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md). Explain why owner-confirmed use, connected but unaccepted transport and a fixture timer have different statuses. No new physical or benchmark evidence was gathered.
 
 **I02 acceptance update:** the owner confirmed a real `I02 OK`, progressive rendering and reopened canonical history. Study how owner observations and deterministic transport/command-bar tests combine to close the bounded native chat gate without inventing an independent timing trace. [Native record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

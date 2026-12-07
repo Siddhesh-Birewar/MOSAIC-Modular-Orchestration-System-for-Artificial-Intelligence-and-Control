@@ -1,5 +1,7 @@
 # Architecture decisions for learners
 
+**Native voice policy:** code `8f71664` pins Kokoro `af_bella`/English/speed 1.0 in the app-owned native profile and same-origin transport. The proxy rejects a macOS or fallback receipt rather than silently changing the approved voice. The original [KokoroWorker](../../backend/app/voice/neural.py) retains admission, cancellation and a persistent owner-scoped lock while database/runtime data stay disposable. This is native acceptance policy, not a new TTS engine.
+
 **Audit decision (2026-12-07):** classify capability at the complete native path—`FeatureWorkspace` or `ProductivityWorkspace` → enumerated Next route → FastAPI service → durable state or device → owner evidence. The [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md) keeps a backend endpoint from being mistaken for a native user feature. This is a tracking decision, not an architecture/runtime change.
 
 **I11 recovery decision:** keep the Python venv inside the ignored, permanent native worktree and derive its path from Rust's compiled repository root in [start_managed_services](../../src-tauri/src/main.rs). The canonical Homebrew Python check and app-owned service boundary remain. Temporary directories stay limited to disposable per-launch data. [Owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

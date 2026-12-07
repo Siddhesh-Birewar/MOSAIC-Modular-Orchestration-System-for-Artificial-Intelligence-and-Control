@@ -1,5 +1,7 @@
 # Development journal
 
+**2026-12-07 I03 Bella correction, source verified:** owner reported that native playback used a robotic macOS voice. Native profile and proxy were found to force macOS. Existing MLX environment and cached Bella/Alpha assets were present by read-only checks. Code `8f71664` restores Kokoro/Bella and preserves the shared worker lock despite disposable `HOME`; deterministic checks pass. Actual Bella sound, resource samples and timing remain owner-pending. [Record](../integration/I03_VOICE_PREPARATION.md).
+
 **2026-12-07, native feature audit (source verified):** from native baseline `2e03627`, inspected 49 planned capability paths, worktree/branch/PR state, FastAPI routes, Next adapters and sample screens. Wrote the [inventory](../integration/FEATURE_INVENTORY.md), [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md), [gaps](../integration/INTEGRATION_GAPS.md) and [slice plan](../integration/END_TO_END_ROADMAP.md). No application launch, inference, microphone, speaker or owner database use. Owner I02 evidence and the unresolved silent I03 report remain separate.
 
 **I02 native owner observation, 2026-12-07:** the owner saw Qwen3 1.7B return `I02 OK` and Ready in the real native app, then confirmed progressive text and reopening the completed history. A later warm advisory showed 8.11 GiB available and 4.50 GiB required. No agent inference or independent event timing was captured. The bounded I02 native chat gate is closed by owner/fixture evidence. [Acceptance record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

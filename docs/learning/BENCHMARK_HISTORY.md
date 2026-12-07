@@ -1,5 +1,7 @@
 # Benchmark history
 
+**Bella restoration, 2026-12-07:** no real synthesis, memory or physical playback benchmark was run. The [I03 diagnostics](../integration/I03_VOICE_PREPARATION.md) now expose backend synthesis seconds, first complete playable WAV arrival, three-point sampled available memory and MLX peak for an owner-triggered test. These are pending values; sampled available memory and MLX allocation overlap on Apple unified memory. Actual heard onset needs separate owner observation.
+
 **Native feature audit, 2026-12-07:** no runtime or memory benchmark was run. The 49-feature count in the [inventory](../integration/FEATURE_INVENTORY.md) is a source-trace count, not a percentage, timing or physical measurement. Preserve earlier measured and owner-reported figures with their original provenance.
 
 **I02 owner advisory, not a benchmark:** after the successful native response, the owner reported 8.11 GiB available and 4.50 GiB warm admission requirement. This is a time-specific UI observation without a saved backend sample or inference timing. [Record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

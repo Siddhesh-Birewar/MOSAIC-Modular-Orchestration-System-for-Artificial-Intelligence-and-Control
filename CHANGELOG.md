@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — restore approved native Bella voice
+
+- Replace the native acceptance profile and voice proxy's macOS TTS override with the existing offline Kokoro/MLX worker and explicit English `af_bella` at speed 1.0. Preserve `hf_alpha` for separate Hindi/Hinglish acceptance.
+- Resolve the owner Kokoro cache and worker lock across disposable native launches; keep fallback off, resource admission and cancellation intact.
+- Show configured versus last verified synthesis identity, sanitized Kokoro availability errors, timing and sampled memory diagnostics while retaining the speaker preview/replay and playback-driven Speaking state. Physical Bella acceptance remains open.
+
 ## Unreleased — native feature integration audit
 
 - Add a 49-feature source-linked inventory, end-to-end traceability matrix, exact integration gaps and vertical-slice recovery roadmap. Preserve owner-confirmed I02 separately from fixture and backend-only work; no runtime capability or acceptance gate changed.

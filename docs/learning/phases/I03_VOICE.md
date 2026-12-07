@@ -1,8 +1,35 @@
 # I03 voice preparation — 20-topic learning guide
 
-Status: fixture-only branch. No production microphone, playback or real-model voice
-acceptance. Read [the integration record](../../integration/I03_VOICE_PREPARATION.md)
-with [the typed session](../../../frontend/particle-preview/lib/voice/session.ts).
+**Native Bella restoration, 2026-12-07:** source-verified regression at [native profile](../../../scripts/acceptance/i11_native_real_backend.py) and [voice proxy](../../../frontend/particle-preview/lib/voice/transport.ts) forced macOS speech. Code `8f71664` restores the original [Kokoro worker](../../../backend/app/voice/neural.py), pins `af_bella`/speed 1.0, keeps `hf_alpha` for future Hindi/Hinglish review, and preserves the [playback lifecycle](../../../frontend/particle-preview/lib/voice/session.ts). Read-only host checks found the existing MLX environment and cached voice assets. 147 backend and 73 frontend deterministic checks passed; actual synthesis, memory samples, first playable audio, audibility and owner Bella rating are pending. The [I03 record](../../integration/I03_VOICE_PREPARATION.md) gives the exact owner procedure. The 20 topics below describe the earlier fixture milestone; use this update for current native status.
+
+The numbered preparation and follow-up sections below are chronological records; their
+fixture-only and macOS references describe earlier checkpoints. The current opt-in
+native pipeline is implemented, with physical Bella acceptance still pending. Read
+the [current integration record](../../integration/I03_VOICE_PREPARATION.md) and
+the [typed session](../../../frontend/particle-preview/lib/voice/session.ts).
+
+## Current Bella correction across the 20 learning topics
+
+1. **Problem:** the owner heard macOS speech after native playback began; source inspection found two hardcoded macOS selections.
+2. **Necessity:** the approved voice identity is part of the product behavior, so a valid WAV alone is insufficient.
+3. **Prerequisites:** reuse the installed MLX runtime, cached Kokoro weights and Bella voice file; owner hearing is still required.
+4. **Technologies:** the existing Python Kokoro/MLX worker, FastAPI route, Next same-origin proxy and WKWebView player.
+5. **Selection rationale:** reuse the approved offline `af_bella` route and keep the [language map](../../../backend/app/voice/text.py) for `hf_alpha`.
+6. **Alternatives/trade-offs:** macOS speech remains an explicit optional provider; automatic fallback would conceal a regression.
+7. **Architecture/data flow:** native settings → Kokoro worker → WAV receipt → proxy validation → browser playback → avatar/orb Speaking on `playing`.
+8. **Algorithms/mathematics:** three read-only memory samples provide a sampled minimum; MLX peak and host available memory overlap in unified memory.
+9. **Chronology:** owner report → locate profile/proxy overrides → verify cache/runtime → restore policy and lock path → add receipt and UI tests → request physical owner check.
+10. **Important code:** [native profile](../../../scripts/acceptance/i11_native_real_backend.py), [VoiceEngine](../../../backend/app/voice/neural.py), [proxy](../../../frontend/particle-preview/lib/voice/transport.ts), [panel](../../../frontend/particle-preview/components/voice/live-panel.tsx).
+11. **Communication:** status exposes configured and last completed synthesis separately; sanitized errors and timing contain no speech text or audio.
+12. **Commands:** run the bounded synthetic checks and owner-only launch listed in the [I03 record](../../integration/I03_VOICE_PREPARATION.md).
+13. **Error and solution:** disposable `HOME` hid the original cache and lock; explicit owner-scoped paths restore both without changing disposable data storage.
+14. **Measurements:** 147 backend and 73 frontend fixture tests passed; physical synthesis, first playable audio and audible onset have not been measured.
+15. **Security:** private unlock, exact origin, backend token isolation, voice admission, cancellation and no automatic model loading remain in place.
+16. **Testing:** synthetic receipts assert Kokoro/Bella/English/no fallback; mismatched provider and missing assets are rejected or surfaced.
+17. **Git evidence:** implementation is `8f71664` on `feature/personal-alpha-native-shell`; I03 remains work in progress without a merge or tag.
+18. **Limitations:** only the English native path is restored; Hindi/Hinglish quality, actual Bella sound and device cancellation require owner checks.
+19. **Rebuild exercise:** inject a macOS synthesis receipt into the proxy fixture and verify it cannot produce a playable response.
+20. **Educational idea:** show how a backend default can be overridden twice by integration code and why an explicit audio receipt prevents recurrence.
 
 1. **Problem:** MOSAIC has backend speech endpoints, but the real frontend must not
    activate devices before its chat and security gates pass.

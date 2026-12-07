@@ -1,5 +1,7 @@
 # Errors and solutions
 
+**Robotic voice regression, 2026-12-07:** the native debug [profile](../../scripts/acceptance/i11_native_real_backend.py) selected `macos`, and the [proxy](../../frontend/particle-preview/lib/voice/transport.ts) required/sent it. Restored Kokoro/Bella and rejected mismatched speech receipts at `8f71664`. A disposable native `HOME` would also hide the owner cache and isolate worker locks; the profile now supplies explicit cache and shared lock paths. Root cause is source verified; physical Bella outcome remains pending.
+
 **Status drift found, 2026-12-07:** `docs/FEATURES.md` still described a Phase 2-only codebase, and `capabilityFor('chat')` says owner acceptance open despite bounded I02 closure. The first now links to the current [inventory](../integration/FEATURE_INVENTORY.md); the UI wording remains an explicit gap for a targeted slice. No audio root cause is claimed from the earlier silent owner run. [Gap record](../integration/INTEGRATION_GAPS.md).
 
 **I11 recovery:** a restart removed `/private/tmp` worktree and Python venv, while GitHub still held `baea872`. Fetching that commit into a permanent worktree and recreating ignored dependencies restored the build. One supervisor test failed because it ran concurrently with Next's initial `.next/BUILD_ID` creation; rerunning after the build passed. The Rust launcher now uses the worktree's [validated venv](../../src-tauri/src/main.rs). [Owner commands](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

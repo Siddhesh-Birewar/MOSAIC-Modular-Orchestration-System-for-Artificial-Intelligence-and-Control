@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [I03 Bella restoration update](phases/I03_VOICE.md) and [native acceptance record](../integration/I03_VOICE_PREPARATION.md) trace the approved neural voice through settings, cache, worker, proxy, playback and physical acceptance. This follow-up retains the phase guide's 20 topics and separates source/fixture facts from unmeasured owner audio.
+
 The current [native feature audit guide](phases/NATIVE_FEATURE_AUDIT.md) covers all 20 learning topics and links to the [authoritative native capability matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md). It separates source findings, owner observations and unverified physical work.
 
 MOSAIC is both a local AI assistant and a project you can study and rebuild. Start with

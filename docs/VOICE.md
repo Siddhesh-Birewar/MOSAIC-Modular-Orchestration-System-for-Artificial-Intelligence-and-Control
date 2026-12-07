@@ -1,5 +1,7 @@
 # Phase 6 — Voice intelligence (v0.6.0)
 
+**Native I03 correction, 2026-12-07:** the opt-in desktop acceptance path now requests the existing offline Kokoro/MLX worker with English `af_bella` at speed 1.0 and fallback disabled. The earlier native macOS override was a regression, fixed at `8f71664`. `hf_alpha` remains the Hindi/Hinglish selection; multilingual quality and actual Bella playback require separate owner acceptance. See [I03 follow-up](integration/I03_VOICE_PREPARATION.md).
+
 ## Hinglish physical evidence — recognition/language FAIL, playback completed
 
 Two previews failed CPU/RAM/technical-term preservation and Hindi spelling.

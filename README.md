@@ -1,5 +1,7 @@
 # MOSAIC
 
+The native English voice path is configured for the previously approved offline Kokoro `af_bella` voice at speed 1.0. Its physical Bella playback acceptance is still open; use the [I03 owner procedure](docs/integration/I03_VOICE_PREPARATION.md) rather than treating synthetic tests as audible proof.
+
 The current native alpha's actual capability status is tracked in the [feature inventory](docs/integration/FEATURE_INVENTORY.md), [traceability matrix](docs/integration/FEATURE_TRACEABILITY_MATRIX.md) and [end-to-end roadmap](docs/integration/END_TO_END_ROADMAP.md). These records distinguish owner-confirmed chat/history from live paths awaiting acceptance, backend-only services and fixture screens. Earlier roadmap percentages and phase reports remain historical records.
 
 The isolated [I11 native follow-up](docs/spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)

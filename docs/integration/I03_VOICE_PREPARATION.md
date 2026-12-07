@@ -1,8 +1,6 @@
-# I03 voice integration preparation — fixture-only
+# I03 voice integration and native Bella acceptance
 
-Status: typed lifecycle and deterministic fixtures prepared on `feature/i03-voice-fixtures`.
-Production microphone, playback, live chat and voice transport are **not connected**.
-I02 real-model chat acceptance and the required physical/security gates remain blockers.
+**Current native status:** the real opt-in English path on `feature/personal-alpha-native-shell` pins approved Kokoro/Bella at code commit `8f71664`; physical Bella acceptance remains open. The earlier fixture and macOS-specific sections below record historical development and are superseded by the [Bella restoration](#approved-bella-restoration--owner-acceptance-pending) for current voice behavior. I02 real chat was owner-confirmed; I03 remains gated.
 
 ## Existing contracts inspected
 
@@ -109,3 +107,26 @@ Choose two distinct new unlocks at the prompts. In the native window, confirm **
 ### Owner procedure for speaker and full pipeline
 
 Rebuild the existing frontend and launch the same disposable native mode with the commands above. Unlock private chat and select `qwen3:1.7b`. Open Voice, click **Check voice & prepare speaker test**, and wait for **Test speaker** to enable. Click **Test speaker** once. In **Audio diagnostics**, note whether synthesis completed, the WAV byte count, duration, sample rate, RMS/peak, playback requested, playback started/completed, or a sanitized error category. If playback started but sound was inaudible, inspect macOS output device, volume and mute with the owner present; do not classify it as synthesis failure. If `NotAllowedError` appears, click **Speak response** while Audio ready. Then run one short English push-to-talk request. If the answer appears but sound does not, inspect the response synthesis and playback stages and click **Speak response** or **Replay response**; neither repeats inference. Click **Stop and cancel** during one subsequent playback and confirm the diagnostic marks `owner_stop`, sound stops and the avatar does not re-enter Speaking. Close the app and verify owned service cleanup as in the native acceptance record. Report sanitized categories and measurements only; do not copy transcripts, answers, raw WAV or unlocks into logs. Audible output and the cause of the earlier silent run remain pending this test.
+
+## Approved Bella restoration — owner acceptance pending
+
+**Owner report:** physical native playback eventually worked but used the old macOS voice, not the previously approved Kokoro/Bella. The regression was in the native integration, not the original neural provider: [`acceptance_settings`](../../scripts/acceptance/i11_native_real_backend.py) explicitly set `tts_provider='macos'`; the [same-origin voice proxy](../../frontend/particle-preview/lib/voice/transport.ts) rejected non-macOS readiness and forced `provider:'macos'` for all speech. The [panel](../../frontend/particle-preview/components/voice/live-panel.tsx) named macOS speech. Recovered host read-only checks found the existing `/opt/anaconda3/envs/mosaic-voice/bin/python`, MLX Audio 0.6.8, MLX 0.32.5, Misaki 0.9.4, and cached `mlx-community/Kokoro-82M-bf16` config/weights plus `af_bella`/`hf_alpha` voice files. No dependency or model was installed or loaded during this investigation.
+
+**Correction:** The native real profile selects `kokoro`, disables fallback and resolves the approved cache from the actual owner account, since the supervisor intentionally gives backend processes a disposable `HOME`. It points the existing neural worker lock at the owner's original `.cache/mosaic-voice` directory, preserving cross-process exclusion. The proxy enforces `kokoro` + `af_bella` + `en` + speed `1`, rejects a macOS/fallback synthesis receipt, and forwards no raw backend failure text. The backend's original [`VoiceEngine`](../../backend/app/voice/neural.py), 1536 MiB cold voice estimate, 4096 MiB protected host reserve, admission, worker idle/cancel lifecycle and local offline loading are retained. `hf_alpha` remains the configured Hindi/Hinglish voice in [`VOICES`](../../backend/app/voice/text.py); native I03 stays English-only until separate quality acceptance. No neural warmup or automatic speech occurs on launch.
+
+**UI and measurements:** The Voice workspace shows configured Kokoro/Bella and the last verified completed synthesis separately. A read-only status check reports missing interpreter, missing cache assets or memory deferral without switching providers. The owner-clicked **Check voice & prepare speaker test** synthesizes a fixed phrase through Kokoro without microphone/LLM; **Test speaker** plays that prepared WAV. Full conversation uses the same request policy. **Replay response** plays the already verified WAV without repeating inference or synthesis. Speaking still follows the real player `playing` event. Diagnostics show the backend synthesis time, time from request to the first *complete playable WAV* in the browser, three-point sampled minimum available memory, MLX peak allocation, format/amplitude and playback stages. The current endpoint is not streaming audio, so those timings do not establish physical audible onset or a mid-synthesis first chunk. MLX peak and available-memory changes overlap on unified memory and must not be summed. No new physical measurements are claimed.
+
+**Fixture verification:** 147 focused backend/resource tests passed with one explicit real Kokoro integration deselected; 73 frontend tests, TypeScript and Next production build passed. No model, microphone or speaker was activated. Physical Bella voice, actual resource samples and playback quality are pending owner confirmation. Code checkpoint: `8f71664`.
+
+### Owner-controlled Bella acceptance
+
+From the permanent worktree, close any earlier native voice window first, then run:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+(cd frontend/particle-preview && pnpm run build)
+cargo build --locked --manifest-path src-tauri/Cargo.toml
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --voice
+```
+
+Enter two distinct new unlocks in the Terminal prompt; never share them in chat. In the native window, unlock Chat and select `qwen3:1.7b`. Open Voice and click **Check voice & prepare speaker test**. Confirm **Configured: Kokoro · af_bella (Bella) · English · 1.0×**. If the UI reports missing assets/runtime or memory deferral, stop and report the category; there is no macOS fallback. Click **Test speaker** once and confirm by ear whether the voice is the approved Bella. This preview does not activate the microphone or LLM. Report sanitized synthesis seconds, first playable audio milliseconds, WAV duration/sample rate, sampled available minimum, MLX peak, playback stage and audible outcome. Then perform one short English push-to-talk turn; confirm the response is spoken in Bella and avatar/orb enters Speaking only on playback. Click **Replay response** to hear the same Bella WAV without a new model request. On a later playback, click **Stop and cancel** and confirm sound stops and Speaking does not return late. Close the app and confirm owned services exit. Record physical audible onset separately if measuring it. Do not mark I03 complete until the owner confirms Bella and cancellation behavior.

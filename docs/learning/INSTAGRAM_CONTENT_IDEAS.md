@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Voice regression lesson:** with a synthetic response only, diagram “approved Kokoro/Bella config → native override → robotic macOS output → explicit provider receipt check.” Explain the distinction between a passing WAV transport test and an owner-confirmed voice identity; never include private utterances or recorded audio. [I03 record](../integration/I03_VOICE_PREPARATION.md).
+
 **Audit lesson:** show three synthetic MOSAIC cards—Chat (owner-confirmed real stream), Notes (live adapter awaiting owner workflow acceptance) and Capture (sample timer). Explain why three polished screens have different evidence levels using the [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md), without showing private prompts, audio or credentials.
 
 **I11 teaching idea:** show why a pushed Git checkpoint can recover code after a reboot but cannot restore ignored build artifacts. Demonstrate a permanent worktree, recreated venv and lockfile install using synthetic data only. [Recovery procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

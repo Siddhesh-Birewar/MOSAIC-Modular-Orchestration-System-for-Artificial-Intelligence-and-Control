@@ -164,6 +164,28 @@ def test_voice_status_reports_missing_bella_assets_without_mac_fallback(tmp_path
         assert data['active_provider'] is None and client.app.state.neural.process is None
 
 
+def test_kokoro_synthesis_receipt_identifies_bella_without_loading_model(fake_worker,tmp_path):
+    model,_=fake_worker
+    settings=Settings(api_token='n'*40,tts_provider='kokoro',neural_python=sys.executable,
+                      kokoro_model=str(model),tts_fallback=False,neural_warmup=False,
+                      automation_enabled=False,database_path=str(tmp_path/'disposable.sqlite3'))
+    with TestClient(create_app(settings,Ollama())) as client:
+        worker=client.app.state.neural
+        worker.request=AsyncMock(return_value=WAV)
+        worker.metrics={'sampled_min_available_bytes':7*1024**3,'mlx_peak_bytes':200*1024**2}
+        response=client.post('/voice/synthesize',headers=AUTH,
+            json={'text':'Hello Bella.','provider':'kokoro','voice':'af_bella','language':'en','speed':1})
+        assert response.status_code==200
+        assert response.headers['x-tts-provider']=='kokoro'
+        assert response.headers['x-tts-voice']=='af_bella'
+        assert response.headers['x-tts-language']=='en'
+        assert response.headers['x-tts-fallback']=='false'
+        assert response.headers['x-sampled-min-available-bytes']==str(7*1024**3)
+        assert response.headers['x-mlx-peak-bytes']==str(200*1024**2)
+        assert client.get('/voice/status',headers=AUTH).json()['active_provider']=='kokoro'
+        assert worker.process is None
+
+
 def test_missing_assets_are_not_downloaded(tmp_path):
     with pytest.raises(VoiceError,match='missing'):
         cached_model(str(tmp_path))

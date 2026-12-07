@@ -1,5 +1,7 @@
 # Technology registry
 
+**Recovered I03 components, read-only check:** `/opt/anaconda3/envs/mosaic-voice/bin/python` remains executable; installed metadata reports MLX Audio 0.6.8, MLX 0.32.5 and Misaki 0.9.4. The approved Kokoro cache includes config, model weights, `af_bella` and `hf_alpha`. [Native profile](../../scripts/acceptance/i11_native_real_backend.py) now resolves that cache explicitly; neither package nor model was installed or loaded for this correction.
+
 **Audit tools, 2026-12-07:** Git refs/worktrees and the GitHub PR collection established provenance; `rg` mapped FastAPI decorators and React screen routing. Next's enumerated [productivity planner](../../frontend/particle-preview/lib/productivity/operations.ts) and [capability labels](../../frontend/particle-preview/lib/integration/capabilities.ts) were inspected as source. No runtime dependency was installed; see [guide](phases/NATIVE_FEATURE_AUDIT.md).
 
 **I11 recovery tools:** `git worktree` restored pushed `baea872` without touching the original audit checkout; Python `venv` and pip installed `backend[dev]` from [pyproject.toml](../../backend/pyproject.toml), and pnpm installed the tracked [lockfile](../../frontend/particle-preview/pnpm-lock.yaml) with `--frozen-lockfile`. The runtime [Rust path check](../../src-tauri/src/main.rs) remains bound to Homebrew Python 3.14.

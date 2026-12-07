@@ -1,5 +1,7 @@
 # Phase 6 closeout — v0.6.0
 
+**Later native integration note:** Phase 6's approved Kokoro/Bella/Alpha choice remains the voice requirement. The I03 native debug profile temporarily forced macOS speech; code checkpoint `8f71664` restores Kokoro/Bella without changing the historical v0.6.0 tag. Physical native Bella acceptance is still open in [I03](integration/I03_VOICE_PREPARATION.md).
+
 Date: 2026-11-28. The owner confirmed that English, Hindi and Hinglish voice conversations,
 voice-based system tools and the current configuration work for practical use. This is
 manual user-reported acceptance, not a claim that every possible hardware scenario passed.
