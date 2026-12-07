@@ -125,7 +125,7 @@ def main(mode: str = 'fixture') -> int:
     desktop = mode == 'real' and len(os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION','')) == 64
     unlocks = real_unlocks() if mode == 'real' else None
     voice = mode == 'real' and os.environ.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
-    if voice:
+    if voice and not desktop:
         whisper_cli = Path('/opt/homebrew/bin/whisper-cli')
         whisper_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
         if not whisper_cli.is_file() or not os.access(whisper_cli, os.X_OK) or not whisper_model.is_file():
@@ -160,6 +160,7 @@ def main(mode: str = 'fixture') -> int:
                 'NEXT_TELEMETRY_DISABLED': '1',
                 'MOSAIC_NATIVE_CSP': '1',
                 'MOSAIC_NATIVE_MODE': mode,
+                'MOSAIC_NATIVE_TRUSTED_DESKTOP': '1' if desktop else '0',
                 'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1' if voice else '0',
                 'MOSAIC_API_TOKEN': token,
                 'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{FRONTEND_PORT}',

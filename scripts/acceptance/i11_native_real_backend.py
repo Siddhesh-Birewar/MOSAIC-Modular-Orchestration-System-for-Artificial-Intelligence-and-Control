@@ -53,7 +53,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     voice = env.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
     executable = Path('/opt/homebrew/bin/whisper-cli')
     voice_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
-    if voice and (not executable.is_file() or not os.access(executable, os.X_OK) or not voice_model.is_file()):
+    if voice and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1' and (not executable.is_file() or not os.access(executable, os.X_OK) or not voice_model.is_file()):
         raise ValueError('voice_prerequisites_missing')
     return Settings(
         api_token=env['MOSAIC_API_TOKEN'],

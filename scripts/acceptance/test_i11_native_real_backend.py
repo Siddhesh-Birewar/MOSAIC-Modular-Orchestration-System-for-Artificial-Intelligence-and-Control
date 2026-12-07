@@ -92,6 +92,22 @@ class RealNativeProfileTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'voice_prerequisites_missing'):
                     module.acceptance_settings(env)
 
+    def test_trusted_desktop_keeps_productivity_available_when_optional_voice_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp)/'data';data.mkdir(mode=0o700)
+            env={'MOSAIC_NATIVE_TEMP_ROOT':temp,'MOSAIC_NATIVE_DB_PATH':str(data/'mosaic.sqlite3'),
+                 'MOSAIC_API_TOKEN':'synthetic-'+'a'*40,'MOSAIC_NATIVE_VOICE_ACCEPTANCE':'1',
+                 'MOSAIC_NATIVE_TRUSTED_DESKTOP':'1'}
+            with patch.dict(os.environ,env,clear=True),patch.object(Path,'is_file',return_value=False):
+                module=importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                config=module.acceptance_settings(env)
+            self.assertEqual(config.tts_provider,'kokoro')
+            self.assertFalse(config.tts_fallback)
+            self.assertFalse(config.neural_warmup)
+            self.assertEqual(config.allowed_roots,())
+            self.assertEqual(config.resources.reserve_mb,4096)
+            self.assertEqual(config.database_path,env['MOSAIC_NATIVE_DB_PATH'])
+
 
 if __name__ == '__main__':
     unittest.main()
