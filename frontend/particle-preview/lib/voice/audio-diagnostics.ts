@@ -56,5 +56,10 @@ export type AudioDiagnostic = { stage:
   'speaker_test_ready' | 'voice_cancelled';
   source: 'response' | 'speaker_test';
   audio?: AudioSummary;
-  category?: PlaybackErrorCategory | 'owner_stop' | 'navigation' | 'auth_lost' | 'mode_disabled' | 'unmount';
+  synthesisSeconds?: number;
+  audioReadyMs?: number;
+  sampledMinAvailableBytes?: number;
+  mlxPeakBytes?: number;
+  category?: PlaybackErrorCategory | 'owner_stop' | 'navigation' | 'auth_lost' | 'mode_disabled' | 'unmount' |
+    'kokoro_assets_missing' | 'kokoro_runtime_missing' | 'kokoro_synthesis_unavailable' | 'voice_provider_mismatch' | 'resource_voice_memory';
 };

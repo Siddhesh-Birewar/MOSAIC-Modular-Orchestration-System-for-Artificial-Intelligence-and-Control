@@ -52,6 +52,7 @@ class Settings:
     tts_provider: str = "macos"
     neural_python: str = "/opt/anaconda3/envs/mosaic-voice/bin/python"
     kokoro_model: str = ""
+    neural_lock_dir: str = ""
     neural_warmup: bool = True
     neural_timeout: float = 60
     neural_idle_seconds: float = 180
@@ -145,6 +146,7 @@ class Settings:
             tts_provider=provider,
             neural_python=os.getenv("MOSAIC_NEURAL_PYTHON", cls.neural_python),
             kokoro_model=os.getenv("MOSAIC_KOKORO_MODEL", ""),
+            neural_lock_dir=os.getenv("MOSAIC_NEURAL_LOCK_DIR", ""),
             neural_warmup=os.getenv("MOSAIC_NEURAL_WARMUP", "1") == "1",
             neural_timeout=neural_timeout, neural_idle_seconds=idle, neural_queue_size=queue_size,
             neural_min_available_mb=min_available_mb,

@@ -2,6 +2,8 @@
 
 import asyncio
 from dataclasses import asdict
+import os
+from pathlib import Path
 import time
 from typing import Literal
 from uuid import UUID
@@ -14,6 +16,7 @@ from app.api.tools import require_local_token
 from app.voice.audio import MAX_AUDIO_BYTES, VoiceError, VoiceInputError, decode_wav
 from app.voice.diagnostics import VoiceDiagnosticError
 from app.voice.language import language_issue, script_counts
+from app.voice.neural import cached_model
 
 router = APIRouter(prefix="/voice", dependencies=[Depends(require_local_token)])
 
@@ -80,11 +83,25 @@ async def cancel(session_id: UUID, request: Request):
 @router.get("/status")
 async def status(request: Request):
     provider = request.app.state.stt
+    settings = request.app.state.settings
+    worker = request.app.state.neural.status()
+    neural_issue = None
+    if settings.tts_provider == 'kokoro':
+        if not Path(settings.neural_python).is_file() or not os.access(settings.neural_python, os.X_OK):
+            neural_issue = 'kokoro_runtime_missing'
+        else:
+            try:
+                cached_model(settings.kokoro_model)
+            except VoiceError:
+                neural_issue = 'kokoro_assets_missing'
+    last = request.app.state.voice_engine.last
+    completed = last.get('completed') is True
     return {"stt": "whisper.cpp", "stt_ready": provider.ready,
-            "tts": request.app.state.settings.tts_provider,
-            "worker":request.app.state.neural.status(),
-            "last_synthesis":request.app.state.voice_engine.last,
-            "active_provider":request.app.state.voice_engine.last.get("provider"),
+            "tts": settings.tts_provider,
+            "worker":worker,
+            "neural_issue":neural_issue,
+            "last_synthesis":last,
+            "active_provider":last.get("provider") if completed else None,
             "capabilities":{"languages":["en","hi","hinglish"],"neural_voices":["af_bella","hf_alpha"],
                             "waveform_streaming":False,"sentence_streaming":True,"acoustic_barge_in":False}, "language_quality_verified": False,
             "recordings_retained": False, "max_recording_seconds": 30,
@@ -171,11 +188,18 @@ async def synthesize(body: SpeechRequest, request: Request):
             data = await _connected(request, operation())
             metadata = {"provider":"macos", "fallback":False}
         audio = decode_wav(data)
+        extra = {}
+        if metadata.get('provider') == 'kokoro' and metadata.get('voice') in {'af_bella','hf_alpha'}:
+            extra = {'X-TTS-Voice':metadata['voice'],
+                     'X-TTS-Language':str(metadata.get('language','')),
+                     'X-Sampled-Min-Available-Bytes':str(metadata.get('sampled_min_available_bytes','')),
+                     'X-MLX-Peak-Bytes':str(metadata.get('mlx_peak_bytes',''))}
         return Response(data, media_type="audio/wav", headers={
             "Cache-Control": "no-store", "X-Synthesis-Seconds": str(round(time.monotonic() - started, 6)),
             "X-TTS-Provider":str(metadata["provider"]), "X-TTS-Fallback":str(metadata["fallback"]).lower(),
             "X-Sample-Rate":str(audio.rate),
             "X-Audio-Duration": str(round(audio.duration, 6)),
+            **extra,
         })
     except VoiceDiagnosticError as exc:
         return _diagnostic_response(exc)

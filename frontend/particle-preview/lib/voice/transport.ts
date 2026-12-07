@@ -5,6 +5,7 @@ import { uuid } from '../chat/wire.ts';
 
 const MAX_WAV = 2 * 1024 * 1024;
 const MAX_SPEECH = 8 * 1024 * 1024;
+const APPROVED = { provider:'kokoro', voice:'af_bella', language:'en', speed:1 } as const;
 const active = new Map<string, { id: string; abort: AbortController }>();
 const headers = { ...privateHeaders, 'X-Content-Type-Options':'nosniff' };
 const fail = (code: string, status = 400) => Response.json({ error:code }, { status, headers });
@@ -39,8 +40,13 @@ async function boundedBytes(body: ReadableStream<Uint8Array> | null, limit: numb
 async function backendError(response: Response): Promise<string> {
   try {
     const raw = await boundedBytes(response.body, 4096);
-    const detail = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw)).detail;
+    const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
+    const detail = value.detail;
     if (typeof detail === 'string' && /^resource_[a-z_]{1,80}$/.test(detail)) return detail;
+    if (value.diagnostic?.category === 'memory_limit') return 'resource_voice_memory';
+    if (value.diagnostic?.category === 'unavailable' && value.diagnostic.stage === 'assets') return 'kokoro_assets_missing';
+    if (value.diagnostic?.category === 'unavailable' && value.diagnostic.stage === 'interpreter') return 'kokoro_runtime_missing';
+    if (value.diagnostic && ['unavailable','worker_exit','restart_limit','timeout','synthesis_failure','invalid_ipc'].includes(value.diagnostic.category)) return 'kokoro_synthesis_unavailable';
   } catch { /* Return a sanitized category. */ }
   return response.status === 409 ? 'cancelled' : response.status === 401 ? 'unauthorized' : 'voice_backend_error';
 }
@@ -60,8 +66,14 @@ export async function status(request: Request): Promise<Response> {
     if (!response.ok) return fail(await backendError(response), response.status);
     const raw = await boundedBytes(response.body, 4096);
     const value = JSON.parse(new TextDecoder().decode(raw));
-    if (typeof value.stt_ready !== 'boolean' || value.tts !== 'macos') return fail('voice_backend_unavailable', 503);
-    return Response.json({ stt_ready:value.stt_ready, tts:'macos', language:'en' }, { headers });
+    if (typeof value.stt_ready !== 'boolean' || value.tts !== APPROVED.provider) return fail('voice_provider_mismatch', 503);
+    const neuralIssue = ['kokoro_runtime_missing','kokoro_assets_missing'].includes(value.neural_issue) ? value.neural_issue : null;
+    const memoryReady = value.worker?.memory_admitted !== false;
+    const reason = !value.stt_ready ? 'stt_unavailable' : neuralIssue || (!memoryReady ? 'resource_voice_memory' : null);
+    const last = value.last_synthesis;
+    const active = last?.completed === true && last.provider === 'kokoro' && last.voice === 'af_bella' && last.language === 'en'
+      ? APPROVED : null;
+    return Response.json({ stt_ready:value.stt_ready, configured:APPROVED, active, available:reason === null, reason }, { headers });
   } catch { return fail('voice_backend_unavailable', 503); }
 }
 export async function operate(request: Request): Promise<Response> {
@@ -93,7 +105,7 @@ export async function operate(request: Request): Promise<Response> {
       const raw = await boundedBytes(request.body, 2048);
       const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
       if (!value || Object.keys(value).length !== 1 || typeof value.text !== 'string' || !value.text.trim() || value.text.length > 1000) return fail('invalid_speech');
-      body = JSON.stringify({ text:value.text, provider:'macos', language:'en', speed:1 });
+      body = JSON.stringify({ text:value.text, ...APPROVED });
       path = '/voice/synthesize'; contentType = 'application/json';
     }
     const response = await fetch(c.config.backend + path, { method:'POST', cache:'no-store', redirect:'error', signal,
@@ -106,9 +118,20 @@ export async function operate(request: Request): Promise<Response> {
       return Response.json({ text:value.text, language:'en' }, { headers });
     }
     if (!response.headers.get('content-type')?.startsWith('audio/wav')) return fail('speech_protocol', 502);
+    if (response.headers.get('x-tts-provider') !== APPROVED.provider ||
+        response.headers.get('x-tts-voice') !== APPROVED.voice ||
+        response.headers.get('x-tts-language') !== APPROVED.language ||
+        response.headers.get('x-tts-fallback') !== 'false') return fail('voice_provider_mismatch', 502);
     const audio = await boundedBytes(response.body, MAX_SPEECH);
     if (!audio.byteLength) return fail('speech_protocol', 502);
-    return new Response(audio, { headers:{ ...headers, 'Content-Type':'audio/wav' } });
+    const metric = (name:string) => { const value=response.headers.get(name); return value && /^\d+(?:\.\d+)?$/.test(value) ? value : null; };
+    return new Response(audio, { headers:{ ...headers, 'Content-Type':'audio/wav',
+      'X-TTS-Provider':APPROVED.provider, 'X-TTS-Voice':APPROVED.voice, 'X-TTS-Language':APPROVED.language,
+      'X-TTS-Speed':String(APPROVED.speed),
+      ...(metric('x-synthesis-seconds') ? {'X-Synthesis-Seconds':metric('x-synthesis-seconds')!} : {}),
+      ...(metric('x-sampled-min-available-bytes') ? {'X-Sampled-Min-Available-Bytes':metric('x-sampled-min-available-bytes')!} : {}),
+      ...(metric('x-mlx-peak-bytes') ? {'X-MLX-Peak-Bytes':metric('x-mlx-peak-bytes')!} : {}),
+    } });
   } catch (error) {
     return fail(signal.aborted ? 'cancelled' : error instanceof Error && error.message === 'body_limit' ? 'body_limit' : 'voice_backend_unavailable', signal.aborted ? 409 : error instanceof Error && error.message === 'body_limit' ? 413 : 503);
   } finally {

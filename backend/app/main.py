@@ -96,7 +96,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.neural = KokoroWorker(config.neural_python, config.kokoro_model,
                 warmup=config.neural_warmup, timeout=config.neural_timeout,
                 idle_seconds=config.neural_idle_seconds, queue_size=config.neural_queue_size,
-                min_available_mb=config.neural_min_available_mb)
+                min_available_mb=config.neural_min_available_mb, lock_dir=config.neural_lock_dir)
             app.state.neural.resources = app.state.resources
             cleanup.push_async_callback(app.state.neural.close)
             app.state.voice_engine = VoiceEngine(app.state.neural, config.tts_provider, config.tts_fallback)

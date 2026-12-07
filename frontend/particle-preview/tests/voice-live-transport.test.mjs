@@ -9,7 +9,8 @@ const grant = 'a'.repeat(64);
 const id = '11111111-1111-4111-8111-111111111111';
 const previous = { ...process.env };
 const oldFetch = globalThis.fetch;
-function setup(fetcher = async () => Response.json({ stt_ready:true, tts:'macos' })) {
+function setup(fetcher = async () => Response.json({ stt_ready:true, tts:'kokoro', neural_issue:null,
+  worker:{memory_admitted:true}, last_synthesis:{completed:false} })) {
   process.env.MOSAIC_NATIVE_MODE = 'real';
   process.env.MOSAIC_NATIVE_VOICE_ACCEPTANCE = '1';
   process.env.MOSAIC_FRONTEND_ORIGIN = origin;
@@ -33,7 +34,9 @@ test('live voice requires explicit real opt-in and a valid private grant', async
     process.env.MOSAIC_NATIVE_VOICE_ACCEPTANCE = '1';
     assert.equal((await status(new Request(origin, { headers:{ host:'127.0.0.1:3162', 'X-Mosaic-Client':'i03' } }))).status, 401);
     const valid = await status(request('GET'));
-    assert.deepEqual(await valid.json(), { stt_ready:true, tts:'macos', language:'en' });
+    assert.deepEqual(await valid.json(), { stt_ready:true,
+      configured:{provider:'kokoro',voice:'af_bella',language:'en',speed:1},
+      active:null, available:true, reason:null });
   } finally { done(); }
 });
 
@@ -58,17 +61,45 @@ test('transcription uses a bounded English WAV request and never exposes the ser
   } finally { done(); }
 });
 
-test('synthesis is constrained to macOS English and malformed input never reaches backend', async () => {
+test('synthesis is pinned to offline Kokoro Bella and malformed input never reaches backend', async () => {
   const calls = [];
-  const done = setup(async (url, options) => { calls.push({ url, options }); return new Response(new Uint8Array([82,73,70,70]), { headers:{ 'Content-Type':'audio/wav' } }); });
+  const done = setup(async (url, options) => { calls.push({ url, options }); return new Response(new Uint8Array([82,73,70,70]), { headers:{ 'Content-Type':'audio/wav', 'X-TTS-Provider':'kokoro', 'X-TTS-Voice':'af_bella', 'X-TTS-Language':'en', 'X-TTS-Fallback':'false', 'X-Synthesis-Seconds':'0.25' } }); });
   try {
     const bad = await operate(request('POST','synthesize',JSON.stringify({ text:'hello', provider:'other' }),{ 'Content-Type':'application/json' }));
     assert.equal(bad.status, 400);
     const good = await operate(request('POST','synthesize',JSON.stringify({ text:'hello' }),{ 'Content-Type':'application/json' }));
     assert.equal(good.status, 200);
-    assert.deepEqual(JSON.parse(calls[0].options.body), { text:'hello', provider:'macos', language:'en', speed:1 });
+    assert.deepEqual(JSON.parse(calls[0].options.body), { text:'hello', provider:'kokoro', voice:'af_bella', language:'en', speed:1 });
+    assert.equal(good.headers.get('x-tts-voice'), 'af_bella');
+    assert.equal(good.headers.get('x-synthesis-seconds'), '0.25');
     assert.equal(calls.length, 1);
   } finally { done(); }
+});
+
+test('native transport rejects an implicit macOS substitution', async () => {
+  const done = setup(async () => new Response(new Uint8Array([82,73,70,70]), {headers:{'Content-Type':'audio/wav','X-TTS-Provider':'macos','X-TTS-Fallback':'true'}}));
+  try { assert.equal((await operate(request('POST','synthesize',JSON.stringify({text:'hello'}),{'Content-Type':'application/json'}))).status, 502); }
+  finally { done(); }
+});
+
+test('missing Kokoro assets are reported without loading a model', async () => {
+  const done = setup(async () => Response.json({stt_ready:true,tts:'kokoro',neural_issue:'kokoro_assets_missing',worker:{memory_admitted:true}}));
+  try { const value=await (await status(request('GET'))).json(); assert.equal(value.available,false); assert.equal(value.reason,'kokoro_assets_missing'); }
+  finally { done(); }
+});
+
+test('old macOS native profile is rejected at readiness rather than silently used', async () => {
+  const done = setup(async () => Response.json({stt_ready:true,tts:'macos'}));
+  try { assert.equal((await status(request('GET'))).status,503); }
+  finally { done(); }
+});
+
+test('Kokoro worker diagnostic remains a sanitized actionable synthesis error', async () => {
+  const done = setup(async () => Response.json({detail:'Offline voice assets or interpreter are unavailable',
+    diagnostic:{category:'unavailable',stage:'assets'}},{status:503}));
+  try { const response=await operate(request('POST','synthesize',JSON.stringify({text:'hello'}),{'Content-Type':'application/json'}));
+    assert.equal(response.status,503); assert.deepEqual(await response.json(),{error:'kokoro_assets_missing'}); }
+  finally { done(); }
 });
 
 test('cancellation cannot target a voice session outside the active private grant', async () => {

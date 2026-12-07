@@ -103,6 +103,7 @@ def fake_worker(monkeypatch,tmp_path):
         assert kwargs['env']['HF_HUB_OFFLINE']=='1'
         assert 'MOSAIC_API_TOKEN' not in kwargs['env']
         child=Child()
+        child.spawn_env=kwargs['env']
         child.queue.get_nowait()
         child.queue.put_nowait(json.dumps({'version':1,'state':'ready','warmed':kwargs['env']['MOSAIC_NEURAL_WARMUP']=='1'}).encode()+b'\n')
         spawned.append(child);return child
@@ -125,6 +126,42 @@ def test_worker_readiness_model_reuse_order_shutdown(fake_worker):
         await worker.close()
         assert not worker.status()['ready'] and spawned[0].returncode==-9
     asyncio.run(check())
+
+
+def test_native_worker_keeps_owner_scoped_lock_with_disposable_home(fake_worker,tmp_path,monkeypatch):
+    model,spawned=fake_worker
+    monkeypatch.setenv('HOME',str(tmp_path/'disposable'))
+    shared=tmp_path/'owner-locks'
+    async def check():
+        worker=KokoroWorker(sys.executable,str(model),warmup=False,lock_dir=str(shared))
+        await worker.warm()
+        assert Path(spawned[0].spawn_env['MOSAIC_NEURAL_LOCK']).parent==shared
+        assert worker.status()['ready']
+        await worker.close()
+    asyncio.run(check())
+
+
+def test_voice_status_reports_configured_kokoro_without_loading_worker(fake_worker,tmp_path):
+    model,_=fake_worker
+    settings=Settings(api_token='n'*40,tts_provider='kokoro',neural_python=sys.executable,
+                      kokoro_model=str(model),neural_warmup=False,automation_enabled=False,
+                      database_path=str(tmp_path/'disposable.sqlite3'))
+    with TestClient(create_app(settings,Ollama())) as client:
+        data=client.get('/voice/status',headers=AUTH).json()
+        assert data['tts']=='kokoro' and data['neural_issue'] is None
+        assert data['active_provider'] is None and data['worker']['ready'] is False
+        assert client.app.state.neural.process is None
+
+
+def test_voice_status_reports_missing_bella_assets_without_mac_fallback(tmp_path):
+    settings=Settings(api_token='n'*40,tts_provider='kokoro',neural_python=sys.executable,
+                      kokoro_model=str(tmp_path/'missing'),tts_fallback=False,
+                      neural_warmup=False,automation_enabled=False,
+                      database_path=str(tmp_path/'disposable.sqlite3'))
+    with TestClient(create_app(settings,Ollama())) as client:
+        data=client.get('/voice/status',headers=AUTH).json()
+        assert data['tts']=='kokoro' and data['neural_issue']=='kokoro_assets_missing'
+        assert data['active_provider'] is None and client.app.state.neural.process is None
 
 
 def test_missing_assets_are_not_downloaded(tmp_path):

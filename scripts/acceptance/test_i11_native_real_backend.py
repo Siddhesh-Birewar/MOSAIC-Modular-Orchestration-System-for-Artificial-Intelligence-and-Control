@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'backend'))
@@ -60,14 +61,21 @@ class RealNativeProfileTest(unittest.TestCase):
     def test_voice_profile_uses_existing_local_components_only(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             data = Path(temp) / 'data'; data.mkdir(mode=0o700)
+            cache = Path(temp) / '.cache/huggingface/hub/models--mlx-community--Kokoro-82M-bf16'
+            (cache / 'refs').mkdir(parents=True)
+            (cache / 'refs/main').write_text('a' * 40)
             env = {'MOSAIC_NATIVE_TEMP_ROOT': temp,
                    'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
                    'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40,
                    'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1'}
-            with patch.dict(os.environ, env, clear=True), patch.object(Path, 'is_file', return_value=True), patch.object(os, 'access', return_value=True):
+            with patch.dict(os.environ, env, clear=True), patch.object(Path, 'is_file', return_value=True), patch.object(os, 'access', return_value=True), patch('scripts.acceptance.i11_native_real_backend.pwd.getpwuid', return_value=SimpleNamespace(pw_dir=temp)):
                 module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
                 config = module.acceptance_settings(env)
-            self.assertEqual(config.tts_provider, 'macos')
+            self.assertEqual(config.tts_provider, 'kokoro')
+            self.assertEqual(config.kokoro_model, str(cache / 'snapshots' / ('a' * 40)))
+            self.assertEqual(config.neural_python, '/opt/anaconda3/envs/mosaic-voice/bin/python')
+            self.assertEqual(config.neural_lock_dir, str(Path(temp) / '.cache/mosaic-voice'))
+            self.assertFalse(config.tts_fallback)
             self.assertEqual(config.whisper_executable, '/opt/homebrew/bin/whisper-cli')
             self.assertTrue(config.whisper_model.endswith('/AI-Models/Whisper/ggml-small.bin'))
             self.assertEqual(config.resources.reserve_mb, 4096)

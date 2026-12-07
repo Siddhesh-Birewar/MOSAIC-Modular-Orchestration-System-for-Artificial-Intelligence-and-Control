@@ -10,6 +10,15 @@ const labels = {
   playback_ready:'Audio ready', speaking:'Speaking', deferred:'Resource deferred',
   disconnected:'Disconnected', cancelled:'Stopped', error:'Voice stopped',
 } as const;
+const voiceIssue: Record<string,string> = {
+  kokoro_assets_missing:'Approved Kokoro model or Bella voice assets are missing from the local cache. Restore the existing offline cache, then check voice again; no fallback is enabled.',
+  kokoro_runtime_missing:'The approved MLX neural voice environment is unavailable. Restore the existing mosaic-voice environment, then check voice again.',
+  resource_voice_memory:'Neural voice is deferred by protected memory admission. Keep the draft and refresh the assessment later.',
+  kokoro_synthesis_unavailable:'Kokoro synthesis did not complete. Review Audio diagnostics and retry only after the cause is resolved.',
+  voice_provider_mismatch:'The local voice provider does not match approved Kokoro/Bella. Restart the updated native acceptance build; macOS speech was not substituted.',
+  stt_unavailable:'Local speech recognition is unavailable. Check the existing Whisper installation.',
+  voice_backend_unavailable:'Local voice service is disconnected. Restart the disposable native acceptance app.',
+};
 
 export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const chat = useChat();
@@ -19,8 +28,10 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   return <section aria-label="I03 live voice acceptance" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
     <div className="eyebrow"><span className="eyebrow-line"/> I03 / OWNER CONTROLLED · ENGLISH</div>
     <h2 style={{fontSize:'clamp(22px,3vw,34px)',fontWeight:400,margin:'12px 0 6px'}}>Push to talk</h2>
-    <p className="feature-muted">Real local speech-to-text, selected local chat model, macOS speech, and local playback. The microphone starts only when you press Start. Release to submit once.</p>
+    <p className="feature-muted">Real local speech-to-text, selected local chat model, approved offline Kokoro/Bella speech, and local playback. The microphone starts only when you press Start. Release to submit once.</p>
     <p role="status" aria-live="polite">Voice service: {voice.readiness === 'ready' ? 'ready' : voice.readiness === 'unknown' ? 'not assessed' : 'unavailable'} · {labels[voice.state.phase]}</p>
+    <p className="feature-muted">Configured: {voice.configured ? 'Kokoro · af_bella (Bella) · English · 1.0×' : 'Awaiting local voice assessment'}<br />Last verified synthesis: {voice.activeProvider ? 'Kokoro · af_bella (Bella) · English · 1.0×' : 'None verified in this session'}. macOS speech is not an automatic fallback.</p>
+    {voice.unavailableReason && <p role="alert" style={{color:'#e9c4d5'}}>{voiceIssue[voice.unavailableReason] || 'Voice is unavailable. Review the local service diagnostics.'}</p>}
     {chat.model && <ResourceAssessmentNotice model={chat.model} />}
     <div className="feature-actions" style={{marginTop:18}}>
       <button className="feature-button" type="button" disabled={voice.busy || voice.speakerPreparing} onClick={() => void voice.assess()}>{voice.speakerPreparing ? 'Preparing speaker sample…' : 'Check voice & prepare speaker test'}</button>
@@ -41,6 +52,10 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       <ol aria-label="Audio stage diagnostics" style={{paddingLeft:22,lineHeight:1.7}}>{voice.diagnostics.map((event,index) =>
         <li key={index}>{event.source === 'speaker_test' ? 'Speaker test' : 'Response'} · {event.stage.replaceAll('_',' ')}
           {event.audio && ` · ${event.audio.mimeType} · ${event.audio.bytes} bytes · ${event.audio.durationSeconds}s · ${event.audio.sampleRate} Hz · RMS ${event.audio.rms} · peak ${event.audio.peak}`}
+          {event.synthesisSeconds !== undefined && ` · synthesis ${event.synthesisSeconds}s`}
+          {event.audioReadyMs !== undefined && ` · first playable audio ${event.audioReadyMs}ms`}
+          {event.sampledMinAvailableBytes !== undefined && ` · sampled available minimum ${Math.round(event.sampledMinAvailableBytes / 1048576)} MiB`}
+          {event.mlxPeakBytes !== undefined && ` · MLX peak ${Math.round(event.mlxPeakBytes / 1048576)} MiB (overlaps unified memory)`}
           {event.category && ` · ${event.category.replaceAll('_',' ')}`}</li>)}</ol>
       {voice.diagnostics.length === 0 && <p className="feature-muted">No synthesis or playback attempt has been made in this page session.</p>}
       <p className="feature-muted">A playback-start event confirms the web player started, not that sound reached the selected output device.</p>

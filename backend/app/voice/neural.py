@@ -43,12 +43,14 @@ def cached_model(configured: str = '') -> Path:
 
 class KokoroWorker:
     def __init__(self, python: str, model: str = '', *, warmup: bool = True, queue_size: int = 3,
-                 timeout: float = 60, idle_seconds: float = 180, min_available_mb: int = 1024) -> None:
+                 timeout: float = 60, idle_seconds: float = 180, min_available_mb: int = 1024,
+                 lock_dir: str = '') -> None:
         if min_available_mb < 1:
             raise ValueError('Neural memory admission floor must be positive')
         self.python, self.model = python, model
         self.warmup, self.capacity, self.timeout = warmup, queue_size, timeout
         self.idle_seconds, self.min_available_mb = idle_seconds, min_available_mb
+        self.lock_dir = lock_dir
         self.resources: 'ResourceManager | None' = None
         self.process = None
         self.lock = asyncio.Lock()
@@ -142,7 +144,7 @@ class KokoroWorker:
             raise VoiceDiagnosticError('unavailable', 'assets') from exc
         if not Path(self.python).is_absolute() or not os.access(self.python, os.X_OK):
             raise VoiceDiagnosticError('unavailable', 'interpreter')
-        lock_dir = Path.home()/'.cache/mosaic-voice'
+        lock_dir = Path(self.lock_dir) if self.lock_dir else Path.home()/'.cache/mosaic-voice'
         lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         key = hashlib.sha256(str(model).encode()).hexdigest()[:16]
         # Do not inherit backend credentials, API tokens or user Python startup configuration.
@@ -202,7 +204,9 @@ class KokoroWorker:
         stage = 'queue'
         inflight = False
         resource_identity = None
+        available_samples: list[int] = []
         try:
+            available_samples.append(psutil.virtual_memory().available)
             await asyncio.wait_for(self.lock.acquire(), self.timeout)
             acquired = True
             if self.resources:
@@ -214,6 +218,7 @@ class KokoroWorker:
                     raise VoiceDiagnosticError('memory_limit', stage) from None
             stage = 'startup'
             await self._start()
+            available_samples.append(psutil.virtual_memory().available)
             if self.resources:
                 self.resources.voice_loaded(resource_identity)
             if payload is None:
@@ -249,6 +254,8 @@ class KokoroWorker:
                             if key in {'sample_rate','synthesis_seconds','audio_seconds','clipped_samples',
                                        'mlx_peak_bytes','mlx_active_bytes','mlx_cache_bytes'}
                             and type(value) in (int,float) and math.isfinite(value) and value >= 0}
+            available_samples.append(psutil.virtual_memory().available)
+            self.metrics['sampled_min_available_bytes'] = min(available_samples)
             self.completed_requests += 1
             self.info['error'] = None
             return data
@@ -295,7 +302,7 @@ class VoiceEngine:
     def __init__(self, worker: KokoroWorker, default: str = 'kokoro', fallback: bool = False) -> None:
         self.worker, self.default, self.fallback = worker, default, fallback
         self.macos = MacOSTTS()
-        self.last = {'provider':default, 'fallback':False, 'error':None}
+        self.last = {'provider':None, 'fallback':False, 'error':None, 'completed':False}
         self.native_lock = asyncio.Lock()
         self.native_pending = 0
 
@@ -310,7 +317,7 @@ class VoiceEngine:
         text = normalize_speech(text)
         if not text or len(text) > 500 or not 0.5 <= speed <= 2:
             raise VoiceInputError('Neural speech requires 1–500 normalized characters and speed 0.5–2')
-        metadata = {'provider':chosen,'fallback':False,'error':None}
+        metadata = {'provider':chosen,'fallback':False,'error':None,'speed':speed,'completed':False}
         if chosen == 'kokoro':
             lang = language_for(text,language,detected)
             voice = voice or VOICES[lang]
@@ -321,7 +328,7 @@ class VoiceEngine:
                 raise VoiceInputError('Hindi/Hinglish speech segments must be at most 160 characters')
             try:
                 audio = await self.worker.request({'text':text,'voice':voice,'speed':speed})
-                metadata.update(provider='kokoro',voice=voice,language=lang,**self.worker.metrics)
+                metadata.update(provider='kokoro',voice=voice,language=lang,completed=True,**self.worker.metrics)
                 self.last = metadata
                 return audio
             except VoiceError:
@@ -334,6 +341,7 @@ class VoiceEngine:
         try:
             async with self.native_lock:
                 audio = await self.macos.synthesize(text, None if metadata['fallback'] else voice, speed)
+                metadata['completed'] = True
                 self.last = metadata
                 return audio
         finally:

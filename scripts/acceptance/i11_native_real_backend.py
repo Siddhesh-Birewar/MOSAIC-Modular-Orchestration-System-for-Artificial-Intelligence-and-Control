@@ -22,6 +22,22 @@ from app.resources import ResourceBudgets
 MODEL = 'qwen3:1.7b'
 
 
+def owner_kokoro_model() -> str:
+    """Resolve the approved offline cache despite the supervisor's disposable HOME.
+
+    This is a path lookup only. Missing assets are reported by /voice/status and
+    synthesis; startup never downloads, loads, or silently changes providers.
+    """
+    root = Path(pwd.getpwuid(os.getuid()).pw_dir) / '.cache/huggingface/hub/models--mlx-community--Kokoro-82M-bf16'
+    try:
+        revision = (root / 'refs/main').read_text().strip()
+    except OSError:
+        revision = ''
+    if not re.fullmatch(r'[0-9a-f]{40,64}', revision):
+        revision = 'unavailable'
+    return str(root / 'snapshots' / revision)
+
+
 def acceptance_settings(env: Mapping[str, str]) -> Settings:
     """Construct a closed profile; never inherit an owner's normal DB or tools."""
     root = Path(env['MOSAIC_NATIVE_TEMP_ROOT']).resolve(strict=True)
@@ -51,7 +67,11 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         neural_warmup=False,
         whisper_executable=str(executable) if voice else '',
         whisper_model=str(voice_model) if voice else '',
-        tts_provider='macos',
+        tts_provider='kokoro',
+        neural_python=Settings.neural_python,
+        kokoro_model=owner_kokoro_model() if voice else '',
+        neural_lock_dir=str(Path(pwd.getpwuid(os.getuid()).pw_dir) / '.cache/mosaic-voice') if voice else '',
+        tts_fallback=False,
         automation_enabled=False,
         allowed_roots=(),
         allowed_applications=(),

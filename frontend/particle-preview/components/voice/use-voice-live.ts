@@ -8,6 +8,7 @@ import { PlaybackFailure, summarizeAudio, type AudioDiagnostic } from '@/lib/voi
 
 const initial: VoiceState = { phase:'idle', reason:null };
 const ongoing = new Set(['permission','listening','transcribing','thinking','synthesizing','playback_ready','speaking']);
+type ApprovedVoice = { provider:'kokoro'; voice:'af_bella'; language:'en'; speed:1 };
 
 export function useVoiceLive(enabled: boolean) {
   const chat = useChat();
@@ -15,6 +16,9 @@ export function useVoiceLive(enabled: boolean) {
   const [transcript, setTranscript] = useState('');
   const [answer, setAnswer] = useState('');
   const [readiness, setReadiness] = useState<'unknown'|'ready'|'unavailable'>('unknown');
+  const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
+  const [configured, setConfigured] = useState<ApprovedVoice | null>(null);
+  const [activeProvider, setActiveProvider] = useState<ApprovedVoice | null>(null);
   const [active, setActive] = useState(false);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostic[]>([]);
   const [speakerReady, setSpeakerReady] = useState(false);
@@ -66,36 +70,53 @@ export function useVoiceLive(enabled: boolean) {
     if (enabled && !grant) {
       cancel('auth_lost');
       responseAudio.current = null; setResponseReady(false);
-      speakerAudio.current = null; setSpeakerReady(false); setReadiness('unknown');
+      speakerAudio.current = null; setSpeakerReady(false); setReadiness('unknown'); setUnavailableReason(null); setConfigured(null); setActiveProvider(null);
       setTranscript(''); setAnswer('');
     }
   }, [enabled, grant, cancel]);
 
   const synthesize = useCallback(async (text: string, source: AudioDiagnostic['source'], signal: AbortSignal, id?: string) => {
     record({stage:'synthesis_started',source});
+    const started = performance.now();
     try {
       const response = await request('synthesize', JSON.stringify({ text }), signal, id);
+      const audioReadyMs = Math.round(performance.now() - started);
       if (!response.headers.get('content-type')?.startsWith('audio/wav')) throw Error('speech_protocol');
+      if (response.headers.get('x-tts-provider') !== 'kokoro' || response.headers.get('x-tts-voice') !== 'af_bella') throw Error('voice_provider_mismatch');
       const bytes = new Uint8Array(await response.arrayBuffer());
       const audio = summarizeAudio(bytes);
-      record({stage:'synthesis_completed',source,audio});
+      const numeric = (name:string) => { const value=Number(response.headers.get(name)); return Number.isFinite(value) && value > 0 ? value : undefined; };
+      setActiveProvider({provider:'kokoro',voice:'af_bella',language:'en',speed:1});
+      record({stage:'synthesis_completed',source,audio,audioReadyMs,
+        synthesisSeconds:numeric('x-synthesis-seconds'),
+        sampledMinAvailableBytes:numeric('x-sampled-min-available-bytes'),
+        mlxPeakBytes:numeric('x-mlx-peak-bytes')});
       return bytes;
     } catch (error) {
-      record({stage:'synthesis_failed',source,category:error instanceof PlaybackFailure ? error.category : signal.aborted ? 'cancelled' : 'output_error'});
+      const code = error instanceof Error ? error.message : '';
+      const category = ['kokoro_assets_missing','kokoro_runtime_missing','kokoro_synthesis_unavailable','voice_provider_mismatch','resource_voice_memory'].includes(code)
+        ? code as AudioDiagnostic['category'] : error instanceof VoiceDeferredError ? 'resource_voice_memory' : error instanceof PlaybackFailure ? error.category : signal.aborted ? 'cancelled' : 'output_error';
+      if (typeof category === 'string' && (category.startsWith('kokoro_') || category === 'voice_provider_mismatch')) setUnavailableReason(category);
+      record({stage:'synthesis_failed',source,category});
       throw error;
     }
   }, [record, request]);
 
   const assess = useCallback(async () => {
-    if (!enabled || !grant) { setReadiness('unavailable'); return; }
+    if (!enabled || !grant) { setReadiness('unavailable'); setUnavailableReason('chat_locked'); return; }
     let ready = false;
     try {
       const response = await fetch('/api/voice/operation', { credentials:'omit', cache:'no-store',
         headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant } });
       const value = await response.json();
-      ready = response.ok && value.stt_ready === true && value.tts === 'macos';
+      const actual = value.configured;
+      const approved = actual?.provider === 'kokoro' && actual?.voice === 'af_bella' && actual?.language === 'en' && actual?.speed === 1;
+      ready = response.ok && value.available === true && approved;
+      setConfigured(approved ? actual : null);
+      setActiveProvider(value.active?.provider === 'kokoro' && value.active?.voice === 'af_bella' ? value.active : null);
+      setUnavailableReason(ready ? null : typeof value.reason === 'string' ? value.reason : typeof value.error === 'string' ? value.error : 'voice_provider_mismatch');
       setReadiness(ready ? 'ready' : 'unavailable');
-    } catch { setReadiness('unavailable'); return; }
+    } catch { setReadiness('unavailable'); setUnavailableReason('voice_backend_unavailable'); return; }
     if (ready && !speakerAudio.current && !busy && !speakerPreparing) {
       setSpeakerPreparing(true);
       try {
@@ -153,7 +174,8 @@ export function useVoiceLive(enabled: boolean) {
     void next.playPrepared(bytes);
   }, [enabled, grant, busy, record]);
 
-  return { state, active, busy, transcript, answer, readiness, diagnostics, speakerReady, speakerPreparing, responseReady,
+  return { state, active, busy, transcript, answer, readiness, unavailableReason, configured, activeProvider,
+    diagnostics, speakerReady, speakerPreparing, responseReady,
     assess, start, release: () => session.current?.stopListening(), cancel, reset,
     speakResponse: () => playback.current?.resumePlayback(),
     testSpeaker: () => playPrepared(speakerAudio.current, 'speaker_test'),
