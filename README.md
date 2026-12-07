@@ -1,5 +1,7 @@
 # MOSAIC
 
+The current native branch includes a minimal trusted-session **debug preview** with temporary data: `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice` from the permanent worktree. It uses Keychain provisioning instead of manual Chat/productivity passphrases. Close the earlier MOSAIC window first. The [consolidated owner check](docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) covers native session setup and the shared text/voice composer. Persistent personal storage and production acceptance are still gated.
+
 The native English voice path is configured for the previously approved offline Kokoro `af_bella` voice at speed 1.0. Its physical Bella playback acceptance is still open; use the [I03 owner procedure](docs/integration/I03_VOICE_PREPARATION.md) rather than treating synthetic tests as audible proof.
 
 The current native alpha's actual capability status is tracked in the [feature inventory](docs/integration/FEATURE_INVENTORY.md), [traceability matrix](docs/integration/FEATURE_TRACEABILITY_MATRIX.md) and [end-to-end roadmap](docs/integration/END_TO_END_ROADMAP.md). These records distinguish owner-confirmed chat/history from live paths awaiting acceptance, backend-only services and fixture screens. Earlier roadmap percentages and phase reports remain historical records.

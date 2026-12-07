@@ -1,5 +1,8 @@
 # I03 voice preparation — 20-topic learning guide
 
+**Current shared-composer follow-up:** owner confirms earlier native audible Bella at `90c1cea` (`86910e9` record). `7a13d49` moves voice into the canonical Chat composer, keeps read-aloud/replay/Stop in the same [VoiceSession](../../../frontend/particle-preview/lib/voice/session.ts), and separates cheap readiness from explicit preview synthesis. [The native shell's 20-topic follow-up](I11_NATIVE_SHELL.md) and [one owner session](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) cover the current implementation. Physical cancellation and performance remain open; older pending-Bella descriptions below are historical.
+
+
 **Native Bella restoration, 2026-12-07:** source-verified regression at [native profile](../../../scripts/acceptance/i11_native_real_backend.py) and [voice proxy](../../../frontend/particle-preview/lib/voice/transport.ts) forced macOS speech. Code `8f71664` restores the original [Kokoro worker](../../../backend/app/voice/neural.py), pins `af_bella`/speed 1.0, keeps `hf_alpha` for future Hindi/Hinglish review, and preserves the [playback lifecycle](../../../frontend/particle-preview/lib/voice/session.ts). Read-only host checks found the existing MLX environment and cached voice assets. 147 backend and 73 frontend deterministic checks passed; actual synthesis, memory samples, first playable audio, audibility and owner Bella rating are pending. The [I03 record](../../integration/I03_VOICE_PREPARATION.md) gives the exact owner procedure. The 20 topics below describe the earlier fixture milestone; use this update for current native status.
 
 The numbered preparation and follow-up sections below are chronological records; their

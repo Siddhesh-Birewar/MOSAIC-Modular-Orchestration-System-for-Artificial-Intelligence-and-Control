@@ -1,5 +1,7 @@
 # Architecture decisions for learners
 
+**Trusted debug desktop (`025faaf`):** use the existing Next server as the credential boundary. [Keychain identity](../../scripts/native/keychain.py) derives a fresh launch authority; [native code](../../src-tauri/src/main.rs) puts it only in an HttpOnly cookie in a nonpersistent store. [Server validation](../../frontend/particle-preview/lib/integration/desktop-session.ts) enforces expiry; Chat/productivity scopes remain distinct. Keep owner data disposable until native provisioning, storage and signed-app security gates pass. Optional biometric application lock is still absent.
+
 **Native voice policy:** code `8f71664` pins Kokoro `af_bella`/English/speed 1.0 in the app-owned native profile and same-origin transport. The proxy rejects a macOS or fallback receipt rather than silently changing the approved voice. The original [KokoroWorker](../../backend/app/voice/neural.py) retains admission, cancellation and a persistent owner-scoped lock while database/runtime data stay disposable. This is native acceptance policy, not a new TTS engine.
 
 **Audit decision (2026-12-07):** classify capability at the complete native path—`FeatureWorkspace` or `ProductivityWorkspace` → enumerated Next route → FastAPI service → durable state or device → owner evidence. The [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md) keeps a backend endpoint from being mistaken for a native user feature. This is a tracking decision, not an architecture/runtime change.

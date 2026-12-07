@@ -1,5 +1,7 @@
 # Concept glossary
 
+**Device identity vs launch authority:** the Keychain seed identifies this local debug installation; a fresh random-derived credential authorizes one bounded launch. **HttpOnly:** browser code cannot read the native cookie, while same-origin requests can send it. **Scoped grant:** a separate expiring Chat or productivity capability, never blanket tool permission. **Normal presentation vs persistence:** removing developer clutter does not grant access to existing personal data. [Implementation](../../frontend/particle-preview/lib/integration/desktop-session.ts).
+
 **Configured TTS provider:** the reviewed provider/voice/speed that native speech requests will use (`kokoro`/`af_bella`/1.0). **Last verified synthesis:** provider and voice confirmed on a completed audio response; it is empty before a real synthesis. **First playable audio:** time until the browser has a complete WAV, not necessarily physical audible onset. See [Voice panel](../../frontend/particle-preview/components/voice/live-panel.tsx).
 
 **End-to-end feature:** a native user action with a connected transport, enforced authorization, real service/persistence or device result, and suitable acceptance evidence. **Fixture-only:** a deterministic sample or in-memory simulation. **Backend-only:** implemented service with no reviewed native UI transport. See [classification rules](../integration/FEATURE_INVENTORY.md).

@@ -1,5 +1,7 @@
 # Benchmark history
 
+**2026-12-07 four-second read-only sample, no saving claimed:** at `1796659964.75` UNIX, `HostMonitor`/existing VM parser measured available memory 7,035,551,744 bytes (6.55 GiB), compressed 6,584,205,312 (6.13 GiB), normal pressure, host CPU 10.1%, swap used zero, new swapouts/pageouts zero. Existing native shell/Next/FastAPI RSS was 106.7/29.3/35.0 MiB with unverified app-mode/visibility conditions. WebView/GPU, cold/warm LLM, active STT/TTS and before/after rendering effects remain unmeasured. Never sum RSS, GPU/residency and available-memory changes. [Provenance](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#focused-evidence-and-resource-limits).
+
 **Bella restoration, 2026-12-07:** no real synthesis, memory or physical playback benchmark was run. The [I03 diagnostics](../integration/I03_VOICE_PREPARATION.md) now expose backend synthesis seconds, first complete playable WAV arrival, three-point sampled available memory and MLX peak for an owner-triggered test. These are pending values; sampled available memory and MLX allocation overlap on Apple unified memory. Actual heard onset needs separate owner observation.
 
 **Native feature audit, 2026-12-07:** no runtime or memory benchmark was run. The 49-feature count in the [inventory](../integration/FEATURE_INVENTORY.md) is a source-trace count, not a percentage, timing or physical measurement. Preserve earlier measured and owner-reported figures with their original provenance.

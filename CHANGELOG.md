@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — trusted desktop and product cleanup
+
+- Record owner-confirmed audible English Bella conversation, without claiming cancellation or performance acceptance (`86910e9`).
+- Add opt-in Keychain identity/native HttpOnly session provisioning, short scoped grants, bounded revocation, and supervisor SIGTERM cleanup (`025faaf`). Preserve the separate manual disposable developer launcher.
+- Simplify navigation and normal presentation, move technical information to Settings → Advanced → Diagnostics, connect existing productivity adapters by default and add read-only project/plugin/automation lists (`7a13d49`).
+- Preserve Demo isolation across productivity/list views, align the presence caption with actual playback state, and remove duplicate diagnostic connection controls (`9fddae7`).
+- Add a fixed double-click owner launcher and keep CRUD connected when optional voice components are missing (`f0871b6`).
+- Reuse canonical chat/VoiceSession for composer microphone, optional speech, read-aloud, replay and Stop; readiness never synthesizes speech. Add a read-only resource sampler. Native owner verification and persistent storage remain open.
+
 ## Unreleased — restore approved native Bella voice
 
 - Replace the native acceptance profile and voice proxy's macOS TTS override with the existing offline Kokoro/MLX worker and explicit English `af_bella` at speed 1.0. Preserve `hf_alpha` for separate Hindi/Hinglish acceptance.

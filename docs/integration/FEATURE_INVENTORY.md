@@ -1,23 +1,25 @@
 # MOSAIC feature inventory — 2026-12-07
 
-This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive and describe the complete path at active native commit `2e03627` on `feature/personal-alpha-native-shell`.
+This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive and describe the complete path at audit baseline `2e03627`, updated only for the focused `025faaf`/`7a13d49` cleanup on `feature/personal-alpha-native-shell`.
 
 | Status | Meaning | Count |
 | --- | --- | ---: |
 | A | Real native path and owner-confirmed end-to-end use | 2 |
-| B | Live native path exists; owner acceptance is still open | 7 |
-| C | Backend exists; no reviewed native frontend path | 21 |
+| B | Live native path exists; owner acceptance is still open | 8 |
+| C | Backend exists; no reviewed native frontend path | 18 |
 | D | Frontend exists; backend capability is absent | 0 |
-| E | Only a native fixture/sample path is exposed | 5 |
+| E | Only a native fixture/sample path is exposed | 4 |
 | F | Only on an unincorporated branch | 0 |
-| G | Partial native path; a required stage or behavior is missing | 3 |
+| G | Partial native path; a required stage or behavior is missing | 6 |
 | H | No implementation of the planned capability | 8 |
 | I | Intentionally disabled for security/resource gating | 3 |
 | **Total** | | **49** |
 
-The two **A** items are real local text generation/streaming and canonical conversation history, supported by [owner confirmation](I11_NATIVE_REAL_ACCEPTANCE.md) and synthetic transport tests. The owner confirmed progressive text and reopening history; independent event timing was not captured. **B** is not a completion claim. Existing owner reports of microphone capture, STT and visible voice answer are partial pipeline evidence; audible playback is still open. The separate productivity path was exercised with disposable data in a native real-mode launch, but owner end-to-end acceptance remains open. See [gaps](INTEGRATION_GAPS.md) and the [ordered slices](END_TO_END_ROADMAP.md).
+The two **A** items are real local text generation/streaming and canonical conversation history, supported by [owner confirmation](I11_NATIVE_REAL_ACCEPTANCE.md) and synthetic transport tests. The owner confirmed progressive text and reopening history; independent event timing was not captured. **B** is not a completion claim. Existing owner reports of microphone capture, STT and visible voice answer are partial pipeline evidence; audible Bella is now owner-confirmed at the previous checkpoint; new composer/session, cancellation and performance acceptance remain open. The separate productivity path was exercised with disposable data in a native real-mode launch, but owner end-to-end acceptance remains open. See [gaps](INTEGRATION_GAPS.md) and the [ordered slices](END_TO_END_ROADMAP.md).
 
-**Approved I03 voice identity:** offline Kokoro `mlx-community/Kokoro-82M-bf16` on MLX/Metal, English `af_bella` (Bella), Hindi/Hinglish `hf_alpha`, speed 1.0; macOS speech only by explicit alternative configuration. The native English correction is implemented on the current branch, but F34/F35 remain **G** until the owner hears and confirms Bella in the actual app. The [I03 follow-up](I03_VOICE_PREPARATION.md) records the regression and test boundary.
+**Approved I03 voice identity:** offline Kokoro `mlx-community/Kokoro-82M-bf16` on MLX/Metal, English `af_bella` (Bella), Hindi/Hinglish `hf_alpha`, speed 1.0; macOS speech only by explicit alternative configuration. The native English correction is implemented on the current branch, with owner-confirmed audible English Bella at `90c1cea`. F34 is **B** for the changed shared composer awaiting owner verification; F35 remains **G** for cancellation/replay acceptance. The [I03 follow-up](I03_VOICE_PREPARATION.md) records the regression and test boundary.
+
+**Focused integration update:** Notes/Tasks/Memory/Library default to real adapters; separate internal scopes remain. Project/plugin/automation lists are connected, with path/permission fields projected out; their mutations are still missing, so F18/F24/F26 are **G**, not completed. Settings is **G** with real appearance/voice/diagnostics and pending persistent preferences/native lock. Developer-only Capture/calendar/activity/learning previews remain reachable in Settings → Advanced. No other rows were re-audited or silently enabled.
 
 ## Recovered scope and source of truth
 

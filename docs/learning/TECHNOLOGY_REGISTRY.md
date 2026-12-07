@@ -1,5 +1,7 @@
 # Technology registry
 
+**Desktop cleanup components:** macOS Security.framework generic-password functions are called through Python standard-library `ctypes`; no framework/package was installed. Existing Tauri Cookie/WKWebView APIs set the native cookie; existing Next routes and Node crypto validate scope issuance. [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) now also accepts typed turns/read-aloud. MLX/Kokoro/Whisper and all resource budgets are reused.
+
 **Recovered I03 components, read-only check:** `/opt/anaconda3/envs/mosaic-voice/bin/python` remains executable; installed metadata reports MLX Audio 0.6.8, MLX 0.32.5 and Misaki 0.9.4. The approved Kokoro cache includes config, model weights, `af_bella` and `hf_alpha`. [Native profile](../../scripts/acceptance/i11_native_real_backend.py) now resolves that cache explicitly; neither package nor model was installed or loaded for this correction.
 
 **Audit tools, 2026-12-07:** Git refs/worktrees and the GitHub PR collection established provenance; `rg` mapped FastAPI decorators and React screen routing. Next's enumerated [productivity planner](../../frontend/particle-preview/lib/productivity/operations.ts) and [capability labels](../../frontend/particle-preview/lib/integration/capabilities.ts) were inspected as source. No runtime dependency was installed; see [guide](phases/NATIVE_FEATURE_AUDIT.md).

@@ -139,3 +139,41 @@ runtime identity remain open. Keep the app visible during the chat test. The
 minimize reproduction conditions and prior failed probe are in the
 [native lifecycle record](../spikes/I11_SECURE_DESKTOP_INTEGRATION.md); this
 cycle did not alter the decorative rendering suspension code.
+
+
+## Trusted desktop follow-up — disposable data
+
+Implementation: `025faaf` (native provisioning), `7a13d49` (presentation/shared conversation) `f0871b6` (fixed owner launcher and optional-voice startup), and `9fddae7` (Demo separation and presence copy). `86910e9` records owner-confirmed audible Bella at the preceding checkpoint, not verification of this changed flow.
+
+### One owner-controlled session
+
+Close the earlier MOSAIC app/window to release its owned listeners. From `~/Projects/MOSAIC-worktrees/personal-alpha-native`, the verified built tree can launch with:
+
+```sh
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice
+```
+
+After pulling/rebuilding elsewhere, first run `(cd frontend/particle-preview && pnpm run build)` and `cargo build --locked --manifest-path src-tauri/Cargo.toml`. You can also double-click `scripts/native/MOSAIC.command` after building; it invokes the same fixed trusted launch. Missing optional Whisper or Ollama runtime is reported in the connected UI without blocking ordinary productivity. The original `--voice` command without `--desktop` remains the manual disposable developer acceptance option. No model is loaded by launch.
+
+1. Allow the OS Keychain request for MOSAIC's device identity if offered. No long Chat/productivity password should be requested. The local backend should connect automatically. **All collection data are still temporary and are deleted on close**; use invented disposable records only.
+2. Open Chat and confirm real local mode and the installed Qwen3 1.7B selection. Review the concise readiness/shortfall. If blocked, preserve the draft and use Refresh; do not retry inference automatically. One deliberate bounded text message can use `Reply with exactly I02 OK.`. Turn **Speak responses** off to check text alone, then on for one further deliberate voice-enabled turn if desired. Each submission is an owner action, never an automatic validation.
+3. In Settings → Voice & conversations, **Prepare speaker preview** explicitly synthesizes the fixed sample. **Preview Bella** plays it without microphone or LLM. Readiness alone does neither. Confirm Bella at 1.0×. Speaking speed is explicitly selectable; Hindi/Hinglish stays unavailable in this English path.
+4. In the main composer press the microphone, speak one short English phrase, then press it again to send once. Confirm transcription and the visible answer share normal conversation/history, and Speaking begins only with audible playback. Test Read aloud, Replay last response (no new inference), and Stop during a later playback. Check for no late Speaking after Stop; these physical behaviors remain unaccepted until reported.
+5. Create/edit a disposable note, open revision history, keyword-search/export it; create/complete a manual task; create/search/delete a disposable memory with its confirmation. These actions do not require inference. Projects/Plugins/Automations currently list backend records only; registration, permission changes, scheduling and execution remain gated.
+6. Refresh the page and confirm automatic scoped reauthorization and existing temporary conversation/notes history. Settings → Privacy → **Lock this session** revokes the whole native session; refreshing must not silently unlock it. Restarting creates new credentials and a fresh temporary collection.
+7. Close the application; verify its owned listeners exit. If another MOSAIC window is open, close that window normally. A port collision never authorizes terminating an unrelated process.
+
+### Security and persistence boundary
+
+[`device_identity`](../../scripts/native/keychain.py) uses macOS generic-password APIs for a random device seed; a new HMAC-derived launch credential is generated for each run. The seed is never a backend token. Native code sets the per-launch credential only in its isolated, nonpersistent WebView cookie store (HttpOnly/SameSite=Strict, `/api`); it is never placed in HTML, JavaScript or a URL. Next validates exact origin/host/client, native authority expiry and distinct 15-minute Chat/productivity grants on existing private routes. A scope header alone cannot authorize desktop requests. Revocation invalidates both scopes; app exit destroys the cookie store, credentials, owned services and temporary data. Protected headroom and model/voice admission remain unchanged.
+
+This is an unsigned debug path. Actual Keychain consent and native cookie delivery await the owner test. The Keychain identity is accessed through the reviewed local Python environment; signed application ACLs/entitlements, optional Touch ID/LocalAuthentication lock, persistent encrypted owner-data storage/migration and durable native preferences are **not** accepted or enabled. Browser localStorage preferences last only as long as the incognito native store. The normal presentation is not a claim of production readiness.
+
+### Focused evidence and resource limits
+
+- 84 frontend tests; 168 focused Python/backend tests with one explicit real Kokoro integration deselected; four Rust tests; TypeScript, Next production build and Rust debug build passed.
+- `backend/.venv/bin/python scripts/native/desktop_check.py` starts **only synthetic runtime services**, verifies cookie scopes/refresh, rejected unauthenticated access, note revisions/export, task completion, memory confirmation/delete, enumerated lists and both-scope revocation. The existing `scripts/acceptance/i02_local_check.py` still passes actual HTTP auth/stream/deferral/cancellation fixtures. No fixture can substitute in the owner launcher.
+- Isolated Chrome navigation covered Home, Chat, Notes, Tasks, Memory, Library, Projects, Automations, Plugins, Capture and Settings. Normal views showed no sample Northstar data or repeated unlock prompts. A further explicit Demo → Notes check showed Demo records and zero private productivity operation requests; one browser locator wait timed out before selecting the intended Notes element, then the scoped DOM assertion passed. The prior approved face/orb/halo renderer files were unchanged. This browser result is not native or physical acceptance.
+- `backend/.venv/bin/python scripts/native/resource_sample.py --seconds 4` reuses `HostMonitor` and the existing VM-counter parser. At UNIX sample time `1796659964.75`, it observed 7,035,551,744 available bytes (6.55 GiB), 6,584,205,312 compressed bytes (6.13 GiB), normal pressure, host CPU 10.1%, zero swap used, and zero new swapouts/pageouts over four seconds. Existing native shell RSS was 111,886,336 bytes (106.7 MiB), FastAPI 36,683,776 (35.0 MiB), and Next 30,720,000 (29.3 MiB). These were existing processes with unverified rendering/mode conditions, not a controlled new-build comparison. WebContent/GPU attribution was not measured. Do not sum these overlapping diagnostics or infer any saving.
+- Cold/warm Qwen3, active Whisper/Kokoro, expanded/orb/halo/glass comparisons require the existing owner-controlled calibration campaign. No real generation or physical device was initiated by the agent. Budgets stay 3072/512/4096 MiB; no shared model is unloaded. Only the demonstrable unnecessary speaker-sample synthesis was separated from readiness. No rendering quality default was changed without measurements.
+- Source review confirmed default SIGTERM could skip supervisor `finally` cleanup. The native supervisor now exits through that cleanup; exact past port-collision cause was not captured. Ownership checks/prebound listeners remain; no PID guessing or automatic stale-process killing was introduced.

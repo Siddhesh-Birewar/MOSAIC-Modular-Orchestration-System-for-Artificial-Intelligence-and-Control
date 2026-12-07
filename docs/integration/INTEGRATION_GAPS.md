@@ -1,5 +1,8 @@
 # Native integration gaps — execution-path findings
 
+**Focused cleanup follow-up `025faaf`/`7a13d49`:** audible Bella is owner-confirmed at the previous checkpoint. The shared composer now supports text/microphone/read-aloud/replay/Stop through the existing lifecycle. Native session provisioning and normal presentation are implemented with disposable data; Keychain/native-cookie and physical cancellation checks remain owner gates. Notes/Tasks/Memory default to real adapters, Library displays source excerpts, and Projects/Plugins/Automations list real records. Their missing mutations and the Capture/reminder/document/tool bridges below remain blockers. Historical audit descriptions below describe the pre-cleanup baseline, not the new default UI.
+
+
 Audit baseline: `feature/personal-alpha-native-shell@2e03627`. See the [feature matrix](FEATURE_TRACEABILITY_MATRIX.md) for all 49 IDs. These are exact missing links for the current native application, not a claim that the backend services are broken.
 
 ## Highest-impact disconnected paths

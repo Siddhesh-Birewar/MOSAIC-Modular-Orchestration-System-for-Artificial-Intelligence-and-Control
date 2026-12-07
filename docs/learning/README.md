@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [native shell follow-up](phases/I11_NATIVE_SHELL.md) now covers the trusted disposable session and product cleanup at `025faaf`/`7a13d49`. The [current owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) distinguishes tested synthetic behavior, owner-confirmed earlier Bella audio, and pending native Keychain/physical cancellation/performance results.
+
 The [I03 Bella restoration update](phases/I03_VOICE.md) and [native acceptance record](../integration/I03_VOICE_PREPARATION.md) trace the approved neural voice through settings, cache, worker, proxy, playback and physical acceptance. This follow-up retains the phase guide's 20 topics and separates source/fixture facts from unmeasured owner audio.
 
 The current [native feature audit guide](phases/NATIVE_FEATURE_AUDIT.md) covers all 20 learning topics and links to the [authoritative native capability matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md). It separates source findings, owner observations and unverified physical work.

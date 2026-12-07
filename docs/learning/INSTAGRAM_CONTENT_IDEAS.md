@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe desktop lesson:** with disposable records, show one session opening Chat and Notes without two long passwords, then locking both scopes. Explain why the [native cookie](../../src-tauri/src/main.rs) is hidden from JavaScript and why cosmetic cleanup is independent of persistent-data acceptance. Show text/microphone converging on the same conversation; do not publish owner speech, credentials or private records.
+
 **Voice regression lesson:** with a synthetic response only, diagram “approved Kokoro/Bella config → native override → robotic macOS output → explicit provider receipt check.” Explain the distinction between a passing WAV transport test and an owner-confirmed voice identity; never include private utterances or recorded audio. [I03 record](../integration/I03_VOICE_PREPARATION.md).
 
 **Audit lesson:** show three synthetic MOSAIC cards—Chat (owner-confirmed real stream), Notes (live adapter awaiting owner workflow acceptance) and Capture (sample timer). Explain why three polished screens have different evidence levels using the [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md), without showing private prompts, audio or credentials.

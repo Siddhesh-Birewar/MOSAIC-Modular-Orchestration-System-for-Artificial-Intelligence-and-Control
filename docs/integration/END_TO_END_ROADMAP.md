@@ -1,5 +1,8 @@
 # End-to-end recovery roadmap
 
+**Current bounded update:** `025faaf`/`7a13d49` implement automatic native scoped sessions with disposable data and simplify the existing application. Audible English Bella was owner-confirmed at `90c1cea`; new composer/cancellation/native session acceptance remains open. Complete the consolidated [owner session](I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data), then continue the existing Notes/Tasks/Memory and reminder slices below. Read-only project/plugin/automation lists do not close their mutation/permission gates. No roadmap was expanded.
+
+
 This plan replaces percentage-driven feature expansion with one vertical slice at a time. The [inventory](FEATURE_INVENTORY.md), [matrix](FEATURE_TRACEABILITY_MATRIX.md) and [gaps](INTEGRATION_GAPS.md) are the status sources. Active baseline is `feature/personal-alpha-native-shell@2e03627`; the audit itself changes no application behavior. Keep `main`, draft PRs, production data, the 3072/512/4096 MiB Qwen3 1.7B profile and security gates intact.
 
 ## Slice rule
