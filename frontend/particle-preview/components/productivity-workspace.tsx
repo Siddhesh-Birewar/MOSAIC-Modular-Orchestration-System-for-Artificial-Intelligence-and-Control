@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PrivateProductivityClient, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
 import { ProductivityFixture } from '@/lib/productivity/fixture';
+import { useConnection } from '@/components/integration/connection';
 import { useExperience } from '@/components/experience';
 import { capabilityFor } from '@/lib/integration/capabilities';
 
@@ -28,9 +29,10 @@ function provenance(value:unknown):string|null {
 
 export function ProductivityWorkspace({section}:{section:Section}) {
   const {developer}=useExperience();
+  const connection=useConnection();
   const fixture=useMemo(()=>new ProductivityFixture(),[]);
   const privateClient=useMemo(()=>new PrivateProductivityClient(),[]);
-  const [mode,setMode]=useState<Mode>('private');
+  const [mode,setMode]=useState<Mode>(connection.mode==='demo'?'fixture':'private');
   const [desktop,setDesktop]=useState(false);
   const [unlocked,setUnlocked]=useState(false);
   const [enabled,setEnabled]=useState<boolean|null>(null);
@@ -71,7 +73,8 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     }catch(e){if(generation.current===current&&readSequence.current===sequence)setError(e instanceof Error?e.message:'backend_unavailable');}
     finally{if(generation.current===current&&readSequence.current===sequence)setLoading(false);}
   },[mode,unlocked,section,port,searchTerm]);
-  useEffect(()=>{let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}}).catch(()=>{});return()=>{alive=false;};},[privateClient]);
+  useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
+  useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
   useEffect(()=>()=>{void privateClient.lock();},[privateClient]);
 
@@ -95,7 +98,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
     setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
-    if(next==='private')void privateClient.status().then(v=>setEnabled(v.enabled)).catch(()=>setEnabled(false));
+    if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}).catch(()=>setEnabled(false));
   }
   function editNote(row:Note|null){setSelected(row);setNoteDraft(row?{title:row.title,content:row.content,category:row.category,subject_id:row.subject_id,tags:row.tags,archived:row.archived}:EMPTY_NOTE);setTagsText(row?.tags.join(', ')||'');setEditing(true);setHistory(null);}
   async function saveNote(){

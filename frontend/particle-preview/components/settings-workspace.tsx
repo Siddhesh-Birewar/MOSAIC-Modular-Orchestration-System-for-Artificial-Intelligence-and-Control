@@ -13,8 +13,8 @@ export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegac
  <details className="settings-group"><summary>Appearance</summary>{appearance}</details>
  <details className="settings-group"><summary>Privacy & permissions</summary><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={()=>{voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID lock and persistent private storage are not enabled yet.</p></details>
  <details className="settings-group"><summary>Advanced</summary><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>
- <details><summary>Diagnostics</summary><ConnectionControls/><VoiceDiagnostics voice={voice}/><BackendWorkspace section="resources"/></details>
+ <details><summary>Diagnostics</summary><ConnectionControls/><VoiceDiagnostics voice={voice}/><BackendWorkspace section="resources" controls={false}/></details>
  {developer && <details><summary>Developer previews</summary><div className="feature-actions">{['voice','capture','calendar','documents','learning','activity','privacy'].map(section=><button className="feature-button" key={section} onClick={()=>onLegacy(section)}>{section}</button>)}</div></details>}
- <details><summary>Local models</summary><BackendWorkspace section="models"/></details>
+ <details><summary>Local models</summary><BackendWorkspace section="models" controls={false}/></details>
  </details></div>;
 }

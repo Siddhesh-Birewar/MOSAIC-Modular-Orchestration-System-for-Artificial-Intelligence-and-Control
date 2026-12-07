@@ -66,7 +66,8 @@ export function ConnectionControls() {
     const c = useConnection();
     return <><label className="feature-field">Connection mode<select aria-label="Connection mode" value={c.mode} onChange={e => c.setMode(e.target.value as 'live' | 'demo')}><option value="live">Local backend</option><option value="demo">Demo — synthetic data</option></select></label><button className="feature-button" type="button" onClick={c.refresh} disabled={c.pending}>{c.pending ? 'Checking…' : 'Reconnect / refresh'}</button><p className="feature-muted" role="status">{c.mode === 'demo' ? 'Explicit demo mode · synthetic values' : c.error ? `Disconnected · ${c.error}` : c.snapshot?.health.ok ? 'Local backend reachable · other workspaces remain previews' : 'Backend unavailable · other workspaces remain previews'}</p></>;
 }
-export function BackendWorkspace({ section }: {
+export function BackendWorkspace({ section, controls = true }: {
+    controls?: boolean;
     section: 'models' | 'resources';
 }) {
     const c = useConnection(), s = c.snapshot;
@@ -75,7 +76,7 @@ export function BackendWorkspace({ section }: {
     const capability = capabilityFor(section,{demo:c.mode==='demo',connected:section==='models'?s?.models.ok===true:s?.resources.ok===true});
     return <div className="screen-content work-content feature-workspace">
       <div className="work-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{section === 'models' ? 'Models' : 'Resources'}<span>.</span></h1><p>{section === 'models' ? 'Discover the models available in your local runtime.' : 'Read the current local resource status.'}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div></div>
-      <div className="feature-toolbar"><ConnectionControls /></div>
+      {controls && <div className="feature-toolbar"><ConnectionControls /></div>}
       <section className="feature-card"><div className="feature-card-body">
         <div className="feature-notice">Health: {resultLabel(s?.health)} · Authentication: {s?.authentication || 'unknown'} · Runtime: {resultLabel(s?.runtime)}</div>
         {section === 'models' ? <>{s?.models.ok ? s.models.data.length ? s.models.data.map(m => <div className="feature-list-row" key={m.name}><span className="feature-list-copy"><strong>{m.name}</strong><small>{m.loaded === null ? 'Loaded state unavailable' : m.loaded ? 'Loaded' : 'Not loaded'} · {bytes(m.size)}</small></span></div>) : <p className="feature-muted">No installed models reported.</p> : <p className="feature-muted">Model discovery unavailable · {resultLabel(s?.models)}</p>}</> : <>

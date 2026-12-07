@@ -337,8 +337,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         <div className="presence-atmosphere" aria-hidden="true" />
         <div className="presence-caption">
           <div className="presence-wordmark"><span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span><span>MOSAIC</span></div>
-          <button className={`presence-state-control state-${assistantState}`} type="button" onClick={nextAssistantState} aria-label={`MOSAIC is ${voiceFixture.active ? stateLabels[assistantState] : presenceLabel}. Change presence state`}>
-            <span className="state-indicator" />{voiceFixture.active ? stateLabels[assistantState] : presenceLabel}<ChevronDown />
+          <button className={`presence-state-control state-${assistantState}`} type="button" onClick={nextAssistantState} aria-label={`MOSAIC is ${voiceFixture.active || voiceLive.active ? stateLabels[assistantState] : presenceLabel}. Change presence state`}>
+            <span className="state-indicator" />{voiceFixture.active || voiceLive.active ? stateLabels[assistantState] : presenceLabel}<ChevronDown />
           </button>
           {developer && <span className="presence-note">{presenceNote}</span>}
         </div>
