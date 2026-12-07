@@ -1,3 +1,4 @@
+import { desktopAuthorized, desktopEnabled } from '../integration/desktop-session.ts';
 /** Separate, process-local I05 grant. No browser cookie or persistent credential. */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Config } from '../integration/server';
@@ -20,6 +21,7 @@ export function boundary(request: Request, config: Config): boolean {
     (request.method === 'GET' ? !origin || origin === config.frontend : origin === config.frontend);
 }
 export function grant(request: Request): { id:string; value:Grant } | null {
+  if (desktopEnabled() && !desktopAuthorized(request)) return null;
   const id=request.headers.get('x-mosaic-session') || '';
   if (!/^[0-9a-f]{64}$/.test(id)) return null;
   const value=state.grants.get(id);
@@ -42,3 +44,9 @@ export function unlock(code: unknown, env: NodeJS.ProcessEnv = process.env): str
   return id;
 }
 export const privateHeaders = { 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff' };
+
+export function nativeGrant(request: Request): string | null {
+  if (!desktopAuthorized(request)) return null;
+  for (const [id,value] of state.grants) if (value.expires > Date.now()+10*60_000) return id;
+  return unlock(process.env.MOSAIC_PRODUCTIVITY_UNLOCK);
+}

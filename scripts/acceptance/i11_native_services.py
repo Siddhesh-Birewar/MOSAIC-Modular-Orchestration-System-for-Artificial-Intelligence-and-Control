@@ -12,6 +12,7 @@ from pathlib import Path
 import secrets
 import select
 import socket
+import signal
 import subprocess
 import sys
 import tempfile
@@ -113,12 +114,15 @@ def real_runtime_ready(port: int) -> None:
 
 
 def main(mode: str = 'fixture') -> int:
+    # SIGTERM must run the existing child/listener cleanup, including partial startup.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     if mode not in {'fixture', 'real'}:
         print('STARTUP_FAILED invalid_mode', flush=True)
         return 1
     if not validate_asset_paths(ROOT, FRONTEND, NODE):
         print('STARTUP_FAILED prerequisites', flush=True)
         return 1
+    desktop = mode == 'real' and len(os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION','')) == 64
     unlocks = real_unlocks() if mode == 'real' else None
     voice = mode == 'real' and os.environ.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
     if voice:
@@ -186,9 +190,19 @@ def main(mode: str = 'fixture') -> int:
                 children.append(('backend', backend))
                 authenticated_ready(BACKEND_PORT, 'backend', backend_secret, backend)
                 if mode == 'real':
-                    real_runtime_ready(BACKEND_PORT)
+                    try:
+                        real_runtime_ready(BACKEND_PORT)
+                    except RuntimeError:
+                        if not desktop: raise
+                        # Keep non-inference CRUD available. The UI reports runtime/model unavailability.
+                        pass
                 frontend_env = {**base, 'MOSAIC_NATIVE_READY_SECRET': frontend_secret,
                                 'MOSAIC_NATIVE_LISTEN_FD': str(listeners[1].fileno())}
+                desktop = os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION', '')
+                expiry = os.environ.get('MOSAIC_NATIVE_SESSION_EXPIRES', '')
+                if mode == 'real' and len(desktop) == 64 and expiry.isdigit():
+                    frontend_env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop,
+                                         'MOSAIC_NATIVE_SESSION_EXPIRES': expiry})
                 if unlocks:
                     frontend_env.update({'MOSAIC_CHAT_UNLOCK': unlocks[0],
                                          'MOSAIC_PRODUCTIVITY_UNLOCK': unlocks[1]})

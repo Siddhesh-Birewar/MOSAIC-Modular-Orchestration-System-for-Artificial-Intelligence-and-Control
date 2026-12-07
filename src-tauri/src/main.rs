@@ -11,6 +11,13 @@ use tauri::{
 
 const FRONTEND_ORIGIN: &str = "http://127.0.0.1:3162/native";
 
+fn valid_desktop_session(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
 fn permission_response(voice_mode: bool, kind: PermissionKind) -> PermissionResponse {
     if voice_mode && kind == PermissionKind::Microphone {
         PermissionResponse::Allow
@@ -64,6 +71,16 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         .env_clear()
         .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin");
     if real {
+        if let Ok(session) = std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION") {
+            if !valid_desktop_session(&session) {
+                return Err("desktop_credentials_invalid");
+            }
+            let expiry = std::env::var("MOSAIC_NATIVE_SESSION_EXPIRES")
+                .map_err(|_| "desktop_credentials_invalid")?;
+            command
+                .env("MOSAIC_NATIVE_DESKTOP_SESSION", session)
+                .env("MOSAIC_NATIVE_SESSION_EXPIRES", expiry);
+        }
         let chat = std::env::var("MOSAIC_NATIVE_CHAT_UNLOCK").map_err(|_| "unlocks_missing")?;
         let productivity =
             std::env::var("MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK").map_err(|_| "unlocks_missing")?;
@@ -191,22 +208,32 @@ fn main() {
     #[cfg(not(debug_assertions))]
     let startup_error: Option<&'static str> = None;
     let error_page = startup_error.is_some();
+    let desktop_session = if real_mode {
+        std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION")
+            .ok()
+            .filter(|s| valid_desktop_session(s))
+    } else {
+        None
+    };
     let frontend_url = FRONTEND_ORIGIN
         .parse()
         .expect("fixed native URL must parse");
 
     let outcome = tauri::Builder::default()
         .setup(move |app| {
-            let initial_url = if error_page {
+            let initial_url = if error_page || desktop_session.is_some() {
                 WebviewUrl::App("index.html".into())
             } else {
                 WebviewUrl::External(frontend_url)
             };
             let mut builder = WebviewWindowBuilder::new(app, "main", initial_url)
+                .incognito(true)
                 .initialization_script(include_str!("../scripts/native-visibility.js"))
                 .initialization_script(include_str!("../scripts/service-failure.js"))
                 .title(if error_page {
                     "MOSAIC — Startup failed"
+                } else if desktop_session.is_some() {
+                    "MOSAIC"
                 } else if real_mode {
                     "MOSAIC — Real AI Acceptance · Disposable Data"
                 } else if service_events.is_some() {
@@ -305,6 +332,14 @@ fn main() {
                     });
             }
             let window = builder.build()?;
+            if let Some(session) = desktop_session {
+                // Native cookie store only: never put credentials in injected JavaScript or URLs.
+                let cookie = tauri::webview::Cookie::parse(format!(
+                    "mosaic_desktop={session}; Domain=127.0.0.1; Path=/api; HttpOnly; SameSite=Strict"
+                )).expect("validated native cookie").into_owned();
+                window.set_cookie(cookie)?;
+                window.navigate(FRONTEND_ORIGIN.parse().expect("fixed origin"))?;
+            }
             if let Some(events) = service_events {
                 let watched_window = window.clone();
                 std::thread::spawn(move || {
@@ -412,8 +447,18 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{allowed_error_navigation, allowed_navigation, permission_response};
+    use super::{
+        allowed_error_navigation, allowed_navigation, permission_response, valid_desktop_session,
+    };
     use tauri::webview::{PermissionKind, PermissionResponse};
+
+    #[test]
+    fn desktop_authority_is_exact_random_hex_only() {
+        assert!(valid_desktop_session(&"b".repeat(64)));
+        assert!(!valid_desktop_session(&"b".repeat(63)));
+        assert!(!valid_desktop_session(&"B".repeat(64)));
+        assert!(!valid_desktop_session(&format!("{}\n", "b".repeat(63))));
+    }
 
     #[test]
     fn only_explicit_voice_mode_allows_microphone() {

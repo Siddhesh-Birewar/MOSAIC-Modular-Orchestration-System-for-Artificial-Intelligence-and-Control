@@ -16,11 +16,14 @@ function useController() {
     } | null>(null);
     const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
     const [dataMode, setDataMode] = useState(demo);
+    const [desktop,setDesktop]=useState(false);
+    const [assessed,setAssessed]=useState(false);
     const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false), [draft, setDraft] = useState<string | null>(null);
+    useEffect(() => { if (model || demo) return; if (connection.snapshot?.models.ok && connection.snapshot.models.data.some(row=>row.name==='qwen3:1.7b')) setModel('qwen3:1.7b'); }, [connection.snapshot, model, demo]);
     function revokeCapability() {
         const session = capability.current;
         if (session)
-            void fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session }, body: JSON.stringify({ lock: true }) }).catch(() => { });
+            void fetch('/api/chat/session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session }, body: JSON.stringify({ lock: true }) }).catch(() => { });
         capability.current = '';
         setUnlocked(false);
         setHistory([]);
@@ -41,7 +44,7 @@ function useController() {
         if (!session)
             return 'inactive';
         try {
-            const response = await fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session } });
+            const response = await fetch('/api/chat/session', { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': session } });
             if (response.status === 403)
                 return 'misconfigured';
             if (!response.ok)
@@ -65,7 +68,7 @@ function useController() {
     useEffect(() => {
         if (demo) { setEnabled(false); return; }
         const controller = new AbortController();
-        void fetch('/api/chat/session', { cache: 'no-store', credentials: 'omit', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal })
+        void fetch('/api/chat/session', { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Mosaic-Client': 'i02' }, signal: controller.signal })
             .then(async response => {
                 if (response.status === 403) {
                     setError(authorizationFailureMessage('forbidden')!);
@@ -73,21 +76,26 @@ function useController() {
                     return;
                 }
                 if (!response.ok)
-                    throw Error('Private chat status is unavailable. Keep the owner test open and refresh this page.');
+                    throw Error('The local session is unavailable. Refresh this page or restart MOSAIC.');
                 const value = await response.json();
-                setEnabled(value.enabled === true);
+                setAssessed(true);setEnabled(value.enabled === true);setDesktop(value.desktop===true);
+                if (value.desktop === true && typeof value.session === 'string') {
+                    capability.current = value.session; setUnlocked(true);
+                    void real.list().then(setHistory).catch(recordOperationFailure);
+                }
                 if (value.enabled !== true) {
                     setError(authorizationFailureMessage('chat_disabled')!);
                     setPhase('error');
                 }
             })
-            .catch(() => { if (!controller.signal.aborted) setError('Private chat status is unavailable. Keep the owner test open and refresh this page.'); });
+            .catch(() => { if (!controller.signal.aborted) setError('The local session is unavailable. Refresh this page or restart MOSAIC.'); });
         return () => controller.abort();
-    }, [demo]);
+    }, [demo, real]);
     useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
         void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
             setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
         void active.current.provider.stop(active.current.id).catch(() => { }); }; }, [demo, stop, synthetic, real]);
+    useEffect(() => { if (demo || !unlocked) return; const timer = setInterval(() => { if(active.current)return; void fetch('/api/chat/session', {credentials:'same-origin',headers:{'X-Mosaic-Client':'i02'}}).then(r=>r.json()).then(v=>{if(v.desktop && v.session) capability.current=v.session;}).catch(()=>{}); }, 60_000); return ()=>clearInterval(timer); }, [demo,unlocked]);
     async function refresh() { if (!demo && !unlocked)
         return; const epoch = generation.current; try {
         const rows = await provider.list();
@@ -111,7 +119,7 @@ function useController() {
         const epoch = generation.current;
         setError('');
         try {
-            const r = await fetch('/api/chat/session', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02' }, body: JSON.stringify({ code }) });
+            const r = await fetch('/api/chat/session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02' }, body: JSON.stringify({ code }) });
             const v = await r.json();
             if (!r.ok || typeof v.session !== 'string')
                 throw Error(v.error || 'unlock_rejected');
@@ -334,7 +342,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

@@ -13,7 +13,7 @@ export class BackendChatProvider implements ChatProvider {
     private capability: () => string;
     constructor(capability: () => string) { this.capability = capability; }
     async operation(op: string, values: Record<string, unknown> = {}, signal?: AbortSignal): Promise<Response> {
-        const response = await fetch('/api/chat/operation', { method: 'POST', cache: 'no-store', credentials: 'omit', signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(op === 'send' ? 180000 : 10000)]), headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': this.capability() }, body: JSON.stringify({ op, requestId: crypto.randomUUID(), ...values }) });
+        const response = await fetch('/api/chat/operation', { method: 'POST', cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(op === 'send' ? 180000 : 10000)]), headers: { 'Content-Type': 'application/json', 'X-Mosaic-Client': 'i02', 'X-Mosaic-Session': this.capability() }, body: JSON.stringify({ op, requestId: crypto.randomUUID(), ...values }) });
         if (!response.ok) {
             let value;
             try {

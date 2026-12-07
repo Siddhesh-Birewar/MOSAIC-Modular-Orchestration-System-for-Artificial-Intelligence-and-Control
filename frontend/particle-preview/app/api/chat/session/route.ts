@@ -1,5 +1,6 @@
+import { desktopEnabled, revokeDesktop } from '@/lib/integration/desktop-session';
 import { configuration } from '@/lib/integration/server';
-import { boundary, enabled, grant, headers, jsonBody, state, unlock } from '@/lib/chat/session';
+import { boundary, enabled, grant, headers, jsonBody, state, nativeGrant, unlock } from '@/lib/chat/session';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
@@ -10,7 +11,8 @@ export async function GET(request: Request) {
     catch {
         return Response.json({ error: 'forbidden' }, { status: 403, headers });
     }
-    return Response.json({ enabled: enabled(), unlocked: !!grant(request) }, { headers });
+    const session = nativeGrant(request);
+    return Response.json({ enabled: enabled(), unlocked: !!grant(request) || !!session, ...(desktopEnabled()?{desktop:true}:{}), ...(session ? {session} : {}) }, { headers });
 }
 export async function POST(request: Request) {
     try {
@@ -21,6 +23,11 @@ export async function POST(request: Request) {
             throw Error('invalid_body');
         if (body.lock === true) {
             const g = grant(request);
+            if (desktopEnabled() && g) {
+                revokeDesktop();
+                for (const active of state.active.values()) active.abort.abort();
+                state.grants.clear();
+            }
             if (g) {
                 state.active.get(g.id)?.abort.abort();
                 state.grants.delete(g.id);

@@ -1,3 +1,4 @@
+import { desktopAuthorized, desktopEnabled } from '../integration/desktop-session.ts';
 /** Process-local, expiring owner grants. No private operation is enabled by I01's header alone. */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Config } from '../integration/server';
@@ -26,6 +27,7 @@ export function grant(request: Request): {
     id: string;
     value: Grant;
 } | null {
+    if (desktopEnabled() && !desktopAuthorized(request)) return null;
     const id = request.headers.get('x-mosaic-session') || '';
     if (!/^[0-9a-f]{64}$/.test(id))
         return null;
@@ -88,3 +90,9 @@ export async function jsonBody(request: Request, max = 96 * 1024): Promise<Recor
     return value;
 }
 export const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+
+export function nativeGrant(request: Request): string | null {
+  if (!desktopAuthorized(request)) return null;
+  for (const [id,value] of state.grants) if (value.expires > Date.now()+10*60_000) return id;
+  return unlock(process.env.MOSAIC_CHAT_UNLOCK);
+}
