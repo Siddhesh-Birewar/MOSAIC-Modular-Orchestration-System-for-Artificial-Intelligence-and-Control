@@ -1,5 +1,7 @@
 # Roadmap
 
+For current end-user capability status and the next vertical slices, use the [native feature inventory](integration/FEATURE_INVENTORY.md) and [end-to-end recovery roadmap](integration/END_TO_END_ROADMAP.md). The numbered percentages below are historical milestone labels, not a measured fraction of usable native features.
+
 <a id="proposed-mvp-development-sequence--planning-only"></a>
 
 ## Approved independent MVP development sequence

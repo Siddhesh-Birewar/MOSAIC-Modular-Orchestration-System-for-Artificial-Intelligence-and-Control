@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**Current study path (native integration audit):** read the [20-topic audit guide](phases/NATIVE_FEATURE_AUDIT.md), then trace F01 Chat, F05 Notes and F29 Capture in the [feature matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md). Explain why owner-confirmed use, connected but unaccepted transport and a fixture timer have different statuses. No new physical or benchmark evidence was gathered.
+
 **I02 acceptance update:** the owner confirmed a real `I02 OK`, progressive rendering and reopened canonical history. Study how owner observations and deterministic transport/command-bar tests combine to close the bounded native chat gate without inventing an independent timing trace. [Native record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 recovery checkpoint:** study Git worktree registrations, ignored dependencies, `pyproject.toml`, `pnpm-lock.yaml` and the [repository-relative native runtime check](../../src-tauri/src/main.rs). Then follow the [permanent owner launch](../integration/I11_NATIVE_REAL_ACCEPTANCE.md); real streamed chat remains an owner gate.

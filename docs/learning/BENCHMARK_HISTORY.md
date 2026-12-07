@@ -1,5 +1,7 @@
 # Benchmark history
 
+**Native feature audit, 2026-12-07:** no runtime or memory benchmark was run. The 49-feature count in the [inventory](../integration/FEATURE_INVENTORY.md) is a source-trace count, not a percentage, timing or physical measurement. Preserve earlier measured and owner-reported figures with their original provenance.
+
 **I02 owner advisory, not a benchmark:** after the successful native response, the owner reported 8.11 GiB available and 4.50 GiB warm admission requirement. This is a time-specific UI observation without a saved backend sample or inference timing. [Record](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 recovery verification, not a performance benchmark:** the restored environment completed a Next production build, Rust debug build, 10 native Python unit checks, 85 focused backend tests, 57 frontend integration tests and 2 Rust tests. A synthetic real-mode launch reached `/native` with its real label; no model generation or memory benchmark was run. [Procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The current [native feature audit guide](phases/NATIVE_FEATURE_AUDIT.md) covers all 20 learning topics and links to the [authoritative native capability matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md). It separates source findings, owner observations and unverified physical work.
+
 MOSAIC is both a local AI assistant and a project you can study and rebuild. Start with
 [the learning roadmap](LEARNING_ROADMAP.md), then read a phase guide with the code open.
 You do not need to understand every library before beginning.

@@ -1,5 +1,7 @@
 # Concept glossary
 
+**End-to-end feature:** a native user action with a connected transport, enforced authorization, real service/persistence or device result, and suitable acceptance evidence. **Fixture-only:** a deterministic sample or in-memory simulation. **Backend-only:** implemented service with no reviewed native UI transport. See [classification rules](../integration/FEATURE_INVENTORY.md).
+
 **Warm admission:** the model is already resident, so its cold-load budget is informational and the additional model-load term is zero. The backend's available-memory reading already reflects residency; actual resident allocation bytes are not reported. See [model_decision](../../backend/app/resources.py) and [UI breakdown](../../frontend/particle-preview/lib/chat/resource-deferred.ts).
 
 **Persistent development worktree:** a Git-linked checkout under a stable project directory; unlike a temporary checkout, it survives a routine restart. **Disposable runtime data:** per-launch SQLite, tokens and socket state intentionally removed after the owned services stop. See the [native supervisor](../../scripts/acceptance/i11_native_services.py) and [recovery procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

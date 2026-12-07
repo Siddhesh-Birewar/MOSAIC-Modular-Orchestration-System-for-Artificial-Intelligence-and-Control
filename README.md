@@ -1,5 +1,7 @@
 # MOSAIC
 
+The current native alpha's actual capability status is tracked in the [feature inventory](docs/integration/FEATURE_INVENTORY.md), [traceability matrix](docs/integration/FEATURE_TRACEABILITY_MATRIX.md) and [end-to-end roadmap](docs/integration/END_TO_END_ROADMAP.md). These records distinguish owner-confirmed chat/history from live paths awaiting acceptance, backend-only services and fixture screens. Earlier roadmap percentages and phase reports remain historical records.
+
 The isolated [I11 native follow-up](docs/spikes/I11_NATIVE_LIFECYCLE_PERFORMANCE.md)
 measures Chrome and WKWebView rendering, pauses decorative work when hidden,
 and prototypes a disposable app-owned Next/Python lifecycle. It is a debug

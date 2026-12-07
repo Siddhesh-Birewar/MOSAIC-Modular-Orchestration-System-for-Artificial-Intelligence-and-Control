@@ -1,0 +1,34 @@
+# MOSAIC feature inventory — 2026-12-07
+
+This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive and describe the complete path at active native commit `2e03627` on `feature/personal-alpha-native-shell`.
+
+| Status | Meaning | Count |
+| --- | --- | ---: |
+| A | Real native path and owner-confirmed end-to-end use | 2 |
+| B | Live native path exists; owner acceptance is still open | 7 |
+| C | Backend exists; no reviewed native frontend path | 21 |
+| D | Frontend exists; backend capability is absent | 0 |
+| E | Only a native fixture/sample path is exposed | 5 |
+| F | Only on an unincorporated branch | 0 |
+| G | Partial native path; a required stage or behavior is missing | 3 |
+| H | No implementation of the planned capability | 8 |
+| I | Intentionally disabled for security/resource gating | 3 |
+| **Total** | | **49** |
+
+The two **A** items are real local text generation/streaming and canonical conversation history, supported by [owner confirmation](I11_NATIVE_REAL_ACCEPTANCE.md) and synthetic transport tests. The owner confirmed progressive text and reopening history; independent event timing was not captured. **B** is not a completion claim. Existing owner reports of microphone capture, STT and visible voice answer are partial pipeline evidence; audible playback is still open. The separate productivity path was exercised with disposable data in a native real-mode launch, but owner end-to-end acceptance remains open. See [gaps](INTEGRATION_GAPS.md) and the [ordered slices](END_TO_END_ROADMAP.md).
+
+## Recovered scope and source of truth
+
+The original [feature list](../FEATURES.md) and [roadmap](../ROADMAP.md) include learning, quizzes, local file/app tools, Apple Music, MCP, automations, model management and desktop customization. Several were omitted when I01–I05 concentrated on chat, fixture voice/Capture and private productivity. [Backend contracts](../FRONTEND_BACKEND_CONTRACT.md) enumerate 99 paths/132 operations at contract 1.0.3, but most have no native UI. `docs/FEATURES.md` still says persistence, frontend and voice are absent; that paragraph is historical and stale. The numbered percentages in `docs/ROADMAP.md` are historical milestone labels, not audited delivery percentages. This inventory supersedes those status statements for the native alpha.
+
+## Repository and branch evidence
+
+- Persistent original repository: `~/Projects/MOSAIC`, worktree branch `audit/pre-phase-11-system-security` at `5a2f88c`. Other registered worktree: `~/Projects/MOSAIC-mvp-resource-foundation` at `e5b71a7`. Active native worktree: `~/Projects/MOSAIC-worktrees/personal-alpha-native`, clean at `2e03627` before this audit. Remote native tip matched. `main` and tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.6.0` were read, not changed.
+- The original repository has pre-existing local modified audit reports and untracked local files. This audit did not edit, stage, clean or reset that worktree. The resource-foundation worktree is clean.
+- GitHub has open **draft** PRs #5–#11. PR #10 is `audit/pre-phase-11-system-security` at `5a2f88c` targeting `feature/phase-10-automation`; PR #11 is `codex/mvp-resource-foundation` at `e5b71a7` targeting PR #10's branch. The earlier Phase 7–10 work is in a stacked draft chain. This is not a mainline release.
+- Active native branch history contains backend productivity `765421a`, I01–I05 integration, personal alpha `5963925`, native shell, I02 owner acceptance `6fc6c9a`, and I03 playback follow-up `137bf33`/`2e03627`. `origin/integration/mosaic-personal-alpha` is an ancestor; other feature branches must not be wholesale merged over newer auth/resource state.
+- No implementation is classified **F** because the audited backend modules and I03/I04/I05 fixture code are present in the active native tree. Separate branches still contain documentation, experiments, or older variants; inspect diffs before any selective reuse.
+
+## Audit method and limits
+
+Read the route registration in `backend/app/main.py`, API decorators in `backend/app/api/`, service/schema/tool modules, native shell `src-tauri/src/main.rs`, frontend screen routing in `components/mosaic-dashboard.tsx`, `FeatureWorkspace`, `ProductivityWorkspace`, chat/voice adapters and Next API routes. Cross-check with tests and existing acceptance records. No model, microphone, speaker, private database, or privileged tool was invoked. Files were inspected at a fixed Git checkpoint; no owner device flow was rerun. A passing fixture test is evidence of code behavior only. Each feature's exact path, authorization, evidence and missing link is in the matrix.

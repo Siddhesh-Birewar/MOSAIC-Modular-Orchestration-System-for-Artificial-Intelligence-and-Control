@@ -1,5 +1,7 @@
 # Technology registry
 
+**Audit tools, 2026-12-07:** Git refs/worktrees and the GitHub PR collection established provenance; `rg` mapped FastAPI decorators and React screen routing. Next's enumerated [productivity planner](../../frontend/particle-preview/lib/productivity/operations.ts) and [capability labels](../../frontend/particle-preview/lib/integration/capabilities.ts) were inspected as source. No runtime dependency was installed; see [guide](phases/NATIVE_FEATURE_AUDIT.md).
+
 **I11 recovery tools:** `git worktree` restored pushed `baea872` without touching the original audit checkout; Python `venv` and pip installed `backend[dev]` from [pyproject.toml](../../backend/pyproject.toml), and pnpm installed the tracked [lockfile](../../frontend/particle-preview/pnpm-lock.yaml) with `--frozen-lockfile`. The runtime [Rust path check](../../src-tauri/src/main.rs) remains bound to Homebrew Python 3.14.
 
 **I11 real-mode use:** FastAPI `create_app` and existing `OllamaClient` run in the [acceptance backend](../../scripts/acceptance/i11_native_real_backend.py); `tempfile.TemporaryDirectory` owns SQLite lifetime in the [supervisor](../../scripts/acceptance/i11_native_services.py). The [owner launcher](../../scripts/acceptance/i11_native_owner_launch.py) uses `getpass` and starts the native debug binary without credential arguments.

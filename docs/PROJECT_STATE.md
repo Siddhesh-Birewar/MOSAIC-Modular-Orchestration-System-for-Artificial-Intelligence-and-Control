@@ -1,5 +1,9 @@
 # Project state
 
+## Native feature integration audit — 2026-12-07
+
+The [authoritative native feature inventory](integration/FEATURE_INVENTORY.md) and [49-row traceability matrix](integration/FEATURE_TRACEABILITY_MATRIX.md) classify two bounded owner-verified paths, seven integrated paths awaiting acceptance, twenty-one backend-only paths, five fixture-only paths, three partial paths, eight unimplemented paths and three intentionally disabled paths; there are zero frontend-only or unincorporated-branch-only features under the stated counting rule. The [execution-path gaps](integration/INTEGRATION_GAPS.md) and [vertical-slice roadmap](integration/END_TO_END_ROADMAP.md) identify audible voice output as the immediate owner-controlled check, then independent Notes/Tasks/Memory work. This is a source and record audit at native commit `2e03627`, not a new device/model acceptance. No application code, resource policy, authorization, `main`, PR, or release tag was changed by the audit.
+
 ## I02 native real-model acceptance — owner confirmed
 
 **Owner-reported, 2026-12-07:** in the real native application, private chat

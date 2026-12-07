@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Audit lesson:** show three synthetic MOSAIC cards—Chat (owner-confirmed real stream), Notes (live adapter awaiting owner workflow acceptance) and Capture (sample timer). Explain why three polished screens have different evidence levels using the [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md), without showing private prompts, audio or credentials.
+
 **I11 teaching idea:** show why a pushed Git checkpoint can recover code after a reboot but cannot restore ignored build artifacts. Demonstrate a permanent worktree, recreated venv and lockfile install using synthetic data only. [Recovery procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 teaching idea:** compare a clearly labeled synthetic fixture with a real local FastAPI/Ollama window. Show the model profile, separate chat/productivity unlocks and the pre-submit memory shortfall; explain why no generated text is claimed until the owner sends once. [Source](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — native feature integration audit
+
+- Add a 49-feature source-linked inventory, end-to-end traceability matrix, exact integration gaps and vertical-slice recovery roadmap. Preserve owner-confirmed I02 separately from fixture and backend-only work; no runtime capability or acceptance gate changed.
+
 ## Unreleased — native voice playback follow-up
 
 - Add content-free synthesis, WAV and playback stage diagnostics with exact sanitized media error categories and cancellation source.

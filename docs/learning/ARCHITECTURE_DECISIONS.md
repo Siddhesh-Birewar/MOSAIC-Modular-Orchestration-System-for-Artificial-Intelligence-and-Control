@@ -1,5 +1,7 @@
 # Architecture decisions for learners
 
+**Audit decision (2026-12-07):** classify capability at the complete native path—`FeatureWorkspace` or `ProductivityWorkspace` → enumerated Next route → FastAPI service → durable state or device → owner evidence. The [matrix](../integration/FEATURE_TRACEABILITY_MATRIX.md) keeps a backend endpoint from being mistaken for a native user feature. This is a tracking decision, not an architecture/runtime change.
+
 **I11 recovery decision:** keep the Python venv inside the ignored, permanent native worktree and derive its path from Rust's compiled repository root in [start_managed_services](../../src-tauri/src/main.rs). The canonical Homebrew Python check and app-owned service boundary remain. Temporary directories stay limited to disposable per-launch data. [Owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
 
 **I11 acceptance boundary:** keep one [supervisor](../../scripts/acceptance/i11_native_services.py) for fixture and real modes, selected by mutually exclusive explicit native flags. Real mode uses [closed settings](../../scripts/acceptance/i11_native_real_backend.py), an owned temporary database and the same Next transport. Missing Ollama/model metadata fails startup; there is no fixture fallback. This is debug acceptance, not signed packaging. [Procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md).
