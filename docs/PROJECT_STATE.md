@@ -1,5 +1,9 @@
 # Project state
 
+## Owner-confirmed English Bella conversation — 2026-12-07
+
+The owner reports a successful audible native English conversation using Kokoro Bella after restoration checkpoint `90c1cea`. This confirms the prior speaker-identity blocker is resolved by owner observation. No independent audio recording, audible timing or new benchmark was captured. Stop/cancellation, interruption, Hindi/Hinglish, sustained minimized CPU and production packaging remain open; this evidence does not close the whole I03 gate. The product-cleanup follow-up changes composer/session behavior and needs its own bounded owner check.
+
 ## I03 approved Bella native voice restoration — physical acceptance open
 
 **Owner report, 2026-12-07:** native voice now reached audible playback, but the speech was the old robotic macOS voice rather than approved Bella. Source inspection found two exact overrides: `scripts/acceptance/i11_native_real_backend.py` forced `tts_provider='macos'`, and `frontend/particle-preview/lib/voice/transport.ts` required `macos` readiness and sent `provider:'macos'` on every synthesis. The normal backend still had the cached offline Kokoro/MLX worker, `af_bella`/`hf_alpha` routing, 1536 MiB cold neural admission and cancellation. The permanent environment also needed explicit owner cache and worker-lock paths because the native supervisor uses a disposable `HOME`.

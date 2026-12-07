@@ -1,5 +1,8 @@
 # I03 voice integration and native Bella acceptance
 
+**Owner follow-up, 2026-12-07:** the product-cleanup request confirms a successful audible native English conversation using Kokoro Bella after `90c1cea`. This is owner evidence, without an independent audio trace or timing. Earlier “Bella pending” sections below describe earlier checkpoints. Cancellation, interruption, multilingual quality and performance remain unaccepted; the new shared composer flow still needs owner verification.
+
+
 **Current native status:** the real opt-in English path on `feature/personal-alpha-native-shell` pins approved Kokoro/Bella at code commit `8f71664`; physical Bella acceptance remains open. The earlier fixture and macOS-specific sections below record historical development and are superseded by the [Bella restoration](#approved-bella-restoration--owner-acceptance-pending) for current voice behavior. I02 real chat was owner-confirmed; I03 remains gated.
 
 ## Existing contracts inspected
