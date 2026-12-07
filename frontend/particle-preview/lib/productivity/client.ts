@@ -28,16 +28,18 @@ export interface ProductivityPort {
 }
 export class PrivateProductivityClient implements ProductivityPort {
   private capability='';
-  async status():Promise<{enabled:boolean;unlocked:boolean}> {const response=await fetch('/api/productivity/session',{cache:'no-store',credentials:'omit',headers:{'X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability}});if(!response.ok)throw Error('status_unavailable');const data=object(await response.json());if(typeof data.enabled!=='boolean'||typeof data.unlocked!=='boolean')throw Error('protocol');return {enabled:data.enabled,unlocked:data.unlocked};}
-  async unlock(code:string):Promise<void> {const response=await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05'},body:JSON.stringify({code})});const data=object(await response.json());if(!response.ok||typeof data.session!=='string')throw Error(String(data.error||'unlock_rejected'));this.capability=data.session;}
-  async lock():Promise<void> {const old=this.capability;this.capability='';if(old)await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':old},body:JSON.stringify({lock:true})}).catch(()=>{});}
+  private assessedAt=0;
+  async status():Promise<{enabled:boolean;unlocked:boolean;desktop:boolean}> {const response=await fetch('/api/productivity/session',{cache:'no-store',credentials:'same-origin',headers:{'X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability}});if(!response.ok)throw Error('status_unavailable');const data=object(await response.json());if(typeof data.enabled!=='boolean'||typeof data.unlocked!=='boolean')throw Error('protocol');if(typeof data.session==='string')this.capability=data.session;this.assessedAt=Date.now();return {enabled:data.enabled,unlocked:data.unlocked,desktop:data.desktop===true};}
+  async unlock(code:string):Promise<void> {const response=await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05'},body:JSON.stringify({code})});const data=object(await response.json());if(!response.ok||typeof data.session!=='string')throw Error(String(data.error||'unlock_rejected'));this.capability=data.session;}
+  async lock():Promise<void> {const old=this.capability;this.capability='';if(old)await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':old},body:JSON.stringify({lock:true})}).catch(()=>{});}
   private async call(op:Operation,values:Record<string,unknown>={}):Promise<Record<string,unknown>> {
-    if(!this.capability)throw Error('productivity_locked');
+    if(!this.capability || Date.now()-this.assessedAt>5*60_000)await this.status();if(!this.capability)throw Error('productivity_locked');
     let response:Response;
-    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId:crypto.randomUUID(),...values})});}
+    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId:crypto.randomUUID(),...values})});}
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
+  async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
   async notes(query=''){return list(await this.call('notes',{query}),'notes').map(note);}
   async createNote(input:NoteInput){return note(await this.call('createNote',{data:input}));}
   async updateNote(id:string,input:NoteInput,revision:number){return note(await this.call('updateNote',{id,data:{...input,revision}}));}

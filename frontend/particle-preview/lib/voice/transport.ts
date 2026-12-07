@@ -72,7 +72,7 @@ export async function status(request: Request): Promise<Response> {
     const reason = !value.stt_ready ? 'stt_unavailable' : neuralIssue || (!memoryReady ? 'resource_voice_memory' : null);
     const last = value.last_synthesis;
     const active = last?.completed === true && last.provider === 'kokoro' && last.voice === 'af_bella' && last.language === 'en'
-      ? APPROVED : null;
+      ? {...APPROVED,speed:typeof last.speed==='number'?last.speed:1} : null;
     return Response.json({ stt_ready:value.stt_ready, configured:APPROVED, active, available:reason === null, reason }, { headers });
   } catch { return fail('voice_backend_unavailable', 503); }
 }
@@ -94,7 +94,7 @@ export async function operate(request: Request): Promise<Response> {
   const controller = new AbortController(); active.set(c.id, { id, abort:controller });
   const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(120000)]);
   try {
-    let body: Uint8Array | string, path: string, contentType: string;
+    let body: Uint8Array | string, path: string, contentType: string; let speechSpeed=1;
     if (op === 'transcribe') {
       if (request.headers.get('content-type')?.split(';')[0] !== 'audio/wav') return fail('invalid_audio', 415);
       body = await boundedBytes(request.body, MAX_WAV);
@@ -104,8 +104,9 @@ export async function operate(request: Request): Promise<Response> {
       if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return fail('invalid_body');
       const raw = await boundedBytes(request.body, 2048);
       const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
-      if (!value || Object.keys(value).length !== 1 || typeof value.text !== 'string' || !value.text.trim() || value.text.length > 1000) return fail('invalid_speech');
-      body = JSON.stringify({ text:value.text, ...APPROVED });
+      if (!value || Object.keys(value).some(k=>!['text','speed'].includes(k)) || (value.speed !== undefined && (typeof value.speed!=="number" || ![0.75,1,1.25].includes(value.speed))) || typeof value.text !== 'string' || !value.text.trim() || value.text.length > 1000) return fail('invalid_speech');
+      speechSpeed=value.speed ?? 1;
+      body = JSON.stringify({ text:value.text, ...APPROVED, speed:value.speed ?? 1 });
       path = '/voice/synthesize'; contentType = 'application/json';
     }
     const response = await fetch(c.config.backend + path, { method:'POST', cache:'no-store', redirect:'error', signal,
@@ -127,7 +128,7 @@ export async function operate(request: Request): Promise<Response> {
     const metric = (name:string) => { const value=response.headers.get(name); return value && /^\d+(?:\.\d+)?$/.test(value) ? value : null; };
     return new Response(audio, { headers:{ ...headers, 'Content-Type':'audio/wav',
       'X-TTS-Provider':APPROVED.provider, 'X-TTS-Voice':APPROVED.voice, 'X-TTS-Language':APPROVED.language,
-      'X-TTS-Speed':String(APPROVED.speed),
+      'X-TTS-Speed':String(speechSpeed),
       ...(metric('x-synthesis-seconds') ? {'X-Synthesis-Seconds':metric('x-synthesis-seconds')!} : {}),
       ...(metric('x-sampled-min-available-bytes') ? {'X-Sampled-Min-Available-Bytes':metric('x-sampled-min-available-bytes')!} : {}),
       ...(metric('x-mlx-peak-bytes') ? {'X-MLX-Peak-Bytes':metric('x-mlx-peak-bytes')!} : {}),

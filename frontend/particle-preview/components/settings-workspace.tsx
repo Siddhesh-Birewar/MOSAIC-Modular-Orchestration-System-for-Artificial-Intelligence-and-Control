@@ -1,0 +1,20 @@
+'use client';
+import type { ReactNode } from 'react';
+import { useExperience } from './experience';
+import { useChat } from './chat/state';
+import { BackendWorkspace, ConnectionControls } from './integration/connection';
+import { LiveVoicePanel, VoiceDiagnostics } from './voice/live-panel';
+import type { LiveVoiceController } from './voice/use-voice-live';
+export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegacy:(section:string)=>void;appearance:ReactNode;voice:LiveVoiceController;liveVoice:boolean}) {
+ const {developer,setDeveloper}=useExperience();const chat=useChat();
+ return <div className="screen-content work-content"><div className="work-heading"><h1>Settings<span>.</span></h1></div>
+ <p className="feature-muted">This session uses a temporary collection, removed when MOSAIC closes. Personal storage is not connected yet.</p>
+ <details className="settings-group" open><summary>Voice & conversations</summary>{liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>}</details>
+ <details className="settings-group"><summary>Appearance</summary>{appearance}</details>
+ <details className="settings-group"><summary>Privacy & permissions</summary><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={()=>{voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID lock and persistent private storage are not enabled yet.</p></details>
+ <details className="settings-group"><summary>Advanced</summary><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>
+ <details><summary>Diagnostics</summary><ConnectionControls/><VoiceDiagnostics voice={voice}/><BackendWorkspace section="resources"/></details>
+ {developer && <details><summary>Developer previews</summary><div className="feature-actions">{['voice','capture','calendar','documents','learning','activity','privacy'].map(section=><button className="feature-button" key={section} onClick={()=>onLegacy(section)}>{section}</button>)}</div></details>}
+ <details><summary>Local models</summary><BackendWorkspace section="models"/></details>
+ </details></div>;
+}

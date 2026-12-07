@@ -5,6 +5,7 @@ import { VoiceFixturePanel } from '@/components/voice/fixture-panel'
 import type { VoiceFixtureController } from '@/components/voice/use-voice-fixture'
 import { LiveVoicePanel } from '@/components/voice/live-panel'
 import type { LiveVoiceController } from '@/components/voice/use-voice-live'
+import { useExperience } from '@/components/experience'
 import { capabilityFor } from '@/lib/integration/capabilities'
 import {
   Activity, AudioLines, BookOpen, BrainCircuit, CalendarDays, Check, ChevronLeft, ChevronRight,
@@ -51,12 +52,14 @@ const sampleTasks = [
 ]
 
 export function FeatureWorkspace({ section, onNotice, voiceFixture, liveVoice }: FeatureWorkspaceProps) {
+  const {developer}=useExperience()
   const { title, description, icon: Icon } = details[section]
+  if(!developer && section!=='voice')return <div className="screen-content work-content"><div className="work-heading"><div><h1>{title}<span>.</span></h1><p>{description}</p></div></div><p role="status">This workflow is not connected yet.</p></div>
   const capability = capabilityFor(section, { liveVoice: Boolean(liveVoice) })
   return (
     <div className="screen-content work-content feature-workspace">
       <div className="work-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{title}<span>.</span></h1><p>{description}</p><span className="capability-line" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div>
+        <div><div className="eyebrow"><span className="eyebrow-line" /> YOUR WORKSPACE</div><h1>{title}<span>.</span></h1><p>{description}</p><span className="capability-line developer-only" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div>
         <span className="feature-page-mark"><Icon aria-hidden="true" /></span>
       </div>
       {section === 'capture' && <CaptureFeature onNotice={onNotice} />}
@@ -71,7 +74,7 @@ export function FeatureWorkspace({ section, onNotice, voiceFixture, liveVoice }:
       {section === 'plugins' && <PluginsFeature onNotice={onNotice} />}
       {section === 'voice' && (liveVoice ? <LiveVoicePanel voice={liveVoice} /> : <><VoiceFeature onNotice={onNotice} />{voiceFixture && <VoiceFixturePanel fixture={voiceFixture} />}</>)}
       {section === 'activity' && <ActivityFeature />}
-      <div className="feature-disclosure"><ShieldCheck aria-hidden="true" /><span>{section === 'voice' && liveVoice ? 'REAL LOCAL VOICE ACCEPTANCE · EXPLICIT OWNER ACTIONS · DISPOSABLE DATA' : 'LOCAL PREVIEW · sample content only · no service is connected'}</span></div>
+      <div className="feature-disclosure developer-only"><ShieldCheck aria-hidden="true" /><span>{section === 'voice' && liveVoice ? 'REAL LOCAL VOICE ACCEPTANCE · EXPLICIT OWNER ACTIONS · DISPOSABLE DATA' : 'LOCAL PREVIEW · sample content only · no service is connected'}</span></div>
     </div>
   )
 }

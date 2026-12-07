@@ -20,6 +20,11 @@ const NOTES=['id','note_id','title','content','category','subject_id','subject',
 const TASKS=['id','title','description','note_id','note_revision','origin','state','priority','due_at','remind_at','approved_at','revision','reminder_enabled','reminder_next_run','reminder_state','created_at','updated_at'];
 const MEMORIES=['id','text','category','source','enabled','importance','created_at','updated_at'];
 function project(op:string,v:unknown):Record<string,unknown> {
+  if(['projects','plugins','automations'].includes(op)) {
+    const rows=object(v)[op];if(!Array.isArray(rows)||rows.length>1000)throw Error('protocol');
+    const fields=op==='projects'?['id','name','description','archived']:op==='plugins'?['id','name','enabled','configured','health']:['id','name','enabled','revision'];
+    return {[op]:rows.map(row=>pick(row,fields))};
+  }
   if(op==='notes'||op==='noteRevisions'||op==='tasks'||op==='memories'||op==='searchMemories'||op==='knowledgeCollections'||op==='knowledgeDocuments') {
     const key=op==='noteRevisions'?'revisions':op==='tasks'?'tasks':op==='memories'||op==='searchMemories'?'memories':op==='knowledgeCollections'?'collections':op==='knowledgeDocuments'?'documents':'notes';
     const rows=object(v)[key];if(!Array.isArray(rows)||rows.length>1000)throw Error('protocol');

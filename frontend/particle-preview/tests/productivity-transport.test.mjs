@@ -55,3 +55,12 @@ test('malformed upstream and disconnection are explicit, without leaking bodies'
   assert.equal(offline.status,503);assert.deepEqual(await offline.json(),{error:'backend_unavailable'});
   state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('project/plugin/automation lists use exact read routes and hide paths and permissions',async()=>{
+ setup();const session=unlock('p'.repeat(32));
+ for(const kind of ['projects','plugins','automations']){
+  let method;const response=await handle(req(session,body(kind)),async(url,options)=>{assert.equal(url,backend+'/'+kind);method=options.method;return Response.json({[kind]:[{id,name:'Disposable',root:'/private-fixture',credential_refs_available:{secret:true},capabilities:['not projected']}]});});
+  assert.equal(method,'GET');const data=await response.json();assert.deepEqual(data[kind][0],{id,name:'Disposable'});
+ }
+ state.grants.clear();Object.assign(process.env,saved);
+});

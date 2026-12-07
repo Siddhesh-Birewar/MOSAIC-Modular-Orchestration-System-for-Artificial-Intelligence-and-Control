@@ -998,3 +998,13 @@ html[data-mosaic-native-minimized="true"] *::after { animation-play-state: pause
   .avatar-view-controls > button:not(.avatar-orb-toggle) { display: grid; }
   .orb-mode .avatar-view-controls > button:not(.avatar-orb-toggle) { display: none; }
 }
+
+/* Personal presentation reuses the approved glass, gradients and particle surfaces. */
+.personal-experience .developer-only { display: none !important; }
+.settings-group { padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.settings-group > summary { font-size: 18px; cursor: pointer; margin-bottom: 14px; }
+.settings-group .screen-content { padding: 24px 0; }
+.settings-group .work-heading h1 { font-size: 28px; }
+.settings-group details { margin: 14px 0; }
+.voice-stop-floating { position: fixed; bottom: 142px; right: 40px; z-index: 40; }
+.resource-summary { color: #a8a2a6; font-size: 12px; }

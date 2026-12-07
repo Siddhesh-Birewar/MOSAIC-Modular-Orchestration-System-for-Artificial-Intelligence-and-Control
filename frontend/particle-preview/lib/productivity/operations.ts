@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -40,6 +40,9 @@ export function plan(v:unknown):Plan {
   const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
   const write=(path:string,method:'POST'|'PUT'|'DELETE',payload?:Record<string,unknown>):Plan=>({path,method,payload,mutation:true});
   switch(d.op as Operation) {
+    case 'projects':return get('/projects');
+    case 'plugins':return get('/plugins');
+    case 'automations':return get('/automations');
     case 'notes':return get('/library/notes'+(d.query?`?q=${query(2000)}`:''));
     case 'note':return get(`/library/notes/${id()}`);
     case 'createNote':return write('/library/notes','POST',note(d.data));

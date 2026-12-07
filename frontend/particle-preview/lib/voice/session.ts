@@ -122,7 +122,49 @@ export class VoiceSession {
     } finally { this.controller = null; }
   }
 
-  async run(): Promise<VoiceState> {
+  /** Read an existing answer through the same synthesis/playback lifecycle. */
+  async speakText(text: string): Promise<VoiceState> {
+    if (this.controller) throw Error('Voice session already active');
+    const controller=new AbortController(); this.controller=controller;
+    try {
+      if (!text.trim()) return this.setFailure('empty_response');
+      if (text.length > 1000) return this.setFailure('speech_text_too_long');
+      this.set('synthesizing');
+      const audio=await awaitAbort(this.ports.synthesis.synthesize(text,controller.signal),controller.signal);
+      if(controller.signal.aborted)return this.setCancelled();
+      if(!audio.byteLength||audio.byteLength>8*1024*1024)return this.setFailure('invalid_audio');
+      this.set('playback_ready'); await this.playAudio(audio,controller);
+      if(controller.signal.aborted)return this.setCancelled();
+      this.set('idle'); return this.current;
+    } catch(error) { return controller.signal.aborted?this.setCancelled():this.setFailure(this.failure(error)); }
+    finally {this.controller=null;}
+  }
+
+  /** Text and microphone turns share response, synthesis, playback and cancellation. */
+  async respondText(text: string, speak = true): Promise<VoiceState> {
+    if(this.controller)throw Error('Voice session already active');
+    const controller=new AbortController();this.controller=controller;
+    try {
+      if(!text.trim())return this.setFailure('empty_transcript');
+      this.set('thinking');
+      const answer=await awaitAbort(this.ports.response.generate(text,controller.signal),controller.signal);
+      if(controller.signal.aborted)return this.setCancelled();
+      if(!answer.trim())return this.setFailure('empty_response');
+      this.events.onAnswer?.(answer);
+      if(!speak){this.set('idle');return this.current;}
+      if(answer.length>1000)return this.setFailure('speech_text_too_long');
+      this.set('synthesizing');
+      const audio=await awaitAbort(this.ports.synthesis.synthesize(answer,controller.signal),controller.signal);
+      if(controller.signal.aborted)return this.setCancelled();
+      if(!audio.byteLength||audio.byteLength>8*1024*1024)return this.setFailure('invalid_audio');
+      this.set('playback_ready');await this.playAudio(audio,controller);
+      if(controller.signal.aborted)return this.setCancelled();
+      this.set('idle');return this.current;
+    }catch(error){return controller.signal.aborted?this.setCancelled():this.setFailure(this.failure(error));}
+    finally{this.controller=null;}
+  }
+
+  async run(speak = true): Promise<VoiceState> {
     if (this.controller) throw new Error('Voice session already active');
     const controller = new AbortController();
     this.controller = controller;
@@ -156,6 +198,7 @@ export class VoiceSession {
       if (answer.length > 1000) return this.setFailure('speech_text_too_long');
       this.events.onAnswer?.(answer);
 
+      if (!speak) { this.set('idle'); return this.current; }
       this.set('synthesizing');
       const audio = await awaitAbort(this.ports.synthesis.synthesize(answer, controller.signal), controller.signal);
       if (controller.signal.aborted) return this.setCancelled();

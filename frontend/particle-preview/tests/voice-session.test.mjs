@@ -100,3 +100,27 @@ test('speech text respects the existing backend 1000-character request bound', a
   assert.deepEqual(await session.run(),{phase:'error',reason:'speech_text_too_long'});
   assert.equal(calls.played,0);
 });
+
+test('microphone text-only turn keeps canonical generation and omits synthesis/playback',async()=>{
+ let synthesis=0;const f=fixture({synthesis:{synthesize:async()=>{synthesis++;return new Uint8Array([1]);}}});
+ await f.session.run(false);assert.equal(f.calls.generated,1);assert.equal(synthesis,0);assert.equal(f.calls.played,0);assert.equal(f.session.state.phase,'idle');
+});
+test('read aloud uses one synthesis and no capture or inference; Speaking follows playback',async()=>{
+ let synthesis=0;const f=fixture({synthesis:{synthesize:async()=>{synthesis++;return new Uint8Array([1]);}}});
+ await f.session.speakText('Existing canonical answer.');assert.equal(f.calls.generated,0);assert.equal(synthesis,1);assert.equal(f.calls.played,1);
+ assert.deepEqual(f.phases,['synthesizing','playback_ready','speaking','idle']);
+});
+test('cancelling read aloud suppresses late audio and does not replay inference',async()=>{
+ let finish;const f=fixture({synthesis:{synthesize:()=>new Promise(resolve=>{finish=resolve;})}});
+ const running=f.session.speakText('Existing answer.');f.session.cancel();await running;finish(new Uint8Array([1]));
+ await new Promise(r=>setImmediate(r));assert.equal(f.calls.played,0);assert.equal(f.session.state.phase,'cancelled');
+});
+
+test('typed speech turn shares generation and playback while skip-speech avoids TTS',async()=>{
+ const spoken=fixture();await spoken.session.respondText('Synthetic typed question');assert.equal(spoken.calls.generated,1);assert.equal(spoken.calls.played,1);assert.equal(spoken.calls.release,0);
+ const silent=fixture();await silent.session.respondText('Synthetic typed question',false);assert.equal(silent.calls.generated,1);assert.equal(silent.calls.played,0);assert.equal(silent.session.state.phase,'idle');
+});
+test('typed turn cancellation during generation never reaches synthesis',async()=>{
+ let finish,synth=0;const f=fixture({response:{generate:()=>new Promise(resolve=>{finish=resolve;})},synthesis:{synthesize:async()=>{synth++;return new Uint8Array([1]);}}});
+ const work=f.session.respondText('Synthetic question');f.session.cancel();await work;finish('Late answer');await new Promise(r=>setImmediate(r));assert.equal(synth,0);assert.equal(f.session.state.phase,'cancelled');
+});

@@ -6,7 +6,7 @@ import { ResourceAssessmentNotice } from '@/components/chat/resource-deferred-no
 
 const labels = {
   idle:'Ready', permission:'Requesting microphone permission', listening:'Listening',
-  transcribing:'Transcribing', thinking:'Thinking', synthesizing:'Synthesizing speech',
+  transcribing:'Thinking', thinking:'Thinking', synthesizing:'Thinking',
   playback_ready:'Audio ready', speaking:'Speaking', deferred:'Resource deferred',
   disconnected:'Disconnected', cancelled:'Stopped', error:'Voice stopped',
 } as const;
@@ -14,10 +14,10 @@ const voiceIssue: Record<string,string> = {
   kokoro_assets_missing:'Approved Kokoro model or Bella voice assets are missing from the local cache. Restore the existing offline cache, then check voice again; no fallback is enabled.',
   kokoro_runtime_missing:'The approved MLX neural voice environment is unavailable. Restore the existing mosaic-voice environment, then check voice again.',
   resource_voice_memory:'Neural voice is deferred by protected memory admission. Keep the draft and refresh the assessment later.',
-  kokoro_synthesis_unavailable:'Kokoro synthesis did not complete. Review Audio diagnostics and retry only after the cause is resolved.',
-  voice_provider_mismatch:'The local voice provider does not match approved Kokoro/Bella. Restart the updated native acceptance build; macOS speech was not substituted.',
+  kokoro_synthesis_unavailable:'Kokoro synthesis did not complete. Open Settings → Advanced → Diagnostics and retry only after the cause is resolved.',
+  voice_provider_mismatch:'The local voice provider does not match approved Kokoro/Bella. Restart the updated MOSAIC app; macOS speech was not substituted.',
   stt_unavailable:'Local speech recognition is unavailable. Check the existing Whisper installation.',
-  voice_backend_unavailable:'Local voice service is disconnected. Restart the disposable native acceptance app.',
+  voice_backend_unavailable:'Local voice service is disconnected. Restart MOSAIC.',
 };
 
 export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
@@ -25,29 +25,32 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const terminal = ['idle','deferred','disconnected','cancelled','error'].includes(voice.state.phase);
   const blocked = voice.state.phase === 'playback_ready' && voice.diagnostics.at(-1)?.stage === 'playback_blocked';
   const speakerBlocked = blocked && voice.diagnostics.at(-1)?.source === 'speaker_test';
-  return <section aria-label="I03 live voice acceptance" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
-    <div className="eyebrow"><span className="eyebrow-line"/> I03 / OWNER CONTROLLED · ENGLISH</div>
-    <h2 style={{fontSize:'clamp(22px,3vw,34px)',fontWeight:400,margin:'12px 0 6px'}}>Push to talk</h2>
-    <p className="feature-muted">Real local speech-to-text, selected local chat model, approved offline Kokoro/Bella speech, and local playback. The microphone starts only when you press Start. Release to submit once.</p>
-    <p role="status" aria-live="polite">Voice service: {voice.readiness === 'ready' ? 'ready' : voice.readiness === 'unknown' ? 'not assessed' : 'unavailable'} · {labels[voice.state.phase]}</p>
-    <p className="feature-muted">Configured: {voice.configured ? 'Kokoro · af_bella (Bella) · English · 1.0×' : 'Awaiting local voice assessment'}<br />Last verified synthesis: {voice.activeProvider ? 'Kokoro · af_bella (Bella) · English · 1.0×' : 'None verified in this session'}. macOS speech is not an automatic fallback.</p>
+  return <section aria-label="Voice settings" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
+    <h2>Voice</h2>
+    <p> Bella · English · Local audio</p>
+    <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
+    <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
+    <p role="status">{labels[voice.state.phase]}</p>
     {voice.unavailableReason && <p role="alert" style={{color:'#e9c4d5'}}>{voiceIssue[voice.unavailableReason] || 'Voice is unavailable. Review the local service diagnostics.'}</p>}
-    {chat.model && <ResourceAssessmentNotice model={chat.model} />}
+
     <div className="feature-actions" style={{marginTop:18}}>
-      <button className="feature-button" type="button" disabled={voice.busy || voice.speakerPreparing} onClick={() => void voice.assess()}>{voice.speakerPreparing ? 'Preparing speaker sample…' : 'Check voice & prepare speaker test'}</button>
-      <button className="feature-button" type="button" disabled={!chat.unlocked || !voice.speakerReady || voice.busy} onClick={voice.testSpeaker}>Test speaker</button>
-      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={voice.start}>Start talking</button>}
+      <button className="feature-button" type="button" disabled={voice.busy || voice.speakerPreparing} onClick={() => void voice.prepareSpeaker()}>{voice.speakerPreparing ? 'Preparing speaker sample…' : 'Prepare speaker preview'}</button>
+      <button className="feature-button" type="button" disabled={!chat.unlocked || !voice.speakerReady || voice.busy} onClick={voice.testSpeaker}>Preview Bella</button>
+      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={voice.start}>Start microphone</button>}
       {voice.state.phase === 'listening' && <button className="feature-button" type="button" onClick={voice.release}>Release and send</button>}
       {voice.state.phase === 'playback_ready' && <button className="feature-button" type="button" onClick={voice.speakResponse}>{speakerBlocked ? 'Play speaker test' : 'Speak response'}</button>}
       {terminal && voice.responseReady && <button className="feature-button" type="button" disabled={!chat.unlocked} onClick={voice.replayResponse}>Replay response</button>}
       {voice.busy && <button className="feature-button" type="button" onClick={() => voice.cancel('owner_stop')}>Stop and cancel</button>}
     </div>
-    {!chat.unlocked && <p className="feature-muted">Unlock private chat in the Chat workspace first.</p>}
-    {!chat.model && <p className="feature-muted">Select Qwen3 1.7B in private chat first.</p>}
-    {voice.transcript && <div style={{marginTop:14}}><small className="eyebrow">TRANSCRIPTION PREVIEW</small><p>{voice.transcript}</p></div>}
-    {voice.answer && <div style={{marginTop:14}}><small className="eyebrow">RESPONSE</small><p>{voice.answer}</p></div>}
+    {!chat.unlocked && <p className="feature-muted">Connect your local session to use voice.</p>}
+    {!chat.model && <p className="feature-muted">Select a chat model first.</p>}
     {blocked && <p role="alert" style={{color:'#e9c4d5'}}>Playback needs a direct click. Press {speakerBlocked ? 'Play speaker test' : 'Speak response'} to start the already synthesized audio.</p>}
     {voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : voice.state.reason === 'playback_not_allowed' ? 'Audio playback needs a direct click. Press Replay response.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
+
+  </section>;
+}
+
+export function VoiceDiagnostics({voice}:{voice:LiveVoiceController}) {return <><p>Configured: Kokoro / af_bella / English / {voice.speed}×. Last synthesis: {voice.activeProvider ? "Kokoro / af_bella" : "none"}.</p>
     <details style={{marginTop:18}}><summary>Audio diagnostics · no content stored</summary>
       <ol aria-label="Audio stage diagnostics" style={{paddingLeft:22,lineHeight:1.7}}>{voice.diagnostics.map((event,index) =>
         <li key={index}>{event.source === 'speaker_test' ? 'Speaker test' : 'Response'} · {event.stage.replaceAll('_',' ')}
@@ -60,5 +63,4 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       {voice.diagnostics.length === 0 && <p className="feature-muted">No synthesis or playback attempt has been made in this page session.</p>}
       <p className="feature-muted">A playback-start event confirms the web player started, not that sound reached the selected output device.</p>
     </details>
-  </section>;
-}
+</>;}

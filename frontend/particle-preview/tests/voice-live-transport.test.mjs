@@ -111,3 +111,17 @@ test('cancellation cannot target a voice session outside the active private gran
     assert.equal(calls, 0);
   } finally { done(); }
 });
+
+test('readiness is cheap: it never dispatches synthesis or substitutes Bella',async()=>{
+ const calls=[];const done=setup(async(url,options)=>{calls.push({url,options});return Response.json({stt_ready:true,tts:'kokoro',worker:{memory_admitted:true}});});
+ try{await status(request('GET'));assert.equal(calls.length,1);assert.ok(calls[0].url.endsWith('/voice/status'));assert.equal(calls[0].options.method,undefined);}
+ finally{done();}
+});
+test('explicit bounded speaking speed preserves the approved provider/voice and rejects arbitrary options',async()=>{
+ const calls=[];const done=setup(async(url,options)=>{calls.push(JSON.parse(options.body));return new Response(new Uint8Array([82,73,70,70]),{headers:{'Content-Type':'audio/wav','X-TTS-Provider':'kokoro','X-TTS-Voice':'af_bella','X-TTS-Language':'en','X-TTS-Fallback':'false'}});});
+ try{
+  const response=await operate(request('POST','synthesize',JSON.stringify({text:'hello',speed:1.25}),{'Content-Type':'application/json'}));
+  assert.equal(response.status,200);assert.deepEqual(calls[0],{text:'hello',provider:'kokoro',voice:'af_bella',language:'en',speed:1.25});assert.equal(response.headers.get('x-tts-speed'),'1.25');
+  assert.equal((await operate(request('POST','synthesize',JSON.stringify({text:'hello',speed:10}),{'Content-Type':'application/json'}))).status,400);assert.equal(calls.length,1);
+ }finally{done();}
+});

@@ -47,6 +47,9 @@ import {
 } from 'lucide-react'
 import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
+import { useExperience } from '@/components/experience'
+import { SettingsWorkspace } from '@/components/settings-workspace'
+import { ConnectedCollection } from '@/components/connected-collection'
 import { FeatureWorkspace, type FeatureSection } from '@/components/feature-workspace'
 import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
 import { useVoiceLive } from '@/components/voice/use-voice-live'
@@ -151,52 +154,12 @@ type MicrophoneSession = {
   samples: Uint8Array
 }
 
-const navGroups: { title: string; items: { id: SectionId; label: string; icon: LucideIcon }[] }[] = [
-  {
-    title: 'Workspace',
-    items: [
-      { id: 'overview', label: 'Overview', icon: Home },
-      { id: 'chat', label: 'Chat', icon: AudioLines },
-      { id: 'capture', label: 'Capture', icon: Mic },
-    ],
-  },
-  {
-    title: 'Personal',
-    items: [
-      { id: 'knowledge', label: 'Knowledge base', icon: Library },
-      { id: 'learning', label: 'Learning', icon: GraduationCap },
-      { id: 'memory', label: 'Memory', icon: BrainCircuit },
-      { id: 'tasks', label: 'Tasks', icon: Check },
-      { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-      { id: 'notes', label: 'Notes', icon: FileText },
-    ],
-  },
-  {
-    title: 'Development',
-    items: [
-      { id: 'projects', label: 'Projects', icon: FolderKanban },
-      { id: 'documents', label: 'Documents', icon: FileText },
-    ],
-  },
-  {
-    title: 'Assistant',
-    items: [
-      { id: 'automations', label: 'Automations', icon: Workflow },
-      { id: 'plugins', label: 'Plugins', icon: Plug },
-      { id: 'models', label: 'Models', icon: Cpu },
-      { id: 'resources', label: 'Resources', icon: Bot },
-      { id: 'voice', label: 'Voice', icon: Headphones },
-    ],
-  },
-  {
-    title: 'System',
-    items: [
-      { id: 'activity', label: 'Activity', icon: Activity },
-      { id: 'settings', label: 'Settings', icon: Settings2 },
-      { id: 'privacy', label: 'Privacy & permissions', icon: Shield },
-    ],
-  },
-]
+const navGroups: { title: string; items: { id: SectionId; label: string; icon: LucideIcon }[] }[] = [{title:'Workspace',items:[
+ {id:'overview',label:'Home',icon:Home},{id:'chat',label:'Chat',icon:AudioLines},{id:'notes',label:'Notes',icon:FileText},
+ {id:'tasks',label:'Tasks',icon:Check},{id:'capture',label:'Capture',icon:Mic},{id:'knowledge',label:'Library',icon:Library},
+ {id:'memory',label:'Memory',icon:BrainCircuit},{id:'projects',label:'Projects',icon:FolderKanban},
+ {id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'settings',label:'Settings',icon:Settings2},
+]}]
 
 const stateOrder: AssistantState[] = ['idle', 'listening', 'thinking', 'speaking', 'executing', 'approval', 'sleeping']
 const stateLabels: Record<AssistantState, string> = {
@@ -227,6 +190,7 @@ const MemoPresence = memo(PinkParticlePresence)
 const MemoHalo = memo(SilverParticleHalo)
 export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) {
   const chat = useChat()
+  const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
   const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
   const connection = useConnection()
@@ -300,7 +264,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
   function selectSection(section: SectionId) {
     if (section !== 'voice' && voiceFixture.active) voiceFixture.reset()
-    if (section !== 'voice' && voiceLive.active) voiceLive.reset()
+    if (section !== 'chat' && section !== 'settings' && voiceLive.busy) voiceLive.cancel('navigation')
     if (assistantState === 'listening') {
       stopMicrophone()
       setBaseAssistantState('idle')
@@ -322,7 +286,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     if (!text || chat.busy) return
     setMessage('')
     setActiveSection('chat'); setMode('chat')
-    void chat.send(text)
+    if (liveVoice && !chat.demo) voiceLive.sendText(text); else void chat.send(text)
   }
 
   function handleComposerKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
@@ -340,7 +304,14 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     setBaseAssistantState(stateOrder[nextIndex])
   }
 
-  async function toggleMicrophone() { showNotice('Voice input is unavailable until I03.') }
+  async function toggleMicrophone() {
+    if(!liveVoice){showNotice('Voice is unavailable in this session.');return}
+    setActiveSection('chat');setMode('chat');
+    if(voiceLive.state.phase==='listening')voiceLive.release();
+    else if(voiceLive.busy)voiceLive.cancel();
+    else if(voiceLive.readiness==='ready')voiceLive.start();
+    else {await voiceLive.assess();showNotice('Check voice readiness in Settings.')}
+  }
 
   function showNotice(text: string) {
     setNotice(text)
@@ -360,7 +331,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
 
   return (
-    <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
+    <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
       <aside className={`presence-zone state-${assistantState} ${orbMode ? 'is-orb-mode' : ''}`} aria-label="MOSAIC particle presence">
         <MemoPresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={orbMode} onToggleOrbMode={toggleOrbMode} />
         <div className="presence-atmosphere" aria-hidden="true" />
@@ -369,7 +340,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <button className={`presence-state-control state-${assistantState}`} type="button" onClick={nextAssistantState} aria-label={`MOSAIC is ${voiceFixture.active ? stateLabels[assistantState] : presenceLabel}. Change presence state`}>
             <span className="state-indicator" />{voiceFixture.active ? stateLabels[assistantState] : presenceLabel}<ChevronDown />
           </button>
-          <span className="presence-note">{presenceNote}</span>
+          {developer && <span className="presence-note">{presenceNote}</span>}
         </div>
         <button className="presence-size-toggle" type="button" onClick={() => setPresenceExpanded((expanded) => !expanded)} aria-label={presenceExpanded ? 'Make the particle presence smaller' : 'Restore the full-size particle presence'}>
           {presenceExpanded ? 'MINIMIZE PRESENCE' : 'RESTORE PRESENCE'}<ArrowUpRight />
@@ -387,9 +358,9 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             {sidebarCollapsed ? <ChevronRight /> : <PanelLeftClose />}
           </button>
         </div>
-        <button className="workspace-switcher" type="button" onClick={() => showNotice('Workspace switching is not connected in this preview.')}>
-          <span className="workspace-avatar">S</span>
-          <span className="workspace-copy"><strong>Studio workspace</strong><small>Personal space</small></span>
+        <button className="workspace-switcher" type="button" onClick={() => selectSection('settings')}>
+          <span className="workspace-avatar">M</span>
+          <span className="workspace-copy"><strong>My workspace</strong><small>Personal space</small></span>
           <ChevronDown className="workspace-chevron" />
         </button>
         <button className="search-trigger" type="button" onClick={() => document.getElementById('mosaic-composer')?.focus()} aria-label="Focus the command input">
@@ -409,8 +380,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         </nav>
         <div className="sidebar-bottom">
           <button className="profile-button" type="button" onClick={() => selectSection('settings')} aria-label="Open settings">
-            <span className="profile-avatar">A</span>
-            <span className="profile-copy"><strong>Alex Morgan</strong><small>Personal account</small></span>
+            <span className="profile-avatar">M</span>
+            <span className="profile-copy"><strong>Local workspace</strong><small>On this Mac</small></span>
             <MoreHorizontal />
           </button>
         </div>
@@ -422,8 +393,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             <span className="breadcrumb-root">MOSAIC</span><ChevronRight /><span className="breadcrumb-current">{mode === 'focus' ? 'Focus' : activeLabel}</span>
           </div>
           <div className="topbar-actions">
-            <button className="system-strip" type="button" onClick={() => setSystemPanelOpen((open) => !open)} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
-              <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider" /><span className="system-strip-detail">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
+            <button className="system-strip" type="button" onClick={() => selectSection('settings')} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
+              <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider developer-only" /><span className="system-strip-detail developer-only">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
             </button>
             <button className="icon-button notifications-button" type="button" aria-label="Notifications" onClick={() => showNotice('There are no connected notifications.')}><Bell /></button>
             <button className="mode-select" type="button" onClick={() => mode === 'focus' ? returnFromFocus() : setMode('focus')} aria-pressed={mode === 'focus'}>
@@ -446,8 +417,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         {mode === 'overview' && activeSection === 'overview' && (
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
         )}
-        {mode === 'chat' && <RealChatScreen onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('resources')} />}
-        {mode === 'work' && (activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
+        {mode === 'chat' && <RealChatScreen voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('settings')} />}
+        {mode === 'work' && (activeSection === 'settings' ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
           ? <ProductivityWorkspace section={activeSection} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
@@ -456,12 +427,12 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         {mode !== 'focus' && (
           <Composer message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={() => {
             void toggleMicrophone()
-            setActiveSection('overview')
-            setMode('overview')
+
           }} onAttachment={() => showNotice('File attachments are not connected in this preview.')} />
         )}
       </section>
 
+      {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
       {notice && <div className="toast-notice" role="status"><Check />{notice}</div>}
     </main>
   )
@@ -487,7 +458,7 @@ function OverviewScreen({ assistantState, onChangeState, onSelectSection }: { as
       <div className="welcome-row">
         <div className="welcome-copy">
           <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL INTELLIGENCE</div>
-          <h1>Good morning,<br /><em>Alex.</em></h1>
+          <h1>Make room<br /><em>to think.</em></h1>
           <p>A quieter place to think, make, and move forward.</p>
         </div>
       </div>
@@ -505,7 +476,7 @@ function OverviewScreen({ assistantState, onChangeState, onSelectSection }: { as
 
       <div className="overview-presence-row">
         <StateButton state={assistantState} onClick={onChangeState} />
-        <span className="overview-disclosure">Open Chat to review the current connection, unlock, and model</span>
+        <span className="overview-disclosure">Your conversations and ideas, together.</span>
       </div>
     </div>
   )
@@ -568,7 +539,7 @@ function WorkScreen({ section, label, onNotice, graphicsMode, setGraphicsMode, a
           { title: 'Revisit learning queue', detail: 'Personal · This week', complete: true },
         ].map((task) => <button className="task-row" key={task.title} type="button" onClick={() => onNotice(task.complete ? 'Task marked complete.' : 'Task opened in preview.')}><span className={`task-checkbox ${task.complete ? 'checked' : ''}`}>{task.complete && <Check />}</span><span className={`task-copy ${task.complete ? 'done' : ''}`}><strong>{task.title}</strong><small>{task.detail}</small></span><span className="task-due">{task.complete ? 'DONE' : 'UP NEXT'}</span><ChevronRight /></button>)}</div>}
       </>}
-      <div className="work-assistant-presence"><span className="presence-orb"><Sparkles /></span><span><strong>MOSAIC preview</strong><small>Replies are simulated in this workspace</small></span><button type="button" onClick={() => onNotice('Use the command input below to try the preview.')}>Use command input <ChevronRight /></button></div>
+      <div className="work-assistant-presence developer-only"><span className="presence-orb"><Sparkles /></span><span><strong>MOSAIC preview</strong><small>Replies are simulated in this workspace</small></span><button type="button" onClick={() => onNotice('Use the command input below to try the preview.')}>Use command input <ChevronRight /></button></div>
     </div>
   )
 }
@@ -631,7 +602,7 @@ function SettingsPanel({ graphicsMode, setGraphicsMode, adaptiveQualityEnabled, 
           <input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} />
         </label>
       </div>
-      <div className="settings-privacy-note"><ShieldCheck /><p><strong>Connection boundaries</strong><br />Model and storage access depend on the selected local or demo mode. Voice input is unavailable in this acceptance build.</p></div>
+      <div className="settings-privacy-note"><ShieldCheck /><p><strong>Connection boundaries</strong><br />Model and storage access depend on the selected local or demo mode. Microphone and audio require your action.</p></div>
     </section>
   )
 }
@@ -650,9 +621,9 @@ function Composer({ message, setMessage, onSubmit, onKeyDown, onMic, onAttachmen
         <button className="composer-tool" type="button" aria-label="Add attachment" onClick={onAttachment}><Paperclip /></button>
         <label className="sr-only" htmlFor={variant ? 'focus-composer' : 'mosaic-composer'}>Message MOSAIC</label>
         <textarea id={variant ? 'focus-composer' : 'mosaic-composer'} value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={onKeyDown} placeholder="Ask MOSAIC anything, or tell it what’s on your mind…" rows={1} maxLength={20000} />
-        <div className="composer-actions"><span className="composer-shortcut"><kbd>↵</kbd> to send</span><button className="composer-tool mic-tool" type="button" disabled aria-label="Voice input unavailable until I03" title="Voice input is unavailable until I03"><Mic /></button><button className="send-button" type={chat.generating ? "button" : "submit"} aria-label={chat.generating ? "Stop generation" : "Send message"} onClick={chat.generating ? chat.stop : undefined} disabled={!chat.generating && (chat.busy || !message.trim())}>{chat.generating ? <span aria-hidden="true">■</span> : <ArrowUp />}</button></div>
+        <div className="composer-actions"><span className="composer-shortcut"><kbd>↵</kbd> to send</span><button className="composer-tool mic-tool" type="button" onClick={onMic} aria-label="Start or release microphone" title="Start or release microphone"><Mic /></button><button className="send-button" type={chat.generating ? "button" : "submit"} aria-label={chat.generating ? "Stop generation" : "Send message"} onClick={chat.generating ? chat.stop : undefined} disabled={!chat.generating && (chat.busy || !message.trim())}>{chat.generating ? <span aria-hidden="true">■</span> : <ArrowUp />}</button></div>
       </form>
-      {variant !== 'focus' && <div className="composer-footnote"><span><ShieldCheck /> Private local session</span><span className="composer-footnote-separator" /><span>{chat.demo ? 'Demo · synthetic responses' : 'Local text chat · voice and tools off'}</span><span className="composer-footnote-right">MOSAIC <span>·</span> PERSONAL AI OS</span></div>}
+      {variant !== 'focus' && <div className="composer-footnote"><span><ShieldCheck /> Private local session</span><span className="composer-footnote-separator" /><span>{chat.demo ? 'Demo · synthetic responses' : 'On this Mac'}</span><span className="composer-footnote-right">MOSAIC <span>·</span> PERSONAL AI OS</span></div>}
     </div>
   )
 }
