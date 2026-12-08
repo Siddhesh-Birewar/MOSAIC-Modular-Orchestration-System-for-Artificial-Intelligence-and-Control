@@ -1,13 +1,136 @@
 //! Two native hosts, ONE reparented WebView: conversation, cookie and audio state never fork.
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, LogicalPosition, Manager, WindowBuilder, WindowEvent};
+use tauri::{AppHandle, LogicalPosition, Manager, PhysicalPosition, WindowBuilder, WindowEvent};
 
 #[derive(Default)]
 pub struct Presentation {
     pub orb: AtomicBool,
     pub pinned: AtomicBool,
+    drag: Mutex<Option<DragSession>>,
+}
+
+#[derive(Clone, Copy)]
+struct DragSession {
+    start_x: i32,
+    start_y: i32,
+    base: PhysicalPosition<i32>,
+    scale: f64,
+    manual: bool,
+    moved: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DragControl {
+    Start(i32, i32),
+    Move(i32, i32),
+    End(i32, i32),
+}
+
+pub fn valid_drag_control(url: &tauri::Url) -> Option<DragControl> {
+    if url.scheme() != "mosaic-assistant"
+        || url.host_str() != Some("control")
+        || url.port().is_some()
+        || url.fragment().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return None;
+    }
+    let mut pairs = url.query_pairs();
+    let (Some((x_key, x_value)), Some((y_key, y_value)), None) =
+        (pairs.next(), pairs.next(), pairs.next())
+    else {
+        return None;
+    };
+    if x_key != "x" || y_key != "y" {
+        return None;
+    }
+    let x = x_value.parse::<i32>().ok()?;
+    let y = y_value.parse::<i32>().ok()?;
+    if x.to_string() != x_value
+        || y.to_string() != y_value
+        || !(-16384..=16384).contains(&x)
+        || !(-16384..=16384).contains(&y)
+    {
+        return None;
+    }
+    match url.path() {
+        "/drag/start" => Some(DragControl::Start(x, y)),
+        "/drag/move" => Some(DragControl::Move(x, y)),
+        "/drag/end" => Some(DragControl::End(x, y)),
+        _ => None,
+    }
+}
+
+fn drag_position(session: &DragSession, x: i32, y: i32) -> PhysicalPosition<i32> {
+    let x = session.base.x as i64 + ((x - session.start_x) as f64 * session.scale).round() as i64;
+    let y = session.base.y as i64 + ((y - session.start_y) as f64 * session.scale).round() as i64;
+    PhysicalPosition::new(
+        x.clamp(i32::MIN as i64, i32::MAX as i64) as i32,
+        y.clamp(i32::MIN as i64, i32::MAX as i64) as i32,
+    )
+}
+
+pub fn drag_control(app: &AppHandle, command: DragControl) -> tauri::Result<()> {
+    let state = app.state::<Presentation>();
+    let view = app
+        .get_webview("main")
+        .ok_or(tauri::Error::WindowNotFound)?;
+    let window = view.window();
+    if !state.orb.load(Ordering::SeqCst) || window.label() != "orb" {
+        return Err(tauri::Error::WindowNotFound);
+    }
+    match command {
+        DragControl::Start(x, y) => {
+            let session = DragSession {
+                start_x: x,
+                start_y: y,
+                base: window.outer_position()?,
+                scale: window.scale_factor()?,
+                manual: false,
+                moved: false,
+            };
+            *state.drag.lock().unwrap() = Some(session);
+            // First try the existing native drag. macOS may report success even when
+            // its asynchronous callback has no current mouse event; Move supplies a
+            // bounded position fallback only after an actual pointer threshold.
+            if window.start_dragging().is_err() {
+                // A validated pointer stream can still move the orb through the
+                // bounded fallback; report only the fixed category.
+                eprintln!("native_orb_drag_fallback");
+            }
+        }
+        DragControl::Move(x, y) | DragControl::End(x, y) => {
+            let end = matches!(command, DragControl::End(..));
+            let session = *state.drag.lock().unwrap();
+            if let Some(mut session) = session {
+                let current = window.outer_position()?;
+                if !session.manual && current != session.base {
+                    session.moved = true;
+                }
+                if session.manual || (!end && !session.moved) {
+                    session.manual = true;
+                    let target = drag_position(&session, x, y);
+                    if target != current {
+                        window.set_position(target)?;
+                    }
+                }
+                if end {
+                    let observed = session.moved || window.outer_position()? != session.base;
+                    eprintln!("native_orb_drag_complete observed={observed}");
+                } else {
+                    *state.drag.lock().unwrap() = Some(session);
+                }
+            }
+            if end {
+                *state.drag.lock().unwrap() = None;
+            }
+        }
+    }
+    Ok(())
 }
 pub fn valid_control(url: &tauri::Url) -> Option<&str> {
     if url.scheme() != "mosaic-assistant"
@@ -27,7 +150,6 @@ pub fn valid_control(url: &tauri::Url) -> Option<&str> {
         "/hide" => Some("hide"),
         "/pin" => Some("pin"),
         "/unpin" => Some("unpin"),
-        "/drag" => Some("drag"),
         _ => None,
     }
 }
@@ -49,6 +171,7 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
     let state = app.state::<Presentation>();
     match action {
         "orb" | "dashboard" | "listen" => {
+            *state.drag.lock().unwrap() = None;
             let orb = action != "dashboard";
             let label = if orb { "orb" } else { "main" };
             let host = app.get_window(label).ok_or(tauri::Error::WindowNotFound)?;
@@ -92,6 +215,7 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
             }
         }
         "hide" => {
+            *state.drag.lock().unwrap() = None;
             let _=view.eval("window.dispatchEvent(new Event('mosaic-native-stop'));window.__mosaicSetNativeMinimized?.(true)");
             view.window().hide()?;
         }
@@ -102,13 +226,6 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
                 orb.set_always_on_top(pinned)?;
             }
             sync(app);
-        }
-        "drag" => {
-            // The WebView is reparented; never drag the hidden dashboard host.
-            if !state.orb.load(Ordering::SeqCst) || view.window().label() != "orb" {
-                return Err(tauri::Error::WindowNotFound);
-            }
-            view.window().start_dragging()?;
         }
         _ => {}
     }
@@ -133,11 +250,23 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         eprintln!("native_orb_created {}x{}", initial.width, initial.height);
     }
     let handle = app.clone();
-    orb.on_window_event(move |event| {
-        if let WindowEvent::CloseRequested { api, .. } = event {
+    orb.on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
             let _ = control(&handle, "hide");
         }
+        WindowEvent::Moved(position) => {
+            let state = handle.state::<Presentation>();
+            if let Ok(mut guard) = state.drag.try_lock() {
+                if let Some(session) = guard.as_mut() {
+                    if *position != session.base && !session.moved {
+                        session.moved = true;
+                        eprintln!("native_orb_position_changed");
+                    }
+                }
+            };
+        }
+        _ => {}
     });
     if let Some(main) = app.get_window("main") {
         let handle = app.clone();
@@ -295,6 +424,7 @@ mod tests {
         );
         for url in [
             "mosaic-assistant://control/execute",
+            "mosaic-assistant://control/drag",
             "mosaic-assistant://control/orb?script=x",
             "mosaic-assistant://control:42/orb",
             "mosaic-assistant://evil/listen",
@@ -302,5 +432,37 @@ mod tests {
         ] {
             assert_eq!(valid_control(&url.parse().unwrap()), None);
         }
+    }
+    #[test]
+    fn drag_protocol_accepts_only_bounded_coordinates_and_exact_operations() {
+        assert_eq!(
+            valid_drag_control(
+                &"mosaic-assistant://control/drag/move?x=-12&y=84"
+                    .parse()
+                    .unwrap()
+            ),
+            Some(DragControl::Move(-12, 84))
+        );
+        for raw in [
+            "mosaic-assistant://control/drag/move?x=1&y=2&z=3",
+            "mosaic-assistant://control/drag/move?x=99999&y=2",
+            "mosaic-assistant://control/drag/move?x=1&y=2#fragment",
+            "mosaic-assistant://control/drag/move?x=1&y=0;script",
+            "mosaic-assistant://other/drag/move?x=1&y=2",
+        ] {
+            assert_eq!(valid_drag_control(&raw.parse().unwrap()), None);
+        }
+        let session = DragSession {
+            start_x: 100,
+            start_y: 200,
+            base: PhysicalPosition::new(400, 500),
+            scale: 2.0,
+            manual: false,
+            moved: false,
+        };
+        assert_eq!(
+            drag_position(&session, 120, 185),
+            PhysicalPosition::new(440, 470)
+        );
     }
 }

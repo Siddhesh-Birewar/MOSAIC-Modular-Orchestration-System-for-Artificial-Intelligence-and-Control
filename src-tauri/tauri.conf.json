@@ -9,7 +9,7 @@
   "app": {
     "windows": [],
     "security": {
-      "capabilities": ["orb-drag"]
+      "capabilities": []
     },
     "macOSPrivateApi": true
   },

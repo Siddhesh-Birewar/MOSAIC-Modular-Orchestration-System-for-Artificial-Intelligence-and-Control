@@ -261,6 +261,12 @@ fn main() {
                 .min_inner_size(800.0, 600.0)
                 .content_protected(real_mode)
                 .on_navigation(move |url| {
+                    if let Some(command)=assistant::valid_drag_control(url) {
+                        if assistant::drag_control(&handle,command).is_err() {
+                            eprintln!("native_control_failed drag");
+                        }
+                        return false;
+                    }
                     if let Some(action)=assistant::valid_control(url){
                         if assistant::control(&handle,action).is_err() {
                             // Fixed action name only; never log a URL, backend response or credential.

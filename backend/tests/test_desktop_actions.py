@@ -1,4 +1,5 @@
 from app.desktop_actions import route_intent
+from app.resources import ResourceBudgets
 from app.core.config import Settings
 from app.main import create_app
 from app.plugins.tools import MusicAssistantTool, MusicControl
@@ -63,6 +64,19 @@ def test_desktop_actions_require_explicit_mode_token_scope_and_use_canonical_his
         assert client.post('/desktop/actions', json={'text': 'Tell me a story'}, headers=AUTH).json() == {'handled': False, 'status': 'not_handled'}
     with TestClient(create_app(Settings(api_token=TOKEN, desktop_actions_enabled=False))) as client:
         assert client.post('/desktop/actions', json=payload, headers=AUTH).status_code == 404
+
+
+def test_exact_system_action_remains_available_when_cold_model_cannot_be_admitted(tmp_path):
+    settings = Settings(api_token=TOKEN, desktop_actions_enabled=True,
+                        database_path=str(tmp_path / 'system.sqlite3'),
+                        primary_model='qwen3:1.7b', allowed_models=('qwen3:1.7b',),
+                        resources=ResourceBudgets(enabled=True,reserve_mb=81920,
+                                                  model_mb={'qwen3:1.7b':3072}))
+    with TestClient(create_app(settings)) as client:
+        response=client.post('/desktop/actions',json={'text':'Available memory'},headers=AUTH)
+        assert response.status_code==200 and response.json()['status']=='completed'
+        assert 'Available memory is ' in response.json()['reply']
+        assert client.app.state.resources.last_model_admission is None
 
 
 def test_music_requires_two_bounded_approvals_and_rejects_wrong_scope(tmp_path):

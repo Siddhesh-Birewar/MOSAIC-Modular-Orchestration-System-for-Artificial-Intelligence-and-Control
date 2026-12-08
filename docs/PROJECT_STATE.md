@@ -1,6 +1,18 @@
 # Project state
 
-## Orb drag and resource stage diagnostics — implementation checked, owner gate open (2026-12-09)
+## Core usability follow-up — implementation checked, owner verification open (2026-12-09)
+
+**Owner-reported blockers:** text or microphone use in Focus changed to Chat; the floating orb did not move on drag; protected memory admission repeatedly stopped ordinary use. The current branch keeps the successful separate orb, dashboard restoration, automatic speech endpoint, Bella configuration, private Chat and deterministic action path.
+
+**Source and fixture verification:** [MosaicDashboard](../frontend/particle-preview/components/mosaic-dashboard.tsx) no longer changes workspace during text or microphone execution. [FocusConversation](../frontend/particle-preview/components/chat/focus-conversation.tsx) presents the shared canonical conversation, streaming text, approval, cancellation, recoverable input, voice state and memory errors in Focus. The native [drag control](../src-tauri/src/assistant.rs) first calls `start_dragging` and uses bounded pointer movement as a position fallback because macOS can return success with no current mouse event after an asynchronous Tauri callback. It checks the reparented orb window, reports position movement without coordinates and keeps the grip separate from Listen. The previous remote drag capability was removed. Physical window movement and Focus device behavior still require the owner check.
+
+**Resource evidence:** three read-only four-second samples with an existing native process showed 6,458,408,960, 6,255,542,272 and 6,322,159,616 available bytes (6.01, 5.83 and 5.89 GiB), warning pressure, approximately 10.2 GiB compressed, and zero new pageouts/swapouts. `ollama ps` showed no resident model and no labeled Whisper/Kokoro worker appeared. Conditions and WKWebView/GPU allocation were not controlled. At those instants the unchanged 7.50 GiB cold Qwen threshold could not admit; these are not actual owner rejection snapshots or cold/warm peaks. Synthetic sequential reservation tests confirm that STT, LLM and TTS reservations release between stages; an exact system action succeeds with model admission blocked. No production budget, reserve, context, model or worker lifecycle was changed. [Consolidated owner checks and calibration limits](integration/I11_NATIVE_REAL_ACCEPTANCE.md#core-usability-owner-session--six-checks) remain open. Do not merge or tag this phase before physical confirmation.
+
+**Current verification:** 96 frontend integration tests, TypeScript and Next production build, 72 focused backend tests, six Rust tests, Rust debug build and formatting check passed. The Focus navigation checks are source-level guards and the Rust drag tests validate protocol/position arithmetic; neither proves a physical native window moved. New local documentation links and `git diff --check` passed.
+
+## Earlier orb drag and resource stage diagnostics — historical checkpoint (2026-12-09)
+
+The drag-capability wording in this historical section describes the earlier revision; the current core-usability section above supersedes it.
 
 **Owner-reported:** the separate orb appears, hides/restores the dashboard, starts listening on click, and stops capture automatically at the speech endpoint. Dragging, audible orb replies, standby after failure, and actual spoken tool execution were not confirmed. These observations supersede the older blanket “orb appearance unverified” note below, but do not complete I03 or F40.
 

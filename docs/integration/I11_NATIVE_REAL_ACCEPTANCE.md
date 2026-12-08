@@ -1,5 +1,27 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+## Core usability owner session — six checks
+
+This supersedes the narrower three-check procedure below. **Owner action required:** the application launch, microphone, speaker, actual model inference and native window movement have not been performed by the coding agent. Close the older MOSAIC window. From the permanent worktree, build and launch the disposable native acceptance mode:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+(cd frontend/particle-preview && npm run build)
+cargo build --manifest-path src-tauri/Cargo.toml
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice
+```
+
+Run each check once and report only the visible state, stage/category, and content-free resource diagnostics. Do not include prompts beyond the fixed command, replies, passphrases, raw audio or private records.
+
+1. Enter Focus from a non-Chat workspace, submit a short text message, confirm the response or actionable error appears in Focus, then exit and confirm the former workspace returns. Do not submit if the displayed resource assessment denies the selected model; an exact `Available memory` command is suitable to isolate navigation without model admission.
+2. In Focus, use the microphone once if its STT gate admits. Confirm Focus remains visible through Listening, transcription, response, Bella playback or a stage-specific deferral. Stop/cancellation and any action approval must stay in Focus. This is the only microphone check in this session.
+3. Show the standalone orb, drag **MOSAIC · DRAG** more than a small click distance, and confirm its actual window position changes without listening. Confirm the launcher reports `native_orb_drag_complete observed=true` or `native_orb_position_changed` with no coordinates. Test Open MOSAIC, Pin/Unpin and Hide. If it does not move, report `native_orb_drag_complete observed=false` or the fixed `native_control_failed drag` category.
+4. In Chat, ask `Available memory` and verify a measured tool receipt without a Qwen admission attempt. The same command through orb voice depends on STT and optional TTS admission; a speech deferral does not invalidate a successful tool result.
+5. In Notes and Tasks, create and edit disposable records, complete a task, and reopen them while model inference is unavailable. Use only the disposable native acceptance database; no existing owner notes are needed. Keyword search and Memory can be checked without inference separately.
+6. Only when the selected model and voice stages admit under the normal daily workload, complete one short Bella conversation and confirm visible answer, audible Bella, no repeated side effect, and Ready/standby recovery. If any stage defers, stop there and capture the exact sanitized admission decision from **Settings → Advanced → Resources**; do not close unrelated applications or retry automatically.
+
+**Evidence and policy:** Three later read-only four-second samples with an existing native process showed 6.01, 5.83 and 5.89 GiB available, warning pressure and zero new pageouts/swapouts; no Ollama model or labeled speech worker was resident. The 7.50 GiB cold Qwen threshold (3,072 MiB model + 512 MiB request + 4,096 MiB reserve) is unchanged. This explains why a cold request *would* fail at those instants, but it does not identify the owner's earlier rejection stage or establish a lower safe budget. Existing synthetic tests establish sequential reservation release, not actual worker peaks. The current graphics `efficiency`, `balanced` and `cinematic` controls affect rendering quality; no measured host saving justifies a separate Eco/Performance admission policy. Controlled cold/warm, 2048/4096 context and Whisper/Kokoro measurements require a separately owner-triggered session with the existing [calibration harness](../../scripts/acceptance/i02_owner.py) and [read-only sampler](../../scripts/native/resource_sample.py). Keep the 4 GiB host reserve and existing model/voice permissions.
+
 ## Orb and memory follow-up — three owner checks
 
 **Implementation checked, physical results pending (2026-12-09).** Close the older native window before testing the rebuilt branch. From the permanent worktree:

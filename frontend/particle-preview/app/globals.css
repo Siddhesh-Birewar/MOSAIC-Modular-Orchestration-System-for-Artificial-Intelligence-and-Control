@@ -534,6 +534,18 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
 .focus-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(26px, 5vw, 72px) 16px; color: #9a968f; font-family: var(--font-mono); font-size: 7px; letter-spacing: .1em; }
 .focus-footer-divider { padding: 0 5px; color: #92603d; }
 .composer-dock-focus { width: min(calc(100% - 60px), 740px); margin: 0 auto 23px; pointer-events: auto; }
+.focus-conversation { width:min(calc(100% - 60px),740px);max-height:min(39vh,390px);margin:0 auto 18px;overflow:auto;padding:15px 18px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(135deg,rgba(30,25,30,.55),rgba(12,12,14,.34));box-shadow:0 16px 48px rgba(0,0,0,.24);backdrop-filter:blur(18px);color:#f2ecef;pointer-events:auto; }
+.focus-conversation-stream { max-height:25vh;overflow:auto;scrollbar-width:thin; }
+.focus-conversation-turn { padding:8px 0;line-height:1.5;font-size:14px;overflow-wrap:anywhere; }
+.focus-conversation-turn + .focus-conversation-turn { border-top:1px solid rgba(255,255,255,.08); }
+.focus-conversation-turn > span { display:block;margin-bottom:4px;color:#c99dac;font-size:10px;letter-spacing:.11em;text-transform:uppercase; }
+.focus-conversation-turn p { margin:0 0 6px; }
+.focus-conversation-status,.focus-conversation-transcript { margin:7px 0 0;font-size:12px;line-height:1.5;color:#e3cbd5; }
+.focus-conversation-status p { margin:5px 0; }
+.focus-conversation button { margin:6px 8px 0 0;padding:6px 10px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.08);color:#f2ecef;cursor:pointer; }
+.focus-conversation button:disabled { opacity:.55;cursor:default; }
+.focus-unlock { display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px; }
+.focus-unlock input { min-width:180px;padding:7px 9px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(0,0,0,.35);color:#fff; }
 .composer-dock-focus .composer { background: #151514e8; backdrop-filter: blur(14px); }
 .toast-notice { position: fixed; z-index: 30; right: 27px; bottom: 92px; display: flex; max-width: min(420px, calc(100vw - 32px)); align-items: center; gap: 9px; padding: 12px 15px; border-radius: 12px; background: #191918f5; color: #e9e6e0; box-shadow: 0 12px 40px #0009; font-size: 10px; animation: toast-in .2s ease both; }
 .toast-notice svg { width: 14px; height: 14px; color: #8da7ff; }
@@ -550,6 +562,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
 .mode-focus .focus-core { pointer-events: none; }
 .mode-focus .focus-copy { pointer-events: none; }
 .mode-focus .focus-exit, .mode-focus .composer-dock-focus { pointer-events: auto; }
+.mode-focus .focus-conversation { pointer-events:auto; }
 .mode-focus .avatar-renderer { pointer-events: auto; }
 
 @keyframes state-pulse { 0%, 100% { opacity: .62; box-shadow: 0 0 4px #fff3; } 50% { opacity: 1; box-shadow: 0 0 11px #fff8; } }

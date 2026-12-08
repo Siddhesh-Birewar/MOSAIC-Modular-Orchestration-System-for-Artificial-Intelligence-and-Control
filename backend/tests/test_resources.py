@@ -116,6 +116,30 @@ def test_voice_stage_snapshots_distinguish_whisper_and_kokoro_without_model_admi
         assert admitted['admitted'] and admitted['total_required_bytes'] == 5632*MIB
     asyncio.run(check())
 
+
+def test_sequential_voice_chat_speech_reservations_do_not_accumulate():
+    async def check():
+        budgets = ResourceBudgets(enabled=True, model_mb={'qwen3:1.7b':3072})
+        models = Models()
+        m = ResourceManager(budgets, models, asyncio.Lock(), {'qwen3:1.7b'}, Monitor())
+        async with m.transcription():
+            assert sum(m.reservations.values()) == 1536*MIB
+        assert not m.reservations
+        async with m.model('qwen3:1.7b','5m',context_window=4096) as lease:
+            assert sum(m.reservations.values()) == (3072+512)*MIB
+            lease.loaded()
+            assert sum(m.reservations.values()) == 512*MIB
+        assert not m.reservations
+        voice = await m.begin_voice(ready=False)
+        assert sum(m.reservations.values()) == 1536*MIB
+        m.voice_loaded(voice)
+        assert sum(m.reservations.values()) == 512*MIB
+        m.end_voice(voice)
+        assert not m.reservations
+        assert m.last_model_admission['other_reservations_bytes'] == 0
+        assert m.last_voice_admission['other_reservations_bytes'] == 0
+    asyncio.run(check())
+
 def test_resident_only_calibration_cannot_turn_into_cold_load():
     async def check():
         monitor=Monitor(available_bytes=9*1024**3)

@@ -1,12 +1,13 @@
 'use client'
 
-import { useNativeAssistant, nativeControl } from '@/lib/native-assistant'
+import { useNativeAssistant, nativeControl, nativeDragControl } from '@/lib/native-assistant'
 import { useChat } from '@/components/chat/state'
 import { RealChatScreen } from '@/components/chat/view'
+import { FocusConversation } from '@/components/chat/focus-conversation'
 
 import { useConnection, ConnectionControls, BackendWorkspace, resultLabel } from '@/components/integration/connection'
 
-import { memo, useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react'
 import {
   Activity,
   ArrowUp,
@@ -256,13 +257,13 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     const handleShortcut = (event: globalThis.KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        document.getElementById('mosaic-composer')?.focus()
+        document.getElementById(mode === 'focus' ? 'focus-composer' : 'mosaic-composer')?.focus()
       }
       if (event.key === 'Escape' && !sidebarCollapsed) setSidebarCollapsed(true)
     }
     window.addEventListener('keydown', handleShortcut)
     return () => window.removeEventListener('keydown', handleShortcut)
-  }, [sidebarCollapsed])
+  }, [sidebarCollapsed, mode])
 
   useEffect(() => () => {
     if (microphoneFrameRef.current !== null) cancelAnimationFrame(microphoneFrameRef.current)
@@ -293,8 +294,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     const text = message.trim()
     if (!text || chat.busy || chat.pendingAction) return
     setMessage('')
-    setActiveSection('chat'); setMode('chat')
-    if (liveVoice && !chat.demo) voiceLive.sendText(text); else void chat.send(text)
+    if (liveVoice && !chat.demo && chat.unlocked) voiceLive.sendText(text); else void chat.send(text)
   }
 
   function handleComposerKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
@@ -315,7 +315,6 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   async function toggleMicrophone() {
     if(!liveVoice){showNotice('Voice is unavailable in this session.');return}
     if(chat.pendingAction){showNotice('Resolve the pending action approval before starting voice.');return}
-    setActiveSection('chat');setMode('chat');
     if(voiceLive.state.phase==='listening')voiceLive.release();
     else if(voiceLive.busy)voiceLive.cancel();
     else if(voiceLive.readiness==='ready')voiceLive.start();
@@ -372,7 +371,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <span className="workspace-copy"><strong>My workspace</strong><small>Personal space</small></span>
           <ChevronDown className="workspace-chevron" />
         </button>
-        <button className="search-trigger" type="button" onClick={() => document.getElementById('mosaic-composer')?.focus()} aria-label="Focus the command input">
+        <button className="search-trigger" type="button" onClick={() => document.getElementById(mode === 'focus' ? 'focus-composer' : 'mosaic-composer')?.focus()} aria-label="Focus the command input">
           <Search /><span>Command input</span><kbd><Command /> K</kbd>
         </button>
         <nav className="navigation-list">
@@ -431,7 +430,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           ? <ProductivityWorkspace section={activeSection} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
-        {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} />}
+        {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (!message.trim()) { setMessage(draft); chat.clearDraft() } }} />}
 
         {mode !== 'focus' && (
           <Composer message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={() => {
@@ -442,7 +441,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
       </section>
 
       {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
-        <div className="floating-drag" data-tauri-drag-region aria-label="Drag assistant window" title="Hold and drag to move MOSAIC">MOSAIC · DRAG</div>
+        <FloatingDragGrip />
         <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
         {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}
         {voiceLive.state.reason && <p className="floating-result">{voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?voiceLive.answer?'Answer saved. Speech paused by memory protection.':'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
@@ -625,9 +624,25 @@ function SettingsPanel({ graphicsMode, setGraphicsMode, adaptiveQualityEnabled, 
   )
 }
 
-function FocusScreen({ assistantState, onChangeState, onExit, message, setMessage, onSubmit, onKeyDown, onMic, onAttachment }: { assistantState: AssistantState; onChangeState: () => void; onExit: () => void; message: string; setMessage: (value: string) => void; onSubmit: (event?: FormEvent<HTMLFormElement>) => void; onKeyDown: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => void; onMic: () => void; onAttachment: () => void }) {
+function FloatingDragGrip() {
+  const pointer = useRef<{id:number;x:number;y:number;moved:boolean;last:number}|null>(null)
+  const finish = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const active=pointer.current
+    if(!active || active.id!==event.pointerId)return
+    event.stopPropagation()
+    nativeDragControl('end',event.screenX,event.screenY)
+    pointer.current=null
+    try {event.currentTarget.releasePointerCapture(event.pointerId)} catch { /* Native drag may already own the pointer. */ }
+  }
+  return <div className="floating-drag" aria-label="Drag assistant window" title="Hold and drag to move MOSAIC"
+    onPointerDown={event=>{if(event.button!==0)return;event.stopPropagation();pointer.current={id:event.pointerId,x:event.screenX,y:event.screenY,moved:false,last:0};try{event.currentTarget.setPointerCapture(event.pointerId)}catch{}nativeDragControl('start',event.screenX,event.screenY)}}
+    onPointerMove={event=>{const active=pointer.current;if(!active||active.id!==event.pointerId)return;event.stopPropagation();if(!active.moved&&Math.hypot(event.screenX-active.x,event.screenY-active.y)<7)return;active.moved=true;const now=performance.now();if(now-active.last<33)return;active.last=now;nativeDragControl('move',event.screenX,event.screenY)}}
+    onPointerUp={finish} onPointerCancel={finish}>MOSAIC · DRAG</div>
+}
+
+function FocusScreen({ assistantState, onChangeState, onExit, message, setMessage, onSubmit, onKeyDown, onMic, onAttachment, voice, onRestoreDraft }: { assistantState: AssistantState; onChangeState: () => void; onExit: () => void; message: string; setMessage: (value: string) => void; onSubmit: (event?: FormEvent<HTMLFormElement>) => void; onKeyDown: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => void; onMic: () => void; onAttachment: () => void; voice?: ReturnType<typeof useVoiceLive>; onRestoreDraft: (draft: string) => void }) {
   return (
-    <div className="focus-screen"><div className="focus-header"><span className="focus-kicker"><span className="focus-dot" /> FOCUS / {stateLabels[assistantState].toUpperCase()}</span><button className="focus-exit" type="button" onClick={onExit}>Return to workspace <ChevronRight /></button></div><div className="focus-core"><div className="focus-copy"><div className="eyebrow">A MOMENT, JUST FOR YOU</div><h1>What’s on your mind<span>?</span></h1><p>{stateDescriptions[assistantState]}</p><StateButton state={assistantState} onClick={onChangeState} /></div></div><div className="focus-footer"><span>MOSAIC <span className="focus-footer-divider">/</span> PERSONAL INTELLIGENCE</span><span>TAKE YOUR TIME</span></div><Composer variant="focus" message={message} setMessage={setMessage} onSubmit={onSubmit} onKeyDown={onKeyDown} onMic={onMic} onAttachment={onAttachment} /></div>
+    <div className="focus-screen"><div className="focus-header"><span className="focus-kicker"><span className="focus-dot" /> FOCUS / {stateLabels[assistantState].toUpperCase()}</span><button className="focus-exit" type="button" onClick={onExit}>Return to workspace <ChevronRight /></button></div><div className="focus-core"><div className="focus-copy"><div className="eyebrow">A MOMENT, JUST FOR YOU</div><h1>What’s on your mind<span>?</span></h1><p>{stateDescriptions[assistantState]}</p><StateButton state={assistantState} onClick={onChangeState} /></div></div><FocusConversation voice={voice} onRestoreDraft={onRestoreDraft} /><div className="focus-footer"><span>MOSAIC <span className="focus-footer-divider">/</span> PERSONAL INTELLIGENCE</span><span>TAKE YOUR TIME</span></div><Composer variant="focus" message={message} setMessage={setMessage} onSubmit={onSubmit} onKeyDown={onKeyDown} onMic={onMic} onAttachment={onAttachment} /></div>
   )
 }
 

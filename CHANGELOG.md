@@ -1,8 +1,14 @@
 # Changelog
 
+## Unreleased — core usability follow-up (owner verification open)
+
+- Keep text and microphone execution in Focus and render the shared conversation, approvals, cancellation, recoverable input and resource errors there.
+- Use a validated native orb drag protocol with actual position observation and a bounded movement fallback; remove the unused remote drag capability. Physical movement remains unverified.
+- Verify sequential STT/LLM/TTS reservation release and deterministic system execution without model admission in fixtures. Three read-only host samples showed warning pressure and 5.83–6.01 GiB available; no model/voice calibration or policy change is claimed.
+
 ## Unreleased — orb drag and staged resource diagnostics (owner acceptance open)
 
-- Add a dedicated native drag grip and session pin control to the floating orb, bounded to Tauri's single window-drag permission on app-owned loopback content. Report fixed native control failures without private data.
+- Earlier implementation added a dedicated native drag grip and session pin control, bounded to Tauri's window-drag permission on app-owned loopback content. The current core-usability follow-up above removes that permission and supplies position fallback. Report fixed native control failures without private data.
 - Record separate Whisper and Kokoro admission decisions with exact sampled requirement, available memory, reserve, reservations, pressure and residency context. Keep existing Qwen budgets and protection.
 - Return failed/deferred voice presence to standby while retaining the reason and any completed answer; permit deterministic registered system commands without a selected model. Physical drag and spoken acceptance remain open.
 

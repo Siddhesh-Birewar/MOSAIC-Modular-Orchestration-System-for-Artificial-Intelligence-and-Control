@@ -1,5 +1,28 @@
 # I11 native personal alpha feasibility — 20-topic guide
 
+## Core usability follow-up — owner gated
+
+1. **Problem:** Focus switched to Chat on submit/voice, orb dragging did not move, and resource protection repeatedly deferred normal use (owner report).
+2. **Necessity:** the current workspace must show its own request outcome, the orb must move independently of Listen, and admission limits must be explainable.
+3. **Prerequisites:** preserve the one-WebView native shell, private Chat, Bella, automatic endpoint and existing resource guards.
+4. **Technologies:** React [MosaicDashboard](../../../frontend/particle-preview/components/mosaic-dashboard.tsx), shared [Chat state](../../../frontend/particle-preview/components/chat/state.tsx), Tauri [assistant](../../../src-tauri/src/assistant.rs), and Python [ResourceManager](../../../backend/app/resources.py).
+5. **Selection rationale:** reuse the existing conversation and native window drag API instead of creating another chat engine or window implementation.
+6. **Alternatives/trade-offs:** a Tauri drag region was previously tried in code; the installed macOS Tao implementation can return drag success without a current event. A bounded pointer-position fallback adds control validation and still needs physical verification.
+7. **Data flow:** Focus text/voice → shared Chat/VoiceSession → [FocusConversation](../../../frontend/particle-preview/components/chat/focus-conversation.tsx); grip pointer → [nativeDragControl](../../../frontend/particle-preview/lib/native-assistant.ts) → native orb position.
+8. **Algorithm:** require 7 CSS-pixel movement before drag updates; validate signed coordinate bounds and exact operation; scale screen delta to physical window coordinates. Cold Qwen admission remains 3,072+512+4,096=7,680 MiB with zero active reservations.
+9. **Chronology:** owner report → source trace → keep Focus presentation → add shared Focus results → inspect native drag callback → add bounded position fallback → record read-only resources → request owner check.
+10. **Important code:** [submitMessage/toggleMicrophone](../../../frontend/particle-preview/components/mosaic-dashboard.tsx), [drag_control](../../../src-tauri/src/assistant.rs), and [sequential reservation test](../../../backend/tests/test_resources.py).
+11. **Communication:** Focus shows streaming answers, actionable errors, approvals, Stop and draft recovery; native diagnostic names contain no pointer coordinates or private content.
+12. **Commands:** run focused test/build commands in [command reference](../COMMAND_REFERENCE.md); the [owner procedure](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md#core-usability-owner-session--six-checks) alone launches the app/devices.
+13. **Error/root cause:** unconditional navigation caused the Focus defect; asynchronous native drag can report `Ok` without actual motion. The owner's specific resource rejection stage is still unmeasured.
+14. **Measurements:** three read-only four-second samples had 5.83–6.01 GiB available, warning pressure and zero new swapouts/pageouts. They are not cold/warm peaks or savings; see [benchmark history](../BENCHMARK_HISTORY.md).
+15. **Security:** same local private grants, exact native controls and 4 GiB host reserve remain. No shell, broad filesystem IPC, model download or automatic inference.
+16. **Tests:** Focus source regressions, Rust protocol/position arithmetic, backend sequential reservations and deterministic actions; physical Focus/drag/Bella remain pending.
+17. **Git evidence:** this follow-up begins after `643f53a` on `feature/personal-alpha-native-shell`; no main merge/tag before manual verification.
+18. **Limitations:** WKWebView/GPU memory, model/worker cold and warm peaks and real orb motion are unmeasured. No Eco/Performance admission policy is justified yet.
+19. **Rebuild exercise:** start from the old `setMode('chat')`, observe the source regression test fail, then restore Focus presentation and trace the shared response panel.
+20. **Educational idea:** illustrate the difference between an API reporting drag success and an observed window-position change; label fixture and physical evidence separately.
+
 ## Bounded desktop actions — implementation verified, owner gate open
 
 1. **Problem:** a visible Chat or orb could answer with model text but could not prove a requested desktop action happened.
@@ -142,7 +165,7 @@ lockfile or manifest is needed to recreate dependencies.
 
 **2026-12-09 evidence correction:** the owner has now confirmed appearance, dashboard hide/restore, click-to-listen and automatic speech endpoint stopping. Drag, pin/hide controls under the new grip, Bella speech from the orb and standby after failure remain unverified. This updates topics 11, 14, 16 and 18 below; the older wording is the historical checkpoint, not the current acceptance statement.
 
-**Implementation continuation (topics 1–10, 13 and 15):** the existing pointer-down URL drag request fired before movement and discarded native errors. A distinct [grip](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) now uses Tauri's built-in drag region under one [remote-loopback capability](../../../src-tauri/capabilities/orb-drag.json). [Presentation::control](../../../src-tauri/src/assistant.rs) guards the orb target for its fixed drag action; [on_navigation](../../../src-tauri/src/main.rs) reports only a failed fixed action name. The trade-off is a deliberately separate hit area so a drag cannot start listening. No second renderer, arbitrary shell bridge or microphone capability was added.
+**Historical implementation continuation (topics 1–10, 13 and 15):** the earlier pointer-down URL drag request fired before movement and discarded native errors. A Tauri drag-region/capability revision was fixture-checked but did not fix the owner's drag. The current [grip](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) uses a bounded [native control](../../../src-tauri/src/assistant.rs) with movement observation; [on_navigation](../../../src-tauri/src/main.rs) reports only fixed action names. There is a separate hit area so dragging does not start listening. No second renderer, arbitrary shell bridge or microphone capability was added.
 
 **Checks, evidence and rebuilding (topics 12, 14, 16–20):** `cargo test --manifest-path src-tauri/Cargo.toml` passed five tests and `cargo build` succeeded; Next typecheck/build passed. A read-only four-second host sample measured 6.27 GiB available, normal pressure and zero new pageouts/swapouts; it did not measure drag latency or idle WebView GPU cost. The branch remains unreleased pending the [three owner checks](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md#orb-and-memory-follow-up--three-owner-checks). In a disposable fixture, compare a click on the orb with a drag from the grip and verify only the former starts a voice request; explain why a native permission can be narrow while its physical behavior still needs owner confirmation.
 

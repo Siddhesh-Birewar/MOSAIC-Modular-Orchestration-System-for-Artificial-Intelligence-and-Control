@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [current native guide](phases/I11_NATIVE_SHELL.md#core-usability-follow-up--owner-gated) traces Focus presentation, the single shared Chat state, the validated orb drag fallback and read-only resource evidence. The [I03 guide](phases/I03_VOICE.md) traces why a completed tool answer remains visible when Bella synthesis defers. Six physical/owner checks remain open; no new resource budget or profile was accepted.
+
 The [bounded desktop action follow-up](phases/I11_NATIVE_SHELL.md#bounded-desktop-actions--implementation-verified-owner-gate-open) traces explicit text → same-origin private route → deterministic intent → `ToolExecutor` → scope-bound approval → verified conversation receipt. It reuses the existing stack; physical Music, application and Bella checks are pending.
 
 The unreleased [I11 floating assistant follow-up](phases/I11_NATIVE_SHELL.md#floating-assistant-follow-up-after-6699bfe--acceptance-open) records one-WebView native window handoff, the fixture sizing failure/correction and remaining owner checks. The [I03 guide](phases/I03_VOICE.md) distinguishes automatic speech endpoint detection from a persistent wake word; neither a fixture frame sample nor PCM test proves physical voice quality.

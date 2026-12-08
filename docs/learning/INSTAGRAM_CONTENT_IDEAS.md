@@ -1,6 +1,6 @@
 # Instagram content ideas
 
-**Safe orb lesson idea:** use a synthetic orb and a fixed drag grip to show why click-to-listen and drag need separate hit regions; show only the [Tauri capability](../../src-tauri/capabilities/orb-drag.json), no owner microphone or private screen. Pair it with a toy admission table for Whisper/Qwen/Kokoro and label the real 6.27 GiB reading as one point sample, not a workload benchmark. Physical drag and speech remain unverified.
+**Safe core-usability lesson idea:** use synthetic Focus input and a separate [orb grip](../../frontend/particle-preview/components/mosaic-dashboard.tsx) to show navigation state versus shared conversation state and drag versus click-to-listen. Show only the bounded [native drag protocol](../../src-tauri/src/assistant.rs), no owner microphone or private screen. Pair it with a toy Whisper/Qwen/Kokoro admission table and label the real warning-pressure samples as read-only point observations, not workload calibration. Physical drag and speech remain unverified.
 
 **Safe action demo idea:** use disposable Chat history to show `Available memory` answered by a registered read tool without an LLM, then `Open Calculator` stopped at an Allow once decision. Explain the reviewed allowlist, expiring grant and no arbitrary script. Label Music as fixture-only until owner Automation consent and audible playback are verified; never record private library names, prompts or credentials. [Tests](../../backend/tests/test_desktop_actions.py).
 
