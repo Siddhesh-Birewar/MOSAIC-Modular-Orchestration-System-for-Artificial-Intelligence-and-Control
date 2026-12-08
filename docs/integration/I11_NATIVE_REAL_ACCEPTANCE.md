@@ -1,5 +1,7 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+**Resource sprint update, 2026-12-09:** the approved one-minute 2,048-token Qwen preflight stopped before inference because all samples had warning pressure and available memory fell to 4.99 GiB against the unchanged 7.50 GiB cold requirement. The remaining model, physical voice and native rendering checks in this document were not run during that session. No automatic retry or model switch is authorized by this record. See the [calibration campaign](I02_CALIBRATION_CAMPAIGN.md#2026-12-09-authorized-session--stopped-at-preflight).
+
 ## Core usability owner session — six checks
 
 This supersedes the narrower three-check procedure below. **Owner action required:** the application launch, microphone, speaker, actual model inference and native window movement have not been performed by the coding agent. Close the older MOSAIC window. From the permanent worktree, build and launch the disposable native acceptance mode:

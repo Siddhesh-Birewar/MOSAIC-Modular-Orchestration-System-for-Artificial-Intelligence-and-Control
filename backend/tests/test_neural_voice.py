@@ -297,6 +297,37 @@ def test_idle_retention_and_memory_admission(fake_worker,monkeypatch):
     asyncio.run(check())
 
 
+def test_owned_kokoro_worker_releases_after_request_pressure_and_stops_idle_polling(fake_worker):
+    model, spawned = fake_worker
+    class Resources:
+        budgets = SimpleNamespace(request_mb=512, voice_mb=1536)
+        voice_identity = None
+        def __init__(self): self.pressure = True; self.reads = 0
+        async def begin_voice(self, *, ready): return 1
+        def voice_loaded(self, identity): pass
+        def voice_check(self, stage, *, ready): pass
+        def end_voice(self, identity): pass
+        def release_voice(self): self.reads += 1; return self.pressure
+    async def check():
+        worker = KokoroWorker(sys.executable, str(model), idle_seconds=180)
+        worker.resources = Resources()
+        assert await worker.request({'text':'Synthetic sample','voice':'af_bella','speed':1}) == WAV
+        for _ in range(20):
+            if worker.process is None and worker.idle_task is None: break
+            await asyncio.sleep(.01)
+        assert worker.process is None
+        assert worker.idle_task is None
+        assert worker.last_stop['reason'] == 'memory_pressure'
+        reads = worker.resources.reads
+        await asyncio.sleep(.02)
+        assert worker.resources.reads == reads  # No stopped-worker polling.
+        worker.resources.pressure = False
+        assert await worker.request({'text':'Synthetic second sample','voice':'af_bella','speed':1}) == WAV
+        assert len(spawned) == 2
+        await worker.close()
+    asyncio.run(check())
+
+
 def test_stream_tool_preface_is_never_eligible_for_speech():
     from app.models.ollama_client import StreamEvent
     class ToolOllama(Ollama):

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — guarded resource lifecycle follow-up
+
+- Stop the owner-approved Qwen calibration at its one-minute preflight after warning pressure and a 4.99 GiB minimum available reading; no inference, voice device or budget change followed.
+- Wake the app-owned Kokoro worker's idle release check when a request finishes and end its idle polling after the worker stops. Preserve Bella and the admission floor; no host memory saving is claimed without a permitted workload comparison.
+
 ## Unreleased — core usability follow-up (owner verification open)
 
 - Keep text and microphone execution in Focus and render the shared conversation, approvals, cancellation, recoverable input and resource errors there.

@@ -1,4 +1,4 @@
-"""Synthetic note/task fixtures only. No real model, personal DB or native notifications."""
+"""Synthetic note/task/memory fixtures only. No real model, personal DB or native notifications."""
 import asyncio
 from datetime import datetime,timezone,timedelta
 import json
@@ -201,12 +201,17 @@ def test_library_task_provenance_survives_restart_and_existing_notes_remain(tmp_
         old=c.post('/notes',headers=AUTH,json={'title':'Legacy','content':'Keep existing note.'}).json()
         body=capture_payload();note=c.post('/library/capture-imports',headers=AUTH,json=body).json()
         task=create_task(c,note_id=note['id'],priority='high',due_at='2030-01-01T00:00:00Z')
+        memory=c.post('/memories',headers=AUTH,json={'text':'Synthetic local preference','source':'manual','enabled':True}).json()
     with TestClient(configured(path,scheduler=False)) as c:
+        c.app.state.resources.monitor=Monitor(memory_pressure='critical')
         assert c.get('/notes/'+old['id'],headers=AUTH).json()['content']=='Keep existing note.'
         restored=c.get('/library/notes/'+note['id'],headers=AUTH).json()
         assert restored['capture']==note['capture'] and restored['tags']==note['tags']
         restored_task=c.get('/productivity/tasks/'+task['id'],headers=AUTH).json()
         assert restored_task['note_id']==note['id'] and restored_task['priority']=='high' and restored_task['state']=='open'
+        assert c.get('/memories/'+memory['id'],headers=AUTH).json()['text']=='Synthetic local preference'
+        assert c.get('/memories/search',headers=AUTH,params={'q':'Synthetic local'}).json()['memories'][0]['id']==memory['id']
+        assert c.app.state.ollama.calls==0
         assert c.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==6
 
 

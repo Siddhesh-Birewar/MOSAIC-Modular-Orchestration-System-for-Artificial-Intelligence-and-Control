@@ -1,6 +1,12 @@
 # I02 controlled resource calibration — preparation, 2026-12-06
 
-Status: owner-triggered inference campaign pending. This branch changes only the isolated
+## 2026-12-09 authorized session — stopped at preflight
+
+From the permanent `~/Projects/MOSAIC-worktrees/personal-alpha-native` worktree, the owner-approved `backend/.venv/bin/python scripts/acceptance/i02_owner.py --preflight-only --model qwen3:1.7b --context-window 2048` collected a 60-second baseline. Available memory reached 5,355,307,008 bytes (4.99 GiB), pressure was warning in all three samples, and the 8,053,063,680-byte (7.50 GiB) cold threshold was not met. `ollama ps` reported no resident model, reservations/active requests were zero, and swapout/pageout deltas were zero. The harness returned `memory_pressure_not_normal` and `available_memory_below_admission_threshold` without inference. The 4,096-token run and Whisper/Kokoro/native comparisons were stopped under the approved safety rule; do not treat them as measured. No model, context, KV-cache, request or host-reserve budget changed. The older temporary paths below are historical; use this permanent worktree for a future newly authorized session. A possible 2,048-context saving cannot be inferred from a denied preflight because no KV cache was allocated. Existing macOS pressure and process RSS samples do not attribute WKWebView/GPU or measure host savings.
+
+**Optional tier review, no installation:** `ollama list` showed no smaller installed conversational model. The [official Ollama Qwen3 tag](https://ollama.com/library/qwen3%3A0.6b) lists `qwen3:0.6b` as Q4_K_M, 523 MB artifact, with a 40K maximum context. Artifact size is not peak unified-memory allocation or a safe MOSAIC budget. Its response quality, 2,048-token peak and compatibility with the owner's daily workload are unmeasured. The measured 4.99 GiB minimum and warning pressure would still require a protected admission review even for a smaller model. No download, model switch or fallback was performed.
+
+Historical preparation status (2026-12-06): owner-triggered inference campaign pending. That branch changed only the isolated
 calibration context selector, deterministic tests and evidence instructions. Production
 model budgets, 4096 MiB protected headroom, resource admission and primary model stay
 unchanged. No model was downloaded, loaded or queried during this work.

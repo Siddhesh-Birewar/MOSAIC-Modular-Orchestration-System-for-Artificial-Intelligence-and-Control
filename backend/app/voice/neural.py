@@ -58,6 +58,7 @@ class KokoroWorker:
         self.sequence = 0
         self.restarts = deque()
         self.idle_task = None
+        self.idle_wake = asyncio.Event()
         self.closed = False
         self.info = {'state':'stopped','warmed':False,'error':None}
         self.last_used = 0.0
@@ -184,21 +185,30 @@ class KokoroWorker:
             'mlx.core.float32','mlx.core.bfloat16','mlx.core.float16','float32','float16','bfloat16'}] if isinstance(dtypes,list) else []
         self.info["initialization_seconds"] = time.monotonic()-startup
         self.last_used = time.monotonic()
-        if self.idle_task is None:
+        if self.idle_task is None or self.idle_task.done():
             self.idle_task = asyncio.create_task(self._idle())
 
     async def _idle(self) -> None:
         try:
             while not self.closed:
-                await asyncio.sleep(min(5, self.idle_seconds))
+                try:
+                    await asyncio.wait_for(self.idle_wake.wait(), timeout=min(5, self.idle_seconds))
+                except TimeoutError:
+                    pass
+                self.idle_wake.clear()
+                if self.process is None and self.pending == 0:
+                    return  # No polling while an owned worker is stopped.
                 memory_low = psutil.virtual_memory().available < self.min_available_mb * 1024**2
                 memory_low = memory_low or (self.resources is not None and self.resources.release_voice())
                 if self.pending == 0 and (memory_low or time.monotonic()-self.last_used >= self.idle_seconds):
                     async with self.lock:
                         if self.pending == 0:
                             await self._stop('memory_pressure' if memory_low else 'idle_timeout')
+                            return
         except asyncio.CancelledError:
             pass
+        finally:
+            self.idle_task = None
 
     async def warm(self) -> dict:
         await self.request(None)
@@ -301,12 +311,14 @@ class KokoroWorker:
             self.pending -= 1
             if acquired:
                 self.lock.release()
+            self.idle_wake.set()  # Reclaim an idle worker promptly when pressure changed.
 
     async def close(self) -> None:
         self.closed = True
-        if self.idle_task:
-            self.idle_task.cancel()
-            await asyncio.gather(self.idle_task, return_exceptions=True)
+        idle_task = self.idle_task
+        if idle_task:
+            idle_task.cancel()
+            await asyncio.gather(idle_task, return_exceptions=True)
         async with self.lock:
             await self._stop()
 

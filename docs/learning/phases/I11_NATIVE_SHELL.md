@@ -1,5 +1,7 @@
 # I11 native personal alpha feasibility — 20-topic guide
 
+**2026-12-09 resource continuation (topics 1–20 below):** an owner-authorized 60-second [Qwen preflight](../../../scripts/acceptance/i02_owner.py) in the isolated native worktree stopped at warning pressure and 4.99 GiB available, below the unchanged 7.50 GiB cold gate. A separate read-only [sampler](../../../scripts/native/resource_sample.py) labeled the already-running native shell, FastAPI and Next RSS but could not attribute WKWebView/GPU or prove a rendering saving. No native launch, context/KV allocation, physical microphone, model inference, owner-data access or before/after comparison occurred during this sprint. The owned [Kokoro worker](../../../backend/app/voice/neural.py) release improvement is fixture tested; the 20-topic native architecture and security discussion below remains applicable. Persistent native storage stays disposable pending explicit durable-data review.
+
 ## Core usability follow-up — owner gated
 
 1. **Problem:** Focus switched to Chat on submit/voice, orb dragging did not move, and resource protection repeatedly deferred normal use (owner report).
