@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe orb lesson idea:** use a synthetic orb and a fixed drag grip to show why click-to-listen and drag need separate hit regions; show only the [Tauri capability](../../src-tauri/capabilities/orb-drag.json), no owner microphone or private screen. Pair it with a toy admission table for Whisper/Qwen/Kokoro and label the real 6.27 GiB reading as one point sample, not a workload benchmark. Physical drag and speech remain unverified.
+
 **Safe action demo idea:** use disposable Chat history to show `Available memory` answered by a registered read tool without an LLM, then `Open Calculator` stopped at an Allow once decision. Explain the reviewed allowlist, expiring grant and no arbitrary script. Label Music as fixture-only until owner Automation consent and audible playback are verified; never record private library names, prompts or credentials. [Tests](../../backend/tests/test_desktop_actions.py).
 
 **Safe desktop lesson:** with disposable records, show one session opening Chat and Notes without two long passwords, then locking both scopes. Explain why the [native cookie](../../src-tauri/src/main.rs) is hidden from JavaScript and why cosmetic cleanup is independent of persistent-data acceptance. Show text/microphone converging on the same conversation; do not publish owner speech, credentials or private records.

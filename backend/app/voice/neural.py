@@ -85,14 +85,24 @@ class KokoroWorker:
         available = psutil.virtual_memory().available
         required = self.min_available_mb * 1024**2
         if available < required:
+            if self.resources:
+                sample = self.resources.monitor.read()
+                ready = self.process is not None and self.process.returncode is None and self.info.get('state') == 'ready'
+                needed = (self.resources.budgets.request_mb if ready else self.resources.budgets.voice_mb) * 1024**2
+                self.resources.record_voice_decision('kokoro', stage, sample, needed,
+                    'resource_voice_worker_floor', ready=ready,
+                    minimum_floor_bytes=required, observed_available_bytes=available,
+                    exclude=self.resources.voice_identity)
             raise VoiceDiagnosticError('memory_limit', stage, available_bytes=available, required_bytes=required)
         if self.resources:
             try:
                 ready = self.process is not None and self.process.returncode is None and self.info.get('state') == 'ready'
                 self.resources.voice_check(stage, ready=ready)
             except KnowledgeError:
-                raise VoiceDiagnosticError('memory_limit', stage, available_bytes=available,
-                    required_bytes=max(required, self.resources.budgets.reserve_mb*1024**2)) from None
+                decision = self.resources.last_voice_admission or {}
+                raise VoiceDiagnosticError('memory_limit', stage,
+                    available_bytes=decision.get('available_bytes'),
+                    required_bytes=decision.get('total_required_bytes')) from None
 
     async def _read(self, stage: str = 'reply') -> dict:
         try:
@@ -215,7 +225,10 @@ class KokoroWorker:
                 try:
                     resource_identity = await self.resources.begin_voice(ready=ready)
                 except KnowledgeError:
-                    raise VoiceDiagnosticError('memory_limit', stage) from None
+                    decision = self.resources.last_voice_admission if self.resources else None
+                    raise VoiceDiagnosticError('memory_limit', stage,
+                        available_bytes=decision.get('available_bytes') if decision else None,
+                        required_bytes=decision.get('total_required_bytes') if decision else None) from None
             stage = 'startup'
             await self._start()
             available_samples.append(psutil.virtual_memory().available)

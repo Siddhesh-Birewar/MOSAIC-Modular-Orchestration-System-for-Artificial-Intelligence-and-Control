@@ -185,6 +185,7 @@ class ResourceManager:
         self.sequence = 0
         self.profile_contexts = dict(profile_contexts or {})
         self.last_model_admission: dict[str, Any] | None = None
+        self.last_voice_admission: dict[str, Any] | None = None
         self.task: asyncio.Task | None = None
 
     def deny(self, code: str) -> None:
@@ -232,8 +233,31 @@ class ResourceManager:
         reason = self.memory_reason(sample, needed*MIB, exclude=self.voice_identity)
         if not reason and not ready and sample.memory_pressure != 'normal':
             reason = 'resource_memory_pressure'
+        self.record_voice_decision('kokoro', stage, sample, needed*MIB, reason, ready=ready,
+                                   exclude=self.voice_identity)
         if reason:
             self.deny(reason)
+
+    def record_voice_decision(self, component: str, stage: str, sample: HostSample,
+                              needed_bytes: int, reason: str | None, *, ready: bool = False,
+                              exclude: int | None = None, minimum_floor_bytes: int = 0,
+                              observed_available_bytes: int | None = None) -> None:
+        """Record admission arithmetic only; never store audio, transcripts or prompts."""
+        other = sum(value for identity, value in self.reservations.items() if identity != exclude)
+        required = max(self.budgets.reserve_mb*MIB + other + needed_bytes, minimum_floor_bytes)
+        available = observed_available_bytes if observed_available_bytes is not None else sample.available_bytes
+        self.last_voice_admission = {
+            'component':component, 'stage':stage, 'sampled_at':sample.sampled_at,
+            'available_bytes':available, 'incremental_worker_bytes':needed_bytes,
+            'protected_reserve_bytes':self.budgets.reserve_mb*MIB,
+            'independent_worker_floor_bytes':minimum_floor_bytes,
+            'other_reservations_bytes':other, 'total_required_bytes':required,
+            'shortfall_bytes':max(0,required-available) if available is not None else None,
+            'memory_pressure':sample.memory_pressure, 'cpu_percent':sample.cpu_percent,
+            'worker_ready':ready, 'ollama_residency_sampled_at':self.residency_at,
+            'ollama_resident_models':[row['name'] for row in self.models] if self.residency_available else None,
+            'reason':reason, 'admitted':reason is None,
+        }
 
     async def begin_voice(self, *, ready: bool) -> int | None:
         if not self.budgets.enabled:
@@ -281,6 +305,7 @@ class ResourceManager:
             reason = self.memory_reason(sample, needed)
             if not reason and sample.memory_pressure != 'normal':
                 reason = 'resource_memory_pressure'
+            self.record_voice_decision('whisper', 'transcription', sample, needed, reason)
             if reason:
                 self.deny(reason)
             self.sequence += 1
@@ -452,4 +477,5 @@ class ResourceManager:
                 'active_model_requests':sum(self.active.values()),'reserved_bytes':sum(self.reservations.values()),
                 'counters':dict(self.counts),'last_reason':self.last_reason,
                 'admission_diagnostics':{'version':1,'last_decision':self.last_model_admission,
+                    'last_voice_decision':self.last_voice_admission,
                     'assessments':[self.model_decision(name,sample,rows) for name in sorted(self.managed_models)[:64]] if self.budgets.enabled and rows is not None else []}}

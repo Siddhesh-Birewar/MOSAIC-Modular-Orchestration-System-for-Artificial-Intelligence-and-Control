@@ -140,6 +140,12 @@ lockfile or manifest is needed to recreate dependencies.
 
 ## Floating assistant follow-up after `6699bfe` — acceptance open
 
+**2026-12-09 evidence correction:** the owner has now confirmed appearance, dashboard hide/restore, click-to-listen and automatic speech endpoint stopping. Drag, pin/hide controls under the new grip, Bella speech from the orb and standby after failure remain unverified. This updates topics 11, 14, 16 and 18 below; the older wording is the historical checkpoint, not the current acceptance statement.
+
+**Implementation continuation (topics 1–10, 13 and 15):** the existing pointer-down URL drag request fired before movement and discarded native errors. A distinct [grip](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) now uses Tauri's built-in drag region under one [remote-loopback capability](../../../src-tauri/capabilities/orb-drag.json). [Presentation::control](../../../src-tauri/src/assistant.rs) guards the orb target for its fixed drag action; [on_navigation](../../../src-tauri/src/main.rs) reports only a failed fixed action name. The trade-off is a deliberately separate hit area so a drag cannot start listening. No second renderer, arbitrary shell bridge or microphone capability was added.
+
+**Checks, evidence and rebuilding (topics 12, 14, 16–20):** `cargo test --manifest-path src-tauri/Cargo.toml` passed five tests and `cargo build` succeeded; Next typecheck/build passed. A read-only four-second host sample measured 6.27 GiB available, normal pressure and zero new pageouts/swapouts; it did not measure drag latency or idle WebView GPU cost. The branch remains unreleased pending the [three owner checks](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md#orb-and-memory-follow-up--three-owner-checks). In a disposable fixture, compare a click on the orb with a drag from the grip and verify only the former starts a voice request; explain why a native permission can be narrow while its physical behavior still needs owner confirmation.
+
 1. **Problem:** the approved in-window Orb did not give the owner a usable assistant with the dashboard hidden.
 2. **Necessity:** one compact native presence should retain the same conversation, voice and service state.
 3. **Prerequisites:** the existing trusted desktop debug session and app-owned loopback services; physical microphone and shortcut checks remain owner-controlled.

@@ -147,7 +147,8 @@ export function useVoiceLive(enabled: boolean) {
   }, [enabled, grant, busy, speakerPreparing, synthesize, record]);
 
   const start = useCallback((automaticOverride?: boolean) => {
-    if (!enabled || !grant || !chat.unlocked || chat.demo || !chat.model || chat.busy || speakerPreparing || readiness !== 'ready' || session.current && ongoing.has(session.current.state.phase)) return;
+    // Exact registered desktop actions can run without an LLM selection; Chat owns fallback validation.
+    if (!enabled || !grant || !chat.unlocked || chat.demo || chat.busy || speakerPreparing || readiness !== 'ready' || session.current && ongoing.has(session.current.state.phase)) return;
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
     setDiagnostics([]); responseAudio.current = null; setResponseReady(false);

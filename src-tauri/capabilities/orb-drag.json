@@ -1,0 +1,10 @@
+{
+  "identifier": "orb-drag",
+  "description": "Allow the app-owned loopback WebView to drag its native window from the explicit orb grip.",
+  "local": false,
+  "remote": {
+    "urls": ["http://127.0.0.1:3162/native*", "http://127.0.0.1:3163/native*"]
+  },
+  "webviews": ["main"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

@@ -1,5 +1,26 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+## Orb and memory follow-up — three owner checks
+
+**Implementation checked, physical results pending (2026-12-09).** Close the older native window before testing the rebuilt branch. From the permanent worktree:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+(cd frontend/particle-preview && npm run build)
+cargo build --manifest-path src-tauri/Cargo.toml
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice
+```
+
+The launcher asks for fresh unlocks and starts disposable app-owned services; it does not initiate inference or microphone capture. Keep the application visible and use only these three checks:
+
+1. **Drag:** Grab **MOSAIC · DRAG** at the top of the floating orb and move it. Confirm its position changes, clicking the grip does not activate listening, and Open MOSAIC, Pin/Unpin and Hide still work. A native failure emits only `native_control_failed drag` in the launcher terminal; report that fixed code if seen.
+2. **Exact system action:** In Chat, ask `Available memory`, then ask the same from the orb. Confirm both show a measured tool receipt and canonical history without a Qwen admission attempt. The orb microphone/Whisper and Bella speech can still be independently deferred by their own resource gates; if so, the typed Chat result remains a useful isolation check. Do not infer that a tool failed because speech was deferred.
+3. **One spoken conversation:** Only if the displayed resource assessment admits the selected model, speak one short English question and let automatic endpoint detection finish. Confirm transcript, visible answer, Bella playback and return to Ready; if deferred, preserve the visible answer and note the failing stage from **Settings → Advanced → Resources → Last voice admission** plus the model decision if present. Do not close unrelated applications or repeat inference automatically.
+
+For any failure, record only stage, required/available/shortfall, pressure, timestamp and resident model names. Do not copy private transcript, answer, unlock or audio into diagnostics. Physical audible onset and drag motion require the owner's observation; code checks cannot close them.
+
+**Calibration gate:** The read-only four-second sample on 2026-12-09 had 6.27 GiB available, normal pressure, zero new pageouts/swapouts and no Ollama resident model. Cold Qwen admission remained 7.50 GiB, so it would be short by 1.23 GiB at that instant. This is a point sample, not a measured voice failure. The existing [Qwen owner harness](../../scripts/acceptance/i02_owner.py) supports fixed short/medium/long prompts, warm-only runs and explicit 2048/4096 contexts, collecting minimum available memory, pressure, compressed memory, swapout deltas, residency and timing about every two seconds. A future **separately authorized** controlled session should run repeated cold and warm observations in both contexts alongside ordinary frontend/orb use, then sample Whisper and Kokoro worker residency and generated-audio timing during owner voice use. Use [resource_sample.py](../../scripts/native/resource_sample.py) before and during visible/idle orb modes to compare host and labeled-process signals; it cannot attribute WKWebView GPU or prove memory savings. Preserve 3,072 MiB model, 512 MiB request and 4,096 MiB reserve until repeated peak evidence supports a reviewed change. Do not sum process RSS, Ollama unified residency and host available-memory change.
+
 ## Bounded desktop-action owner check — pending
 
 Build the current worktree and launch with `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --allow-app Calculator`. The option permits only Calculator to be considered by the existing application tool; each actual launch still needs the on-screen Allow once decision. Launching MOSAIC does not run the tool, model, microphone or music. In Chat, ask `Available memory` and check a measured reply plus reopened history without model generation. Then ask `Open Calculator` and decline once, confirming Calculator does not open; a separate request can be approved to verify a real launch. From the floating assistant, owner-activate Listen and ask `Battery status`; inspect the shared Chat history and Bella response. Apple Music remains disabled by default: `Open Apple Music and play <unique local library title>` must first ask to enable the local Music controls and then separately ask to execute that exact command. Check macOS Automation consent, the actual track and audio before claiming Music works. Unknown titles should report local-library absence; catalog search is not connected. Record each physical observation and keep I03/desktop acceptance open until confirmed.

@@ -53,6 +53,9 @@ def test_desktop_actions_require_explicit_mode_token_scope_and_use_canonical_his
         assert [row['role'] for row in conversation['messages']] == ['user', 'assistant']
         assert conversation['messages'][1]['content'] == body['reply']
         assert conversation['model'] == 'qwen3:1.7b'
+        no_model = client.post('/desktop/actions', json={'text':'Available memory'}, headers=AUTH)
+        assert no_model.status_code == 200 and no_model.json()['status'] == 'completed'
+        assert client.app.state.resources.last_model_admission is None
         followup = client.post('/desktop/actions', json={'text': 'Battery status', 'conversation_id': body['conversation_id'], 'model': 'qwen3:1.7b'}, headers=AUTH)
         assert followup.status_code == 200, followup.text
         assert followup.json()['conversation_id'] == body['conversation_id']

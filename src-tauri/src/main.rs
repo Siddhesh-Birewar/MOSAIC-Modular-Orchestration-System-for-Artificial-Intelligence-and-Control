@@ -261,7 +261,13 @@ fn main() {
                 .min_inner_size(800.0, 600.0)
                 .content_protected(real_mode)
                 .on_navigation(move |url| {
-                    if let Some(action)=assistant::valid_control(url){let _=assistant::control(&handle,action);return false;}
+                    if let Some(action)=assistant::valid_control(url){
+                        if assistant::control(&handle,action).is_err() {
+                            // Fixed action name only; never log a URL, backend response or credential.
+                            eprintln!("native_control_failed {action}");
+                        }
+                        return false;
+                    }
                     let allowed = if error_page {
                         allowed_error_navigation(url)
                     } else {

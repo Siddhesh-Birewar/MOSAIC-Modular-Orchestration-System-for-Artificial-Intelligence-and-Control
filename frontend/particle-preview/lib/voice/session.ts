@@ -42,9 +42,10 @@ export function voicePresence(state: VoiceState): VoicePresence {
     case 'synthesizing':
     case 'playback_ready': return { assistant:'thinking', avatar:'thinking', orb:'thinking' };
     case 'speaking': return { assistant:'speaking', avatar:'speaking', orb:'speaking' };
-    case 'deferred': return { assistant:'approval', avatar:'idle', orb:'error' };
-    case 'disconnected': return { assistant:'approval', avatar:'idle', orb:'error' };
-    case 'error': return { assistant:'approval', avatar:'idle', orb:'error' };
+    // Terminal failures keep their reason in VoiceState, while the presence returns to standby.
+    case 'deferred':
+    case 'disconnected':
+    case 'error': return { assistant:'idle', avatar:'idle', orb:'idle' };
     default: return { assistant:'idle', avatar:'idle', orb:'idle' };
   }
 }

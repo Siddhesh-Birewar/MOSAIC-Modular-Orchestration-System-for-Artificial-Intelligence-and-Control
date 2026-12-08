@@ -1,5 +1,7 @@
 # I02 resource admission reliability — 2026-12-06
 
+**2026-12-09 additive voice-stage diagnostic:** the existing authenticated `GET /resources` `admission_diagnostics.version = 1` now permits optional `last_voice_decision`. It is a separate, whitelisted record from model `last_decision`: `component` (`whisper`/`kokoro`), internal stage, timestamp, available bytes, incremental worker allowance, independent worker floor, protected reserve, other reservations, total required, shortfall, pressure, CPU, warm/cold worker state, cached Ollama residency timestamp/names, admitted flag and sanitized reason. The frontend ignores unrecognized fields and shows the decision only in Advanced Resources. This does not change model admission or contract 1.0.3's required fields. A voice decision's model residency may be older than its memory sample; compare its timestamp before using it. The owner must reproduce a denial once for its actual stage; the read-only 2026-12-09 point sample cannot attribute a historical failure. [Resource source](../../backend/app/resources.py), [bounded decoder](../../frontend/particle-preview/lib/integration/server.ts).
+
 Status: diagnostic code and synthetic fixtures verified on `integration/mosaic-desktop-mvp`.
 No real inference or model load was initiated for this investigation. Owner model and
 frontend calibration remain open. The provisional 3 GiB model allowance and 4 GiB host

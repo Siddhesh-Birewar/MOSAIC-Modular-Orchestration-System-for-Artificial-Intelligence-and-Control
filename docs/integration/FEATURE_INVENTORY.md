@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-09 owner update:** the owner confirmed the floating orb appears, dashboard hide/restore, click-to-listen and automatic speech endpoint detection. F40 remains **G** pending drag and full audible/standby acceptance; F09 remains partially accepted pending the complete spoken turn. The new native drag grip and voice-stage resource snapshots are fixture/build verified only. No feature count or model budget changed.
+
 This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive. The original audit baseline is `2e03627`; the later trusted-desktop cleanup and floating-assistant implementation are recorded as narrow follow-ups on `feature/personal-alpha-native-shell`.
 
 | Status | Meaning | Count |

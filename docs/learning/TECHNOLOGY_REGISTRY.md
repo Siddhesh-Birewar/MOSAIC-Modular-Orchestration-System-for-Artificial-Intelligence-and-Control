@@ -1,5 +1,7 @@
 # Technology registry
 
+**Current native follow-up:** existing Tauri 2 `core:window:allow-start-dragging` is the only new remote-loopback capability; no shell/filesystem/audio IPC was added. [Orb capability](../../src-tauri/capabilities/orb-drag.json). Existing psutil, macOS pressure sysctl, [HostMonitor](../../backend/app/resources.py), and [resource_sample.py](../../scripts/native/resource_sample.py) supply content-free point measurements. No dependency or model was installed.
+
 **Bounded-action implementation:** no new dependency was added. Existing FastAPI/Pydantic validate the owner-only [action API](../../backend/app/api/desktop_actions.py); standard-library `secrets`, `hashlib`, `asyncio` and `subprocess` bind tickets and bound Music output. Existing Node crypto derives a per-grant scope in the [Next route](../../frontend/particle-preview/app/api/desktop/action/route.ts). JXA uses a fixed reviewed [Music script](../../backend/app/plugins/music_control.js) with argv data; no arbitrary script source is accepted. Physical Apple Events consent is pending.
 
 **Desktop cleanup components:** macOS Security.framework generic-password functions are called through Python standard-library `ctypes`; no framework/package was installed. Existing Tauri Cookie/WKWebView APIs set the native cookie; existing Next routes and Node crypto validate scope issuance. [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) now also accepts typed turns/read-aloud. MLX/Kokoro/Whisper and all resource budgets are reused.

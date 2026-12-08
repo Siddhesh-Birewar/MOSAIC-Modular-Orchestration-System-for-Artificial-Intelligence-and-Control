@@ -27,7 +27,7 @@ test('synthetic lifecycle maps to existing avatar and orb modes and releases cap
   assert.deepEqual(voicePresence({phase:'speaking',reason:null}),
     {assistant:'speaking',avatar:'speaking',orb:'speaking'});
   assert.deepEqual(voicePresence({phase:'deferred',reason:'resource_deferred'}),
-    {assistant:'approval',avatar:'idle',orb:'error'});
+    {assistant:'idle',avatar:'idle',orb:'idle'});
 });
 
 test('denied permission never starts capture or model work', async () => {
@@ -41,6 +41,28 @@ test('resource deferral is terminal and does not retry synthesis', async () => {
   assert.deepEqual(await session.run(),{phase:'deferred',reason:'resource_deferred'});
   assert.deepEqual(phases,['permission','listening','transcribing','thinking','deferred']);
   assert.equal(calls.generated,1);assert.equal(calls.played,0);assert.equal(calls.release,1);
+});
+
+test('synthesis deferral preserves an already completed answer and next turn can start', async () => {
+  const answers=[];
+  const f=fixture({synthesis:{synthesize:async()=>{throw new VoiceDeferredError();}}});
+  const session=new VoiceSession(f.ports, state=>f.phases.push(state.phase), {onAnswer:value=>answers.push(value)});
+  assert.deepEqual(await session.run(),{phase:'deferred',reason:'resource_deferred'});
+  assert.deepEqual(answers,['synthetic response']);
+  assert.equal(f.calls.played,0);
+  assert.deepEqual(voicePresence(session.state),{assistant:'idle',avatar:'idle',orb:'idle'});
+  assert.deepEqual(await session.respondText('synthetic command',false),{phase:'idle',reason:null});
+  assert.equal(f.calls.generated,2);
+});
+
+test('failed tool response retains transcript and returns visual presence to standby', async () => {
+  const transcripts=[];
+  const f=fixture({response:{generate:async()=>{throw Error('tool_failed');}}});
+  const session=new VoiceSession(f.ports, state=>f.phases.push(state.phase), {onTranscript:value=>transcripts.push(value)});
+  assert.deepEqual(await session.run(),{phase:'error',reason:'adapter_error'});
+  assert.deepEqual(transcripts,['synthetic transcript']);
+  assert.deepEqual(voicePresence(session.state),{assistant:'idle',avatar:'idle',orb:'idle'});
+  assert.equal(f.calls.played,0);
 });
 
 test('cancel during listening aborts ports and releases a late capture result', async () => {

@@ -95,6 +95,27 @@ def test_admission_snapshot_uses_fresh_sample_and_reports_exact_cold_shortfall()
         assert warm['total_required_bytes']==4608*MIB
     asyncio.run(check())
 
+
+def test_voice_stage_snapshots_distinguish_whisper_and_kokoro_without_model_admission():
+    async def check():
+        monitor = Monitor(available_bytes=5*1024*MIB, sampled_at=125)
+        m = manager(monitor=monitor)
+        with pytest.raises(KnowledgeError, match='resource_memory_budget'):
+            async with m.transcription():
+                pytest.fail('Whisper must not start')
+        denied = m.last_voice_admission
+        assert denied['component'] == 'whisper' and denied['stage'] == 'transcription'
+        assert denied['total_required_bytes'] == 5632*MIB
+        assert denied['shortfall_bytes'] == 512*MIB
+        assert denied['sampled_at'] == 125 and denied['memory_pressure'] == 'normal'
+        assert m.last_model_admission is None and not m.reservations
+        monitor.sample = replace(monitor.sample, available_bytes=6*1024*MIB, sampled_at=126)
+        m.voice_check('synthesis', ready=False)
+        admitted = (await m.status())['admission_diagnostics']['last_voice_decision']
+        assert admitted['component'] == 'kokoro' and admitted['stage'] == 'synthesis'
+        assert admitted['admitted'] and admitted['total_required_bytes'] == 5632*MIB
+    asyncio.run(check())
+
 def test_resident_only_calibration_cannot_turn_into_cold_load():
     async def check():
         monitor=Monitor(available_bytes=9*1024**3)

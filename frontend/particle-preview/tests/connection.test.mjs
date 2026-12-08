@@ -54,6 +54,11 @@ test('resource admission diagnostics require the reviewed version and discard ex
   assert.throws(()=>decodeResources({...resource,admission_diagnostics:{version:2,last_decision:assessment,assessments:[]}}))
   const decoded=decodeResources({...resource,admission_diagnostics:{version:1,last_decision:{...assessment,private_text:'untrusted-private-field'},assessments:[assessment]}})
   assert.equal(JSON.stringify(decoded).includes('untrusted-private-field'),false)
+  const voice={component:'whisper',stage:'transcription',sampled_at:1700000002,available_bytes:5*1024**3,incremental_worker_bytes:1.5*1024**3,protected_reserve_bytes:4*1024**3,independent_worker_floor_bytes:0,other_reservations_bytes:0,total_required_bytes:5.5*1024**3,shortfall_bytes:.5*1024**3,memory_pressure:'normal',worker_ready:false,ollama_residency_sampled_at:null,ollama_resident_models:[],reason:'resource_memory_budget',admitted:false,private_transcript:'must never pass'}
+  const stage=decodeResources({...resource,admission_diagnostics:{...resource.admission_diagnostics,last_voice_decision:voice}}).admission.last_voice_decision
+  assert.equal(stage.component,'whisper');assert.equal(stage.shortfall_bytes,.5*1024**3)
+  assert.equal(JSON.stringify(stage).includes('must never pass'),false)
+  assert.throws(()=>decodeResources({...resource,admission_diagnostics:{...resource.admission_diagnostics,last_voice_decision:{...voice,stage:'transcription; print private'}}}))
 })
 test('demo is explicit; real client does not fall back', async () => {
   assert.equal((await new DemoProvider().snapshot()).mode, 'demo')

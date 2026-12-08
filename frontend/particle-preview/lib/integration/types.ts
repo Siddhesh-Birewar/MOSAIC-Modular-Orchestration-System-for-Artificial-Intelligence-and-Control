@@ -13,7 +13,7 @@ export interface Model {
     size: number | null;
 }
 export interface Resources {
-    admission: { version: 1; last_decision: AdmissionDecision | null; assessments: AdmissionDecision[] };
+    admission: { version: 1; last_decision: AdmissionDecision | null; last_voice_decision: VoiceAdmissionDecision | null; assessments: AdmissionDecision[] };
     host: {
         sampled_at: number | null;
         total_bytes: number | null;
@@ -45,6 +45,24 @@ export interface AdmissionDecision {
     shortfall_bytes: number | null;
     memory_pressure: string;
     cpu_percent: number | null;
+    reason: string | null;
+    admitted: boolean;
+}
+export interface VoiceAdmissionDecision {
+    component: 'whisper' | 'kokoro';
+    stage: string;
+    sampled_at: number | null;
+    available_bytes: number | null;
+    incremental_worker_bytes: number | null;
+    protected_reserve_bytes: number | null;
+    independent_worker_floor_bytes: number | null;
+    other_reservations_bytes: number | null;
+    total_required_bytes: number | null;
+    shortfall_bytes: number | null;
+    memory_pressure: string;
+    worker_ready: boolean;
+    ollama_residency_sampled_at: number | null;
+    ollama_resident_models: string[] | null;
     reason: string | null;
     admitted: boolean;
 }

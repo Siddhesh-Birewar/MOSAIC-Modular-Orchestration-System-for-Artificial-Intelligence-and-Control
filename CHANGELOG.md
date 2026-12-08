@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — orb drag and staged resource diagnostics (owner acceptance open)
+
+- Add a dedicated native drag grip and session pin control to the floating orb, bounded to Tauri's single window-drag permission on app-owned loopback content. Report fixed native control failures without private data.
+- Record separate Whisper and Kokoro admission decisions with exact sampled requirement, available memory, reserve, reservations, pressure and residency context. Keep existing Qwen budgets and protection.
+- Return failed/deferred voice presence to standby while retaining the reason and any completed answer; permit deterministic registered system commands without a selected model. Physical drag and spoken acceptance remain open.
+
 ## Unreleased — bounded desktop actions (owner acceptance open)
 
 - Route explicit system questions through existing registered read-only tools without LLM inference; store only verified, canonical turn receipts.

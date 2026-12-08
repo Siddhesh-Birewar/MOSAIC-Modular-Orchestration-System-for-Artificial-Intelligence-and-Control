@@ -58,7 +58,12 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
             let target_size = host.inner_size()?;
             if std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref() == Ok("1") {
                 let initial = host.inner_size()?;
-                eprintln!("native_presentation_before {label} old={} host={}x{}", old.label(), initial.width, initial.height);
+                eprintln!(
+                    "native_presentation_before {label} old={} host={}x{}",
+                    old.label(),
+                    initial.width,
+                    initial.height
+                );
             }
             if old.label() != label {
                 view.reparent(&host)?;
@@ -71,7 +76,10 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
             if std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref() == Ok("1") {
                 let host_size = host.inner_size()?;
                 let view_size = view.size()?;
-                eprintln!("native_presentation_size {label} host={}x{} view={}x{}", host_size.width, host_size.height, view_size.width, view_size.height);
+                eprintln!(
+                    "native_presentation_size {label} host={}x{} view={}x{}",
+                    host_size.width, host_size.height, view_size.width, view_size.height
+                );
             }
             state.orb.store(orb, Ordering::SeqCst);
             sync(app);
@@ -95,7 +103,13 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
             }
             sync(app);
         }
-        "drag" => view.window().start_dragging()?,
+        "drag" => {
+            // The WebView is reparented; never drag the hidden dashboard host.
+            if !state.orb.load(Ordering::SeqCst) || view.window().label() != "orb" {
+                return Err(tauri::Error::WindowNotFound);
+            }
+            view.window().start_dragging()?;
+        }
         _ => {}
     }
     Ok(())

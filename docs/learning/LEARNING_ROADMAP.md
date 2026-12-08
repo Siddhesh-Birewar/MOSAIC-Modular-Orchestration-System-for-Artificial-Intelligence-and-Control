@@ -1,5 +1,7 @@
 # Learning roadmap
 
+**Current exercise, 2026-12-09:** trace the floating drag grip in [mosaic-dashboard.tsx](../../frontend/particle-preview/components/mosaic-dashboard.tsx) to the narrow [Tauri capability](../../src-tauri/capabilities/orb-drag.json), then compare [ResourceManager.model_decision](../../backend/app/resources.py) with `record_voice_decision`. Explain why an idle 6.27 GiB host reading is an advisory point sample, not proof of the owner's earlier rejection stage. Physical drag and voice checks remain pending.
+
 **Current bounded-action exercise:** trace `route_intent` in [desktop_actions.py](../../backend/app/desktop_actions.py), private [Next action route](../../frontend/particle-preview/app/api/desktop/action/route.ts), and [ToolExecutor.invoke](../../backend/app/tools/executor.py). Explain why `Available memory` needs no inference and why `Open Calculator` needs an opt-in allowlist plus a fresh approval. Reproduce only disposable fixtures; physical execution remains owner-controlled.
 
 **Current desktop follow-up:** study the [native session/cleanup guide](phases/I11_NATIVE_SHELL.md) and [one owner session](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data). Trace Keychain identity → native HttpOnly cookie → separate short scopes, then canonical text/voice. Owner-confirmed Bella predates this changed composer; physical Stop and native provisioning remain pending.
