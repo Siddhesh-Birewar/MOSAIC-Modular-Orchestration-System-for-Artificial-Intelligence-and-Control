@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { handle } from '../app/api/desktop/action/route.ts';
+import { state, unlock } from '../lib/chat/session.ts';
+
+const host = '127.0.0.1:3140', front = `http://${host}`, backend = 'http://127.0.0.1:8000';
+const saved = { ...process.env };
+const id = '00000000-0000-4000-8000-000000000001';
+function setup() {
+  process.env.MOSAIC_FRONTEND_ORIGIN = front;
+  process.env.MOSAIC_BACKEND_ORIGIN = backend;
+  process.env.MOSAIC_API_TOKEN = 't'.repeat(32);
+  process.env.MOSAIC_CHAT_UNLOCK = 'u'.repeat(32);
+  delete process.env.MOSAIC_NATIVE_TRUSTED_DESKTOP;
+  state.grants.clear(); state.active.clear(); state.failures = 0; state.reset = 0;
+  return unlock('u'.repeat(32));
+}
+function request(session, data, origin = front) {
+  return new Request(front + '/api/desktop/action', { method: 'POST', headers: { host, origin, 'content-type': 'application/json', 'x-mosaic-client': 'i02', 'x-mosaic-session': session }, body: JSON.stringify(data) });
+}
+const submit = { op: 'submit', requestId: id, text: 'Available memory', model: 'qwen3:1.7b' };
+test('desktop actions require the private chat grant and exact local origin', async () => {
+  const session = setup(); let count = 0;
+  const fake = async () => { count++; return Response.json({ handled: false, status: 'not_handled' }); };
+  assert.equal((await handle(request(session, submit, 'http://evil.invalid'), fake)).status, 403);
+  assert.equal((await handle(request('bad', submit), fake)).status, 401);
+  assert.equal(count, 0); Object.assign(process.env, saved);
+});
+test('desktop route forwards only narrow requests, projects receipts, and blocks replay', async () => {
+  const session = setup(); let calls = 0;
+  const fake = async (url, options) => {
+    calls++; assert.equal(url, backend + '/desktop/actions');
+    assert.equal(options.headers.Authorization, `Bearer ${process.env.MOSAIC_API_TOKEN}`);
+    assert.match(options.headers['X-Mosaic-Action-Scope'], /^[a-f0-9]{64}$/);
+    assert.deepEqual(JSON.parse(options.body), { text: 'Available memory', conversation_id: null, model: 'qwen3:1.7b' });
+    return Response.json({ handled: true, status: 'completed', conversation_id: '00000000-0000-4000-8000-000000000002', reply: 'Available memory is 8 GiB.', private_debug: 'withheld' });
+  };
+  const result = await handle(request(session, submit), fake);
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), { handled: true, status: 'completed', conversation_id: '00000000-0000-4000-8000-000000000002', reply: 'Available memory is 8 GiB.' });
+  assert.equal((await handle(request(session, submit), fake)).status, 409); assert.equal(calls, 1);
+  Object.assign(process.env, saved);
+});
+test('approval decisions are fixed, and malformed responses do not become success', async () => {
+  const session = setup();
+  const ticket = 'a'.repeat(24);
+  const decision = { op: 'decision', requestId: id, ticket, approved: false };
+  const result = await handle(request(session, decision), async (url, options) => {
+    assert.equal(url, backend + '/desktop/actions/decision');
+    assert.deepEqual(JSON.parse(options.body), { ticket, approved: false });
+    return Response.json({ handled: true, status: 'completed', conversation_id: '00000000-0000-4000-8000-000000000002', reply: 'I did not perform that action.' });
+  });
+  assert.equal(result.status, 200);
+  const malformed = await handle(request(session, { ...submit, requestId: '00000000-0000-4000-8000-000000000003' }), async () => new Response('private bad upstream body'));
+  assert.equal(malformed.status, 502);
+  assert.deepEqual(await malformed.json(), { error: 'protocol' });
+  Object.assign(process.env, saved);
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — bounded desktop actions (owner acceptance open)
+
+- Route explicit system questions through existing registered read-only tools without LLM inference; store only verified, canonical turn receipts.
+- Add a private Chat and floating-orb action path with short-lived scope-bound approvals, fixed Apple Music local-library operations, and an opt-in reviewed app allowlist. Preserve the separate voice session and playback-driven Speaking.
+- Keep Music disabled until explicit session enablement; require a second fresh approval for each operation. Catalog playback, physical Music permission, named-track sound, app launch, and native owner acceptance remain open.
+
 ## Unreleased — floating assistant foundation
 
 - Reuse one authenticated WebView between the dashboard and transparent native orb hosts, with fixed menu actions, ⌘⇧Space activation and session-only optional pinning.

@@ -194,7 +194,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const native=useNativeAssistant()
   const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
-  const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
+  const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', approval: 'Approval needed', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
   const connection = useConnection()
   const backend = connection.snapshot
   const connectionLabel = connection.mode === 'demo' ? 'DEMO / PREVIEW' : connection.pending && !backend ? 'CONNECTING' : backend?.health.ok ? 'LOCAL BACKEND' : 'DISCONNECTED'
@@ -204,11 +204,11 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const voiceFixture = useVoiceFixture()
   const voiceLive = useVoiceLive(liveVoice)
   useEffect(()=>{
-    const activate=()=>{if(liveVoice && chat.unlocked && !chat.demo){voiceLive.setAutomatic(true);if(voiceLive.busy)voiceLive.cancel();else voiceLive.start(true);}};
+    const activate=()=>{if(liveVoice && chat.unlocked && !chat.demo && !chat.pendingAction){voiceLive.setAutomatic(true);if(voiceLive.busy)voiceLive.cancel();else voiceLive.start(true);}};
     const stop=()=>voiceLive.cancel('navigation');
     window.addEventListener('mosaic-native-listen',activate);window.addEventListener('mosaic-native-stop',stop);
     return()=>{window.removeEventListener('mosaic-native-listen',activate);window.removeEventListener('mosaic-native-stop',stop);};
-  },[liveVoice,chat.unlocked,chat.demo,voiceLive]);
+  },[liveVoice,chat.unlocked,chat.demo,chat.pendingAction,voiceLive]);
   const assistantState: AssistantState = liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
@@ -291,7 +291,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   function submitMessage(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
     const text = message.trim()
-    if (!text || chat.busy) return
+    if (!text || chat.busy || chat.pendingAction) return
     setMessage('')
     setActiveSection('chat'); setMode('chat')
     if (liveVoice && !chat.demo) voiceLive.sendText(text); else void chat.send(text)
@@ -314,6 +314,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
   async function toggleMicrophone() {
     if(!liveVoice){showNotice('Voice is unavailable in this session.');return}
+    if(chat.pendingAction){showNotice('Resolve the pending action approval before starting voice.');return}
     setActiveSection('chat');setMode('chat');
     if(voiceLive.state.phase==='listening')voiceLive.release();
     else if(voiceLive.busy)voiceLive.cancel();
@@ -442,9 +443,10 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
       {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
         <div className="floating-drag" onPointerDown={()=>nativeControl('drag')} aria-label="Drag assistant" role="button" tabIndex={0}>MOSAIC</div>
-        <p role="status">{voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.state.phase==='error'||voiceLive.state.phase==='deferred'?'Action required':'Ready'}</p>
+        <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.state.phase==='error'||voiceLive.state.phase==='deferred'?'Action required':'Ready'}</p>
+        {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}
         {voiceLive.state.reason && <p className="floating-result">{voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
-        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')}>Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')}>Hide</button></div>
+        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked||!!chat.pendingAction} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')}>Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')}>Hide</button></div>
       </div>}
       {native.available && !native.floating && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
@@ -636,7 +638,7 @@ function Composer({ message, setMessage, onSubmit, onKeyDown, onMic, onAttachmen
         <button className="composer-tool" type="button" aria-label="Add attachment" onClick={onAttachment}><Paperclip /></button>
         <label className="sr-only" htmlFor={variant ? 'focus-composer' : 'mosaic-composer'}>Message MOSAIC</label>
         <textarea id={variant ? 'focus-composer' : 'mosaic-composer'} value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={onKeyDown} placeholder="Ask MOSAIC anything, or tell it what’s on your mind…" rows={1} maxLength={20000} />
-        <div className="composer-actions"><span className="composer-shortcut"><kbd>↵</kbd> to send</span><button className="composer-tool mic-tool" type="button" onClick={onMic} aria-label="Start or release microphone" title="Start or release microphone"><Mic /></button><button className="send-button" type={chat.generating ? "button" : "submit"} aria-label={chat.generating ? "Stop generation" : "Send message"} onClick={chat.generating ? chat.stop : undefined} disabled={!chat.generating && (chat.busy || !message.trim())}>{chat.generating ? <span aria-hidden="true">■</span> : <ArrowUp />}</button></div>
+        <div className="composer-actions"><span className="composer-shortcut"><kbd>↵</kbd> to send</span><button className="composer-tool mic-tool" type="button" onClick={onMic} aria-label="Start or release microphone" title="Start or release microphone" disabled={!!chat.pendingAction}><Mic /></button><button className="send-button" type={chat.generating ? "button" : "submit"} aria-label={chat.generating ? "Stop generation" : "Send message"} onClick={chat.generating ? chat.stop : undefined} disabled={!chat.generating && (chat.busy || !!chat.pendingAction || !message.trim())}>{chat.generating ? <span aria-hidden="true">■</span> : <ArrowUp />}</button></div>
       </form>
       {variant !== 'focus' && <div className="composer-footnote"><span><ShieldCheck /> Private local session</span><span className="composer-footnote-separator" /><span>{chat.demo ? 'Demo · synthetic responses' : 'On this Mac'}</span><span className="composer-footnote-right">MOSAIC <span>·</span> PERSONAL AI OS</span></div>}
     </div>

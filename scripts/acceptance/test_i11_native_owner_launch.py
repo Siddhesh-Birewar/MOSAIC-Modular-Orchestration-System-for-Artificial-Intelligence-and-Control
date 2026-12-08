@@ -51,6 +51,20 @@ class OwnerLaunchTest(unittest.TestCase):
                 self.assertEqual(launcher.main(['--voice']), 0)
             self.assertEqual(spawn.call_args.kwargs['env']['MOSAIC_NATIVE_VOICE_ACCEPTANCE'], '1')
 
+    def test_desktop_application_allowlist_is_explicit_and_does_not_launch_application(self) -> None:
+        class Child:
+            def wait(self) -> int: return 0
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'native'; binary.write_bytes(b'fixture')
+            with (patch.object(launcher, 'APP', binary),
+                  patch.object(launcher, 'device_identity', return_value='fixture-device'),
+                  patch.object(launcher, 'launch_credential', return_value='a'*64),
+                  patch.object(launcher.subprocess, 'Popen', return_value=Child()) as spawn,
+                  redirect_stdout(StringIO())):
+                self.assertEqual(launcher.main(['--desktop','--allow-app','Calculator']), 0)
+            self.assertEqual(spawn.call_args.kwargs['env']['MOSAIC_NATIVE_ALLOWED_APPLICATIONS'], 'Calculator')
+            self.assertEqual(spawn.call_count, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

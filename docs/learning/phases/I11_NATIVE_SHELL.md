@@ -1,5 +1,28 @@
 # I11 native personal alpha feasibility — 20-topic guide
 
+## Bounded desktop actions — implementation verified, owner gate open
+
+1. **Problem:** a visible Chat or orb could answer with model text but could not prove a requested desktop action happened.
+2. **Prior baseline:** the original [tool executor](../../../backend/app/tools/executor.py), [system tools](../../../backend/app/tools/builtin/system.py), application allowlist and Music plugin existed. The floating window foundation was pushed at `248d87d`.
+3. **Chronology:** preserve the existing WIP, finish the orb/endpoint foundation, then add [intent routing](../../../backend/app/desktop_actions.py), a narrow backend API, a private Next route and shared Chat/orb decisions.
+4. **Inputs:** exact reviewed phrases and bounded text; `route_intent` does no device or model work.
+5. **Types:** Pydantic `Submit`/`Decision` and `MusicControl` validate action arguments before `ToolExecutor.invoke`.
+6. **Transport:** [Next's action route](../../../frontend/particle-preview/app/api/desktop/action/route.ts) accepts the existing private Chat grant and forwards only two fixed backend paths.
+7. **Authorization:** backend tickets are short-lived, single-use and tied to a hash of that grant; app launches also require an explicit launch allowlist plus fresh approval.
+8. **Execution:** registered tools alone perform host reads, reviewed `/usr/bin/open` or fixed Music JXA; no user text becomes a script.
+9. **Music scope:** [fixed script](../../../backend/app/plugins/music_control.js) searches the local Music library, not the Apple Music online catalog.
+10. **Results:** the backend appends a canonical turn only after a verified or explicitly unverified tool result; Music playback is never claimed from a mere request.
+11. **Voice:** the same [Chat controller](../../../frontend/particle-preview/components/chat/state.tsx) is used by voice and orb; Speaking remains driven by real playback, not tool dispatch.
+12. **Alternatives:** model-directed tools were avoided for exact commands because they would add inference cost and could invent an action. The trade-off is narrow phrase coverage.
+13. **Failure handling:** denial, expiry, wrong scope, disabled plugin, absent track and malformed receipts are explicit; a draft is retained for recoverable failures.
+14. **Tests:** [backend fixtures](../../../backend/tests/test_desktop_actions.py) cover no-inference reads, approvals and canonical history; [Next fixtures](../../../frontend/particle-preview/tests/desktop-actions.test.mjs) cover boundary, projection and replay.
+15. **Measurements:** no action latency, Music sound or memory saving was measured. A passing fixture is not a physical acceptance result.
+16. **Failed checks:** a Next build failed on an exported two-argument route handler; a Python fixture imported outside its patched disposable environment. Both were corrected and rerun.
+17. **Security:** default filesystem roots remain empty; the acceptance application allowlist starts empty; Music starts disabled and requires separate enable and operation decisions.
+18. **Git evidence:** work started from `6699bfe`, recovered Phase 1 as `248d87d`; this action slice remains a separate reviewed checkpoint until committed and pushed. No main merge or tag is justified by fixtures.
+19. **Rebuild exercise:** write a tiny parser for only `Battery status`, pass a synthetic tool result through a one-use ticket and prove a wrong scope cannot consume it.
+20. **Teaching idea and next gate:** show the safe read versus approved app action with disposable history; owner must verify native controls, macOS consent, physical Music output and Bella speech before calling this complete.
+
 ## 2026-12-07 trusted session and shared product experience — 20-topic follow-up
 
 1. **Problem:** the working native voice/chat path still required two long unlocks and exposed developer controls throughout the application.

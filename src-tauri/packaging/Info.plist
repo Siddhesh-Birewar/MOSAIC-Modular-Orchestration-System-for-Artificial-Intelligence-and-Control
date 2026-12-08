@@ -11,5 +11,6 @@
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSMicrophoneUsageDescription</key><string>MOSAIC requests the microphone only when you start an owner-controlled voice session.</string>
+  <key>NSAppleEventsUsageDescription</key><string>MOSAIC controls Apple Music only after you approve a specific music action.</string>
 </dict>
 </plist>

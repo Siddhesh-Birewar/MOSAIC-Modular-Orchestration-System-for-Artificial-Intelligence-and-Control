@@ -20,6 +20,7 @@ from app.api.personal_library import router as library_router
 from app.personal.library import Library
 from app.personal.tasks import Tasks
 from app.api.tools import router as tools_router
+from app.api.desktop_actions import router as desktop_actions_router, DesktopActionState
 from app.api.voice import router as voice_router
 from app.api.capture_notes import router as capture_notes_router
 from app.api.knowledge import router as knowledge_router
@@ -27,7 +28,7 @@ from app.api.projects import router as projects_router
 from app.api.plugins import router as plugins_router
 from app.plugins.contracts import load_config
 from app.plugins.manager import PluginManager
-from app.plugins.tools import MUSIC, MusicTool
+from app.plugins.tools import MUSIC, MusicTool, MusicAssistantTool
 from app.projects.service import Projects
 from app.knowledge.models import LocalKnowledgeModels
 from app.knowledge.service import KnowledgeService
@@ -112,10 +113,12 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
                 application_available=lambda name: installed_application_path(name) is not None,
             )
             app.state.approvals = ApprovalManager()
+            app.state.desktop_action_state = DesktopActionState()
             app.state.audit = AuditLog(config.audit_capacity)
             app.state.tool_registry = build_registry()
             for action in MUSIC:
                 app.state.tool_registry.register(MusicTool(action))
+            app.state.tool_registry.register(MusicAssistantTool())
             app.state.plugins = PluginManager(app.state.database,app.state.policy,servers,app.state.tool_registry)
             cleanup.push_async_callback(app.state.plugins.close)
             app.state.audit.persist = app.state.plugins.record
@@ -175,6 +178,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(guest_router)
     app.include_router(intelligence_router)
     app.include_router(tools_router)
+    app.include_router(desktop_actions_router)
     app.include_router(personal_data_router)
     app.include_router(library_router)
     app.include_router(voice_router)

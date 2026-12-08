@@ -24,7 +24,7 @@ NATIVE = {plugin.metadata.id:plugin for plugin in (
     NativePlugin(PluginMetadata('projects','Projects and GitHub','1','Existing explicit project and optional online reads','native',True),
         ('project_read','project_register')),
     NativePlugin(PluginMetadata('music','Apple Music','1','Fixed local playback controls','native'),
-        ('music_status','music_play','music_pause','music_play_pause','music_next','music_previous'),enabled_by_default=False),
+        ('music_status','music_play','music_pause','music_play_pause','music_next','music_previous','music_control'),enabled_by_default=False),
 )}
 NATIVE_TOOL_OWNERS = {tool:identity for identity,plugin in NATIVE.items() for tool in plugin.tool_ids}
 

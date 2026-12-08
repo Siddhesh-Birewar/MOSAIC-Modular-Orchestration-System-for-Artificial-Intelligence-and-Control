@@ -20,10 +20,21 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'backend'))
 FRONTEND = ROOT / 'frontend' / 'particle-preview'
 NODE = Path('/opt/homebrew/bin/node')
 BACKEND_PORT = 18082
 FRONTEND_PORT = 3162
+
+
+def reviewed_applications() -> tuple[str, ...]:
+    """Accept only explicit names from the fixed registered application tool."""
+    from app.tools.builtin.applications import APPLICATION_CANDIDATES
+    raw = os.environ.get('MOSAIC_NATIVE_ALLOWED_APPLICATIONS', '')
+    values = tuple(name for name in raw.split(',') if name)
+    if raw != ','.join(values) or len(values) > len(APPLICATION_CANDIDATES) or len(set(values)) != len(values) or any(name not in APPLICATION_CANDIDATES for name in values):
+        raise ValueError('invalid_native_application_allowlist')
+    return values
 
 
 def validate_asset_paths(root: Path, frontend: Path, node: Path) -> bool:
@@ -134,6 +145,11 @@ def main(mode: str = 'fixture') -> int:
     if mode == 'real' and unlocks is None:
         print('STARTUP_FAILED unlocks_missing', flush=True)
         return 1
+    try:
+        applications = reviewed_applications() if desktop else ()
+    except ValueError:
+        print('STARTUP_FAILED invalid_native_application_allowlist', flush=True)
+        return 1
     backend_port,frontend_port=(18083,3163) if mode=='fixture' and os.environ.get('MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS')=='1' else (BACKEND_PORT,FRONTEND_PORT)
     listeners: list[socket.socket] = []
     try:
@@ -167,7 +183,7 @@ def main(mode: str = 'fixture') -> int:
                 'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{frontend_port}',
                 'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{backend_port}',
                 'MOSAIC_ALLOWED_ROOTS': '',
-                'MOSAIC_ALLOWED_APPLICATIONS': '',
+                'MOSAIC_ALLOWED_APPLICATIONS': ','.join(applications),
                 'MOSAIC_AUTOMATION_ENABLED': '0',
                 'MOSAIC_NEURAL_WARMUP': '0',
             }

@@ -55,8 +55,14 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     voice_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
     if voice and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1' and (not executable.is_file() or not os.access(executable, os.X_OK) or not voice_model.is_file()):
         raise ValueError('voice_prerequisites_missing')
+    from app.tools.builtin.applications import APPLICATION_CANDIDATES
+    raw_apps = env.get('MOSAIC_ALLOWED_APPLICATIONS', '')
+    allowed_apps = tuple(name for name in raw_apps.split(',') if name)
+    if raw_apps != ','.join(allowed_apps) or len(set(allowed_apps)) != len(allowed_apps) or any(name not in APPLICATION_CANDIDATES for name in allowed_apps) or (allowed_apps and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1'):
+        raise ValueError('invalid_native_application_allowlist')
     return Settings(
         api_token=env['MOSAIC_API_TOKEN'],
+        desktop_actions_enabled=env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
         database_path=str(database),
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,
@@ -74,7 +80,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         tts_fallback=False,
         automation_enabled=False,
         allowed_roots=(),
-        allowed_applications=(),
+        allowed_applications=allowed_apps,
         request_timeout=180,
         max_orchestration_seconds=180,
     )

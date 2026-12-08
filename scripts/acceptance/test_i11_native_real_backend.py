@@ -58,6 +58,20 @@ class RealNativeProfileTest(unittest.TestCase):
                     'MOSAIC_NATIVE_DB_PATH': str(ROOT / 'owner.sqlite3'),
                     'MOSAIC_API_TOKEN': 'synthetic-' + 'a' * 40})
 
+    def test_only_trusted_desktop_accepts_explicit_fixed_application_names(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp)/'data';data.mkdir(mode=0o700)
+            env={'MOSAIC_NATIVE_TEMP_ROOT':temp,'MOSAIC_NATIVE_DB_PATH':str(data/'mosaic.sqlite3'),
+                 'MOSAIC_API_TOKEN':'synthetic-'+'a'*40,'MOSAIC_NATIVE_TRUSTED_DESKTOP':'1',
+                 'MOSAIC_ALLOWED_APPLICATIONS':'Calculator'}
+            with patch.dict(os.environ,env,clear=True):
+                module=importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                self.assertEqual(module.acceptance_settings(env).allowed_applications,('Calculator',))
+                with self.assertRaisesRegex(ValueError,'invalid_native_application_allowlist'):
+                    module.acceptance_settings({**env,'MOSAIC_ALLOWED_APPLICATIONS':'Terminal'})
+                with self.assertRaisesRegex(ValueError,'invalid_native_application_allowlist'):
+                    module.acceptance_settings({**env,'MOSAIC_NATIVE_TRUSTED_DESKTOP':'0'})
+
     def test_voice_profile_uses_existing_local_components_only(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             data = Path(temp) / 'data'; data.mkdir(mode=0o700)

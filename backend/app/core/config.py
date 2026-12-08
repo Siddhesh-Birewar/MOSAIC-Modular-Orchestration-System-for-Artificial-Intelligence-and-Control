@@ -45,6 +45,7 @@ class Settings:
     context_limit: int = 20
     keep_alive: str = "5m"
     resources: ResourceBudgets = field(default_factory=ResourceBudgets)
+    desktop_actions_enabled: bool = False
     system_prompt: str = ""
     personality_preferences: str = ""
     api_token: str = field(default="", repr=False)

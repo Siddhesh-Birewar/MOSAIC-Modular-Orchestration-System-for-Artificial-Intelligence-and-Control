@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [bounded desktop action follow-up](phases/I11_NATIVE_SHELL.md#bounded-desktop-actions--implementation-verified-owner-gate-open) traces explicit text → same-origin private route → deterministic intent → `ToolExecutor` → scope-bound approval → verified conversation receipt. It reuses the existing stack; physical Music, application and Bella checks are pending.
+
 The unreleased [I11 floating assistant follow-up](phases/I11_NATIVE_SHELL.md#floating-assistant-follow-up-after-6699bfe--acceptance-open) records one-WebView native window handoff, the fixture sizing failure/correction and remaining owner checks. The [I03 guide](phases/I03_VOICE.md) distinguishes automatic speech endpoint detection from a persistent wake word; neither a fixture frame sample nor PCM test proves physical voice quality.
 
 The [native shell follow-up](phases/I11_NATIVE_SHELL.md) now covers the trusted disposable session and product cleanup at `025faaf`/`7a13d49`. The [current owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) distinguishes tested synthetic behavior, owner-confirmed earlier Bella audio, and pending native Keychain/physical cancellation/performance results.

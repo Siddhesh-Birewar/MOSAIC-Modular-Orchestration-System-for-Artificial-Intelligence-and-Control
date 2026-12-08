@@ -9,6 +9,8 @@ import secrets
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'backend'))
+from app.tools.builtin.applications import APPLICATION_CANDIDATES
 from scripts.native.keychain import CredentialUnavailable, device_identity, launch_credential
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Owner-controlled disposable native acceptance')
     parser.add_argument('--voice', action='store_true', help='enable English I03 physical voice acceptance')
     parser.add_argument('--desktop', action='store_true', help='trusted local desktop with Keychain identity and disposable data')
+    parser.add_argument('--allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
+                        help='explicitly permit a known app name for later separately approved launch')
     args = parser.parse_args(argv if argv is not None else [])
+    if args.allow_app and not args.desktop:
+        print('--allow-app requires --desktop.')
+        return 2
     if not APP.is_file():
         print('Build the debug native shell before launching acceptance.')
         return 2
@@ -53,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
                 'MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK': productivity})
     if args.desktop:
         env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop_session,
-                    'MOSAIC_NATIVE_SESSION_EXPIRES': str(int(time.time()*1000) + 8*60*60*1000)})
+                    'MOSAIC_NATIVE_SESSION_EXPIRES': str(int(time.time()*1000) + 8*60*60*1000),
+                    'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(dict.fromkeys(args.allow_app))})
     if args.voice:
         env['MOSAIC_NATIVE_VOICE_ACCEPTANCE'] = '1'
     child = subprocess.Popen([str(APP)], cwd=ROOT, env=env)

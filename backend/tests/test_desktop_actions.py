@@ -1,0 +1,127 @@
+from app.desktop_actions import route_intent
+from app.core.config import Settings
+from app.main import create_app
+from app.plugins.tools import MusicAssistantTool, MusicControl
+from app.tools.base import ToolContext
+from app.tools.executor import ToolExecutionError
+from backend.tests.client import TestClient
+import asyncio
+import json
+from pathlib import Path
+from unittest.mock import patch
+import pytest
+
+TOKEN = 'desktop-fixture-' + 'x' * 32
+AUTH = {'Authorization': 'Bearer ' + TOKEN, 'X-Mosaic-Action-Scope': 'a' * 64}
+
+
+def test_explicit_music_and_system_commands_route_without_model():
+    assert route_intent('Open Apple Music and play Dhat Tere Ki').arguments == {
+        'action': 'play_named', 'title': 'Dhat Tere Ki'}
+    assert route_intent('Pause music').arguments == {'action': 'pause'}
+    assert route_intent('How much battery do I have?').tool_id == 'system_battery'
+    assert route_intent('open Calculator').arguments == {'application': 'Calculator'}
+
+
+def test_unknown_actions_refuse_instead_of_becoming_arbitrary_tools():
+    assert route_intent('run rm -rf /').tool_id is None
+    assert route_intent('open /Users/example/private').tool_id is None
+    assert route_intent('Tell me about Music theory') is None
+    assert route_intent('play a role in my story').tool_id is None
+
+
+def test_named_titles_remain_data_not_script_source():
+    title = 'Dhat Tere Ki"; do shell script "echo unsafe'
+    intent = route_intent(f'play {title} in Apple Music')
+    assert intent.arguments == {'action': 'play_named', 'title': title}
+    assert intent.tool_id == 'music_control'
+
+
+def test_desktop_actions_require_explicit_mode_token_scope_and_use_canonical_history(tmp_path):
+    settings = Settings(api_token=TOKEN, desktop_actions_enabled=True,
+                        database_path=str(tmp_path / 'actions.sqlite3'),
+                        allowed_models=('qwen3:1.7b',), primary_model='qwen3:1.7b')
+    with TestClient(create_app(settings)) as client:
+        payload = {'text': 'Available memory', 'model': 'qwen3:1.7b'}
+        assert client.post('/desktop/actions', json=payload).status_code == 401
+        assert client.post('/desktop/actions', json=payload, headers={'Authorization': 'Bearer ' + TOKEN}).status_code == 403
+        result = client.post('/desktop/actions', json=payload, headers=AUTH)
+        assert result.status_code == 200, result.text
+        body = result.json()
+        assert body['status'] == 'completed' and 'Available memory is ' in body['reply']
+        conversation = client.get('/conversations/' + body['conversation_id'], headers=AUTH).json()
+        assert [row['role'] for row in conversation['messages']] == ['user', 'assistant']
+        assert conversation['messages'][1]['content'] == body['reply']
+        assert conversation['model'] == 'qwen3:1.7b'
+        followup = client.post('/desktop/actions', json={'text': 'Battery status', 'conversation_id': body['conversation_id'], 'model': 'qwen3:1.7b'}, headers=AUTH)
+        assert followup.status_code == 200, followup.text
+        assert followup.json()['conversation_id'] == body['conversation_id']
+        assert len(client.get('/conversations/' + body['conversation_id'], headers=AUTH).json()['messages']) == 4
+        assert client.post('/desktop/actions', json={'text': 'Tell me a story'}, headers=AUTH).json() == {'handled': False, 'status': 'not_handled'}
+    with TestClient(create_app(Settings(api_token=TOKEN, desktop_actions_enabled=False))) as client:
+        assert client.post('/desktop/actions', json=payload, headers=AUTH).status_code == 404
+
+
+def test_music_requires_two_bounded_approvals_and_rejects_wrong_scope(tmp_path):
+    settings = Settings(api_token=TOKEN, desktop_actions_enabled=True,
+                        database_path=str(tmp_path / 'music.sqlite3'))
+    with TestClient(create_app(settings)) as client:
+        request = client.post('/desktop/actions', json={'text': 'Pause music'}, headers=AUTH)
+        assert request.status_code == 200, request.text
+        enable = request.json()
+        assert enable['status'] == 'approval_required'
+        assert client.app.state.plugins.row('music')['enabled'] == 0
+        other = {**AUTH, 'X-Mosaic-Action-Scope': 'b' * 64}
+        assert client.post('/desktop/actions/decision', json={'ticket': enable['ticket'], 'approved': True}, headers=other).status_code == 409
+        accepted = client.post('/desktop/actions/decision', json={'ticket': enable['ticket'], 'approved': True}, headers=AUTH)
+        assert accepted.status_code == 200, accepted.text
+        tool = accepted.json()
+        assert tool['status'] == 'approval_required' and tool['ticket'] != enable['ticket']
+        assert client.app.state.plugins.row('music')['enabled'] == 1
+        denied = client.post('/desktop/actions/decision', json={'ticket': tool['ticket'], 'approved': False}, headers=AUTH)
+        assert denied.status_code == 200 and 'declined approval' in denied.json()['reply']
+        assert client.post('/desktop/actions/decision', json={'ticket': tool['ticket'], 'approved': True}, headers=AUTH).status_code == 409
+        conversation = client.get('/conversations/' + denied.json()['conversation_id'], headers=AUTH).json()
+        assert len(conversation['messages']) == 2
+
+
+def test_fixed_music_process_receipt_and_argv_are_bounded_without_running_music():
+    class Plugin:
+        async def track(self, _identity, work):
+            return await work()
+
+    class Process:
+        def __init__(self, receipt):
+            self.stdout = asyncio.StreamReader()
+            self.stdout.feed_data(json.dumps(receipt).encode())
+            self.stdout.feed_eof()
+            self.stderr = asyncio.StreamReader()
+            self.stderr.feed_eof()
+            self.returncode = None
+
+        async def wait(self):
+            self.returncode = 0
+            return 0
+
+        def kill(self):
+            self.returncode = -9
+
+    args = MusicControl(action='play_named', title='Dhat Tere Ki"; unsafe text')
+    context = ToolContext('fixture-conversation', {'plugins': Plugin()})
+    valid = {'operation': 'play_named', 'code': 'verified', 'running': True, 'state': 'playing',
+             'track': {'id': '0123456789ABCDEF', 'name': 'Dhat Tere Ki', 'artist': 'Fixture', 'album': 'Fixture'}}
+    calls = []
+
+    async def invoke(receipt):
+        async def fake_spawn(*command, **kwargs):
+            calls.append(command)
+            assert kwargs['env'] == {} and kwargs['stdin'] == asyncio.subprocess.DEVNULL
+            return Process(receipt)
+        with patch.object(Path, 'exists', return_value=True), patch('app.plugins.tools.sys.platform', 'darwin'), patch('app.plugins.tools.asyncio.create_subprocess_exec', fake_spawn):
+            return await MusicAssistantTool().execute(args, context)
+
+    assert asyncio.run(invoke(valid)).result['code'] == 'verified'
+    assert calls[0][:5] == ('/usr/bin/osascript', '-l', 'JavaScript', str(Path(__file__).resolve().parents[1] / 'app/plugins/music_control.js'), 'play_named')
+    assert calls[0][5] == args.title
+    with pytest.raises(ToolExecutionError, match='receipt invalid'):
+        asyncio.run(invoke({**valid, 'track': 0}))

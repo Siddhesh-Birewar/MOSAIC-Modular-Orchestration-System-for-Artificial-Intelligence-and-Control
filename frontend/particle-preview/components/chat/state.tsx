@@ -3,9 +3,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useCal
 import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
+import { desktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
 import type { Conversation, Message, Summary } from '@/lib/chat/wire';
 import { VoiceDeferredError, VoiceDisconnectedError } from '@/lib/voice/session';
-export type Phase = 'idle' | 'thinking' | 'responding' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
+export type Phase = 'idle' | 'thinking' | 'responding' | 'approval' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
 function useController() {
     const connection = useConnection(), demo = connection.mode === 'demo';
     const lastSendError = useRef('');
@@ -16,6 +17,8 @@ function useController() {
     } | null>(null);
     const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
     const [dataMode, setDataMode] = useState(demo);
+    const [pendingAction, setPendingAction] = useState<PendingDesktopAction | null>(null);
+    const actionController = useRef<AbortController | null>(null);
     const [desktop,setDesktop]=useState(false);
     const [assessed,setAssessed]=useState(false);
     const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false), [draft, setDraft] = useState<string | null>(null);
@@ -29,6 +32,7 @@ function useController() {
         setHistory([]);
         setCurrent(null);
         setMessages([]);
+        setPendingAction(null);
     }
     function handleAuthorizationFailure(code: string): boolean {
         const message = authorizationFailureMessage(code);
@@ -63,8 +67,8 @@ function useController() {
         if (!handleAuthorizationFailure(code))
             setError(code);
     }
-    const stop = useCallback(() => { const a = active.current; if (!a)
-        return; generation.current++; a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
+    const stop = useCallback(() => { const a = active.current, action = actionController.current; if (!a && !action)
+        return; generation.current++; action?.abort(); actionController.current = null; if (a) { a.controller.abort(); void a.provider.stop(a.id).catch(() => { }); } active.current = null; lock.current = false; setBusy(false); setPhase('cancelled'); setError('Cancelled. Refresh history to reconcile any completed backend turn.'); }, []);
     useEffect(() => {
         if (demo) { setEnabled(false); return; }
         const controller = new AbortController();
@@ -91,7 +95,7 @@ function useController() {
             .catch(() => { if (!controller.signal.aborted) setError('The local session is unavailable. Refresh this page or restart MOSAIC.'); });
         return () => controller.abort();
     }, [demo, real]);
-    useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
+    useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setPendingAction(null); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
         void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
             setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
         void active.current.provider.stop(active.current.id).catch(() => { }); }; }, [demo, stop, synthetic, real]);
@@ -141,7 +145,7 @@ function useController() {
         }
     }
     function relock() { stop(); generation.current++; revokeCapability(); setError(''); setPhase('idle'); }
-    async function select(id: string) { if (lock.current)
+    async function select(id: string) { if (lock.current || pendingAction)
         return; const epoch = ++generation.current; setBusy(true); try {
         const row = await provider.get(id);
         if (epoch !== generation.current)
@@ -159,10 +163,31 @@ function useController() {
         if (epoch === generation.current)
             setBusy(false);
     } }
-    function fresh() { if (lock.current)
+    function fresh() { if (lock.current || pendingAction)
         return; generation.current++; setCurrent(null); setMessages([]); setPhase('idle'); setError(''); }
+    async function decideAction(approved: boolean) {
+        if (!pendingAction || lock.current || !capability.current) return;
+        const item = pendingAction, epoch = ++generation.current;
+        lock.current = true; setBusy(true); setError(''); setPhase('thinking');
+        const controller = new AbortController(); actionController.current = controller;
+        try {
+            const result = await desktopAction(capability.current, { op: 'decision', ticket: item.ticket, approved }, controller.signal);
+            if (epoch !== generation.current) return;
+            if (result.status === 'approval_required') { setPendingAction(result); setPhase('approval'); return; }
+            if (result.status !== 'completed') throw Error('desktop_action_protocol');
+            const canonical = await real.get(result.conversation_id);
+            if (epoch !== generation.current) return;
+            setPendingAction(null); setCurrent(canonical); setMessages(canonical.messages);
+            setHistory(await real.list()); setDraft(null); setPhase('idle');
+        } catch (e) {
+            if (epoch !== generation.current && !controller.signal.aborted) return;
+            const code = e instanceof Error ? e.message : 'desktop_action_failed';
+            if (code === 'action_expired') setPendingAction(null);
+            if (!handleAuthorizationFailure(code)) { setError(code === 'action_expired' ? 'That approval expired. No action was performed. Your input is retained.' : 'The action could not be verified. Refresh history before trying again.'); setPhase('error'); }
+        } finally { if (actionController.current === controller) actionController.current = null; if (epoch === generation.current) { lock.current = false; setBusy(false); } }
+    }
     async function mutate(op: 'reset' | 'delete' | 'model', next?: string) {
-        if (lock.current || !current)
+        if (lock.current || pendingAction || !current)
             return;
         const epoch = generation.current;
         lock.current = true;
@@ -202,7 +227,7 @@ function useController() {
     }
     async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void }): Promise<boolean> {
         lastSendError.current = '';
-        if (dataMode !== demo || lock.current || !text.trim()) {
+        if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
             lastSendError.current = 'generation_active';
             return false;
         }
@@ -218,11 +243,46 @@ function useController() {
             setError('Backend disconnected. Your input is preserved.');
             return false;
         }
-        if (!model) {
+        if (!model && !desktop) {
             lastSendError.current = 'model_unavailable';
             setError('Select a local model first.');
             return false;
         }
+        if (desktop && !demo && text.length <= 400) {
+            const epoch = ++generation.current, controller = new AbortController();
+            actionController.current = controller; lock.current = true; setBusy(true); setError(''); setPhase('thinking');
+            const abortVoiceAction = () => controller.abort();
+            if (voice) { if (voice.signal.aborted) controller.abort(); else voice.signal.addEventListener('abort', abortVoiceAction, { once: true }); }
+            try {
+                const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model }, controller.signal);
+                if (controller.signal.aborted || epoch !== generation.current) return false;
+                if (action.handled) {
+                    if (action.status === 'approval_required') {
+                        setPendingAction(action); setMessages([...(current?.messages || []), { role: 'user', content: text }]); setPhase('approval');
+                        lastSendError.current = 'action_approval_required';
+                        return false;
+                    }
+                    const canonical = await real.get(action.conversation_id);
+                    if (epoch !== generation.current) return false;
+                    setCurrent(canonical); setMessages(canonical.messages); setHistory(await real.list());
+                    if (voice) voice.onComplete(action.reply);
+                    setDraft(null); setPhase('idle');
+                    return true;
+                }
+            } catch (e) {
+                if (epoch === generation.current && !controller.signal.aborted) {
+                    const code = e instanceof Error ? e.message : 'desktop_action_failed';
+                    lastSendError.current = code;
+                    if (!handleAuthorizationFailure(code)) { setError('Desktop command routing is unavailable. Your input is retained.'); setPhase('error'); }
+                }
+                return false;
+            } finally {
+                if (voice) voice.signal.removeEventListener('abort', abortVoiceAction);
+                if (actionController.current === controller) actionController.current = null;
+                if (epoch === generation.current) { lock.current = false; setBusy(false); }
+            }
+        }
+        if (!model) { lastSendError.current = 'model_unavailable'; setError('Select a local model first.'); return false; }
         lock.current = true;
         setBusy(true);
         setError('');
@@ -342,7 +402,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

@@ -1,5 +1,11 @@
 # Project state
 
+## Bounded desktop action slice — implementation verified, owner gate open
+
+The native debug branch now offers a deterministic `/desktop/actions` path for exact battery, memory, CPU, disk, uptime and macOS-version questions. It uses the existing `ToolExecutor`, permissions and private Chat grant without inference. A short-lived approval ticket is bound to that grant. Fixed local-library Apple Music commands require session plugin enablement and then a separate fresh tool approval; an app name requires a reviewed `--allow-app` launch option and fresh approval. The same Chat state is available from the floating orb. Tool replies distinguish confirmed playback from failed/unverified results and never claim Apple Music catalog access. The normal text-only model chat path remains unchanged for requests the router does not handle.
+
+**Current verification:** deterministic backend and Next transport fixtures, TypeScript and production build. Music execution, macOS Automation permission, real app launch, owner orb/Chat interaction, Bella speech of an action result and physical approval controls remain unverified. This is not a finished Siri-like assistant. The durable personal profile, capability-registry cleanup and later roadmap integrations remain open. No model, microphone, speaker, Music operation or application was started by the agent during the slice.
+
 ## Floating assistant and automatic speech endpoint — implementation check, owner gate open
 
 On `feature/personal-alpha-native-shell` after `6699bfe`, the existing Tauri app now has a separate transparent 330×370 orb host, a single reparented WebView, a menu bar control set, fixed ⌘⇧Space activation and a session-only owner pin control. The same Chat grant, conversation, VoiceSession and app-owned services remain in use. The owner-activated orb forces automatic speech endpoint mode; the existing manual mode remains available. The PCM detector has bounded speech-onset, no-speech, silence and maximum-duration decisions. It does not run a microphone, Whisper or an LLM while idle and is not a persistent wake word.

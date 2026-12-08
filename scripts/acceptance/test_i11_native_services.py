@@ -31,6 +31,13 @@ class _WrongProof(BaseHTTPRequestHandler):
 
 
 class NativeServicesTest(unittest.TestCase):
+    def test_supervisor_rejects_unreviewed_application_names(self) -> None:
+        with patch.dict(os.environ, {'MOSAIC_NATIVE_ALLOWED_APPLICATIONS':'Calculator'}, clear=True):
+            self.assertEqual(services.reviewed_applications(), ('Calculator',))
+        for value in ('Terminal','Calculator,Calculator','Calculator,Notes,Terminal','Calculator,'):
+            with patch.dict(os.environ, {'MOSAIC_NATIVE_ALLOWED_APPLICATIONS':value}, clear=True):
+                with self.assertRaisesRegex(ValueError,'invalid_native_application_allowlist'):
+                    services.reviewed_applications()
     def test_debug_assets_are_confined_to_reviewed_tree(self) -> None:
         self.assertTrue(validate_asset_paths(ROOT, FRONTEND, NODE))
         with tempfile.TemporaryDirectory() as temp:

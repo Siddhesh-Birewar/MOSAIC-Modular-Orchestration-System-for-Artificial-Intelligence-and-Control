@@ -6,11 +6,11 @@ This is the current **native end-user** inventory, not the old roadmap percentag
 | --- | --- | ---: |
 | A | Real native path and owner-confirmed end-to-end use | 2 |
 | B | Live native path exists; owner acceptance is still open | 8 |
-| C | Backend exists; no reviewed native frontend path | 18 |
+| C | Backend exists; no reviewed native frontend path | 15 |
 | D | Frontend exists; backend capability is absent | 0 |
 | E | Only a native fixture/sample path is exposed | 4 |
 | F | Only on an unincorporated branch | 0 |
-| G | Partial native path; a required stage or behavior is missing | 9 |
+| G | Partial native path; a required stage or behavior is missing | 12 |
 | H | No implementation of the planned capability | 5 |
 | I | Intentionally disabled for security/resource gating | 3 |
 | **Total** | | **49** |
@@ -22,6 +22,8 @@ The two **A** items are real local text generation/streaming and canonical conve
 **Focused integration update:** Notes/Tasks/Memory/Library default to real adapters; separate internal scopes remain. Project/plugin/automation lists are connected, with path/permission fields projected out; their mutations are still missing, so F18/F24/F26 are **G**, not completed. Settings is **G** with real appearance/voice/diagnostics and pending persistent preferences/native lock. Developer-only Capture/calendar/activity/learning previews remain reachable in Settings → Advanced. No other rows were re-audited or silently enabled.
 
 **Floating assistant follow-up (implementation verified, owner check open):** F38–F40 move from H to G. A fixed global shortcut and menu bar controls exist; one existing WebView is moved between a full dashboard host and a 330×370 transparent orb host. The fixture probe exposed and then verified a correction for a WebView reparenting size regression: native host/view are 660×740 physical and the page reports 330×370 CSS pixels with orb presentation active. This is not a native screenshot or owner interaction check. F09 also has a bounded automatic speech endpoint in the existing VoiceSession; its microphone/noise/device behavior remains unverified. No approval, action transport or named-song playback is counted as connected by these changes.
+
+**Bounded action follow-up (implementation verified, owner check open):** F22, F23 and F28 move from C to G. The private Chat grant now carries deterministic system reads and scope-bound one-time approvals through a narrow Next route and `ToolExecutor`; the floating orb uses the same Chat controller. Music is local-library only and disabled until separate enable approval. The reviewed app allowlist is empty unless the owner starts the disposable desktop with `--allow-app`; every launch still requires a fresh approval. Fixtures and builds do not prove physical macOS Automation consent, Music sound, app launch, Bella speech or owner interaction. General arbitrary actions remain intentionally disabled.
 
 ## Recovered scope and source of truth
 

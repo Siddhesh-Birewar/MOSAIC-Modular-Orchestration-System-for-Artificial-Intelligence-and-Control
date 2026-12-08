@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe action demo idea:** use disposable Chat history to show `Available memory` answered by a registered read tool without an LLM, then `Open Calculator` stopped at an Allow once decision. Explain the reviewed allowlist, expiring grant and no arbitrary script. Label Music as fixture-only until owner Automation consent and audible playback are verified; never record private library names, prompts or credentials. [Tests](../../backend/tests/test_desktop_actions.py).
+
 **Safe desktop lesson:** with disposable records, show one session opening Chat and Notes without two long passwords, then locking both scopes. Explain why the [native cookie](../../src-tauri/src/main.rs) is hidden from JavaScript and why cosmetic cleanup is independent of persistent-data acceptance. Show text/microphone converging on the same conversation; do not publish owner speech, credentials or private records.
 
 **Voice regression lesson:** with a synthetic response only, diagram “approved Kokoro/Bella config → native override → robotic macOS output → explicit provider receipt check.” Explain the distinction between a passing WAV transport test and an owner-confirmed voice identity; never include private utterances or recorded audio. [I03 record](../integration/I03_VOICE_PREPARATION.md).

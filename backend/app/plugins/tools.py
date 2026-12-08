@@ -1,6 +1,7 @@
 """Thin adapters for the existing executor. External calls always ask for approval."""
 import asyncio
 from pathlib import Path
+import re
 import sys
 from typing import Any
 
@@ -189,3 +190,83 @@ class MusicTool(Tool):
             if process.returncode is None:
                 process.kill()
                 await process.wait()
+
+
+# Same Music provider/approval lifecycle, with typed argv and verified receipts.
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, model_validator
+import json
+
+
+class MusicControl(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    action: Literal['open','play','pause','resume','next','previous','status','search','play_named','play_track']
+    title: str = Field(default='',max_length=160)
+    track_id: str = Field(default='',pattern=r'^(?:[A-Fa-f0-9]{16})?$')
+
+    @model_validator(mode='after')
+    def bounded_arguments(self):
+        if any(ord(c)<32 for c in self.title) or (self.action in {'search','play_named'} and len(self.title.strip())<2):
+            raise ValueError('invalid_music_title')
+        if (self.action not in {'search','play_named'} and self.title) or (self.action=='play_track') != bool(self.track_id):
+            raise ValueError('unexpected_music_argument')
+        return self
+
+
+class MusicAssistantTool(MusicTool):
+    input_model = MusicControl
+    expose_to_model = False  # Deterministic desktop router, never arbitrary model execution.
+    timeout_seconds = 8
+
+    def __init__(self):
+        super().__init__('status')
+        self.tool_id='music_control'
+        self.description='Reviewed Apple Music library and playback controls with verified state/track receipts.'
+        self.expose_to_model=False
+
+    @staticmethod
+    async def _read_bounded(reader: asyncio.StreamReader, limit: int) -> bytes:
+        chunks: list[bytes] = []
+        size = 0
+        while chunk := await reader.read(4096):
+            size += len(chunk)
+            if size > limit:
+                raise ToolExecutionError('Music result too large', 'music_invalid_receipt')
+            chunks.append(chunk)
+        return b''.join(chunks)
+
+    async def execute(self, arguments: MusicControl, context: ToolContext) -> ObjectOutput:
+        async def work():
+            if sys.platform!='darwin' or not Path('/System/Applications/Music.app').exists():
+                raise ToolExecutionError('Music is unavailable','music_unavailable')
+            if context.before_dispatch:context.before_dispatch()
+            # No user value appears in the script. JXA's run(argv) receives bounded data only.
+            script=Path(__file__).with_name('music_control.js')
+            process=await asyncio.create_subprocess_exec('/usr/bin/osascript','-l','JavaScript',str(script),
+                arguments.action,arguments.title,arguments.track_id,env={},stdin=asyncio.subprocess.DEVNULL,
+                stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+            output=asyncio.create_task(self._read_bounded(process.stdout,16384))
+            errors=asyncio.create_task(self._read_bounded(process.stderr,4096))
+            try:
+                stdout,stderr,_=await asyncio.gather(output,errors,process.wait())
+                if process.returncode:
+                    raise ToolExecutionError('Music operation did not complete','music_automation_denied' if b'-1743' in stderr else 'music_operation_failed')
+                try:
+                    result=json.loads(stdout)
+                    if not isinstance(result,dict) or set(result)-{'operation','code','running','state','track','matches'} or type(result.get('running')) is not bool or result.get('operation')!=arguments.action or result.get('state') not in {'playing','paused','stopped','fast forwarding','rewinding'} or result.get('code') not in {'verified','unverified','music_not_running','matches','ambiguous','music_search_too_broad','library_track_not_found','playback_unverified'}:
+                        raise ValueError()
+                    matches=result.get('matches',[])
+                    if not isinstance(matches,list) or len(matches)>8:raise ValueError()
+                    if result.get('track') is not None and not isinstance(result['track'],dict):raise ValueError()
+                    for row in ([result['track']] if result.get('track') is not None else [])+matches:
+                        if not isinstance(row,dict) or set(row)!={'id','name','artist','album'} or not all(isinstance(v,str) and len(v)<=300 for v in row.values()) or not re.fullmatch(r'[A-Fa-f0-9]{16}',row['id']):raise ValueError()
+                except (ValueError,TypeError,KeyError,AttributeError):raise ToolExecutionError('Music receipt invalid','music_invalid_receipt') from None
+                return result
+            finally:
+                if process.returncode is None:process.kill();await process.wait()
+                for task in (output,errors):
+                    if not task.done():task.cancel()
+                await asyncio.gather(output,errors,return_exceptions=True)
+        try:result=await context.services['plugins'].track('music',work)
+        except KnowledgeError as exc:raise ToolExecutionError('Music unavailable',exc.code) from exc
+        return ObjectOutput(result=result)
