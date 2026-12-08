@@ -354,7 +354,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           {presenceExpanded ? 'MINIMIZE PRESENCE' : 'RESTORE PRESENCE'}<ArrowUpRight />
         </button>
       </aside>
-      <MemoHalo settings={particleSettings} systemReducedMotion={reducedMotion} adaptiveScale={adaptiveQuality.scale} silhouetteCanvasRef={silhouetteCanvasRef} />
+      <MemoHalo settings={particleSettings} systemReducedMotion={reducedMotion} adaptiveScale={Math.min(adaptiveQuality.scale, graphicsMode === 'efficiency' ? 0.68 : 1)} silhouetteCanvasRef={silhouetteCanvasRef} />
 
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand-row">

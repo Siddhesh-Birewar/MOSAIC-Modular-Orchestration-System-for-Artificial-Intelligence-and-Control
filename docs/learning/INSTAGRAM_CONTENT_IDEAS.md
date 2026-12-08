@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe canvas lesson:** compare two synthetic backing grids for one unchanged silver particle disc using the [size fixture](../../frontend/particle-preview/tests/halo-canvas-size.test.mjs). Label 48.2% as calculated halo pixels at a stated CSS size/DPR; do not show it as a measured Mac memory saving, visual acceptance or a way around resource admission.
+
 **Safe resource lesson:** compare a 7.50 GiB cold gate with the measured 4.99 GiB minimum in a synthetic chart, then show the [harness](../../scripts/acceptance/i02_owner.py) stopping before inference. Demonstrate the [KokoroWorker](../../backend/app/voice/neural.py) idle-wake test with fixture bytes only. Do not depict a model, microphone, Bella audio, memory saving or an OOM that this session did not measure.
 
 **Safe core-usability lesson idea:** use synthetic Focus input and a separate [orb grip](../../frontend/particle-preview/components/mosaic-dashboard.tsx) to show navigation state versus shared conversation state and drag versus click-to-listen. Show only the bounded [native drag protocol](../../src-tauri/src/assistant.rs), no owner microphone or private screen. Pair it with a toy Whisper/Qwen/Kokoro admission table and label the real warning-pressure samples as read-only point observations, not workload calibration. Physical drag and speech remain unverified.

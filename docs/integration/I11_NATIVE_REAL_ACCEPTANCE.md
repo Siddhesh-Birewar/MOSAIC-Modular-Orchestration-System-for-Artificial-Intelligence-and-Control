@@ -1,5 +1,15 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+## Resource and rendering comparison — future owner session
+
+The prior owner-approved session ended at its stopping condition: warning pressure and a 4.99 GiB minimum against the unchanged 7.50 GiB cold Qwen gate. A new native application launch requires fresh owner approval under `AGENTS.md`; this section prepares the exact comparison without activating the app or devices.
+
+1. With the disposable native app visible, compare **Balanced** and **Efficiency** graphics at the same window size and display scale. Use `backend/.venv/bin/python scripts/native/resource_sample.py --seconds 4` for each idle condition. Record FPS/frame timing only if reviewed native instrumentation is available; the existing sampler does not measure frames. Inspect the silver halo, pink face, mask and animation after switching back. Do not sum RSS, Ollama residency and unified-memory changes. The code fixture establishes only the halo canvas pixel count, not a host saving.
+2. If pressure is normal and admission telemetry passes, use `backend/.venv/bin/python scripts/acceptance/i02_owner.py --calibrate --model qwen3:1.7b --context-window 2048 --prompt-profile short` and then `medium`. Repeat at `--context-window 4096`; append `--warm` only when Qwen is already resident. Run no more than two cold and two warm requests per context. Each request still requires the harness's terminal confirmation. A cold trial requires natural absence from `ollama ps`; never unload a shared model to produce it. Stop at the first denial, abnormal pressure, protected-floor crossing or swapout rise.
+3. Only after model tests pass safely, the owner may run one short microphone/Whisper capture, one Bella speaker preview and one sequential voice turn through the existing app controls. Collect stage-specific memory/latency and worker residency without transcript, prompt, audio or credentials. Stop on permission, resource or playback failure. No repeated side-effecting tool action.
+
+Keep the 3,072 MiB provisional model estimate, 512 MiB request allowance and 4,096 MiB reserve until repeated cold/warm peaks justify a reviewed policy. A 2,048-token context or smaller artifact does not prove a safe lower budget. Manual Notes/Tasks/Memory and exact system tools remain available without model inference.
+
 **Resource sprint update, 2026-12-09:** the approved one-minute 2,048-token Qwen preflight stopped before inference because all samples had warning pressure and available memory fell to 4.99 GiB against the unchanged 7.50 GiB cold requirement. The remaining model, physical voice and native rendering checks in this document were not run during that session. No automatic retry or model switch is authorized by this record. See the [calibration campaign](I02_CALIBRATION_CAMPAIGN.md#2026-12-09-authorized-session--stopped-at-preflight).
 
 ## Core usability owner session — six checks

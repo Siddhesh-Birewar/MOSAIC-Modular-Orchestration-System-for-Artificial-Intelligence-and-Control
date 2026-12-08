@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-09 rendering efficiency correction:** the existing Efficiency graphics setting now resizes the silver halo framebuffer to the lightweight tier, and adaptive tier changes resize it without recreating the disc. Fixture calculation shows fewer backing pixels; native visual and host-memory outcomes remain unmeasured. This changes no feature classification or count.
+
 **2026-12-09 core-usability follow-up:** Focus now presents the existing shared conversation in place, and the orb drag bridge uses validated pointer movement plus native position observation. These are implementation/fixture checks; owner Focus, native motion and daily-use memory acceptance remain open. The unchanged 7.50 GiB cold Qwen threshold exceeded three read-only warning-pressure samples (5.83–6.01 GiB). Feature classifications and counts do not change on this evidence alone.
 
 **2026-12-09 owner update:** the owner confirmed the floating orb appears, dashboard hide/restore, click-to-listen and automatic speech endpoint detection. F40 remains **G** pending drag and full audible/standby acceptance; F09 remains partially accepted pending the complete spoken turn. The new native drag grip and voice-stage resource snapshots are fixture/build verified only. No feature count or model budget changed.

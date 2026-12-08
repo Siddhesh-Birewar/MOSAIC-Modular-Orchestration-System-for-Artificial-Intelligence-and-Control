@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — halo backing-store efficiency
+
+- Resize the existing silver halo canvas when adaptive quality changes and apply the lightweight backing-store scale in the existing Efficiency graphics setting. Keep particle geometry, mask, animation time and Bella unchanged.
+- At 1440×900 CSS/DPR 2, the calculated halo backing store falls from 2,916,000 to 1,511,460 pixels in Efficiency mode. Host/GPU memory savings and the owner visual check remain unmeasured.
+
 ## Unreleased — guarded resource lifecycle follow-up
 
 - Stop the owner-approved Qwen calibration at its one-minute preflight after warning pressure and a 4.99 GiB minimum available reading; no inference, voice device or budget change followed.

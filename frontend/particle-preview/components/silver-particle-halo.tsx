@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
+import { haloCanvasSize } from '@/lib/halo-canvas-size'
 
 export type ParticleQuality = 'economy' | 'balanced' | 'high'
 
@@ -247,6 +248,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
   const settingsRef = useRef(settings)
   const adaptiveScaleRef = useRef(adaptiveScale)
   const syncRef = useRef<(() => void) | null>(null)
+  const resizeRef = useRef<(() => void) | null>(null)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -254,7 +256,11 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
     syncRef.current?.()
   }, [settings])
 
-  useEffect(() => { adaptiveScaleRef.current = adaptiveScale }, [adaptiveScale])
+  useEffect(() => {
+    adaptiveScaleRef.current = adaptiveScale
+    resizeRef.current?.()
+    syncRef.current?.()  // Redraw a paused/reduced-motion halo after backing-store resize.
+  }, [adaptiveScale])
 
   useEffect(() => { setLoaded(true) }, [])
 
@@ -334,17 +340,14 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
       const rect = canvas.getBoundingClientRect()
       width = Math.max(1, rect.width)
       height = Math.max(1, rect.height)
-      const adaptive = adaptiveScaleRef.current
-      const renderScale = adaptive > 0.9 ? 1 : adaptive > 0.75 ? 0.86 : 0.72
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1) * renderScale
-      const nextWidth = Math.max(1, Math.round(width * dpr))
-      const nextHeight = Math.max(1, Math.round(height * dpr))
+      const { width: nextWidth, height: nextHeight } = haloCanvasSize(width, height, window.devicePixelRatio || 1, adaptiveScaleRef.current)
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth
         canvas.height = nextHeight
       }
       gl.viewport(0, 0, canvas.width, canvas.height)
     }
+    resizeRef.current = resize
 
     const refreshLayout = () => {
       layoutFrame = 0
@@ -525,6 +528,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
 
     return () => {
       syncRef.current = null
+      resizeRef.current = null
       stop()
       cancelAnimationFrame(layoutFrame)
       resizeObserver.disconnect()
