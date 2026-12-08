@@ -1,5 +1,7 @@
 # I03 voice preparation — 20-topic learning guide
 
+**Automatic endpoint follow-up after `6699bfe`:** [SpeechEndpoint](../../../frontend/particle-preview/lib/voice/endpoint.ts) consumes local PCM blocks only after an owner click/shortcut, rejects no-speech and very short bursts, and ends a bounded utterance after configurable silence. [browserAudio](../../../frontend/particle-preview/lib/voice/live-audio.ts) stops the microphone before Whisper; [VoiceSession](../../../frontend/particle-preview/lib/voice/session.ts) remains the single phase source and never enters Speaking until playback starts. Four new deterministic endpoint tests passed within the 88 frontend checks. Real microphone/noise conditions, natural turn completion, Bella self-trigger prevention and physical Stop remain owner tests. This is not a wake-word implementation or a measured voice-latency improvement.
+
 **Current shared-composer follow-up:** owner confirms earlier native audible Bella at `90c1cea` (`86910e9` record). `7a13d49` moves voice into the canonical Chat composer, keeps read-aloud/replay/Stop in the same [VoiceSession](../../../frontend/particle-preview/lib/voice/session.ts), and separates cheap readiness from explicit preview synthesis. [The native shell's 20-topic follow-up](I11_NATIVE_SHELL.md) and [one owner session](../../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) cover the current implementation. Physical cancellation and performance remain open; older pending-Bella descriptions below are historical.
 
 

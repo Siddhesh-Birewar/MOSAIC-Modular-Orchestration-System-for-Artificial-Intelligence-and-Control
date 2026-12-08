@@ -1,8 +1,10 @@
 # MOSAIC
 
+The unreleased native branch now contains a transparent floating assistant window, fixed menu/shortcut controls and automatic end-of-utterance detection. They reuse the existing trusted session, conversation and Bella lifecycle. An isolated native fixture verified the compact viewport after a WebView sizing fix; the owner still needs to check appearance, menu/shortcut activation and physical speech. No wake word or general computer-action transport is enabled by this slice.
+
 The current native branch includes a minimal trusted-session **debug preview** with temporary data: `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice` from the permanent worktree. It uses Keychain provisioning instead of manual Chat/productivity passphrases. Close the earlier MOSAIC window first. The [consolidated owner check](docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) covers native session setup and the shared text/voice composer. Persistent personal storage and production acceptance are still gated.
 
-The native English voice path is configured for the previously approved offline Kokoro `af_bella` voice at speed 1.0. Its physical Bella playback acceptance is still open; use the [I03 owner procedure](docs/integration/I03_VOICE_PREPARATION.md) rather than treating synthetic tests as audible proof.
+The native English voice path is configured for the previously approved offline Kokoro `af_bella` voice at speed 1.0. The owner confirmed audible English Bella in an earlier native conversation; Stop, the updated shared composer and automatic endpoint still need physical checks. See the [I03 owner procedure](docs/integration/I03_VOICE_PREPARATION.md).
 
 The current native alpha's actual capability status is tracked in the [feature inventory](docs/integration/FEATURE_INVENTORY.md), [traceability matrix](docs/integration/FEATURE_TRACEABILITY_MATRIX.md) and [end-to-end roadmap](docs/integration/END_TO_END_ROADMAP.md). These records distinguish owner-confirmed chat/history from live paths awaiting acceptance, backend-only services and fixture screens. Earlier roadmap percentages and phase reports remain historical records.
 

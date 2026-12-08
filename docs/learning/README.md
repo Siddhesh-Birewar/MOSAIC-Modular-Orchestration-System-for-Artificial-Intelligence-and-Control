@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The unreleased [I11 floating assistant follow-up](phases/I11_NATIVE_SHELL.md#floating-assistant-follow-up-after-6699bfe--acceptance-open) records one-WebView native window handoff, the fixture sizing failure/correction and remaining owner checks. The [I03 guide](phases/I03_VOICE.md) distinguishes automatic speech endpoint detection from a persistent wake word; neither a fixture frame sample nor PCM test proves physical voice quality.
+
 The [native shell follow-up](phases/I11_NATIVE_SHELL.md) now covers the trusted disposable session and product cleanup at `025faaf`/`7a13d49`. The [current owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#trusted-desktop-follow-up--disposable-data) distinguishes tested synthetic behavior, owner-confirmed earlier Bella audio, and pending native Keychain/physical cancellation/performance results.
 
 The [I03 Bella restoration update](phases/I03_VOICE.md) and [native acceptance record](../integration/I03_VOICE_PREPARATION.md) trace the approved neural voice through settings, cache, worker, proxy, playback and physical acceptance. This follow-up retains the phase guide's 20 topics and separates source/fixture facts from unmeasured owner audio.

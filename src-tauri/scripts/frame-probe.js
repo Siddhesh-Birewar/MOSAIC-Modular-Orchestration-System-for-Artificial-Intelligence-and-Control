@@ -1,6 +1,6 @@
 // Opt-in fixture-only frame timing probe. It never reads page content or storage.
 (() => {
-  if (window.location.origin !== 'http://127.0.0.1:3162') return;
+  if (!['http://127.0.0.1:3162','http://127.0.0.1:3163'].includes(window.location.origin)) return;
   if (window.__mosaicFrameProbeStarted) return;
   window.__mosaicFrameProbeStarted = true;
   const warmupMs = 2000;
@@ -34,7 +34,7 @@
       dpr: window.devicePixelRatio,
       width: window.innerWidth,
       height: window.innerHeight,
-      orb: document.querySelector('.mosaic-app')?.classList.contains('orb-mode') ? 1 : 0,
+      orb: document.querySelector('.mosaic-app')?.classList.contains('orb-mode') || document.querySelector('.mosaic-app')?.classList.contains('is-floating') ? 1 : 0,
       canvases: document.querySelectorAll('canvas').length,
       tier: ({ high: 0, balanced: 1, lightweight: 2 })[document.querySelector('.mosaic-app')?.dataset.renderTier] ?? 9,
       sample: completed + 1,

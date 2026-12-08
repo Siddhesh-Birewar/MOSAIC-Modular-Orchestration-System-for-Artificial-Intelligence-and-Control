@@ -30,13 +30,15 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <p> Bella · English · Local audio</p>
     <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
+    <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>
+    <label className="feature-field">Silence before sending<select value={voice.silenceMs} disabled={voice.busy} onChange={e=>voice.setSilenceMs(Number(e.target.value))}><option value="800">0.8 seconds</option><option value="1100">1.1 seconds</option><option value="1500">1.5 seconds</option><option value="2000">2 seconds</option></select></label>
     <p role="status">{labels[voice.state.phase]}</p>
     {voice.unavailableReason && <p role="alert" style={{color:'#e9c4d5'}}>{voiceIssue[voice.unavailableReason] || 'Voice is unavailable. Review the local service diagnostics.'}</p>}
 
     <div className="feature-actions" style={{marginTop:18}}>
       <button className="feature-button" type="button" disabled={voice.busy || voice.speakerPreparing} onClick={() => void voice.prepareSpeaker()}>{voice.speakerPreparing ? 'Preparing speaker sample…' : 'Prepare speaker preview'}</button>
       <button className="feature-button" type="button" disabled={!chat.unlocked || !voice.speakerReady || voice.busy} onClick={voice.testSpeaker}>Preview Bella</button>
-      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={voice.start}>Start microphone</button>}
+      {terminal && <button className="feature-button" type="button" disabled={!chat.unlocked || !chat.model || chat.busy || voice.speakerPreparing || voice.readiness !== 'ready'} onClick={()=>voice.start()}>Start microphone</button>}
       {voice.state.phase === 'listening' && <button className="feature-button" type="button" onClick={voice.release}>Release and send</button>}
       {voice.state.phase === 'playback_ready' && <button className="feature-button" type="button" onClick={voice.speakResponse}>{speakerBlocked ? 'Play speaker test' : 'Speak response'}</button>}
       {terminal && voice.responseReady && <button className="feature-button" type="button" disabled={!chat.unlocked} onClick={voice.replayResponse}>Replay response</button>}

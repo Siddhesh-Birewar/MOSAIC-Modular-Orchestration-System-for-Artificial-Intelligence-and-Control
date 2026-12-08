@@ -10,7 +10,8 @@
     "windows": [],
     "security": {
       "capabilities": []
-    }
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": false

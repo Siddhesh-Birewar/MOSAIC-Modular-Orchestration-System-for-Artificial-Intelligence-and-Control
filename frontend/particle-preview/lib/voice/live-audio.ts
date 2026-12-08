@@ -1,5 +1,6 @@
 'use client';
 
+import { SpeechEndpoint, NoSpeechError } from './endpoint.ts';
 import type { CaptureResult, VoicePorts } from './session';
 import { PlaybackFailure, playbackError, summarizeAudio, type AudioDiagnostic } from './audio-diagnostics.ts';
 
@@ -30,7 +31,7 @@ export function encodeWav(chunks: Float32Array[], rate: number): Uint8Array {
   return wav;
 }
 
-export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = () => {}, sourceKind: AudioDiagnostic['source'] = 'response'):
+export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = () => {}, sourceKind: AudioDiagnostic['source'] = 'response', endpoint?: {automatic:boolean;silenceMs:number}):
   Pick<VoicePorts, 'permission' | 'capture' | 'playback'> & { resumePlayback(): void } {
   let stream: MediaStream | null = null;
   let context: AudioContext | null = null;
@@ -76,11 +77,15 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
         const chunks: Float32Array[] = [];
         let frames = 0;
         const rate = context.sampleRate;
+        const detector=new SpeechEndpoint({silenceMs:endpoint?.silenceMs??1100});
+        let outcome='continue';
+        let endedCapture=false;
         processor.onaudioprocess = event => {
-          if (signal.aborted) return;
+          if (signal.aborted || endedCapture) return;
           const input = event.inputBuffer.getChannelData(0);
           if (frames < rate * MAX_SECONDS) { chunks.push(new Float32Array(input)); frames += input.length; }
-          if (frames >= rate * MAX_SECONDS) finish?.();
+          outcome=detector.step(input,rate);
+          if ((endpoint?.automatic && outcome!=='continue') || frames >= rate * MAX_SECONDS) {endedCapture=true;finish?.();}
         };
         source.connect(processor); processor.connect(sink); sink.connect(context.destination);
         const ended = new Promise<void>((resolve, reject) => {
@@ -89,6 +94,7 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
         });
         try {
           await ended;
+          if(endpoint?.automatic && (outcome==='no_speech'||!detector.speechDetected))throw new NoSpeechError();
           const wav = encodeWav(chunks, rate);
           releaseCapture();
           return { wav, release: () => { wav.fill(0); chunks.forEach(chunk => chunk.fill(0)); } };

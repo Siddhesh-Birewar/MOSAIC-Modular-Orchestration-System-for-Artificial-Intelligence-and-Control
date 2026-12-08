@@ -1,12 +1,13 @@
 /** One authoritative voice lifecycle; concrete audio and network ports stay injected. */
 import type { OrbVisualMode } from '../orb/orb-engine';
 import type { AvatarMood } from '../particle-head';
+import { NoSpeechError } from './endpoint.ts';
 import { PlaybackFailure } from './audio-diagnostics.ts';
 
 export type VoicePhase = 'idle' | 'permission' | 'listening' | 'transcribing' |
   'thinking' | 'synthesizing' | 'playback_ready' | 'speaking' |
   'deferred' | 'disconnected' | 'cancelled' | 'error';
-export type VoiceFailure = 'permission_denied' | 'resource_deferred' |
+export type VoiceFailure = 'no_speech' | 'permission_denied' | 'resource_deferred' |
   'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
   'playback_not_started' | 'playback_not_allowed' | 'playback_not_supported' |
   'playback_decode_error' | 'playback_cancelled' | 'playback_output_error' | 'disconnected' | 'adapter_error';
@@ -230,6 +231,7 @@ export class VoiceSession {
   }
 
   private failure(error: unknown): VoiceFailure {
+    if (error instanceof NoSpeechError)return 'no_speech';
     if (error instanceof VoiceDeferredError) return 'resource_deferred';
     if (error instanceof VoiceDisconnectedError) return 'disconnected';
     if (error instanceof PlaybackFailure) return `playback_${error.category}` as VoiceFailure;

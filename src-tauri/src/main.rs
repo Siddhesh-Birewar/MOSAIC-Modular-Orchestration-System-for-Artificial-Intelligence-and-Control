@@ -1,9 +1,11 @@
+mod assistant;
 use std::{
     io::{BufRead, BufReader},
     process::{Child, Command, Stdio},
     sync::mpsc,
     time::Duration,
 };
+use tauri::Manager;
 use tauri::{
     webview::{NewWindowResponse, PermissionKind, PermissionResponse},
     WebviewUrl, WebviewWindowBuilder,
@@ -70,6 +72,9 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         .arg(if real { "real" } else { "fixture" })
         .env_clear()
         .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin");
+    if !real && std::env::var("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS").as_deref() == Ok("1") {
+        command.env("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS", "1");
+    }
     if real {
         if let Ok(session) = std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION") {
             if !valid_desktop_session(&session) {
@@ -215,12 +220,20 @@ fn main() {
     } else {
         None
     };
-    let frontend_url = FRONTEND_ORIGIN
-        .parse()
-        .expect("fixed native URL must parse");
+    let alternate_fixture = std::env::var("MOSAIC_NATIVE_MANAGED_FIXTURE").as_deref() == Ok("1")
+        && std::env::var("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS").as_deref() == Ok("1");
+    let frontend_url = (if alternate_fixture {
+        "http://127.0.0.1:3163/native"
+    } else {
+        FRONTEND_ORIGIN
+    })
+    .parse()
+    .expect("fixed native URL must parse");
 
     let outcome = tauri::Builder::default()
         .setup(move |app| {
+            let handle=app.handle().clone();
+            let start_orb=!error_page && (desktop_session.is_some() || std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1"));
             let initial_url = if error_page || desktop_session.is_some() {
                 WebviewUrl::App("index.html".into())
             } else {
@@ -228,6 +241,9 @@ fn main() {
             };
             let mut builder = WebviewWindowBuilder::new(app, "main", initial_url)
                 .incognito(true)
+                .transparent(true)
+                .visible(!start_orb)
+                .on_page_load(|view,_|{assistant::sync(view.app_handle());})
                 .initialization_script(include_str!("../scripts/native-visibility.js"))
                 .initialization_script(include_str!("../scripts/service-failure.js"))
                 .title(if error_page {
@@ -245,10 +261,11 @@ fn main() {
                 .min_inner_size(800.0, 600.0)
                 .content_protected(real_mode)
                 .on_navigation(move |url| {
+                    if let Some(action)=assistant::valid_control(url){let _=assistant::control(&handle,action);return false;}
                     let allowed = if error_page {
                         allowed_error_navigation(url)
                     } else {
-                        allowed_navigation(url)
+                        if alternate_fixture {let mut reviewed=url.clone();reviewed.set_port(Some(3162)).ok();url.port()==Some(3163)&&allowed_navigation(&reviewed)}else{allowed_navigation(url)}
                     };
                     if !allowed {
                         eprintln!("native_security_deny navigation");
@@ -332,6 +349,7 @@ fn main() {
                     });
             }
             let window = builder.build()?;
+            assistant::install(app.handle())?;
             if let Some(session) = desktop_session {
                 // Native cookie store only: never put credentials in injected JavaScript or URLs.
                 let cookie = tauri::webview::Cookie::parse(format!(
@@ -340,6 +358,7 @@ fn main() {
                 window.set_cookie(cookie)?;
                 window.navigate(FRONTEND_ORIGIN.parse().expect("fixed origin"))?;
             }
+            if start_orb {assistant::control(app.handle(),"orb")?;}
             if let Some(events) = service_events {
                 let watched_window = window.clone();
                 std::thread::spawn(move || {
@@ -353,12 +372,12 @@ fn main() {
                     }
                 });
             }
-            let observed_window = window.clone();
+            let observed_view = app.get_webview("main").expect("single assistant view");
             std::thread::spawn(move || {
                 let mut last_minimized = false;
                 loop {
                     std::thread::sleep(std::time::Duration::from_millis(500));
-                    let minimized = match observed_window.is_minimized() {
+                    let minimized = match observed_view.window().is_minimized() {
                         Ok(value) => value,
                         Err(_) => {
                             eprintln!("native_minimize_observation_failed");
@@ -369,7 +388,7 @@ fn main() {
                         last_minimized = minimized;
                         eprintln!("native_minimized_state {}", if minimized { 1 } else { 0 });
                         let signal = if minimized { "true" } else { "false" };
-                        if observed_window
+                        if observed_view
                             .eval(format!("window.__mosaicSetNativeMinimized?.({signal})"))
                             .is_err()
                         {

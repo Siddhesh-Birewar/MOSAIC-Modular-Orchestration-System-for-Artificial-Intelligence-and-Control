@@ -260,7 +260,7 @@ export function createOrbEngine(canvas: HTMLCanvasElement, options: OrbEngineOpt
     options.onStatusChange?.(label);
   };
 
-  const compactCenter = (): { x: number; y: number } => ({ x: W - COMPACT_ORB_OFFSET_X, y: COMPACT_ORB_Y });
+  const compactCenter = (): { x: number; y: number } => document.documentElement.dataset.mosaicPresentation==='orb' ? {x:W/2,y:H*0.4} : ({ x: W - COMPACT_ORB_OFFSET_X, y: COMPACT_ORB_Y });
 
   function initWebGL(context: WebGL2RenderingContext): void {
     const vertex = compileShader(context, context.VERTEX_SHADER, VERTEX_SHADER_SOURCE);

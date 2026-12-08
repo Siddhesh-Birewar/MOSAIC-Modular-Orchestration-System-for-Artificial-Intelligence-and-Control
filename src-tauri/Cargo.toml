@@ -8,4 +8,4 @@ description = "MOSAIC local WebView feasibility spike"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable", "tray-icon", "macos-private-api"] }

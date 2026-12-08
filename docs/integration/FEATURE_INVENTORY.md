@@ -1,6 +1,6 @@
 # MOSAIC feature inventory — 2026-12-07
 
-This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive and describe the complete path at audit baseline `2e03627`, updated only for the focused `025faaf`/`7a13d49` cleanup on `feature/personal-alpha-native-shell`.
+This is the current **native end-user** inventory, not the old roadmap percentage. The unit of counting is one separately usable capability in the [traceability matrix](FEATURE_TRACEABILITY_MATRIX.md). A backend endpoint, a sample screen, or a mock test does not make a native feature operational. Statuses are mutually exclusive. The original audit baseline is `2e03627`; the later trusted-desktop cleanup and floating-assistant implementation are recorded as narrow follow-ups on `feature/personal-alpha-native-shell`.
 
 | Status | Meaning | Count |
 | --- | --- | ---: |
@@ -10,8 +10,8 @@ This is the current **native end-user** inventory, not the old roadmap percentag
 | D | Frontend exists; backend capability is absent | 0 |
 | E | Only a native fixture/sample path is exposed | 4 |
 | F | Only on an unincorporated branch | 0 |
-| G | Partial native path; a required stage or behavior is missing | 6 |
-| H | No implementation of the planned capability | 8 |
+| G | Partial native path; a required stage or behavior is missing | 9 |
+| H | No implementation of the planned capability | 5 |
 | I | Intentionally disabled for security/resource gating | 3 |
 | **Total** | | **49** |
 
@@ -20,6 +20,8 @@ The two **A** items are real local text generation/streaming and canonical conve
 **Approved I03 voice identity:** offline Kokoro `mlx-community/Kokoro-82M-bf16` on MLX/Metal, English `af_bella` (Bella), Hindi/Hinglish `hf_alpha`, speed 1.0; macOS speech only by explicit alternative configuration. The native English correction is implemented on the current branch, with owner-confirmed audible English Bella at `90c1cea`. F34 is **B** for the changed shared composer awaiting owner verification; F35 remains **G** for cancellation/replay acceptance. The [I03 follow-up](I03_VOICE_PREPARATION.md) records the regression and test boundary.
 
 **Focused integration update:** Notes/Tasks/Memory/Library default to real adapters; separate internal scopes remain. Project/plugin/automation lists are connected, with path/permission fields projected out; their mutations are still missing, so F18/F24/F26 are **G**, not completed. Settings is **G** with real appearance/voice/diagnostics and pending persistent preferences/native lock. Developer-only Capture/calendar/activity/learning previews remain reachable in Settings → Advanced. No other rows were re-audited or silently enabled.
+
+**Floating assistant follow-up (implementation verified, owner check open):** F38–F40 move from H to G. A fixed global shortcut and menu bar controls exist; one existing WebView is moved between a full dashboard host and a 330×370 transparent orb host. The fixture probe exposed and then verified a correction for a WebView reparenting size regression: native host/view are 660×740 physical and the page reports 330×370 CSS pixels with orb presentation active. This is not a native screenshot or owner interaction check. F09 also has a bounded automatic speech endpoint in the existing VoiceSession; its microphone/noise/device behavior remains unverified. No approval, action transport or named-song playback is counted as connected by these changes.
 
 ## Recovered scope and source of truth
 

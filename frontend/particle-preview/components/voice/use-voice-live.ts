@@ -12,6 +12,8 @@ type ApprovedVoice = { provider:'kokoro'; voice:'af_bella'; language:'en'; speed
 
 export function useVoiceLive(enabled: boolean) {
   const chat = useChat();
+  const [automatic,setAutomatic]=useState(true);
+  const [silenceMs,setSilenceMs]=useState(1100);
   const [speakResponses,setSpeakResponses]=useState(true);
   const [speed,setSpeed]=useState(1);
   useEffect(()=>{try{setSpeakResponses(localStorage.getItem('mosaic-speak-responses')!=='false');const v=Number(localStorage.getItem('mosaic-voice-speed'));if([0.75,1,1.25].includes(v))setSpeed(v);}catch{}},[]);
@@ -144,13 +146,13 @@ export function useVoiceLive(enabled: boolean) {
     }
   }, [enabled, grant, busy, speakerPreparing, synthesize, record]);
 
-  const start = useCallback(() => {
+  const start = useCallback((automaticOverride?: boolean) => {
     if (!enabled || !grant || !chat.unlocked || chat.demo || !chat.model || chat.busy || speakerPreparing || readiness !== 'ready' || session.current && ongoing.has(session.current.state.phase)) return;
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
     setDiagnostics([]); responseAudio.current = null; setResponseReady(false);
     currentSource.current = 'response';
-    const audio = browserAudio(record, 'response'); playback.current = audio;
+    const audio = browserAudio(record, 'response',{automatic:automaticOverride ?? automatic,silenceMs}); playback.current = audio;
     const ports: VoicePorts = {
       ...audio,
       transcription: { async transcribe(wav, signal) {
@@ -173,7 +175,7 @@ export function useVoiceLive(enabled: boolean) {
     session.current = next;
     setTranscript(''); setAnswer(''); setActive(true);
     void next.run(speakResponses).finally(() => { if (generation.current === epoch) voiceId.current = ''; });
-  }, [enabled, grant, chat, readiness, speakerPreparing, request, record, synthesize, speakResponses]);
+  }, [enabled, grant, chat, readiness, speakerPreparing, request, record, synthesize, speakResponses,automatic,silenceMs]);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
     if (!enabled || !grant || !bytes || busy) return;
@@ -218,6 +220,7 @@ export function useVoiceLive(enabled: boolean) {
 
   return { state, active, busy:busy||speakerPreparing, transcript, answer, readiness, unavailableReason, configured, activeProvider,
     diagnostics, speakerReady, speakerPreparing, responseReady,
+    automatic,setAutomatic,silenceMs,setSilenceMs:(v:number)=>{if([800,1100,1500,2000].includes(v))setSilenceMs(v);},
     speakResponses, setSpeakResponses:(v:boolean)=>{setSpeakResponses(v);try{localStorage.setItem('mosaic-speak-responses',String(v));}catch{}},
     speed, setSpeed:(v:number)=>{if(![0.75,1,1.25].includes(v))return;cancel();speakerAudio.current=null;setSpeakerReady(false);setSpeed(v);try{localStorage.setItem('mosaic-voice-speed',String(v));}catch{}},
     sendText, readAloud, prepareSpeaker, assess, start, release: () => session.current?.stopListening(), cancel, reset,

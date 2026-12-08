@@ -1,5 +1,9 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+## Floating assistant follow-up — owner check pending
+
+After building the latest branch, the existing `--desktop --voice` launch starts the same trusted disposable services and can present the compact floating orb. No inference, microphone or playback starts merely because the app opens. With the app visible, confirm that the rose orb and single silver halo fit the small transparent window; drag it; use the menu to open the dashboard and return to the assistant; test Hide/Show; optionally pin above other windows and unpin; and test ⌘⇧Space once. Then click Listen and speak one short English utterance, pausing naturally until the microphone stops without Release and send. Confirm transcription, one visible response, Bella playback and return to Ready. Repeat once with no speech and once with Stop to check that no request is sent and the microphone stops. Check that dashboard history is still present. This is an owner-controlled physical test; the isolated fixture verified only bounds and rendering cadence. Do not mark shortcut, audible response or visual quality passed until the owner reports them.
+
 **Status:** the owner completed the real native I02 text-chat check. This mode
 uses the actual FastAPI backend and the already-installed Ollama runtime with
 a fresh disposable SQLite database; it never reads the normal MOSAIC database.

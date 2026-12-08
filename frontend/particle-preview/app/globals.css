@@ -1008,3 +1008,16 @@ html[data-mosaic-native-minimized="true"] *::after { animation-play-state: pause
 .settings-group details { margin: 14px 0; }
 .voice-stop-floating { position: fixed; bottom: 142px; right: 40px; z-index: 40; }
 .resource-summary { color: #a8a2a6; font-size: 12px; }
+
+html[data-mosaic-presentation="orb"],html[data-mosaic-presentation="orb"] body { background:transparent !important; }
+.mosaic-app.is-floating { display:block !important; width:100vw !important; height:100dvh !important; min-height:0 !important; background:transparent !important; }
+.is-floating .sidebar,.is-floating .app-main,.is-floating .presence-caption,.is-floating .presence-size-toggle,.is-floating .avatar-view-controls,.is-floating .voice-stop-floating { display:none !important; }
+.is-floating .presence-zone { position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;background:transparent !important;opacity:1 !important; }
+.is-floating .presence-zone::before,.is-floating .presence-zone::after,.is-floating .presence-atmosphere { display:none; }
+.is-floating .particle-canvas { position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;opacity:1 !important; }
+.floating-assistant-controls { position:absolute;inset:auto 12px 12px;z-index:30;text-align:center;color:#f1e6ed;font-size:13px;text-shadow:0 1px 7px #000; }
+.floating-drag { position:absolute;bottom:245px;left:50%;transform:translateX(-50%);padding:10px;letter-spacing:.18em;cursor:grab;font-size:10px; }
+.floating-assistant-controls .feature-actions { justify-content:center;gap:5px; }
+.floating-assistant-controls .feature-button { padding:8px 11px;background:rgba(20,15,19,.65);backdrop-filter:blur(14px); }
+.floating-result { max-height:65px;overflow:auto;font-size:12px;line-height:1.4; }
+.native-orb-button { position:fixed;left:95px;bottom:20px;z-index:40; }

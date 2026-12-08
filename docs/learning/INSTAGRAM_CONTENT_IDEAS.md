@@ -363,3 +363,4 @@ Explain, using the [state machine](../../frontend/particle-preview/lib/voice/ses
 ## I03 audio troubleshooting idea
 
 Use synthetic WAV and [fake playback tests](../../frontend/particle-preview/tests/voice-playback.test.mjs) to show the difference between synthesis completed, playback started and audible sound. Explain `NotAllowedError` and direct-click recovery without exposing a private answer or claiming physical acceptance.
+## Unreleased teaching idea: show the first failed native orb size probe (1440×900 CSS viewport in a compact host) beside the corrected 330×370 probe, then explain why one reparented WebView preserves Chat and VoiceSession. Use synthetic frames and label the figures as fixture measurements; do not present them as an owner screenshot or a measured memory saving. Source: [`Presentation::control`](../../src-tauri/src/assistant.rs).

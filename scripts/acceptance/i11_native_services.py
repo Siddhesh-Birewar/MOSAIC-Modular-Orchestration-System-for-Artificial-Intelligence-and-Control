@@ -134,10 +134,11 @@ def main(mode: str = 'fixture') -> int:
     if mode == 'real' and unlocks is None:
         print('STARTUP_FAILED unlocks_missing', flush=True)
         return 1
+    backend_port,frontend_port=(18083,3163) if mode=='fixture' and os.environ.get('MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS')=='1' else (BACKEND_PORT,FRONTEND_PORT)
     listeners: list[socket.socket] = []
     try:
-        listeners.append(reserve(BACKEND_PORT))
-        listeners.append(reserve(FRONTEND_PORT))
+        listeners.append(reserve(backend_port))
+        listeners.append(reserve(frontend_port))
     except OSError:
         for listener in listeners:
             listener.close()
@@ -163,8 +164,8 @@ def main(mode: str = 'fixture') -> int:
                 'MOSAIC_NATIVE_TRUSTED_DESKTOP': '1' if desktop else '0',
                 'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1' if voice else '0',
                 'MOSAIC_API_TOKEN': token,
-                'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{FRONTEND_PORT}',
-                'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{BACKEND_PORT}',
+                'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{frontend_port}',
+                'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{backend_port}',
                 'MOSAIC_ALLOWED_ROOTS': '',
                 'MOSAIC_ALLOWED_APPLICATIONS': '',
                 'MOSAIC_AUTOMATION_ENABLED': '0',
@@ -189,10 +190,10 @@ def main(mode: str = 'fixture') -> int:
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 children.append(('backend', backend))
-                authenticated_ready(BACKEND_PORT, 'backend', backend_secret, backend)
+                authenticated_ready(backend_port, 'backend', backend_secret, backend)
                 if mode == 'real':
                     try:
-                        real_runtime_ready(BACKEND_PORT)
+                        real_runtime_ready(backend_port)
                     except RuntimeError:
                         if not desktop: raise
                         # Keep non-inference CRUD available. The UI reports runtime/model unavailability.
@@ -214,7 +215,7 @@ def main(mode: str = 'fixture') -> int:
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 children.append(('frontend', frontend))
-                authenticated_ready(FRONTEND_PORT, 'frontend', frontend_secret, frontend)
+                authenticated_ready(frontend_port, 'frontend', frontend_secret, frontend)
                 print('READY real' if mode == 'real' else 'READY fixture', flush=True)
                 while True:
                     for kind, child in children:

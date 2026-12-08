@@ -114,3 +114,26 @@ historical temporary paths above. A rebuilding exercise is to recreate only
 ignored dependencies after cloning the pushed branch; never commit unlocks or
 temporary SQLite. A teaching post can explain how Git restores source but a
 lockfile or manifest is needed to recreate dependencies.
+
+## Floating assistant follow-up after `6699bfe` — acceptance open
+
+1. **Problem:** the approved in-window Orb did not give the owner a usable assistant with the dashboard hidden.
+2. **Necessity:** one compact native presence should retain the same conversation, voice and service state.
+3. **Prerequisites:** the existing trusted desktop debug session and app-owned loopback services; physical microphone and shortcut checks remain owner-controlled.
+4. **Technologies:** existing Tauri 2/WKWebView, tray support, native macOS transparency, fixed Carbon shortcut and the existing Next renderer; no model or package was installed.
+5. **Selection rationale:** move one WebView with [Presentation::control](../../../src-tauri/src/assistant.rs) rather than opening another React/browser session.
+6. **Trade-off:** reparenting retains state but exposed a native sizing defect; a second WebView would duplicate renderer, session and audio state.
+7. **Data flow:** menu/shortcut or fixed `mosaic-assistant://control/...` navigation → native control → one WebView in dashboard/orb host → existing Chat and VoiceSession.
+8. **Algorithm:** cache the target window's physical bounds before reparenting, restore them after the move and resize the WebView to the same bounds. The speech endpoint is detailed in the [I03 guide](I03_VOICE.md).
+9. **Chronology:** inspect WIP → add exact-mode Listen override and pin synchronization → build/test → run isolated native fixture → observe cropped 1440×900 viewport → restore target size → rerun at 330×370.
+10. **Source:** [native host/control](../../../src-tauri/src/assistant.rs), [dashboard](../../../frontend/particle-preview/components/mosaic-dashboard.tsx), [native presentation hook](../../../frontend/particle-preview/lib/native-assistant.ts), and [orb engine](../../../frontend/particle-preview/lib/orb/orb-engine.ts).
+11. **Communication:** the owner has not yet confirmed appearance, drag, menu, shortcut or automatic spoken turns. Frame-probe numbers are not screenshots or physical acceptance.
+12. **Commands:** from the permanent worktree, use `cargo test --locked --offline --manifest-path src-tauri/Cargo.toml`, `cargo build --locked --offline --manifest-path src-tauri/Cargo.toml` and `(cd frontend/particle-preview && pnpm run test:integration && pnpm run typecheck && pnpm run build)`; the owner launcher is in [command reference](../COMMAND_REFERENCE.md).
+13. **Error and solution:** WKWebView reparent enlarged the orb host to 2880×1800 physical pixels; retaining/restoring the pre-move 660×740 size fixed the CSS viewport. A separate React handler could pass a click event as an automatic-mode argument; an explicit `start()` wrapper fixed it.
+14. **Measurements:** fixture frame probe gave three approximately 60 FPS ten-second samples at 330×370 CSS pixels and DPR 2. CPU, memory, GPU, physical audible time and comparative savings are unmeasured.
+15. **Security:** control URLs have a fixed whitelist, no arbitrary path/parameter, no shell bridge, no second service stack and no microphone permission in fixture mode. Pinning is opt-in and session-only.
+16. **Tests:** 88 frontend, 43 focused backend tool/plugin and five Rust tests passed, plus Next and Rust builds. The disposable fixture listeners closed on exit. Owner-device checks remain open.
+17. **Git evidence:** work started from `feature/personal-alpha-native-shell@6699bfe`; this is an unreleased follow-up awaiting its own commit and push. No main merge or tag is justified.
+18. **Limits:** actual native screenshot, owner shortcut/menu/drag/voice, minimized CPU, signed packaging and durable preferences are still pending.
+19. **Rebuilding exercise:** in a disposable fixture, log the host/view physical size before and after moving the WebView; remove the target-size restoration temporarily only in an isolated copy to reproduce the crop, then restore it and rerun.
+20. **Teaching idea:** use the failed and corrected viewport values to explain why a native window can be small while its embedded web content still uses dashboard geometry.

@@ -1,5 +1,6 @@
 'use client'
 
+import { useNativeAssistant, nativeControl } from '@/lib/native-assistant'
 import { useChat } from '@/components/chat/state'
 import { RealChatScreen } from '@/components/chat/view'
 
@@ -190,6 +191,7 @@ const MemoPresence = memo(PinkParticlePresence)
 const MemoHalo = memo(SilverParticleHalo)
 export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) {
   const chat = useChat()
+  const native=useNativeAssistant()
   const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
   const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
@@ -201,6 +203,12 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const [baseAssistantState, setBaseAssistantState] = useState<AssistantState>('idle')
   const voiceFixture = useVoiceFixture()
   const voiceLive = useVoiceLive(liveVoice)
+  useEffect(()=>{
+    const activate=()=>{if(liveVoice && chat.unlocked && !chat.demo){voiceLive.setAutomatic(true);if(voiceLive.busy)voiceLive.cancel();else voiceLive.start(true);}};
+    const stop=()=>voiceLive.cancel('navigation');
+    window.addEventListener('mosaic-native-listen',activate);window.addEventListener('mosaic-native-stop',stop);
+    return()=>{window.removeEventListener('mosaic-native-listen',activate);window.removeEventListener('mosaic-native-stop',stop);};
+  },[liveVoice,chat.unlocked,chat.demo,voiceLive]);
   const assistantState: AssistantState = liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
@@ -331,9 +339,9 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
 
   return (
-    <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
+    <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
       <aside className={`presence-zone state-${assistantState} ${orbMode ? 'is-orb-mode' : ''}`} aria-label="MOSAIC particle presence">
-        <MemoPresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={orbMode} onToggleOrbMode={toggleOrbMode} />
+        <MemoPresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={native.floating || orbMode} onToggleOrbMode={toggleOrbMode} />
         <div className="presence-atmosphere" aria-hidden="true" />
         <div className="presence-caption">
           <div className="presence-wordmark"><span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span><span>MOSAIC</span></div>
@@ -432,6 +440,13 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         )}
       </section>
 
+      {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
+        <div className="floating-drag" onPointerDown={()=>nativeControl('drag')} aria-label="Drag assistant" role="button" tabIndex={0}>MOSAIC</div>
+        <p role="status">{voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.state.phase==='error'||voiceLive.state.phase==='deferred'?'Action required':'Ready'}</p>
+        {voiceLive.state.reason && <p className="floating-result">{voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
+        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')}>Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')}>Hide</button></div>
+      </div>}
+      {native.available && !native.floating && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
       {notice && <div className="toast-notice" role="status"><Check />{notice}</div>}
     </main>

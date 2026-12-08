@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — floating assistant foundation
+
+- Reuse one authenticated WebView between the dashboard and transparent native orb hosts, with fixed menu actions, ⌘⇧Space activation and session-only optional pinning.
+- Add a bounded local speech endpoint to the existing VoiceSession while retaining manual push-to-talk and explicit Stop. No wake word or idle microphone is enabled.
+- Correct the native WebView reparenting size regression found by an isolated fixture probe. Native owner visual, device and shortcut acceptance remain open.
+
 ## Unreleased — trusted desktop and product cleanup
 
 - Record owner-confirmed audible English Bella conversation, without claiming cancellation or performance acceptance (`86910e9`).

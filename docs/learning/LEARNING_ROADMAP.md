@@ -312,3 +312,4 @@ Study [I02 chat](phases/I02_CHAT.md), then [I03 live adapter and owner gate](pha
 ## I03 playback diagnosis
 
 After the [I03 lifecycle](phases/I03_VOICE.md), trace [WAV validation](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts), [browser playback](../../frontend/particle-preview/lib/voice/live-audio.ts) and playback-only replay. Keep synthesized bytes, player start and physical audibility as separate evidence. The owner audible retest is pending.
+## Current unreleased exercise: trace the [floating WebView handoff](../../src-tauri/src/assistant.rs) and [speech endpoint](../../frontend/particle-preview/lib/voice/endpoint.ts) before attempting a real voice command. Fixture sizing is verified; physical owner acceptance is pending. See [I11 native shell](phases/I11_NATIVE_SHELL.md) and [I03 voice](phases/I03_VOICE.md).
