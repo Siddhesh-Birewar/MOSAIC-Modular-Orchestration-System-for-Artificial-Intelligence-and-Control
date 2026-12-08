@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [I05 phase guide](phases/I05_PRODUCTIVITY.md) now traces active/archived Notes and revision-checked restore through real source links, with synthetic resource-deferral evidence and the native personal-data gate still open. The [resource campaign](../integration/I02_CALIBRATION_CAMPAIGN.md#staged-normal-pressure-campaign--not-yet-run) separates future shell, model and voice workloads from the blocked entry samples.
+
 The [I11 guide](phases/I11_NATIVE_SHELL.md) now includes a source-linked adaptive halo backing-store correction and keeps host-memory/visual verification open. Its [fixture](../../frontend/particle-preview/tests/halo-canvas-size.test.mjs) calculates pixels; it does not benchmark native WKWebView or model admission.
 
 The [2026-12-09 resource follow-up](../integration/I02_CALIBRATION_CAMPAIGN.md#2026-12-09-authorized-session--stopped-at-preflight) records an owner-approved session that stopped before inference at warning pressure. The [I03 guide](phases/I03_VOICE.md) traces the app-owned Kokoro idle release improvement with fixture evidence; host memory savings and physical Bella timing remain pending. The [I11 guide](phases/I11_NATIVE_SHELL.md) retains the native resource and durable-data boundaries.

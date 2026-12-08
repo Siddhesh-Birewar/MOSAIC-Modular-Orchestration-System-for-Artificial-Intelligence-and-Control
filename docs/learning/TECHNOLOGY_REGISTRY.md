@@ -1,5 +1,7 @@
 # Technology registry
 
+**Current I05 integration:** existing FastAPI note listing/archive routes, Next same-origin I05 transport, React state and SQLite remain the only technologies used for archived-note recovery. No package, model, native permission or storage engine was added. See [planner](../../frontend/particle-preview/lib/productivity/operations.ts), [backend route](../../backend/app/api/personal_library.py) and [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts).
+
 **Current renderer optimization:** existing WebGL2 canvas and `ResizeObserver` remain; [haloCanvasSize](../../frontend/particle-preview/lib/halo-canvas-size.ts) calculates the backing-store dimensions from the existing adaptive scale. No new rendering dependency, model, KV setting or native capability was installed. [SilverParticleHalo](../../frontend/particle-preview/components/silver-particle-halo.tsx) now invokes that resize on tier changes as well as element changes.
 
 **Current resource use:** existing psutil/macOS VM counters and [HostMonitor](../../backend/app/resources.py) supplied the denied 60-second baseline; the existing [owner harness](../../scripts/acceptance/i02_owner.py) required no new dependency. Python `asyncio.Event` now wakes [KokoroWorker._idle](../../backend/app/voice/neural.py) after synthesis, and the worker's own process exits on low headroom. Ollama KV-cache type is not configured by MOSAIC; no global runtime setting, model or dependency was changed.

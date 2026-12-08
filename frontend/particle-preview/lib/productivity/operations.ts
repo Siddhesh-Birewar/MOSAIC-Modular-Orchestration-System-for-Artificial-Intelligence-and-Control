@@ -3,7 +3,7 @@ export type Operation = 'projects'|'plugins'|'automations'| 'notes'|'note'|'crea
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
-export type Input = { op:Operation; requestId:string; id?:string; query?:string; data?:unknown; confirmed?:boolean };
+export type Input = { op:Operation; requestId:string; id?:string; query?:string; archived?:boolean; data?:unknown; confirmed?:boolean };
 export type Plan = { path:string; method:'GET'|'POST'|'PUT'|'DELETE'; payload?:Record<string,unknown>; mutation:boolean; markdown?:boolean };
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const isUuid=(v:unknown):v is string=>typeof v==='string' && UUID.test(v);
@@ -33,8 +33,9 @@ function memory(v:unknown):Record<string,unknown> {
   return {text:str(d.text,4000),category:nullable(d.category,80),source:nullable(d.source,200),enabled:d.enabled,importance:d.importance??null};
 }
 export function plan(v:unknown):Plan {
-  const d=record(v);keys(d,['op','requestId','id','query','data','confirmed']);
+  const d=record(v);keys(d,['op','requestId','id','query','archived','data','confirmed']);
   if(typeof d.op!=='string'||!isUuid(d.requestId))throw Error('invalid_request');
+  if(d.archived!==undefined&&(d.op!=='notes'||typeof d.archived!=='boolean'))throw Error('invalid_data');
   const id=()=>{if(!isUuid(d.id))throw Error('invalid_id');return d.id;};
   const query=(max:number)=>encodeURIComponent(str(d.query,max));
   const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
@@ -43,7 +44,7 @@ export function plan(v:unknown):Plan {
     case 'projects':return get('/projects');
     case 'plugins':return get('/plugins');
     case 'automations':return get('/automations');
-    case 'notes':return get('/library/notes'+(d.query?`?q=${query(2000)}`:''));
+    case 'notes':return get('/library/notes'+(d.query?`?q=${query(2000)}${d.archived===true?'&archived=true':''}`:d.archived===true?'?archived=true':''));
     case 'note':return get(`/library/notes/${id()}`);
     case 'createNote':return write('/library/notes','POST',note(d.data));
     case 'updateNote':return write(`/library/notes/${id()}`,'PUT',note(d.data,true));

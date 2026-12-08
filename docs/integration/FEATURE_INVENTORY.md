@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-09 Notes recovery slice:** F05's existing backend archive/list/restore behavior is now exposed through the private frontend adapter and Notes workspace; fixture and backend synthetic critical-pressure tests pass. This is not owner-data acceptance, native durable storage, or a change to feature classification/count. Notes, Tasks and Memory still use the disposable native profile.
+
 **2026-12-09 rendering efficiency correction:** the existing Efficiency graphics setting now resizes the silver halo framebuffer to the lightweight tier, and adaptive tier changes resize it without recreating the disc. Fixture calculation shows fewer backing pixels; native visual and host-memory outcomes remain unmeasured. This changes no feature classification or count.
 
 **2026-12-09 core-usability follow-up:** Focus now presents the existing shared conversation in place, and the orb drag bridge uses validated pointer movement plus native position observation. These are implementation/fixture checks; owner Focus, native motion and daily-use memory acceptance remain open. The unchanged 7.50 GiB cold Qwen threshold exceeded three read-only warning-pressure samples (5.83–6.01 GiB). Feature classifications and counts do not change on this evidence alone.

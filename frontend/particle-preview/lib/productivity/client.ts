@@ -18,7 +18,7 @@ export function memory(v:unknown):Memory {const r=object(v);if(typeof r.enabled!
 export function document(v:unknown):KnowledgeDocument {const r=object(v);return {id:string(r.id),title:string(r.title),status:string(r.status),collection_id:string(r.collection_id)};}
 
 export interface ProductivityPort {
-  notes(query?:string):Promise<Note[]>; createNote(input:NoteInput):Promise<Note>; updateNote(id:string,input:NoteInput,revision:number):Promise<Note>;
+  notes(query?:string,archived?:boolean):Promise<Note[]>; createNote(input:NoteInput):Promise<Note>; updateNote(id:string,input:NoteInput,revision:number):Promise<Note>;
   revisions(id:string):Promise<Note[]>; archiveNote(id:string,revision:number,archived:boolean):Promise<Note>; exportNote(id:string):Promise<string>;
   tasks():Promise<Task[]>; createTask(input:TaskInput):Promise<Task>; updateTask(id:string,input:TaskInput,revision:number):Promise<Task>;
   completeTask(id:string,revision:number):Promise<Task>; cancelTask(id:string,revision:number):Promise<Task>;
@@ -40,7 +40,7 @@ export class PrivateProductivityClient implements ProductivityPort {
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
   async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
-  async notes(query=''){return list(await this.call('notes',{query}),'notes').map(note);}
+  async notes(query='',archived=false){return list(await this.call('notes',{query,archived}),'notes').map(note);}
   async createNote(input:NoteInput){return note(await this.call('createNote',{data:input}));}
   async updateNote(id:string,input:NoteInput,revision:number){return note(await this.call('updateNote',{id,data:{...input,revision}}));}
   async revisions(id:string){return list(await this.call('noteRevisions',{id}),'revisions').map(row=>({ ...note({...row,id:object(row).note_id,updated_at:object(row).created_at}),updated_at:string(object(row).created_at) }));}

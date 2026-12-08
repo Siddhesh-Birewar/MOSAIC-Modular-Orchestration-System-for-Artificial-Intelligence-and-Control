@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — manual note recovery
+
+- Connect the existing archived-note listing and revision-checked restore path to the private Notes workspace. Keep active and archived views separate in disposable fixtures and live transport.
+- Verify manual Notes, Tasks and Memory operations under synthetic model resource deferral without Ollama calls. The native personal-data gate remains open.
+
 ## Unreleased — halo backing-store efficiency
 
 - Resize the existing silver halo canvas when adaptive quality changes and apply the lightweight backing-store scale in the existing Efficiency graphics setting. Keep particle geometry, mask, animation time and Bella unchanged.

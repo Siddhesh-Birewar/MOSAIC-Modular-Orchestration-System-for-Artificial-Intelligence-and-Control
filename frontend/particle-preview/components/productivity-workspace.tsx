@@ -39,6 +39,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
   const [code,setCode]=useState('');
   const [query,setQuery]=useState('');
   const [searchTerm,setSearchTerm]=useState('');
+  const [showArchived,setShowArchived]=useState(false);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
@@ -66,13 +67,13 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     if(mode==='private'&&!unlocked){setNotes([]);setTasks([]);setMemories([]);setDocuments([]);return;}
     setLoading(true);setError('');
     try {
-      if(section==='notes'){const rows=await port.notes(searchTerm);if(generation.current===current&&readSequence.current===sequence)setNotes(rows);}
+      if(section==='notes'){const rows=await port.notes(searchTerm,showArchived);if(generation.current===current&&readSequence.current===sequence)setNotes(rows);}
       if(section==='tasks'){const rows=await port.tasks();if(generation.current===current&&readSequence.current===sequence)setTasks(rows);}
       if(section==='memory'){const rows=searchTerm?await port.searchMemories(searchTerm):await port.memories();if(generation.current===current&&readSequence.current===sequence)setMemories(rows);}
       if(section==='knowledge'){const rows=await port.knowledgeDocuments();if(generation.current===current&&readSequence.current===sequence)setDocuments(rows);}
     }catch(e){if(generation.current===current&&readSequence.current===sequence)setError(e instanceof Error?e.message:'backend_unavailable');}
     finally{if(generation.current===current&&readSequence.current===sequence)setLoading(false);}
-  },[mode,unlocked,section,port,searchTerm]);
+  },[mode,unlocked,section,port,searchTerm,showArchived]);
   useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
@@ -96,7 +97,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     if(mode==='private'){void privateClient.lock();setUnlocked(false);}
     setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
     setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
-    setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');
+    setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
     if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}).catch(()=>setEnabled(false));
   }
@@ -107,7 +108,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     if(tags.length>20||tags.some(t=>t.length>40)){setError('Use at most 20 tags, each up to 40 characters.');return;}
     const input={...noteDraft,tags};
     const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input),'Note saved.');
-    if(okay){setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}
+    if(okay){setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
   }
   async function saveTask(){
     if(!taskDraft.title.trim()){setError('A task title is required.');return;}
@@ -140,7 +141,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
         {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} placeholder={section==='knowledge'?'Keyword search only':'Search by keyword'}/>}
         {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(await port.keywordKnowledge(query)),'Keyword search completed without a model.');}} disabled={!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>setSearchTerm(query)}>Search</button>}
         <button style={action} type="button" onClick={()=>{void refresh();}}>Refresh</button>
-        {section==='notes'&&<button style={action} type="button" onClick={()=>editNote(null)}>New note</button>}
+        {section==='notes'&&<><button style={action} type="button" aria-pressed={!showArchived} onClick={()=>{setShowArchived(false);setHistory(null);}}>Active notes</button><button style={action} type="button" aria-pressed={showArchived} onClick={()=>{setShowArchived(true);setHistory(null);}}>Archived notes</button><button style={action} type="button" onClick={()=>editNote(null)}>New note</button></>}
       </div>
       {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
       {section==='notes'&&<>
@@ -150,10 +151,10 @@ export function ProductivityWorkspace({section}:{section:Section}) {
           <input style={{...field,marginTop:10}} aria-label="Note tags" value={tagsText} onChange={e=>setTagsText(e.target.value)} placeholder="Tags, separated by commas"/>
           <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
         </div>}
-        {!loading&&notes.length===0&&<p role="status">No notes found. Create a manual note or change your search.</p>}
+        {!loading&&notes.length===0&&<p role="status">{showArchived?'No archived notes found.':'No active notes found. Create a manual note or change your search.'}</p>}
         <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p><small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
           {provenance(row.capture)&&<p>{provenance(row.capture)}</p>}
-          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}><button style={action} type="button" onClick={()=>editNote(row)}>Edit</button><button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,true),'Note archived.');}}>Archive</button></div>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}>{!row.archived&&<button style={action} type="button" onClick={()=>editNote(row)}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,!row.archived),row.archived?'Note restored.':'Note archived.');}}>{row.archived?'Restore':'Archive'}</button></div>
         </article>)}</div>
         {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}</p>)}</div>}
       </>}

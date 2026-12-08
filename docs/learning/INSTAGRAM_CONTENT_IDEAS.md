@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Synthetic recovery lesson:** show a disposable note moving from Active to Archived and back through the [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts), then point to the revision check in the [backend route](../../backend/app/api/personal_library.py). State that the demo uses no owner notes or model, and does not prove native durable storage or resource savings.
+
 **Safe canvas lesson:** compare two synthetic backing grids for one unchanged silver particle disc using the [size fixture](../../frontend/particle-preview/tests/halo-canvas-size.test.mjs). Label 48.2% as calculated halo pixels at a stated CSS size/DPR; do not show it as a measured Mac memory saving, visual acceptance or a way around resource admission.
 
 **Safe resource lesson:** compare a 7.50 GiB cold gate with the measured 4.99 GiB minimum in a synthetic chart, then show the [harness](../../scripts/acceptance/i02_owner.py) stopping before inference. Demonstrate the [KokoroWorker](../../backend/app/voice/neural.py) idle-wake test with fixture bytes only. Do not depict a model, microphone, Bella audio, memory saving or an OOM that this session did not measure.

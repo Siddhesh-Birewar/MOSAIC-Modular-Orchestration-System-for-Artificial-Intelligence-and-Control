@@ -195,6 +195,22 @@ def test_semantic_denial_keeps_keyword_notes_and_no_model_call(client):
     assert client.app.state.ollama.calls==0
 
 
+def test_manual_note_task_memory_continue_under_model_resource_deferral(client):
+    client.app.state.resources.monitor=Monitor(memory_pressure='critical')
+    note=create_note(client,title='Offline manual note',content='Synthetic text only.')
+    archived=client.put('/library/notes/'+note['id']+'/archive',headers=AUTH,json={'revision':note['revision'],'archived':True})
+    assert archived.status_code==200
+    assert [row['id'] for row in client.get('/library/notes',headers=AUTH,params={'archived':True}).json()['notes']]==[note['id']]
+    restored=client.put('/library/notes/'+note['id']+'/archive',headers=AUTH,json={'revision':archived.json()['revision'],'archived':False})
+    assert restored.status_code==200 and restored.json()['archived'] is False
+    task=create_task(client,title='Offline manual task')
+    assert client.post('/productivity/tasks/'+task['id']+'/complete',headers=AUTH,json={'revision':task['revision']}).status_code==200
+    memory=client.post('/memories',headers=AUTH,json={'text':'Synthetic manual fact','source':'manual','enabled':True})
+    assert memory.status_code==201
+    assert client.get('/memories/search',headers=AUTH,params={'q':'Synthetic manual'}).json()['memories'][0]['id']==memory.json()['id']
+    assert client.app.state.ollama.calls==0
+
+
 def test_library_task_provenance_survives_restart_and_existing_notes_remain(tmp_path):
     path=tmp_path/'disposable.sqlite3'
     with TestClient(configured(path,scheduler=False)) as c:

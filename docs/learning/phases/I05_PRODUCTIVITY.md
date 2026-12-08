@@ -1,5 +1,7 @@
 # I05 productivity integration — 20-topic guide
 
+**2026-12-09 archive recovery continuation (topics 1–20 below):** the backend already supported archived listing and revision-checked restore; the private [operation planner](../../../frontend/particle-preview/lib/productivity/operations.ts), [client](../../../frontend/particle-preview/lib/productivity/client.ts), [fixture](../../../frontend/particle-preview/lib/productivity/fixture.ts) and [Notes workspace](../../../frontend/particle-preview/components/productivity-workspace.tsx) now expose both views. The isolated [frontend tests](../../../frontend/particle-preview/tests/productivity-fixture.test.mjs) and [critical-pressure backend test](../../../backend/tests/test_personal_productivity.py) cover restoration and manual CRUD without Ollama calls. No personal data, native durable profile, notification, physical device or model workload was used. The trade-off is another explicit archive view rather than silently mixing archived results into active search; the existing 15-minute productivity grant and revision conflict rule remain. Rebuild by archiving a synthetic note, retrieving it with `archived=true`, restoring with its new revision, and verifying active listing plus zero model calls. Owner acceptance remains open; no I05 completion tag follows.
+
 **Status:** isolated fixture-first work, private live path awaiting owner/security
 acceptance. Read the [capability matrix](../../integration/I05_PRODUCTIVITY_MATRIX.md)
 and [backend contracts](../../../backend/app/personal/contracts.py) with this guide.

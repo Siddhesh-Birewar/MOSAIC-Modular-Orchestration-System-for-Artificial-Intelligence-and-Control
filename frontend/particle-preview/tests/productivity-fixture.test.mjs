@@ -9,6 +9,10 @@ const input={title:'Synthetic plan',content:'A disposable note about review.',ca
 
 test('route planner enumerates only supported non-inference productivity operations',()=>{
   assert.deepEqual(plan(request('notes',{query:'review'})),{path:'/library/notes?q=review',method:'GET',mutation:false,markdown:false});
+  assert.equal(plan(request('notes',{archived:true})).path,'/library/notes?archived=true');
+  assert.equal(plan(request('notes',{query:'review',archived:true})).path,'/library/notes?q=review&archived=true');
+  assert.throws(()=>plan(request('notes',{archived:'true'})),/invalid_data/);
+  assert.throws(()=>plan(request('tasks',{archived:true})),/invalid_data/);
   assert.deepEqual(plan(request('createTask',{data:{title:'Synthetic task',description:'',note_id:null,priority:'normal'}})).payload,
     {title:'Synthetic task',description:'',note_id:null,origin:'manual',priority:'normal',due_at:null,remind_at:null});
   const keyword=plan(request('keywordKnowledge',{query:'review'}));
@@ -27,7 +31,11 @@ test('disposable notes support manual create, keyword search, revision conflicts
   assert.equal(updated.revision,2);assert.equal((await fixture.revisions(created.id)).length,2);
   await assert.rejects(fixture.updateNote(created.id,input,1),/note_revision_changed/);
   assert.match(await fixture.exportNote(created.id),/Second synthetic revision/);
-  await fixture.archiveNote(created.id,2,true);assert.deepEqual(await fixture.notes(),[]);
+  const archived=await fixture.archiveNote(created.id,2,true);assert.deepEqual(await fixture.notes(),[]);
+  assert.deepEqual((await fixture.notes('synthetic',true)).map(row=>row.id),[created.id]);
+  await fixture.archiveNote(created.id,archived.revision,false);
+  assert.deepEqual(await fixture.notes('',true),[]);
+  assert.deepEqual((await fixture.notes()).map(row=>row.id),[created.id]);
 });
 
 test('manual tasks and memories have separate approval and deletion boundaries',async()=>{

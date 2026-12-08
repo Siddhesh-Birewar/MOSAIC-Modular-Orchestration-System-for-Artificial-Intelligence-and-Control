@@ -11,7 +11,7 @@ export class ProductivityFixture implements ProductivityPort {
   private taskRows=new Map<string,Task>();
   private memoryRows=new Map<string,Memory>();
   private next(){return id(++this.serial);}
-  async notes(query=''){const q=query.toLocaleLowerCase();return copy([...this.noteRows.values()].filter(n=>!n.archived&&(!q||`${n.title} ${n.content}`.toLocaleLowerCase().includes(q))));}
+  async notes(query='',archived=false){const q=query.toLocaleLowerCase();return copy([...this.noteRows.values()].filter(n=>n.archived===archived&&(!q||`${n.title} ${n.content}`.toLocaleLowerCase().includes(q))));}
   async createNote(input:NoteInput){const row:Note={...copy(input),id:this.next(),revision:1,capture:null,updated_at:STAMP};this.noteRows.set(row.id,row);this.history.set(row.id,[copy(row)]);return copy(row);}
   async updateNote(identity:string,input:NoteInput,revision:number){const old=this.noteRows.get(identity);if(!old)throw Error('note_not_found');if(old.revision!==revision)throw Error('note_revision_changed');const row:Note={...copy(input),id:identity,revision:revision+1,capture:old.capture,updated_at:STAMP};this.noteRows.set(identity,row);this.history.get(identity)?.push(copy(row));return copy(row);}
   async revisions(identity:string){if(!this.noteRows.has(identity))throw Error('note_not_found');return copy(this.history.get(identity)||[]);}

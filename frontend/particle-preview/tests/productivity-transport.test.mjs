@@ -36,6 +36,17 @@ test('server forwards only enumerated, authorized routes and projects response f
   state.grants.clear();Object.assign(process.env,saved);
 });
 
+test('archived-note listing forwards only the reviewed boolean filter',async()=>{
+  setup();const session=unlock('p'.repeat(32));
+  const response=await handle(req(session,body('notes',{query:'fixture',archived:true})),async(url,options)=>{
+    assert.equal(url,backend+'/library/notes?q=fixture&archived=true');
+    assert.equal(options.method,'GET');
+    return Response.json({notes:[]});
+  });
+  assert.equal(response.status,200);assert.deepEqual(await response.json(),{notes:[]});
+  state.grants.clear();Object.assign(process.env,saved);
+});
+
 test('write is manual, idempotency guarded, and no owner data is touched',async()=>{
   setup();const session=unlock('p'.repeat(32));let calls=0;
   const fake=async(url,options)=>{calls++;assert.equal(url,backend+'/productivity/tasks');const data=JSON.parse(options.body);
