@@ -1,5 +1,7 @@
 # Technology registry
 
+**Current Task date integration:** the existing browser `datetime-local` input, JavaScript `Date`, typed Next transport, FastAPI/Pydantic offset validator and SQLite Task table are reused. No date library, model, native capability or notification dependency was added. See [conversion helper](../../frontend/particle-preview/lib/productivity/task-date.ts) and [backend Task contract](../../backend/app/personal/contracts.py).
+
 **Current I05 integration:** existing FastAPI note listing/archive routes, Next same-origin I05 transport, React state and SQLite remain the only technologies used for archived-note recovery. No package, model, native permission or storage engine was added. See [planner](../../frontend/particle-preview/lib/productivity/operations.ts), [backend route](../../backend/app/api/personal_library.py) and [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts).
 
 **Current renderer optimization:** existing WebGL2 canvas and `ResizeObserver` remain; [haloCanvasSize](../../frontend/particle-preview/lib/halo-canvas-size.ts) calculates the backing-store dimensions from the existing adaptive scale. No new rendering dependency, model, KV setting or native capability was installed. [SilverParticleHalo](../../frontend/particle-preview/components/silver-particle-halo.tsx) now invokes that resize on tier changes as well as element changes.

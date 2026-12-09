@@ -2,18 +2,18 @@
 import type { Operation } from './operations';
 
 export interface Note { id:string;title:string;content:string;category:string|null;tags:string[];subject_id:string|null;archived:boolean;revision:number;capture:unknown;updated_at:string }
-export interface Task { id:string;title:string;description:string;state:'open'|'proposed'|'completed'|'cancelled'|'rejected';origin:'manual'|'ai_proposal';priority:'low'|'normal'|'high';revision:number;note_id:string|null;reminder_state:string }
+export interface Task { id:string;title:string;description:string;state:'open'|'proposed'|'completed'|'cancelled'|'rejected';origin:'manual'|'ai_proposal';priority:'low'|'normal'|'high';revision:number;note_id:string|null;due_at:string|null;reminder_state:string }
 export interface Memory { id:string;text:string;category:string|null;source:string|null;enabled:boolean;importance:number|null }
 export interface KnowledgeDocument { id:string;title:string;status:string;collection_id:string }
 export interface NoteInput { title:string;content:string;category:string|null;subject_id:string|null;tags:string[];archived:boolean }
-export interface TaskInput { title:string;description:string;note_id:string|null;priority:'low'|'normal'|'high' }
+export interface TaskInput { title:string;description:string;note_id:string|null;priority:'low'|'normal'|'high';due_at?:string|null }
 export interface MemoryInput { text:string;category:string|null;source:string|null;enabled:boolean;importance:number|null }
 const object=(v:unknown):Record<string,unknown>=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('protocol');return v as Record<string,unknown>;};
 const string=(v:unknown)=>{if(typeof v!=='string')throw Error('protocol');return v;};
 const integer=(v:unknown)=>{if(!Number.isSafeInteger(v)||Number(v)<0)throw Error('protocol');return Number(v);};
 const list=(v:unknown,key:string)=>{const rows=object(v)[key];if(!Array.isArray(rows)||rows.length>1000)throw Error('protocol');return rows;};
 export function note(v:unknown):Note {const r=object(v);if(!Array.isArray(r.tags)||r.tags.some(t=>typeof t!=='string')||typeof r.archived!=='boolean')throw Error('protocol');return {id:string(r.id),title:string(r.title),content:string(r.content),category:r.category==null?null:string(r.category),tags:r.tags,subject_id:r.subject_id==null?null:string(r.subject_id),archived:r.archived,revision:integer(r.revision),capture:r.capture??null,updated_at:string(r.updated_at)};}
-export function task(v:unknown):Task {const r=object(v);if(!['open','proposed','completed','cancelled','rejected'].includes(String(r.state))||!['manual','ai_proposal'].includes(String(r.origin))||!['low','normal','high'].includes(String(r.priority)))throw Error('protocol');return {id:string(r.id),title:string(r.title),description:string(r.description),state:r.state as Task['state'],origin:r.origin as Task['origin'],priority:r.priority as Task['priority'],revision:integer(r.revision),note_id:r.note_id==null?null:string(r.note_id),reminder_state:string(r.reminder_state)};}
+export function task(v:unknown):Task {const r=object(v);if(!['open','proposed','completed','cancelled','rejected'].includes(String(r.state))||!['manual','ai_proposal'].includes(String(r.origin))||!['low','normal','high'].includes(String(r.priority)))throw Error('protocol');return {id:string(r.id),title:string(r.title),description:string(r.description),state:r.state as Task['state'],origin:r.origin as Task['origin'],priority:r.priority as Task['priority'],revision:integer(r.revision),note_id:r.note_id==null?null:string(r.note_id),due_at:r.due_at==null?null:string(r.due_at),reminder_state:string(r.reminder_state)};}
 export function memory(v:unknown):Memory {const r=object(v);if(typeof r.enabled!=='boolean')throw Error('protocol');return {id:string(r.id),text:string(r.text),category:r.category==null?null:string(r.category),source:r.source==null?null:string(r.source),enabled:r.enabled,importance:r.importance==null?null:integer(r.importance)};}
 export function document(v:unknown):KnowledgeDocument {const r=object(v);return {id:string(r.id),title:string(r.title),status:string(r.status),collection_id:string(r.collection_id)};}
 

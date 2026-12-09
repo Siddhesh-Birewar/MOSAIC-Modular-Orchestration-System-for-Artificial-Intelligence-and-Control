@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-09 F12 manual Task date slice:** the existing backend `due_at` field is now connected through the private frontend. Local date/time is converted to offset-aware UTC and shown in the local view. `remind_at` remains null; F13 reminder/inbox scheduling and native durable storage remain gated. Synthetic tests pass; this is not an owner-accepted feature count change.
+
 **2026-12-09 Notes recovery slice:** F05's existing backend archive/list/restore behavior is now exposed through the private frontend adapter and Notes workspace; fixture and backend synthetic critical-pressure tests pass. This is not owner-data acceptance, native durable storage, or a change to feature classification/count. Notes, Tasks and Memory still use the disposable native profile.
 
 **2026-12-09 rendering efficiency correction:** the existing Efficiency graphics setting now resizes the silver halo framebuffer to the lightweight tier, and adaptive tier changes resize it without recreating the disc. Fixture calculation shows fewer backing pixels; native visual and host-memory outcomes remain unmeasured. This changes no feature classification or count.

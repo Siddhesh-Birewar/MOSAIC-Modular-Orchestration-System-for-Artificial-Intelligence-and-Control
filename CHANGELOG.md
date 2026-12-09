@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — dated manual tasks
+
+- Add optional local due dates to the existing Tasks workspace and pass an explicit UTC timestamp to the reviewed backend route. The reminder field remains null; scheduling and inbox approval are separate.
+
 ## Unreleased — manual note recovery
 
 - Connect the existing archived-note listing and revision-checked restore path to the private Notes workspace. Keep active and archived views separate in disposable fixtures and live transport.

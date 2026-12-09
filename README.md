@@ -1,5 +1,7 @@
 # MOSAIC
 
+Manual Tasks can now carry an optional due date and show it in local time. A due date does not activate a reminder, and the workflow stays available without Qwen inference. Native personal records remain disposable until the durable-storage gate is reviewed. [Implementation status](docs/PROJECT_STATE.md#manual-task-due-dates--scheduling-remains-gated-2026-12-09).
+
 Notes now offers Active and Archived views with revision-checked Restore through the existing local backend. A synthetic critical-pressure check confirms manual Notes, Tasks and Memory operations remain available with no model call. Native personal storage still uses disposable data pending its separate security and owner gate. See [current state](docs/PROJECT_STATE.md#non-inference-productivity-continuation--archiverestore-connected-owner-gate-open-2026-12-09).
 
 The existing Efficiency graphics setting now reduces the silver halo's **actual canvas backing-store resolution**, and adaptive tier changes resize that canvas immediately. A 1440×900/DPR 2 fixture calculates 48.2% fewer halo backing pixels at the lightweight tier while keeping particle geometry and animation time. Host-memory and native visual effects await an owner session; the [resource record](docs/PROJECT_STATE.md#halo-backing-store-efficiency-follow-up--owner-visual-and-host-memory-check-open-2026-12-09) keeps the 7.50 GiB cold admission policy unchanged.

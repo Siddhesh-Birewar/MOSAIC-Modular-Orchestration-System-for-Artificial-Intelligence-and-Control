@@ -203,7 +203,8 @@ def test_manual_note_task_memory_continue_under_model_resource_deferral(client):
     assert [row['id'] for row in client.get('/library/notes',headers=AUTH,params={'archived':True}).json()['notes']]==[note['id']]
     restored=client.put('/library/notes/'+note['id']+'/archive',headers=AUTH,json={'revision':archived.json()['revision'],'archived':False})
     assert restored.status_code==200 and restored.json()['archived'] is False
-    task=create_task(client,title='Offline manual task')
+    task=create_task(client,title='Offline manual task',due_at='2030-01-15T09:30:00Z')
+    assert task['due_at'] and task['reminder_state']=='inactive' and not task['reminder_enabled']
     assert client.post('/productivity/tasks/'+task['id']+'/complete',headers=AUTH,json={'revision':task['revision']}).status_code==200
     memory=client.post('/memories',headers=AUTH,json={'text':'Synthetic manual fact','source':'manual','enabled':True})
     assert memory.status_code==201

@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe time-zone lesson:** use a synthetic Task date in the [fixture](../../frontend/particle-preview/tests/productivity-fixture.test.mjs) to show local input, UTC storage and local display, then show `remind_at=null` in the [planner](../../frontend/particle-preview/lib/productivity/operations.ts). Do not claim that this schedules native notifications or uses personal records.
+
 **Synthetic recovery lesson:** show a disposable note moving from Active to Archived and back through the [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts), then point to the revision check in the [backend route](../../backend/app/api/personal_library.py). State that the demo uses no owner notes or model, and does not prove native durable storage or resource savings.
 
 **Safe canvas lesson:** compare two synthetic backing grids for one unchanged silver particle disc using the [size fixture](../../frontend/particle-preview/tests/halo-canvas-size.test.mjs). Label 48.2% as calculated halo pixels at a stated CSS size/DPR; do not show it as a measured Mac memory saving, visual acceptance or a way around resource admission.

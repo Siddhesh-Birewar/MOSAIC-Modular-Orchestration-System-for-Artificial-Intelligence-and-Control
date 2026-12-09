@@ -1,5 +1,7 @@
 # Development journal
 
+**2026-12-09 dated manual Task continuation:** after archived-note recovery, connected the backend's existing due-date field to the private Tasks workspace. Source and fixtures verify local-time conversion, explicit UTC transport and `remind_at=null`; 100 frontend, 26 backend productivity tests, typecheck and build passed. No scheduler, native app, model or owner record was used. Reminder/inbox and durable-data gates remain open.
+
 **2026-12-09 non-inference continuation:** connected the existing archived-note backend filter and revision-checked restore to the private Notes view, with matching disposable fixture behavior. The 99 frontend integration tests, 26 focused backend productivity tests, TypeScript and Next build passed. The [backend pressure fixture](../../backend/tests/test_personal_productivity.py) kept manual note/task/memory calls working with zero Ollama calls. No native app or owner database was used, and the staged resource campaign remains unrun.
 
 **2026-12-09 resource continuation:** after fixing the silver halo backing-store resize, the owner approved a fresh bounded native/model/voice benchmark. The four-second read-only entry sample showed warning pressure and 5.53 GiB available, so the session stopped before app launch or physical/model work. The 48.2% halo pixel reduction remains a deterministic source calculation, not measured host savings. [State record](../PROJECT_STATE.md#halo-backing-store-efficiency-follow-up--owner-visual-and-host-memory-check-open-2026-12-09).

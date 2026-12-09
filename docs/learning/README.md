@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+The [I05 guide](phases/I05_PRODUCTIVITY.md) now includes the manual Task due-date path and its separate reminder boundary. The [source helper](../../frontend/particle-preview/lib/productivity/task-date.ts) and [fixtures](../../frontend/particle-preview/tests/productivity-fixture.test.mjs) distinguish local display time from UTC storage; native owner acceptance and scheduling remain open.
+
 The [I05 phase guide](phases/I05_PRODUCTIVITY.md) now traces active/archived Notes and revision-checked restore through real source links, with synthetic resource-deferral evidence and the native personal-data gate still open. The [resource campaign](../integration/I02_CALIBRATION_CAMPAIGN.md#staged-normal-pressure-campaign--not-yet-run) separates future shell, model and voice workloads from the blocked entry samples.
 
 The [I11 guide](phases/I11_NATIVE_SHELL.md) now includes a source-linked adaptive halo backing-store correction and keeps host-memory/visual verification open. Its [fixture](../../frontend/particle-preview/tests/halo-canvas-size.test.mjs) calculates pixels; it does not benchmark native WKWebView or model admission.

@@ -21,11 +21,13 @@ function note(v:unknown,withRevision=false):Record<string,unknown> {
     tags:d.tags.map(t=>str(t,40)),archived:d.archived,...(withRevision?{revision:revision(d.revision)}:{})};
 }
 function task(v:unknown,withRevision=false):Record<string,unknown> {
-  const d=record(v);keys(d,['title','description','note_id','priority',...(withRevision?['revision']:[])]);
+  const d=record(v);keys(d,['title','description','note_id','priority','due_at',...(withRevision?['revision']:[])]);
   if(d.note_id!=null&&!isUuid(d.note_id))throw Error('invalid_data');
   if(!['low','normal','high'].includes(String(d.priority)))throw Error('invalid_data');
+  const due=d.due_at==null?null:str(d.due_at,35);
+  if(due!==null&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(due)||!Number.isFinite(Date.parse(due))))throw Error('invalid_data');
   return {title:str(d.title,200),description:str(d.description??'',4000,true),note_id:d.note_id??null,
-    origin:'manual',priority:d.priority,due_at:null,remind_at:null,...(withRevision?{revision:revision(d.revision)}:{})};
+    origin:'manual',priority:d.priority,due_at:due,remind_at:null,...(withRevision?{revision:revision(d.revision)}:{})};
 }
 function memory(v:unknown):Record<string,unknown> {
   const d=record(v);keys(d,['text','category','source','enabled','importance']);

@@ -1,5 +1,7 @@
 # Concept glossary
 
+**Due date:** a stored instant for sorting and displaying a manual Task, converted from local input to offset-aware UTC by [task-date](../../frontend/particle-preview/lib/productivity/task-date.ts). **Reminder time:** a separate `remind_at` field in the [Task model](../../backend/app/personal/contracts.py) that can lead to an approved scheduler action; the current frontend explicitly sends null so a due date alone sends no notification.
+
 **Archive filter:** a validated boolean passed by the [I05 plan](../../frontend/particle-preview/lib/productivity/operations.ts) to the existing note listing; it selects archived records without mixing them into active search. **Revision-checked restore:** the [backend archive route](../../backend/app/api/personal_library.py) flips that boolean only with the current revision, rejecting a stale update. These manual operations do not reserve a model.
 
 **Canvas backing store:** the internal pixel grid of a displayed canvas, which can change while its CSS size and particle geometry stay fixed. **Adaptive tier:** the existing rendering-quality scale selected by frame timing; **Efficiency mode** is an explicit graphics choice that now caps silver-halo backing resolution. See [haloCanvasSize](../../frontend/particle-preview/lib/halo-canvas-size.ts). Fewer calculated pixels do not establish a measured reduction in Mac unified-memory pressure or Qwen's cold admission threshold.

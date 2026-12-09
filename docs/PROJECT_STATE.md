@@ -1,5 +1,9 @@
 # Project state
 
+## Manual task due dates — scheduling remains gated (2026-12-09)
+
+The existing backend accepts an offset-aware `due_at` for manual Tasks. The private frontend now offers an optional local due-date field, converts it to a validated UTC timestamp, returns it through the typed transport, and displays it in the user's local time. Both planner and backend continue to force `remind_at=null`; selecting a due date does **not** schedule a notification. A disposable critical-pressure test confirms a dated manual task can be created and completed with no model call. TypeScript, 100 frontend integration tests, 26 personal-productivity backend tests and the Next build passed. Native owner acceptance and persistent personal storage remain open; no physical application launch or owner-data access occurred.
+
 ## Non-inference productivity continuation — archive/restore connected, owner gate open (2026-12-09)
 
 The existing backend `GET /library/notes?archived=true` and `PUT /library/notes/{id}/archive` are now connected through the enumerated private productivity transport. Notes has Active and Archived views, and Restore uses the current revision. The disposable fixture follows the same behavior. A synthetic critical-pressure backend test confirms manual note archive/restore, task completion, and Memory create/search complete with zero Ollama calls. TypeScript, 99 frontend integration tests, 26 personal-productivity backend tests and the Next build passed. These checks use disposable records only; native owner-data storage and physical acceptance remain open. No inference, model download, device use or live personal database access occurred.
