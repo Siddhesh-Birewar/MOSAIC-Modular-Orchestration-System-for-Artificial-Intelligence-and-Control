@@ -6,6 +6,8 @@ import type { WakeCapture } from './wake.ts';
 
 /** One owner-armed microphone stream; only voiced snippets reach local Whisper. */
 export class BrowserWakeCapture implements WakeCapture {
+  private readonly onActivity: (stage:'sampling'|'speech')=>void;
+  constructor(onActivity: (stage:'sampling'|'speech')=>void = () => {}) { this.onActivity=onActivity; }
   private stream: MediaStream | null = null;
   private context: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
@@ -15,19 +17,30 @@ export class BrowserWakeCapture implements WakeCapture {
 
   async open(signal: AbortSignal): Promise<void> {
     if (signal.aborted) throw Error('cancelled');
+    // Construct/resume during the owner's click. A WKWebView may otherwise grant
+    // microphone access while leaving a later AudioContext suspended.
+    try {
+      this.context = new AudioContext();
+      if (this.context.state !== 'running') await this.context.resume();
+      if (this.context.state !== 'running') throw Error('wake_audio_inactive');
+    } catch {
+      this.close();
+      throw Error('wake_audio_inactive');
+    }
+    if (signal.aborted) { this.close(); throw Error('cancelled'); }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false });
     } catch (error) {
+      this.close();
       if (error instanceof DOMException && ['NotAllowedError','SecurityError','PermissionDeniedError'].includes(error.name))
         throw Error('permission_denied');
       throw Error('wake_microphone_unavailable');
     }
-    if (signal.aborted) { stream.getTracks().forEach(track => track.stop()); throw Error('cancelled'); }
+    if (signal.aborted) { stream.getTracks().forEach(track => track.stop()); this.close(); throw Error('cancelled'); }
     try {
       this.stream = stream;
-      const context = new AudioContext();
-      this.context = context;
+      const context = this.context!;
       const source = context.createMediaStreamSource(stream);
       this.source = source;
       const processor = context.createScriptProcessor(2048, 1, 1);
@@ -36,7 +49,6 @@ export class BrowserWakeCapture implements WakeCapture {
       this.sink = sink;
       source.connect(processor); processor.connect(sink); sink.connect(context.destination);
     } catch {
-      stream.getTracks().forEach(track => track.stop());
       this.close();
       throw Error('wake_microphone_unavailable');
     }
@@ -44,6 +56,7 @@ export class BrowserWakeCapture implements WakeCapture {
 
   listen(signal: AbortSignal): Promise<Uint8Array | null> {
     if (!this.processor || !this.context || signal.aborted) return Promise.reject(Error('cancelled'));
+    if (this.context.state !== 'running') return Promise.reject(Error('wake_audio_inactive'));
     if (this.interrupt) return Promise.reject(Error('wake_active'));
     const processor = this.processor;
     const rate = this.context.sampleRate;
@@ -54,6 +67,7 @@ export class BrowserWakeCapture implements WakeCapture {
       const clear = () => {
         if (finished) return false;
         finished = true;
+        clearTimeout(firstSample);
         processor.onaudioprocess = null;
         signal.removeEventListener('abort', aborted);
         this.interrupt = null;
@@ -61,13 +75,20 @@ export class BrowserWakeCapture implements WakeCapture {
       };
       const erase = () => { for (const chunk of chunks) chunk.fill(0); chunks.length = 0; };
       const aborted = () => { if (clear()) { erase(); reject(Error('cancelled')); } };
+      let sawSample = false;
+      let sawSpeech = false;
+      const firstSample = setTimeout(() => {
+        if (!sawSample && clear()) { erase(); reject(Error('wake_audio_inactive')); }
+      }, 4000);
       this.interrupt = aborted;
       signal.addEventListener('abort', aborted, { once:true });
       processor.onaudioprocess = event => {
         if (finished || signal.aborted) return;
+        if (!sawSample) { sawSample = true; clearTimeout(firstSample); this.onActivity('sampling'); }
         const input = event.inputBuffer.getChannelData(0);
         chunks.push(new Float32Array(input));
         const decision = endpoint.step(input,rate);
+        if (!sawSpeech && endpoint.speechDetected) { sawSpeech=true; this.onActivity('speech'); }
         if (decision === 'continue') return;
         if (!clear()) return;
         try { const wav = decision === 'speech_end' || decision === 'maximum' ? encodeWav(chunks,rate) : null; erase(); resolve(wav); }

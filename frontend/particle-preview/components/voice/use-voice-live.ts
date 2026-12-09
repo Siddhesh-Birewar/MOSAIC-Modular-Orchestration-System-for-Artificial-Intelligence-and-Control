@@ -255,7 +255,7 @@ export function useVoiceLive(enabled: boolean) {
   };
   const armWake = useCallback(() => {
     if(wakeSession.current || !wakeActions.current) return;
-    const next=new WakeSession(new BrowserWakeCapture(),(wav,signal)=>wakeActions.current!.transcribe(wav,signal),command=>{
+    const next=new WakeSession(new BrowserWakeCapture(stage=>setWakeStatus(stage)),(wav,signal)=>wakeActions.current!.transcribe(wav,signal),command=>{
       wakeSession.current=null;
       wakeActions.current?.command(command);
     },(status,reason)=>{setWakeStatus(status);setWakeReason(reason??null);if(status==='error')setWakeEnabled(false);});

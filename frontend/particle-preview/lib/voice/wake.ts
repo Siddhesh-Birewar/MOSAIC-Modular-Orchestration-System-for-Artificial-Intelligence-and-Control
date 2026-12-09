@@ -1,5 +1,5 @@
 /** Session-only, local wake phrase gate. No transcript is retained or logged. */
-export type WakeStatus = 'off' | 'requesting' | 'armed' | 'checking' | 'detected' | 'error';
+export type WakeStatus = 'off' | 'requesting' | 'armed' | 'sampling' | 'speech' | 'checking' | 'detected' | 'error';
 export interface WakeCapture {
   open(signal: AbortSignal): Promise<void>;
   listen(signal: AbortSignal): Promise<Uint8Array | null>;

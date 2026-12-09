@@ -62,11 +62,13 @@ test('resource deferral and cancellation close the microphone without submitting
 test('browser wake capture keeps one stream, drops silence, and stops its track',async()=>{
   const oldNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
   const oldContext=globalThis.AudioContext;
-  let stops=0,processor;
+  let stops=0,processor;const activity=[];
   const node=()=>({connect(){},disconnect(){}});
   class FakeContext {
     sampleRate=16000;
+    state='running';
     destination=node();
+    resume(){return Promise.resolve();}
     createMediaStreamSource(){return node();}
     createScriptProcessor(){processor={...node(),onaudioprocess:null};return processor;}
     createGain(){return {...node(),gain:{value:1}};}
@@ -74,13 +76,60 @@ test('browser wake capture keeps one stream, drops silence, and stops its track'
   }
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stops++;}}]})}}});
   globalThis.AudioContext=FakeContext;
-  const capture=new BrowserWakeCapture();const signal=new AbortController().signal;
+  const capture=new BrowserWakeCapture(stage=>activity.push(stage));const signal=new AbortController().signal;
   const feed=(value,count)=>{for(let n=0;n<count;n++)processor.onaudioprocess?.({inputBuffer:{getChannelData:()=>new Float32Array(2048).fill(value)}});};
   try {
     await capture.open(signal);
     const silent=capture.listen(signal);feed(0,20);assert.equal(await silent,null);
     const voiced=capture.listen(signal);feed(.04,4);feed(0,7);
     const wav=await voiced;assert.ok(wav&&wav.byteLength>44);
+    assert.deepEqual(activity,['sampling','sampling','speech']);
+    capture.close();assert.equal(stops,1);
+  } finally {
+    capture.close();
+    if(oldNavigator)Object.defineProperty(globalThis,'navigator',oldNavigator);else delete globalThis.navigator;
+    globalThis.AudioContext=oldContext;
+  }
+});
+
+test('a suspended Web Audio context fails visibly before requesting microphone access',async()=>{
+  const oldNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  const oldContext=globalThis.AudioContext;
+  let requests=0,closed=0;
+  class SuspendedContext {
+    state='suspended';
+    resume(){return Promise.resolve();}
+    close(){closed++;return Promise.resolve();}
+  }
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>{requests++;throw Error('unexpected');}}}});
+  globalThis.AudioContext=SuspendedContext;
+  try {
+    await assert.rejects(new BrowserWakeCapture().open(new AbortController().signal),/wake_audio_inactive/);
+    assert.equal(requests,0);assert.equal(closed,1);
+  } finally {
+    if(oldNavigator)Object.defineProperty(globalThis,'navigator',oldNavigator);else delete globalThis.navigator;
+    globalThis.AudioContext=oldContext;
+  }
+});
+
+test('a granted microphone with no Web Audio samples fails and releases its track',async()=>{
+  const oldNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  const oldContext=globalThis.AudioContext;
+  let stops=0;
+  const node=()=>({connect(){},disconnect(){}});
+  class SilentContext {
+    state='running';sampleRate=16000;destination=node();
+    createMediaStreamSource(){return node();}
+    createScriptProcessor(){return {...node(),onaudioprocess:null};}
+    createGain(){return {...node(),gain:{value:1}};}
+    close(){return Promise.resolve();}
+  }
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stops++;}}]})}}});
+  globalThis.AudioContext=SilentContext;
+  const capture=new BrowserWakeCapture();
+  try {
+    await capture.open(new AbortController().signal);
+    await assert.rejects(capture.listen(new AbortController().signal),/wake_audio_inactive/);
     capture.close();assert.equal(stops,1);
   } finally {
     capture.close();

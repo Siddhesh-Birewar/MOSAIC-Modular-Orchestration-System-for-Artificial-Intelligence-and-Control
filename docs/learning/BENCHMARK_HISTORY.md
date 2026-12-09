@@ -1,5 +1,7 @@
 # Benchmark history
 
+**2026-12-09 first owner wake check, non-timed observation:** the mic indicator and armed UI appeared, but the bounded command yielded no result and “Checking” never appeared. No onset latency, sample count, Whisper time, memory cost, model residency or audible response was measured. The follow-up context/sampling check has only synthetic fixture evidence.
+
 **2026-12-09 wake source/fixture verification, not a physical benchmark:** the [wake test](../../frontend/particle-preview/tests/wake-voice.test.mjs) proves exact phrase matching, same-stream follow-up, cancellation and deferral with synthetic bytes. No microphone stream, local Whisper latency, CPU, memory, wake false-positive rate, Qwen inference, generated Bella audio, device stream or physically audible timing was measured. Earlier warning-pressure entry samples remain the only host evidence; no resource budget changed.
 
 **2026-12-09 dated manual Task tests, not a performance benchmark:** a synthetic critical-pressure [backend fixture](../../backend/tests/test_personal_productivity.py) created and completed a due-dated manual Task with `reminder_state=inactive` and no Ollama calls. No real Qwen, Whisper, Kokoro, native shell or host-memory before/after measurement was taken. The staged [resource campaign](../integration/I02_CALIBRATION_CAMPAIGN.md#staged-normal-pressure-campaign--not-yet-run) remains pending a normal-pressure owner session.
