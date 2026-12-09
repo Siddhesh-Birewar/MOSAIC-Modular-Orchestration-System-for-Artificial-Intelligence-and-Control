@@ -31,6 +31,11 @@ class _WrongProof(BaseHTTPRequestHandler):
 
 
 class NativeServicesTest(unittest.TestCase):
+    def test_personal_profile_requires_trusted_desktop_before_any_service_starts(self) -> None:
+        with patch.dict(os.environ, {'MOSAIC_NATIVE_PERSONAL_DATA':'1'}, clear=True), patch.object(services,'validate_asset_paths',return_value=True), patch.object(services,'reserve') as reserved:
+            self.assertEqual(services.main('real'),1)
+            reserved.assert_not_called()
+
     def test_supervisor_rejects_unreviewed_application_names(self) -> None:
         with patch.dict(os.environ, {'MOSAIC_NATIVE_ALLOWED_APPLICATIONS':'Calculator'}, clear=True):
             self.assertEqual(services.reviewed_applications(), ('Calculator',))

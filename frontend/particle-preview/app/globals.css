@@ -957,6 +957,8 @@ body { font-size: var(--text-ui); }
 .chat-status-card p { margin: 5px 0 0; color: #e0d8d3; font-size: var(--text-meta); line-height: 1.55; }
 .chat-status-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .chat-status-actions .feature-button { min-height: 36px; font-size: var(--text-meta); }
+.chat-note-review .feature-field { margin-top: 10px; }
+.chat-note-review textarea { width: 100%; min-height: 120px; margin-top: 4px; padding: 11px 13px; border: 1px solid #ffffff24; border-radius: 12px; background: #ffffff0c; color: #e9e5de; font: inherit; font-size: var(--text-ui); resize: vertical; }
 .chat-error-details { color: #c6bcb8; font-size: var(--text-meta); }
 .chat-error-details summary { width: fit-content; cursor: pointer; }
 .chat-error-details code { display: inline-block; margin-top: 7px; color: #f0c4d7; font: 12px var(--font-mono); }

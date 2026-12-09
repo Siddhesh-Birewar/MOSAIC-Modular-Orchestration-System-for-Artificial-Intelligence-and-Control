@@ -36,6 +36,8 @@ export function useVoiceLive(enabled: boolean) {
   const [speakerReady, setSpeakerReady] = useState(false);
   const [speakerPreparing, setSpeakerPreparing] = useState(false);
   const [responseReady, setResponseReady] = useState(false);
+  const dictationActive=useRef(false);
+  const [dictating,setDictating]=useState(false);
   const preparation=useRef<AbortController|null>(null);
   const session = useRef<VoiceSession | null>(null);
   const playback = useRef<ReturnType<typeof browserAudio> | null>(null);
@@ -158,7 +160,7 @@ export function useVoiceLive(enabled: boolean) {
 
   const prepareSpeaker = useCallback(async () => {
     const ready=await assess();
-    if (ready && !speakerAudio.current && !busy && !speakerPreparing) {
+    if (ready && !speakerAudio.current && !busy && !speakerPreparing && !dictationActive.current) {
       setSpeakerPreparing(true);
       const controller=new AbortController();preparation.current=controller;
       const epoch=generation.current;voiceId.current=crypto.randomUUID();
@@ -174,7 +176,7 @@ export function useVoiceLive(enabled: boolean) {
 
   const start = useCallback((automaticOverride?: boolean) => {
     // Exact registered desktop actions can run without an LLM selection; Chat owns fallback validation.
-    if (!enabled || !grant || !chat.unlocked || chat.demo || chat.busy || speakerPreparing || !sttReady || session.current && ongoing.has(session.current.state.phase)) return;
+    if (!enabled || !grant || !chat.unlocked || chat.demo || chat.busy || speakerPreparing || dictationActive.current || !sttReady || session.current && ongoing.has(session.current.state.phase)) return;
     pauseWake();
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
@@ -206,7 +208,7 @@ export function useVoiceLive(enabled: boolean) {
   }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, speakResponses,automatic,silenceMs,pauseWake]);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
-    if (!enabled || !grant || !bytes || busy) return;
+    if (!enabled || !grant || !bytes || busy || dictationActive.current) return;
     pauseWake();
     currentSource.current = source;
     const audio = browserAudio(record, source); playback.current = audio;
@@ -222,7 +224,7 @@ export function useVoiceLive(enabled: boolean) {
   }, [enabled, grant, busy, record,pauseWake]);
 
   const readAloud=useCallback((text:string)=>{
-    if(!enabled||!grant||busy||chat.busy)return;
+    if(!enabled||!grant||busy||chat.busy||dictationActive.current)return;
     pauseWake();
     currentSource.current='response';
     const audio=browserAudio(record,'response');playback.current=audio;
@@ -236,7 +238,7 @@ export function useVoiceLive(enabled: boolean) {
   },[enabled,grant,busy,chat.busy,record,synthesize,pauseWake]);
 
   const sendText=useCallback((text:string)=>{
-    if(!enabled||!grant||chat.busy)return;
+    if(!enabled||!grant||chat.busy||dictationActive.current)return;
     pauseWake();
     session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
     currentSource.current='response';
@@ -249,12 +251,27 @@ export function useVoiceLive(enabled: boolean) {
     responseAudio.current=null;setResponseReady(false);setTranscript(text);session.current=next;setActive(true);void next.respondText(text,speakResponses);
   },[enabled,grant,chat,record,synthesize,speakResponses,pauseWake]);
 
+  const prepareDictation=useCallback(()=>{
+    if(!enabled||!grant||!chat.unlocked||chat.demo||chat.busy||busy||dictationActive.current||!sttReady)return false;
+    disarmWake();
+    dictationActive.current=true;setDictating(true);
+    return true;
+  },[enabled,grant,chat.unlocked,chat.demo,chat.busy,busy,sttReady,disarmWake]);
+  const releaseDictation=useCallback(()=>{dictationActive.current=false;setDictating(false);},[]);
+  const transcribeForNotes=useCallback(async(wav:Uint8Array,signal:AbortSignal):Promise<string>=>{
+    if(!enabled||!grant||!chat.unlocked||chat.demo)throw Error('voice_backend_unavailable');
+    const response=await request('transcribe',wav,signal,crypto.randomUUID());
+    const value=await response.json();
+    if(typeof value.text!=='string')throw Error('transcription_invalid');
+    return value.text;
+  },[enabled,grant,chat.unlocked,chat.demo,request]);
+
   wakeActions.current = {
     transcribe:async(wav,signal)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID());const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
     command:sendText,
   };
   const armWake = useCallback(() => {
-    if(wakeSession.current || !wakeActions.current) return;
+    if(wakeSession.current || !wakeActions.current || dictationActive.current) return;
     const next=new WakeSession(new BrowserWakeCapture(stage=>setWakeStatus(stage)),(wav,signal)=>wakeActions.current!.transcribe(wav,signal),command=>{
       wakeSession.current=null;
       wakeActions.current?.command(command);
@@ -264,7 +281,7 @@ export function useVoiceLive(enabled: boolean) {
   },[]);
   const toggleWake = useCallback(() => {
     if(wakeEnabled){disarmWake();return;}
-    if(!enabled||!grant||!chat.unlocked||chat.demo||chat.pendingAction||chat.busy||busy||!sttReady||decorativeRenderingPaused()){setWakeReason('wake_unavailable');return;}
+    if(!enabled||!grant||!chat.unlocked||chat.demo||chat.pendingAction||chat.busy||busy||dictationActive.current||!sttReady||decorativeRenderingPaused()){setWakeReason('wake_unavailable');return;}
     setWakeEnabled(true);setWakeReason(null);armWake();
   },[wakeEnabled,disarmWake,enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,chat.busy,busy,sttReady,armWake]);
   useEffect(()=>{
@@ -273,7 +290,8 @@ export function useVoiceLive(enabled: boolean) {
     return()=>window.clearTimeout(timer);
   },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,chat.pendingAction,armWake]);
 
-  return { state, active, busy:busy||speakerPreparing, transcript, answer, readiness, sttReady, unavailableReason, configured, activeProvider,
+  return { state, active, busy:busy||speakerPreparing||dictating, transcript, answer, readiness, sttReady, unavailableReason, configured, activeProvider,
+    canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,
     automatic,setAutomatic,silenceMs,setSilenceMs:(v:number)=>{if([800,1100,1500,2000].includes(v))setSilenceMs(v);},

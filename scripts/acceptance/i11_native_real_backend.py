@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import ModelRuntimeProfile, Settings
 from app.main import create_app
 from app.resources import ResourceBudgets
+from scripts.native.personal_path import personal_database
 
 MODEL = 'qwen3:1.7b'
 
@@ -42,9 +43,12 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     """Construct a closed profile; never inherit an owner's normal DB or tools."""
     root = Path(env['MOSAIC_NATIVE_TEMP_ROOT']).resolve(strict=True)
     database = Path(env['MOSAIC_NATIVE_DB_PATH'])
-    if database.name != 'mosaic.sqlite3' or not database.parent.is_dir():
-        raise ValueError('invalid_disposable_database')
-    if database.is_symlink() or database.parent.is_symlink() or database.parent.resolve() != root / 'data':
+    personal = env.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1'
+    if personal:
+        if env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1' or database != personal_database(Path(pwd.getpwuid(os.getuid()).pw_dir)):
+            raise ValueError('invalid_personal_storage')
+    elif (database.name != 'mosaic.sqlite3' or not database.parent.is_dir()
+          or database.is_symlink() or database.parent.is_symlink() or database.parent.resolve() != root / 'data'):
         raise ValueError('invalid_disposable_database')
     base = ResourceBudgets()
     resources = replace(base, enabled=True, exclusive_ollama=False,

@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe teaching demo:** use synthetic [Chat-to-Notes fixtures](../../frontend/particle-preview/tests/chat-note-save.test.mjs) to show separate authorization and a review-before-save step, and synthetic [dictation fixtures](../../frontend/particle-preview/tests/long-dictation.test.mjs) to show bounded chunks and cancellation. Label these code tests, not a verified physical five-minute recording, wake recognition, or recovered owner notes. Do not display personal text, audio or credentials.
+
 **Safe hands-free demo idea:** drive [WakeSession](../../frontend/particle-preview/lib/voice/wake.ts) with synthetic “Hey MOSAIC” and ordinary-speech fixtures, showing that only the former reaches a fake command callback. Label it a code test, not verified microphone recognition, always-on product acceptance, or a 4–5 minute voice-note solution. Avoid recording owner speech or displaying transcripts.
 
 **Safe time-zone lesson:** use a synthetic Task date in the [fixture](../../frontend/particle-preview/tests/productivity-fixture.test.mjs) to show local input, UTC storage and local display, then show `remind_at=null` in the [planner](../../frontend/particle-preview/lib/productivity/operations.ts). Do not claim that this schedules native notifications or uses personal records.

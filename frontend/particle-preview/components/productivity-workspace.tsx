@@ -7,6 +7,8 @@ import { useConnection } from '@/components/integration/connection';
 import { useExperience } from '@/components/experience';
 import { capabilityFor } from '@/lib/integration/capabilities';
 import { dueAtUtc, dueDateInput } from '@/lib/productivity/task-date';
+import { LongDictation, type DictationSnapshot } from '@/lib/voice/dictation';
+import type { LiveVoiceController } from '@/components/voice/use-voice-live';
 
 type Section='notes'|'tasks'|'memory'|'knowledge';
 type Mode='fixture'|'private';
@@ -28,13 +30,14 @@ function provenance(value:unknown):string|null {
   return ids.length?`Capture sources ${ids.join(', ')} · recognition unverified`:'Capture provenance attached · review required';
 }
 
-export function ProductivityWorkspace({section}:{section:Section}) {
+export function ProductivityWorkspace({section,voice}:{section:Section;voice?:LiveVoiceController}) {
   const {developer}=useExperience();
   const connection=useConnection();
   const fixture=useMemo(()=>new ProductivityFixture(),[]);
   const privateClient=useMemo(()=>new PrivateProductivityClient(),[]);
   const [mode,setMode]=useState<Mode>(connection.mode==='demo'?'fixture':'private');
   const [desktop,setDesktop]=useState(false);
+  const [storage,setStorage]=useState<'persistent'|'disposable'|null>(null);
   const [unlocked,setUnlocked]=useState(false);
   const [enabled,setEnabled]=useState<boolean|null>(null);
   const [code,setCode]=useState('');
@@ -60,6 +63,8 @@ export function ProductivityWorkspace({section}:{section:Section}) {
   const [editingMemory,setEditingMemory]=useState<Memory|null>(null);
   const [pendingDelete,setPendingDelete]=useState<string|null>(null);
   const [editing,setEditing]=useState(false);
+  const [dictation,setDictation]=useState<DictationSnapshot>({phase:'idle',seconds:0,transcript:'',reason:null});
+  const dictationRef=useRef<LongDictation|null>(null);
   const generation=useRef(0);
   const readSequence=useRef(0);
   const port=mode==='fixture'?fixture:privateClient;
@@ -76,10 +81,12 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     }catch(e){if(generation.current===current&&readSequence.current===sequence)setError(e instanceof Error?e.message:'backend_unavailable');}
     finally{if(generation.current===current&&readSequence.current===sequence)setLoading(false);}
   },[mode,unlocked,section,port,searchTerm,showArchived]);
-  useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
+  useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
   useEffect(()=>()=>{void privateClient.lock();},[privateClient]);
+  useEffect(()=>()=>{dictationRef.current?.cancel();voice?.releaseDictation();},[voice?.releaseDictation]);
+  useEffect(()=>{if(section!=='notes')dictationRef.current?.cancel();},[section]);
 
   async function run(work:()=>Promise<unknown>,after='Saved'){
     const current=generation.current;
@@ -101,9 +108,24 @@ export function ProductivityWorkspace({section}:{section:Section}) {
     setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
     setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
-    if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);}).catch(()=>setEnabled(false));
+    if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}).catch(()=>setEnabled(false));
   }
   function editNote(row:Note|null){setSelected(row);setNoteDraft(row?{title:row.title,content:row.content,category:row.category,subject_id:row.subject_id,tags:row.tags,archived:row.archived}:EMPTY_NOTE);setTagsText(row?.tags.join(', ')||'');setEditing(true);setHistory(null);}
+  function reviewDictation(text:string){
+    if(!text.trim())return;
+    setSelected(null);setNoteDraft({...EMPTY_NOTE,title:'Voice note',content:text});setTagsText('voice');setEditing(true);
+    setNotice('Transcript ready for review. Edit and save it to Notes.');
+  }
+  async function startDictation(){
+    if(mode!=='private'||!unlocked||!voice?.prepareDictation()){setError('Unlock private Notes and check local voice readiness before dictating.');return;}
+    dictationRef.current?.cancel();setError('');setNotice('');
+    const capture=new LongDictation(voice.transcribeForNotes,snapshot=>{
+      setDictation(snapshot);
+      if(['completed','cancelled','error'].includes(snapshot.phase))voice.releaseDictation();
+    },reviewDictation);
+    dictationRef.current=capture;
+    await capture.start();
+  }
   async function saveNote(){
     if(!noteDraft.title.trim()||!noteDraft.content.trim()){setError('A title and content are required.');return;}
     const tags=tagsText.split(',').map(t=>t.trim()).filter(Boolean);
@@ -134,6 +156,9 @@ export function ProductivityWorkspace({section}:{section:Section}) {
       {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
     </div>
     {mode==='private'&&enabled===null&&<p role="status">Connecting your collection…</p>}
+    {mode==='fixture'&&<p role="status">Demo records are temporary and disappear when you leave this screen.</p>}
+    {mode==='private'&&desktop&&storage==='disposable'&&<p role="status">This native acceptance collection is temporary. Notes disappear when MOSAIC closes. Use the explicit personal-data launch mode for notes you want to keep.</p>}
+    {mode==='private'&&desktop&&storage==='persistent'&&<p role="status">Personal collection on this Mac · saved notes remain after MOSAIC restarts.</p>}
     {mode==='private'&&!unlocked&&desktop&&<p role="status">Restart MOSAIC to reconnect your collection.</p>}
     {mode==='private'&&!unlocked&&!desktop&&enabled!==null&&<form style={glass} onSubmit={e=>{e.preventDefault();void unlockPrivate();}}>
       <h2>Connect your collection</h2><p className="feature-muted">Open the trusted desktop session to connect automatically, or use your developer unlock.</p>
@@ -150,6 +175,7 @@ export function ProductivityWorkspace({section}:{section:Section}) {
       </div>
       {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
       {section==='notes'&&<>
+        {mode==='private'&&unlocked&&<div style={{...glass,marginBottom:16}}><h2>Dictate a note</h2><p className="feature-muted">Record up to 5 minutes. MOSAIC transcribes short chunks locally; review the text before saving. This is separate from the Chat microphone.</p><div className="feature-actions"><button style={action} type="button" disabled={!voice?.canDictate||['starting','recording','paused','finishing'].includes(dictation.phase)} onClick={()=>{void startDictation();}}>Start dictation</button>{dictation.phase==='recording'&&<button style={action} type="button" onClick={()=>dictationRef.current?.pause()}>Pause</button>}{dictation.phase==='paused'&&<button style={action} type="button" onClick={()=>dictationRef.current?.resume()}>Resume</button>}{['recording','paused'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>{void dictationRef.current?.finish();}}>Stop and review</button>}{['starting','recording','paused','finishing'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>dictationRef.current?.cancel()}>Cancel</button>}</div><p role="status">{dictation.phase==='recording'||dictation.phase==='paused'?`${dictation.phase==='paused'?'Paused':'Recording'} · ${Math.floor(dictation.seconds/60)}:${String(dictation.seconds%60).padStart(2,'0')}`:dictation.phase==='finishing'?'Finishing local transcription…':dictation.phase==='completed'?'Transcript ready for review.':dictation.phase==='error'?'Dictation stopped. Review the error below.':'Microphone is off.'}</p>{dictation.transcript&&<p className="feature-muted">Transcript so far: {dictation.transcript.slice(-350)}</p>}{dictation.phase==='error'&&<p role="alert">{dictation.reason==='resource_deferred'?'Local speech recognition was deferred by memory protection. Your completed text is still available below.':dictation.reason==='dictation_audio_inactive'?'Microphone opened but delivered no audio samples. Try again while this window is visible.':dictation.reason==='dictation_backpressure'?'Transcription fell behind recording. The microphone stopped to protect memory.':dictation.reason==='dictation_no_speech'?'No speech was transcribed.':'Dictation could not complete. Your completed text is preserved below.'}</p>}{dictation.phase==='error'&&dictation.transcript&&<button style={action} type="button" onClick={()=>reviewDictation(dictation.transcript)}>Review partial transcript</button>}</div>}
         {editing&&<div style={glass}><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Your changes stay here if saving fails.':''}</p>
           <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>
           <textarea style={{...field,marginTop:10,minHeight:130}} aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={e=>setNoteDraft({...noteDraft,content:e.target.value})} placeholder="Write your note"/>

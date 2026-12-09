@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-09 owner Notes/voice continuation:** F05 now has an explicit Chat-answer-to-Note review/save path; F29 has a bounded five-minute local dictation draft; F09/F40 wake capture no longer resets at 2.5-second idle boundaries. An opt-in native persistent database profile is prepared, while disposable acceptance remains the default. Fixtures pass, but physical recognition, dictation, note saving and restart persistence are not owner accepted. No feature classification/count changes yet.
+
 **2026-12-09 wake and dictation issue:** F09/F40 gain an off-by-default, session-only “Hey MOSAIC” listener using the existing local Whisper voice route and shared Chat/ToolExecutor path. Source/fixture tests do not establish physical WKWebView permission, wake accuracy, native re-arm or audible Bella; classification/count stay unchanged. F29 native Capture remains unconnected, so 4–5 minute dictation and automatic voice-to-note creation are open gaps. No new model or backend wake service was installed.
 
 **2026-12-09 F12 manual Task date slice:** the existing backend `due_at` field is now connected through the private frontend. Local date/time is converted to offset-aware UTC and shown in the local view. `remind_at` remains null; F13 reminder/inbox scheduling and native durable storage remain gated. Synthetic tests pass; this is not an owner-accepted feature count change.

@@ -13,6 +13,39 @@ sys.path.insert(0, str(ROOT / 'backend'))
 
 
 class RealNativeProfileTest(unittest.TestCase):
+    def test_explicit_personal_profile_uses_exact_owner_held_path(self) -> None:
+        from scripts.native.personal_path import personal_database
+        with tempfile.TemporaryDirectory() as temp:
+            home=Path(temp)
+            database=personal_database(home,create=True)
+            data=home/'run'/'data';data.mkdir(parents=True)
+            env={'MOSAIC_NATIVE_TEMP_ROOT':str(data.parent),'MOSAIC_NATIVE_DB_PATH':str(database),
+                 'MOSAIC_NATIVE_PERSONAL_DATA':'1','MOSAIC_NATIVE_TRUSTED_DESKTOP':'1',
+                 'MOSAIC_API_TOKEN':'synthetic-'+'a'*40}
+            with patch.dict(os.environ,env,clear=True), patch('pwd.getpwuid',return_value=SimpleNamespace(pw_dir=temp)):
+                module=importlib.import_module('scripts.acceptance.i11_native_real_backend')
+                self.assertEqual(module.acceptance_settings(env).database_path,str(database))
+                with self.assertRaisesRegex(ValueError,'invalid_personal_storage'):
+                    module.acceptance_settings({**env,'MOSAIC_NATIVE_TRUSTED_DESKTOP':'0'})
+                with self.assertRaisesRegex(ValueError,'invalid_personal_storage'):
+                    module.acceptance_settings({**env,'MOSAIC_NATIVE_DB_PATH':str(data/'mosaic.sqlite3')})
+            self.assertFalse(database.exists())
+
+    def test_personal_profile_rejects_symlink_and_shared_app_directory(self) -> None:
+        from scripts.native.personal_path import personal_database
+        with tempfile.TemporaryDirectory() as temp:
+            home=Path(temp);base=home/'Library'/'Application Support'/'MOSAIC'
+            personal_database(home,create=True)
+            (base/'personal-alpha').rmdir()
+            (base/'personal-alpha').symlink_to(home,target_is_directory=True)
+            with self.assertRaisesRegex(ValueError,'invalid_personal_storage'):
+                personal_database(home)
+            (base/'personal-alpha').unlink()
+            (base/'personal-alpha').mkdir(mode=0o700)
+            base.chmod(0o755)
+            with self.assertRaisesRegex(ValueError,'invalid_personal_storage'):
+                personal_database(home)
+
     def test_qwen_profile_preserves_admission_and_disposable_database(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             data = Path(temp) / 'data'

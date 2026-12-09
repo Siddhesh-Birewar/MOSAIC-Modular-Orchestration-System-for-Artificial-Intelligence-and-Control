@@ -80,10 +80,11 @@ test('browser wake capture keeps one stream, drops silence, and stops its track'
   const feed=(value,count)=>{for(let n=0;n<count;n++)processor.onaudioprocess?.({inputBuffer:{getChannelData:()=>new Float32Array(2048).fill(value)}});};
   try {
     await capture.open(signal);
-    const silent=capture.listen(signal);feed(0,20);assert.equal(await silent,null);
-    const voiced=capture.listen(signal);feed(.04,4);feed(0,7);
+    const voiced=capture.listen(signal);
+    feed(0,80); // More than ten seconds idle: keep listening on the same stream.
+    feed(.04,4);feed(0,7);
     const wav=await voiced;assert.ok(wav&&wav.byteLength>44);
-    assert.deepEqual(activity,['sampling','sampling','speech']);
+    assert.deepEqual(activity,['sampling','speech']);
     capture.close();assert.equal(stops,1);
   } finally {
     capture.close();

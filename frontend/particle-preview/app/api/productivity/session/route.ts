@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   try {
     if (!boundary(request,configuration())) throw Error('forbidden');
     const session=nativeGrant(request);
-    return Response.json({enabled:enabled(),unlocked:!!grant(request)||!!session,...(desktopEnabled()?{desktop:true}:{}),...(session?{session}:{})},{headers:privateHeaders});
+    return Response.json({enabled:enabled(),unlocked:!!grant(request)||!!session,...(desktopEnabled()?{desktop:true,storage:process.env.MOSAIC_NATIVE_PERSONAL_DATA==='1'?'persistent':'disposable'}:{}),...(session?{session}:{})},{headers:privateHeaders});
   } catch { return Response.json({error:'forbidden'},{status:403,headers:privateHeaders}); }
 }
 export async function POST(request: Request) {

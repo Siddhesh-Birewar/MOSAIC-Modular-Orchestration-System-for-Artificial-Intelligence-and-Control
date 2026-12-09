@@ -28,16 +28,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Owner-controlled disposable native acceptance')
     parser.add_argument('--voice', action='store_true', help='enable English I03 physical voice acceptance')
     parser.add_argument('--desktop', action='store_true', help='trusted local desktop with Keychain identity and disposable data')
+    parser.add_argument('--personal-data', action='store_true', help='explicit persistent owner-held personal database; no disposable data migration')
     parser.add_argument('--allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
                         help='explicitly permit a known app name for later separately approved launch')
     args = parser.parse_args(argv if argv is not None else [])
     if args.allow_app and not args.desktop:
         print('--allow-app requires --desktop.')
         return 2
+    if args.personal_data and not args.desktop:
+        print('--personal-data requires --desktop.')
+        return 2
     if not APP.is_file():
         print('Build the debug native shell before launching acceptance.')
         return 2
-    print('MOSAIC: trusted local session; temporary collection; no inference until your action.' if args.desktop else
+    print('MOSAIC: trusted local session; persistent personal collection; no inference until your action.' if args.personal_data else
+          'MOSAIC: trusted local session; temporary collection; no inference until your action.' if args.desktop else
           'REAL VOICE ACCEPTANCE: microphone, model and playback require your actions.' if args.voice else
           'REAL AI ACCEPTANCE: actual local backend; temporary data; no inference until you submit.')
     if args.desktop:
@@ -62,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
         env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop_session,
                     'MOSAIC_NATIVE_SESSION_EXPIRES': str(int(time.time()*1000) + 8*60*60*1000),
                     'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(dict.fromkeys(args.allow_app))})
+    if args.personal_data:
+        env['MOSAIC_NATIVE_PERSONAL_DATA'] = '1'
     if args.voice:
         env['MOSAIC_NATIVE_VOICE_ACCEPTANCE'] = '1'
     child = subprocess.Popen([str(APP)], cwd=ROOT, env=env)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Notes recovery and long voice capture
+
+- Add explicit Chat answer review and Save to Notes through the separate private productivity authorization; show the storage profile in Notes.
+- Add opt-in native `--personal-data` SQLite profile with exact owner-held path checks; keep the existing disposable debug launch unchanged and do not migrate its data.
+- Add a bounded five-minute Notes dictation draft using local Whisper in short chunks, and keep wake audio rolling across idle periods to avoid splitting the phrase at the former 2.5-second boundary. Native microphone and restart acceptance remain open.
+
 ## Unreleased — owner-armed Hey MOSAIC prototype
 
 - Expose wake sample, speech, and transcription stages plus sanitized errors in the floating orb after a second owner test could not identify the failed stage. Label manual disarming as cancellation; physical wake acceptance remains open.

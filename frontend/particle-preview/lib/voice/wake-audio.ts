@@ -60,7 +60,7 @@ export class BrowserWakeCapture implements WakeCapture {
     if (this.interrupt) return Promise.reject(Error('wake_active'));
     const processor = this.processor;
     const rate = this.context.sampleRate;
-    const endpoint = new SpeechEndpoint({ noSpeechMs:2500, maxMs:10000, silenceMs:800 });
+    let endpoint = new SpeechEndpoint({ noSpeechMs:10000, maxMs:30000, silenceMs:800 });
     const chunks: Float32Array[] = [];
     return new Promise((resolve, reject) => {
       let finished = false;
@@ -89,6 +89,14 @@ export class BrowserWakeCapture implements WakeCapture {
         chunks.push(new Float32Array(input));
         const decision = endpoint.step(input,rate);
         if (!sawSpeech && endpoint.speechDetected) { sawSpeech=true; this.onActivity('speech'); }
+        if (decision === 'no_speech') {
+          // Keep one microphone stream and a small pre-roll instead of splitting
+          // a wake phrase at an arbitrary idle-window boundary.
+          const keep=Math.ceil(rate*.3/input.length);
+          for(const old of chunks.splice(0,Math.max(0,chunks.length-keep)))old.fill(0);
+          endpoint=new SpeechEndpoint({noSpeechMs:10000,maxMs:30000,silenceMs:800});
+          return;
+        }
         if (decision === 'continue') return;
         if (!clear()) return;
         try { const wav = decision === 'speech_end' || decision === 'maximum' ? encodeWav(chunks,rate) : null; erase(); resolve(wav); }

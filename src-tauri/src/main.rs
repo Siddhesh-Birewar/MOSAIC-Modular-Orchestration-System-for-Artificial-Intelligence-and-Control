@@ -107,6 +107,12 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         if std::env::var("MOSAIC_NATIVE_VOICE_ACCEPTANCE").as_deref() == Ok("1") {
             command.env("MOSAIC_NATIVE_VOICE_ACCEPTANCE", "1");
         }
+        if std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() == Ok("1") {
+            if std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION").is_err() {
+                return Err("personal_profile_requires_desktop");
+            }
+            command.env("MOSAIC_NATIVE_PERSONAL_DATA", "1");
+        }
     }
     let mut child = command
         .current_dir(root)
@@ -165,6 +171,10 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         Ok(line) if line == "STARTUP_FAILED voice_prerequisites" => {
             let _ = child.wait();
             Err("voice_prerequisites")
+        }
+        Ok(line) if line == "STARTUP_FAILED personal_storage_invalid" => {
+            let _ = child.wait();
+            Err("personal_storage_invalid")
         }
         _ => {
             let _ = child.kill();

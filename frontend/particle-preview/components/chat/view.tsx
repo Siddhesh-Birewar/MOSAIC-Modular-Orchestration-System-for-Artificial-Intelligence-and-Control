@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Copy, MoreHorizontal, Plus, Sparkles } from 'lucide-react';
 import { useChat } from './state';
 import { useConnection } from '@/components/integration/connection';
@@ -9,6 +9,8 @@ import type { Model } from '@/lib/integration/types';
 import { chatStatusCopy, visibleMessages } from '@/lib/chat/view-model';
 import type { LiveVoiceController } from '@/components/voice/use-voice-live';
 import { capabilityFor } from '@/lib/integration/capabilities';
+import { PrivateProductivityClient } from '@/lib/productivity/client';
+import { saveAssistantAnswer } from '@/lib/chat/save-note';
 
 export function safeLink(url: string): string | undefined {
   try {
@@ -108,10 +110,39 @@ function modelSize(size: number | null | undefined) {
   return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }
 
-export function RealChatScreen({ onRestoreDraft, onViewResources, voice }: { voice?:LiveVoiceController; onRestoreDraft: (draft: string) => void; onViewResources: () => void }) {
+export function RealChatScreen({ onRestoreDraft, onViewResources, onOpenNotes, voice }: { voice?:LiveVoiceController; onRestoreDraft: (draft: string) => void; onViewResources: () => void; onOpenNotes:()=>void }) {
   const chat = useChat(), connection = useConnection(), [code, setCode] = useState(''), [confirm, setConfirm] = useState<'reset' | 'delete' | null>(null);
+  const notesClient=useMemo(()=>new PrivateProductivityClient(),[]);
+  const [noteDraft,setNoteDraft]=useState<{content:string;title:string}|null>(null);
+  const [noteSaving,setNoteSaving]=useState(false);
+  const [noteResult,setNoteResult]=useState('');
+  const [noteUnlock,setNoteUnlock]=useState('');
+  const manuallyUnlockedNotes=useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => setConfirm(null), [chat.demo, chat.current?.id]);
+  useEffect(()=>{setNoteDraft(null);setNoteResult('');},[chat.current?.id,chat.demo]);
+  useEffect(()=>()=>{if(manuallyUnlockedNotes.current)void notesClient.lock();},[notesClient]);
+  async function saveAnswerNote(){
+    if(!noteDraft||!noteDraft.title.trim()||!noteDraft.content.trim()||noteSaving)return;
+    setNoteSaving(true);setNoteResult('');
+    try{
+      const storage=await saveAssistantAnswer(notesClient,noteDraft.title,noteDraft.content);
+      setNoteDraft(null);setNoteResult(storage==='persistent'?'Saved in Notes on this Mac. Open Notes to review it.':storage==='disposable'?'Saved in Notes for this session. This acceptance collection is deleted when MOSAIC closes.':'Saved in Notes. Open Notes to review it.');
+    }catch(error){
+      const code=error instanceof Error?error.message:'';
+      setNoteResult(code==='productivity_locked'||code==='unlock_rejected'?'Open Notes and unlock your private collection, then try saving again.':'Could not save to Notes. Your summary is still in Chat; try again.');
+    }finally{setNoteSaving(false);}
+  }
+  async function unlockNotesAndSave(){
+    if(!noteUnlock||!noteDraft||noteSaving)return;
+    setNoteSaving(true);setNoteResult('');
+    try{
+      await notesClient.unlock(noteUnlock);manuallyUnlockedNotes.current=true;setNoteUnlock('');
+      const storage=await saveAssistantAnswer(notesClient,noteDraft.title,noteDraft.content);
+      setNoteDraft(null);setNoteResult(storage==='persistent'?'Saved in Notes on this Mac. Open Notes to review it.':storage==='disposable'?'Saved in Notes for this session. This acceptance collection is deleted when MOSAIC closes.':'Saved in Notes. Open Notes to review it.');
+    }catch{setNoteUnlock('');setNoteResult('Notes unlock or save failed. Your summary is still in Chat; check the private Notes unlock and try again.');}
+    finally{setNoteSaving(false);}
+  }
   useEffect(() => {
     const dialog = dialogRef.current;
     if (confirm && dialog && !dialog.open) dialog.showModal();
@@ -153,8 +184,10 @@ export function RealChatScreen({ onRestoreDraft, onViewResources, voice }: { voi
     <section className="conversation-panel" aria-label="Conversation with MOSAIC">
       <div className="conversation-header"><div className="conversation-avatar"><Sparkles aria-hidden="true" /></div><div><strong>MOSAIC</strong><small>{chat.demo ? 'Explicit demo' : chat.current?.model || 'Select a model'}</small></div><span className={`chat-generation-state ${chat.generating ? 'is-active' : ''}`} role="status">{chat.phase === 'thinking' ? 'Preparing response…' : chat.phase === 'responding' ? 'Responding…' : chat.phase === 'approval' ? 'Approval needed' : chat.phase === 'deferred' ? 'Paused' : chat.phase === 'cancelled' ? 'Stopped' : chat.phase === 'error' ? 'Turn incomplete' : chat.phase === 'disconnected' ? 'Disconnected' : 'Ready'}</span>{chat.generating && <button className="feature-button chat-stop" onClick={chat.stop} aria-label="Stop generation">Stop</button>}</div>
       <div className="message-list" aria-live="off">
-        {renderedMessages.length === 0 ? <p className="empty-chat">Start with a question or open an existing conversation.</p> : renderedMessages.map((message, index) => <article className={`message-row ${message.role === 'user' ? 'message-from-user' : 'message-from-assistant'}`} key={`${chat.current?.id || 'new'}-${index}`}><div className="message-body"><span className="message-author">{message.role === 'user' ? 'You' : 'MOSAIC'}</span><SafeMarkdown text={message.content} />{message.role==='assistant' && voice && <button className="feature-button" type="button" disabled={voice.busy || chat.busy} onClick={()=>voice.readAloud(message.content)}>Read aloud</button>}{message.role === 'user' && index === pendingUserIndex && <span className="message-delivery">Sending</span>}</div></article>)}
+        {renderedMessages.length === 0 ? <p className="empty-chat">Start with a question or open an existing conversation.</p> : renderedMessages.map((message, index) => <article className={`message-row ${message.role === 'user' ? 'message-from-user' : 'message-from-assistant'}`} key={`${chat.current?.id || 'new'}-${index}`}><div className="message-body"><span className="message-author">{message.role === 'user' ? 'You' : 'MOSAIC'}</span><SafeMarkdown text={message.content} />{message.role==='assistant' && voice && <button className="feature-button" type="button" disabled={voice.busy || chat.busy} onClick={()=>voice.readAloud(message.content)}>Read aloud</button>}{message.role==='assistant'&&!chat.demo&&<button className="feature-button" type="button" disabled={chat.busy||noteSaving} onClick={()=>{setNoteDraft({title:'Conversation summary',content:message.content});setNoteResult('');}}>Save to Notes</button>}{message.role === 'user' && index === pendingUserIndex && <span className="message-delivery">Sending</span>}</div></article>)}
       </div>
+      {noteDraft&&<section className="chat-status-card chat-note-review" aria-label="Review note before saving"><div><strong>Save answer to Notes</strong><p>Review this title and text before saving to your private collection.</p><label className="feature-field">Title<input aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={event=>setNoteDraft({...noteDraft,title:event.target.value})}/></label><label className="feature-field">Content<textarea aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={event=>setNoteDraft({...noteDraft,content:event.target.value})}/></label></div><div className="chat-status-actions"><button type="button" className="feature-button primary" disabled={noteSaving||!noteDraft.title.trim()||!noteDraft.content.trim()} onClick={()=>void saveAnswerNote()}>{noteSaving?'Saving…':'Save note'}</button><button type="button" className="feature-button" onClick={()=>setNoteDraft(null)} disabled={noteSaving}>Cancel</button></div></section>}
+      {noteResult&&<div role="status"><p>{noteResult} {noteResult.startsWith('Saved')&&<button type="button" className="feature-button" onClick={onOpenNotes}>Open Notes</button>}</p>{noteDraft&&noteResult.startsWith('Open Notes and unlock')&&<label className="feature-field">Private Notes unlock<input type="password" autoComplete="off" value={noteUnlock} onChange={event=>setNoteUnlock(event.target.value)} /><button type="button" className="feature-button" disabled={!noteUnlock||noteSaving} onClick={()=>void unlockNotesAndSave()}>Unlock Notes and save</button></label>}</div>}
       {chat.phase === 'deferred' && chat.error.startsWith('resource_') ? <><ResourceDeferredNotice error={chat.error} model={chat.model} />{chat.draft && <button type="button" className="feature-button" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button>}</> : status.title && <section className="chat-status-card" aria-live="polite"><div><strong>{status.title}</strong><p>{status.message}</p></div><div className="chat-status-actions">{chat.draft && <button type="button" className="feature-button primary" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button>}{status.code.includes('resource_') && <button type="button" className="feature-button" onClick={onViewResources}>View resources</button>}<button type="button" className="feature-button" onClick={() => void chat.refresh()} disabled={chat.busy}>Refresh conversation history</button></div>{status.code && <details className="chat-error-details developer-only"><summary>Technical details</summary><code>{status.code}</code></details>}</section>}
       {chat.draft && !chat.busy && !status.title && <div className="chat-draft-recovery" role="status"><span>Unsent message saved for recovery.</span><button type="button" className="feature-button" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button></div>}
       {!status.title && <div className="conversation-footnote">{chat.demo ? 'Demo only · synthetic responses' : 'Recent conversations'} · {chat.history.length} recent conversations</div>}

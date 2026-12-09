@@ -1,7 +1,7 @@
-"""App-owned disposable fixture or explicit real-backend native acceptance.
+"""App-owned fixture or explicit real-backend native acceptance.
 
 The parent owns this process through stdin. Only fixed reviewed executables and
-repository scripts are used. No owner database, device, or credential file.
+repository scripts are used. Owner storage requires an explicit profile flag.
 """
 import hashlib
 import hmac
@@ -20,7 +20,9 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'backend'))
+from scripts.native.personal_path import personal_database
 FRONTEND = ROOT / 'frontend' / 'particle-preview'
 NODE = Path('/opt/homebrew/bin/node')
 BACKEND_PORT = 18082
@@ -134,6 +136,10 @@ def main(mode: str = 'fixture') -> int:
         print('STARTUP_FAILED prerequisites', flush=True)
         return 1
     desktop = mode == 'real' and len(os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION','')) == 64
+    personal = mode == 'real' and os.environ.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1'
+    if personal and not desktop:
+        print('STARTUP_FAILED personal_profile_requires_desktop', flush=True)
+        return 1
     unlocks = real_unlocks() if mode == 'real' else None
     voice = mode == 'real' and os.environ.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
     if voice and not desktop:
@@ -166,6 +172,11 @@ def main(mode: str = 'fixture') -> int:
         with tempfile.TemporaryDirectory(prefix=f'mosaic-native-{mode}-') as temp:
             data = Path(temp) / 'data'
             data.mkdir(mode=0o700)
+            try:
+                personal_path = personal_database(Path(pwd.getpwuid(os.getuid()).pw_dir), create=True) if personal else None
+            except (OSError, ValueError):
+                print('STARTUP_FAILED personal_storage_invalid', flush=True)
+                return 1
             token = secrets.token_hex(40)
             backend_secret = secrets.token_hex(40)
             frontend_secret = secrets.token_hex(40)
@@ -179,6 +190,7 @@ def main(mode: str = 'fixture') -> int:
                 'MOSAIC_NATIVE_MODE': mode,
                 'MOSAIC_NATIVE_TRUSTED_DESKTOP': '1' if desktop else '0',
                 'MOSAIC_NATIVE_VOICE_ACCEPTANCE': '1' if voice else '0',
+                'MOSAIC_NATIVE_PERSONAL_DATA': '1' if personal else '0',
                 'MOSAIC_API_TOKEN': token,
                 'MOSAIC_FRONTEND_ORIGIN': f'http://127.0.0.1:{frontend_port}',
                 'MOSAIC_BACKEND_ORIGIN': f'http://127.0.0.1:{backend_port}',
@@ -192,7 +204,7 @@ def main(mode: str = 'fixture') -> int:
                 if mode == 'real':
                     backend_env.update({
                         'MOSAIC_NATIVE_TEMP_ROOT': temp,
-                        'MOSAIC_NATIVE_DB_PATH': str(data / 'mosaic.sqlite3'),
+                        'MOSAIC_NATIVE_DB_PATH': str(personal_path or data / 'mosaic.sqlite3'),
                     })
                 else:
                     backend_env['MOSAIC_I01_FIXTURE_TOKEN'] = token
