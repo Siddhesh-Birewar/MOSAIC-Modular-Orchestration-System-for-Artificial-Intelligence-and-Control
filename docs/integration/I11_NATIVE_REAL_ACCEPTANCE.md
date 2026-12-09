@@ -1,5 +1,11 @@
 # I11 real native acceptance — owner-controlled debug mode
 
+## Hey MOSAIC physical owner check — open
+
+The implementation is off by default. A fresh native application launch needs owner approval under `AGENTS.md`; the coding agent did not activate a microphone or run inference. After the owner launches the existing disposable `--desktop --voice` mode and unlocks private Chat, open Voice settings or the floating orb and select **Arm Hey MOSAIC** once. Confirm the visible armed state and macOS microphone permission, then say “Hey MOSAIC, available memory.” Check that the local transcription leads to an actual deterministic system result without requiring Qwen admission. Next say “Hey MOSAIC,” pause, and give a short command; verify that the same wake stream hears the follow-up. Confirm that ordinary speech without the phrase triggers no Chat/tool call, Stop Hey MOSAIC releases the microphone, hiding/minimizing the WebView stops wake capture, and a completed or deferred response returns coherently to standby. A spoken Bella answer needs a separate audible check; output may defer under resource protection. Stop on permission denial, abnormal memory pressure, resource admission denial or cancellation. Do not use private note content in this check.
+
+This is short-command wake activation, not continuous 4–5 minute dictation or voice-to-note capture. The latter remains open under F29.
+
 ## Resource and rendering comparison — future owner session
 
 The prior owner-approved session ended at its stopping condition: warning pressure and a 4.99 GiB minimum against the unchanged 7.50 GiB cold Qwen gate. A new native application launch requires fresh owner approval under `AGENTS.md`; this section prepares the exact comparison without activating the app or devices.

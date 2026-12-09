@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe hands-free demo idea:** drive [WakeSession](../../frontend/particle-preview/lib/voice/wake.ts) with synthetic “Hey MOSAIC” and ordinary-speech fixtures, showing that only the former reaches a fake command callback. Label it a code test, not verified microphone recognition, always-on product acceptance, or a 4–5 minute voice-note solution. Avoid recording owner speech or displaying transcripts.
+
 **Safe time-zone lesson:** use a synthetic Task date in the [fixture](../../frontend/particle-preview/tests/productivity-fixture.test.mjs) to show local input, UTC storage and local display, then show `remind_at=null` in the [planner](../../frontend/particle-preview/lib/productivity/operations.ts). Do not claim that this schedules native notifications or uses personal records.
 
 **Synthetic recovery lesson:** show a disposable note moving from Active to Archived and back through the [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts), then point to the revision check in the [backend route](../../backend/app/api/personal_library.py). State that the demo uses no owner notes or model, and does not prove native durable storage or resource savings.

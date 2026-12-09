@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — owner-armed Hey MOSAIC prototype
+
+- Add an off-by-default, session-only local wake listener to Voice settings and the floating orb. Only a leading “Hey MOSAIC” phrase can route the following command into the existing Chat/Voice session; silent periods do not call Whisper. The microphone closes during response, cancellation, hidden-window state and error.
+- Record the still-open 4–5 minute dictation and automatic voice-to-note gap. Physical wake recognition and audible hands-free response have not been accepted.
+
 ## Unreleased — dated manual tasks
 
 - Add optional local due dates to the existing Tasks workspace and pass an explicit UTC timestamp to the reviewed backend route. The reminder field remains null; scheduling and inbox approval are separate.

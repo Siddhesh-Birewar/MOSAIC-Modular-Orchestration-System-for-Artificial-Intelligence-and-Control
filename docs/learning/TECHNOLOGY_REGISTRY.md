@@ -1,5 +1,7 @@
 # Technology registry
 
+**Current wake prototype:** existing browser `getUserMedia`, Web Audio PCM, [SpeechEndpoint](../../frontend/particle-preview/lib/voice/endpoint.ts), local whisper.cpp through the authenticated voice transport, [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) and Chat/ToolExecutor are reused. There is no wake-model package, cloud API, new backend route, new Tauri permission or new TTS provider. The per-session arm state is in React memory only; [tests](../../frontend/particle-preview/tests/wake-voice.test.mjs) are deterministic and do not exercise hardware.
+
 **Current Task date integration:** the existing browser `datetime-local` input, JavaScript `Date`, typed Next transport, FastAPI/Pydantic offset validator and SQLite Task table are reused. No date library, model, native capability or notification dependency was added. See [conversion helper](../../frontend/particle-preview/lib/productivity/task-date.ts) and [backend Task contract](../../backend/app/personal/contracts.py).
 
 **Current I05 integration:** existing FastAPI note listing/archive routes, Next same-origin I05 transport, React state and SQLite remain the only technologies used for archived-note recovery. No package, model, native permission or storage engine was added. See [planner](../../frontend/particle-preview/lib/productivity/operations.ts), [backend route](../../backend/app/api/personal_library.py) and [fixture](../../frontend/particle-preview/lib/productivity/fixture.ts).

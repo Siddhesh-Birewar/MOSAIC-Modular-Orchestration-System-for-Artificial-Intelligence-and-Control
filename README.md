@@ -1,5 +1,7 @@
 # MOSAIC
 
+The native Voice workspace and floating orb now have an explicit, session-only **Arm Hey MOSAIC** control. It uses existing local Whisper transcription only after a voiced snippet and routes a matched phrase into the existing assistant lifecycle. Synthetic checks pass; real microphone permission, recognition accuracy, re-arming and Bella playback need owner verification. Continuous 4–5 minute voice-to-text and automatic voice-to-note creation remain unavailable in the native UI. [Current state](docs/PROJECT_STATE.md#hey-mosaic-owner-armed-wake-prototype--physical-acceptance-open-2026-12-09).
+
 Manual Tasks can now carry an optional due date and show it in local time. A due date does not activate a reminder, and the workflow stays available without Qwen inference. Native personal records remain disposable until the durable-storage gate is reviewed. [Implementation status](docs/PROJECT_STATE.md#manual-task-due-dates--scheduling-remains-gated-2026-12-09).
 
 Notes now offers Active and Archived views with revision-checked Restore through the existing local backend. A synthetic critical-pressure check confirms manual Notes, Tasks and Memory operations remain available with no model call. Native personal storage still uses disposable data pending its separate security and owner gate. See [current state](docs/PROJECT_STATE.md#non-inference-productivity-continuation--archiverestore-connected-owner-gate-open-2026-12-09).

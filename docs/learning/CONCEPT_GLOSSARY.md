@@ -1,5 +1,7 @@
 # Concept glossary
 
+**Wake phrase gate:** the strict leading “Hey MOSAIC” check in [wakeCommand](../../frontend/particle-preview/lib/voice/wake.ts) that permits a recognized short command to enter the existing assistant. **Owner arming:** a per-app-session control that starts local microphone sampling; it is off by default and stops on hidden state/auth loss. **Speech endpoint:** local energy/silence timing in [SpeechEndpoint](../../frontend/particle-preview/lib/voice/endpoint.ts), which is not itself word recognition. Whisper transcribes only a voiced snippet after that gate.
+
 **Due date:** a stored instant for sorting and displaying a manual Task, converted from local input to offset-aware UTC by [task-date](../../frontend/particle-preview/lib/productivity/task-date.ts). **Reminder time:** a separate `remind_at` field in the [Task model](../../backend/app/personal/contracts.py) that can lead to an approved scheduler action; the current frontend explicitly sends null so a due date alone sends no notification.
 
 **Archive filter:** a validated boolean passed by the [I05 plan](../../frontend/particle-preview/lib/productivity/operations.ts) to the existing note listing; it selects archived records without mixing them into active search. **Revision-checked restore:** the [backend archive route](../../backend/app/api/personal_library.py) flips that boolean only with the current revision, rejecting a stale update. These manual operations do not reserve a model.

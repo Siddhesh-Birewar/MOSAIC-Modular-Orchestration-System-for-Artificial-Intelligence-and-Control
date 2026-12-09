@@ -1,0 +1,88 @@
+'use client';
+
+import { SpeechEndpoint } from './endpoint.ts';
+import { encodeWav } from './live-audio.ts';
+import type { WakeCapture } from './wake.ts';
+
+/** One owner-armed microphone stream; only voiced snippets reach local Whisper. */
+export class BrowserWakeCapture implements WakeCapture {
+  private stream: MediaStream | null = null;
+  private context: AudioContext | null = null;
+  private source: MediaStreamAudioSourceNode | null = null;
+  private processor: ScriptProcessorNode | null = null;
+  private sink: GainNode | null = null;
+  private interrupt: (() => void) | null = null;
+
+  async open(signal: AbortSignal): Promise<void> {
+    if (signal.aborted) throw Error('cancelled');
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false });
+    } catch (error) {
+      if (error instanceof DOMException && ['NotAllowedError','SecurityError','PermissionDeniedError'].includes(error.name))
+        throw Error('permission_denied');
+      throw Error('wake_microphone_unavailable');
+    }
+    if (signal.aborted) { stream.getTracks().forEach(track => track.stop()); throw Error('cancelled'); }
+    try {
+      this.stream = stream;
+      const context = new AudioContext();
+      this.context = context;
+      const source = context.createMediaStreamSource(stream);
+      this.source = source;
+      const processor = context.createScriptProcessor(2048, 1, 1);
+      this.processor = processor;
+      const sink = context.createGain(); sink.gain.value = 0;
+      this.sink = sink;
+      source.connect(processor); processor.connect(sink); sink.connect(context.destination);
+    } catch {
+      stream.getTracks().forEach(track => track.stop());
+      this.close();
+      throw Error('wake_microphone_unavailable');
+    }
+  }
+
+  listen(signal: AbortSignal): Promise<Uint8Array | null> {
+    if (!this.processor || !this.context || signal.aborted) return Promise.reject(Error('cancelled'));
+    if (this.interrupt) return Promise.reject(Error('wake_active'));
+    const processor = this.processor;
+    const rate = this.context.sampleRate;
+    const endpoint = new SpeechEndpoint({ noSpeechMs:2500, maxMs:10000, silenceMs:800 });
+    const chunks: Float32Array[] = [];
+    return new Promise((resolve, reject) => {
+      let finished = false;
+      const clear = () => {
+        if (finished) return false;
+        finished = true;
+        processor.onaudioprocess = null;
+        signal.removeEventListener('abort', aborted);
+        this.interrupt = null;
+        return true;
+      };
+      const erase = () => { for (const chunk of chunks) chunk.fill(0); chunks.length = 0; };
+      const aborted = () => { if (clear()) { erase(); reject(Error('cancelled')); } };
+      this.interrupt = aborted;
+      signal.addEventListener('abort', aborted, { once:true });
+      processor.onaudioprocess = event => {
+        if (finished || signal.aborted) return;
+        const input = event.inputBuffer.getChannelData(0);
+        chunks.push(new Float32Array(input));
+        const decision = endpoint.step(input,rate);
+        if (decision === 'continue') return;
+        if (!clear()) return;
+        try { const wav = decision === 'speech_end' || decision === 'maximum' ? encodeWav(chunks,rate) : null; erase(); resolve(wav); }
+        catch { erase(); reject(Error('wake_audio_invalid')); }
+      };
+      if (signal.aborted) aborted();
+    });
+  }
+
+  close(): void {
+    this.interrupt?.();
+    this.processor?.disconnect(); this.source?.disconnect(); this.sink?.disconnect();
+    if (this.processor) this.processor.onaudioprocess = null;
+    this.stream?.getTracks().forEach(track => track.stop());
+    if (this.context) void this.context.close().catch(() => {});
+    this.stream = null; this.context = null; this.source = null; this.processor = null; this.sink = null;
+  }
+}
