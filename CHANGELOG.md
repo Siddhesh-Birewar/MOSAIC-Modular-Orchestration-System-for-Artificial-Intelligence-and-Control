@@ -2,6 +2,7 @@
 
 ## Unreleased — owner-armed Hey MOSAIC prototype
 
+- Expose wake sample, speech, and transcription stages plus sanitized errors in the floating orb after a second owner test could not identify the failed stage. Label manual disarming as cancellation; physical wake acceptance remains open.
 - After the first native owner check armed the mic but returned no result, add a Web Audio context start check and a no-sample timeout with an actionable UI error. The exact failed stage remains unconfirmed until a fresh physical check.
 - Add an off-by-default, session-only local wake listener to Voice settings and the floating orb. Only a leading “Hey MOSAIC” phrase can route the following command into the existing Chat/Voice session; silent periods do not call Whisper. The microphone closes during response, cancellation, hidden-window state and error.
 - Record the still-open 4–5 minute dictation and automatic voice-to-note gap. Physical wake recognition and audible hands-free response have not been accepted.

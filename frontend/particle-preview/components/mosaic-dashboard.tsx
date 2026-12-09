@@ -337,6 +337,16 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
       : assistantState === 'thinking'
         ? 'PROCEDURAL THINKING MOTION'
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
+  const wakeStage = {
+    off:'Ready', requesting:'Starting microphone', armed:'Hey MOSAIC armed',
+    sampling:'Mic samples arriving', speech:'Speech detected · pause to send',
+    checking:'Checking wake phrase', detected:'Hey MOSAIC heard', error:'Wake stopped',
+  }[voiceLive.wakeStatus]
+  const wakeIssue = voiceLive.wakeReason === 'resource_deferred' ? 'Wake stopped: memory protection deferred transcription.'
+    : voiceLive.wakeReason === 'wake_audio_inactive' ? 'Wake stopped: no microphone samples reached the app.'
+    : voiceLive.wakeReason === 'permission_denied' ? 'Wake stopped: microphone permission denied.'
+    : voiceLive.wakeReason === 'voice_backend_unavailable' ? 'Wake stopped: local voice service unavailable.'
+    : voiceLive.wakeReason ? 'Wake stopped: local voice check failed. Open Voice settings.' : null
 
   return (
     <main data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
@@ -442,12 +452,12 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
       {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
         <FloatingDragGrip />
-        <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?'Hey MOSAIC armed':voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
+        <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?wakeStage:voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
         {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}
         {voiceLive.state.reason && <p className="floating-result">{voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?voiceLive.answer?'Answer saved. Speech paused by memory protection.':'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
-        {voiceLive.wakeReason && <p className="floating-result" role="alert">{voiceLive.wakeReason==='resource_deferred'?'Wake listening paused by memory protection.':voiceLive.wakeReason==='wake_audio_inactive'?'Microphone opened without audio samples. Open Voice settings.':'Wake listening stopped. Open Voice settings.'}</p>}
+        {wakeIssue && <p className="floating-result" role="alert">{wakeIssue}</p>}
         {voiceLive.state.phase==='deferred' && voiceLive.answer && <p className="floating-result" aria-label="Saved assistant answer">{voiceLive.answer}</p>}
-        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked||!!chat.pendingAction} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" aria-pressed={voiceLive.wakeEnabled} disabled={!liveVoice||!chat.unlocked||(!voiceLive.wakeEnabled&&!voiceLive.sttReady)} onClick={voiceLive.toggleWake}>{voiceLive.wakeEnabled?'Stop Hey MOSAIC':'Arm Hey MOSAIC'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
+        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked||!!chat.pendingAction} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" aria-pressed={voiceLive.wakeEnabled} disabled={!liveVoice||!chat.unlocked||(!voiceLive.wakeEnabled&&!voiceLive.sttReady)} onClick={voiceLive.toggleWake}>{voiceLive.wakeEnabled?'Disarm Hey MOSAIC':'Arm Hey MOSAIC'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
       </div>}
       {native.available && !native.floating && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
