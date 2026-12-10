@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — verified spoken Notes handoff
+
+- Hide the nonworking Hey MOSAIC Arm controls at the owner's request; keep tap-to-Listen and postpone wake development.
+- Route explicit spoken note requests through the separate private Notes authorization after Chat drafting. Show a save receipt only when Notes returns a record ID; show failure or uncertain completion otherwise.
+- Add visible orb, Voice and Chat note-save states, a View Notes action, and an explicit system-prompt rule against claiming that Chat text was saved. Physical native acceptance remains open.
+
 ## Unreleased — Notes recovery and long voice capture
 
 - Add explicit Chat answer review and Save to Notes through the separate private productivity authorization; show the storage profile in Notes.

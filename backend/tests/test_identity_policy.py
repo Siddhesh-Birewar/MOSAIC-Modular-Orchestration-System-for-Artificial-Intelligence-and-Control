@@ -97,6 +97,8 @@ def test_system_prompt_respects_requested_length_without_hiding_uncertainty():
     assert 'brief or one-sentence requests directly' in prompt
     assert 'explain teaching requests from fundamentals' in prompt
     assert 'hides uncertainty' in prompt and 'conceals an action outcome' in prompt
+    assert 'Chat text is not a saved Note' in prompt
+    assert 'confirmed Notes write receipt' in prompt
 
 
 @pytest.mark.parametrize('question',[

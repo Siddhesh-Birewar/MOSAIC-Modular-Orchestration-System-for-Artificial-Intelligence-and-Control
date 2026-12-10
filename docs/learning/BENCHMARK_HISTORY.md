@@ -1,5 +1,7 @@
 # Benchmark history
 
+**2026-12-10 spoken-note follow-up, no device benchmark:** the owner reported working tap-to-Listen and a Chat answer absent from Notes. [Synthetic fixtures](../../frontend/particle-preview/tests/voice-note-save.test.mjs) verify explicit intent, private write receipt, failure/uncertain copy and a Note visible in the fixture list. No native note-write latency, Whisper timing, model output, memory peak, microphone, Bella playback or restart persistence was measured in this follow-up. No resource budget changed.
+
 **2026-12-09 Notes/wake/long-dictation fixtures, not a device benchmark:** synthetic audio covered up to five minutes in bounded 20-second WAV chunks, cancellation and resource deferral; a wake fixture covered speech after more than ten seconds idle. No actual microphone sample, Whisper timing, memory pressure, compressed memory, swap, TTS output, device playback or restart persistence was measured. Preserve earlier host measurements separately; no resource budget changed.
 
 **2026-12-09 second owner wake check, non-timed observation:** mic opened and speech was attempted, but no command result appeared; the owner manually stopped it and saw an unreadable error category in the orb. No PCM level, transcription duration, memory change or audible response was measured. The new visible orb stages have not yet been physically checked.

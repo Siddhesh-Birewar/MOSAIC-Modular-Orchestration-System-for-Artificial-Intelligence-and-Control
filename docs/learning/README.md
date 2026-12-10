@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+**2026-12-09 owner correction:** the [I03 guide](phases/I03_VOICE.md) records working tap-to-Listen and a failed Arm check; Arm is hidden and wake development is postponed at the owner's request. The [I05 guide](phases/I05_PRODUCTIVITY.md) traces the explicit spoken-note write through separate Notes authorization and a verified record-ID receipt. Fixtures are not physical native acceptance; no owner note content was inspected.
+
 The [I03 voice guide](phases/I03_VOICE.md) and [I05 productivity guide](phases/I05_PRODUCTIVITY.md) track the owner-reported Chat summary/Notes gap, five-minute chunked dictation, rolling wake capture and explicit native personal-data path. Synthetic source tests are separated from physical microphone, persistence and owner-data acceptance.
 
 The [I03 voice guide](phases/I03_VOICE.md) now covers the owner-armed Hey MOSAIC source path and its physical acceptance gate. The [wake fixture](../../frontend/particle-preview/tests/wake-voice.test.mjs) is content-free; the native 4–5 minute dictation/automatic note gap is documented separately from wake activation.

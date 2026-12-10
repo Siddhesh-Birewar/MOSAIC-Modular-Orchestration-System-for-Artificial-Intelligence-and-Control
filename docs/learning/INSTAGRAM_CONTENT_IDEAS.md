@@ -1,5 +1,7 @@
 # Instagram content ideas
 
+**Safe verified-action lesson:** use the synthetic [spoken-note fixture](../../frontend/particle-preview/tests/voice-note-save.test.mjs) to contrast a model sentence saying saved with an actual private Notes record-ID receipt, then show the failed-write copy. Label it fixture evidence, not an owner device demonstration. Do not display owner conversations, notes, credentials or audio. Mention that Hey MOSAIC Arm was hidden at the owner's request and hands-free wake remains future work.
+
 **Safe teaching demo:** use synthetic [Chat-to-Notes fixtures](../../frontend/particle-preview/tests/chat-note-save.test.mjs) to show separate authorization and a review-before-save step, and synthetic [dictation fixtures](../../frontend/particle-preview/tests/long-dictation.test.mjs) to show bounded chunks and cancellation. Label these code tests, not a verified physical five-minute recording, wake recognition, or recovered owner notes. Do not display personal text, audio or credentials.
 
 **Safe hands-free demo idea:** drive [WakeSession](../../frontend/particle-preview/lib/voice/wake.ts) with synthetic “Hey MOSAIC” and ordinary-speech fixtures, showing that only the former reaches a fake command callback. Label it a code test, not verified microphone recognition, always-on product acceptance, or a 4–5 minute voice-note solution. Avoid recording owner speech or displaying transcripts.

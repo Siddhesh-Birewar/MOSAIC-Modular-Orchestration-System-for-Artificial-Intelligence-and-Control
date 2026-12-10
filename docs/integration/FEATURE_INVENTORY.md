@@ -1,5 +1,7 @@
 # MOSAIC feature inventory — 2026-12-07
 
+**2026-12-10 owner correction:** F05 now has a fixture-tested explicit spoken-note handoff through the private Notes client with a verified record-ID receipt; the orb offers View Notes and shows failure/uncertain states. Actual native save visibility remains owner acceptance work. F09/F40 Arm controls are removed from the orb and Voice settings at the owner's request; tap-to-Listen remains, and hands-free wake is deferred. No completed-feature count changes.
+
 **2026-12-09 owner Notes/voice continuation:** F05 now has an explicit Chat-answer-to-Note review/save path; F29 has a bounded five-minute local dictation draft; F09/F40 wake capture no longer resets at 2.5-second idle boundaries. An opt-in native persistent database profile is prepared, while disposable acceptance remains the default. Fixtures pass, but physical recognition, dictation, note saving and restart persistence are not owner accepted. No feature classification/count changes yet.
 
 **2026-12-09 wake and dictation issue:** F09/F40 gain an off-by-default, session-only “Hey MOSAIC” listener using the existing local Whisper voice route and shared Chat/ToolExecutor path. Source/fixture tests do not establish physical WKWebView permission, wake accuracy, native re-arm or audible Bella; classification/count stay unchanged. F29 native Capture remains unconnected, so 4–5 minute dictation and automatic voice-to-note creation are open gaps. No new model or backend wake service was installed.

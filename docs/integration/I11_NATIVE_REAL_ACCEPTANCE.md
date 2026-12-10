@@ -1,10 +1,18 @@
 # I11 real native acceptance — owner-controlled debug mode
 
-## Combined Notes and voice owner check — pending fresh launch approval
+## Spoken-note owner check — pending rebuilt native launch
+
+The owner reported that the orb's Listen button works, while Arm Hey MOSAIC does not; Arm is hidden in the next build and wake work is postponed. The previous approved app has been closed and the branch rebuilt. Request fresh approval under `AGENTS.md` before launching `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data`. With synthetic text only, tap Listen and ask MOSAIC to “Make short notes about a three-step test plan.” Verify an actual saved status in the orb, open Notes using View Notes, and confirm a new Voice note is listed. If the orb says not saved, verify the answer remains in Chat and use the existing reviewed Save to Notes action. Do not infer success from an assistant sentence alone. No wake, microphone, inference or playback request is initiated by the coding agent. A separate restart requires separate approval.
+
+## Superseded combined Notes and wake procedure — historical record
+
+The wake steps below describe the earlier owner check and must not be used for the current build. The owner deferred wake work and Arm is hidden. Use the spoken-note owner check above for current verification.
 
 From the permanent native worktree, after a verified Next and Rust build, launch only after a fresh owner approval: `backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data`. This explicit personal profile uses a new owner-held database and does not import disposable records. Use only a short synthetic phrase, never an existing private note, for the first check. In the orb, Arm Hey MOSAIC once and say “Hey MOSAIC, available memory”; wait after speech and record the furthest visible audio stage or exact safe error. Disarm cancels. For the Notes path, use a synthetic Chat answer, select Save to Notes, review and save, then open Notes and verify the exact title/content. In Notes, Dictate a Note for a bounded short sample first, Stop and review, then save; only after that works, repeat for a 4–5 minute owner-controlled sample. Close and relaunch the same explicit personal profile (requires separate fresh launch approval) to verify persistence. Stop on permission failure, memory pressure/resource deferral, missing audio samples, or cancellation. Do not run real inference or audible playback independently; the owner must trigger physical actions. Existing deleted disposable records cannot be imported from an absent temporary directory.
 
-## Hey MOSAIC physical owner check — open
+## Superseded Hey MOSAIC physical owner check — deferred by owner
+
+The procedure below is historical evidence only. Do not ask the owner to arm Hey MOSAIC during the current Notes acceptance.
 
 The first owner-approved check showed the armed UI and macOS microphone indicator, but no result; the panel stayed “Microphone armed” and never reached “Checking.” After the source follow-up, a fresh launch should distinguish “Microphone samples arriving,” “Speech detected,” “Checking,” or a `wake_audio_inactive` error. This first observation did not establish successful recognition or audio playback.
 
