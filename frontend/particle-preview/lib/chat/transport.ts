@@ -1,6 +1,7 @@
 import { configuration } from '../integration/server.ts';
 import { boundary, enabled, grant, headers, jsonBody, state } from './session.ts';
 import { conversation, events, frame, modelName, safeError, summary, uuid } from './wire.ts';
+import {verifyCompatibility} from './compatibility.ts';
 const fail = (error: string, status = 400) => Response.json({ error }, { status, headers });
 const operations = ['list', 'get', 'create', 'model', 'reset', 'delete', 'send', 'stop'];
 async function readJson(response: Response, limit = 2 * 1024 * 1024): Promise<Record<string, unknown>> {
@@ -74,15 +75,8 @@ export async function handle(request: Request): Promise<Response> {
     let streaming = false;
     try {
         if (op === 'send') {
-            // Old backends ignore unknown Pydantic fields: refuse them before forwarding text-only chat.
-            const [schema, resources] = await Promise.all([upstream('/openapi.json'), upstream('/resources')]);
-            if (!schema.ok || !resources.ok)
-                return fail(resources.status === 401 ? 'unauthorized' : 'preflight_unavailable', 503);
-            const [contract, resource] = await Promise.all([readJson(schema), readJson(resources)]);
-            if ((contract.components as { schemas?: { ChatRequest?: { properties?: { text_only?: { type?: unknown } } } } })?.schemas?.ChatRequest?.properties?.text_only?.type !== 'boolean')
-                return fail('text_only_backend_required', 503);
-            if ((resource.policy as { enabled?: unknown })?.enabled !== true || (resource.policy as { exclusive_ollama?: unknown })?.exclusive_ollama !== false)
-                return fail('i02_resource_policy_required', 503);
+            try{await verifyCompatibility(config.backend,config.token,upstream);}
+            catch(error){const code=error instanceof Error?error.message:'';return fail(['unauthorized','text_only_backend_required','i02_resource_policy_required'].includes(code)?code:'preflight_unavailable',503);}
         }
         const path = ['list', 'create'].includes(op) ? '/conversations' : op === 'send' ? '/chat/stream' : `/conversations/${body.id}${op === 'reset' ? '/reset' : ''}`;
         const method = op === 'create' || op === 'reset' || op === 'send' ? 'POST' : op === 'model' ? 'PATCH' : op === 'delete' ? 'DELETE' : 'GET';

@@ -62,11 +62,12 @@ test('duplicate write IDs cannot replay and private grants are revoked independe
 })
 test('send preflight rejects legacy backend and disabled resource policy before dispatch',async()=>{
  const original=globalThis.fetch,cap=unlock(process.env.MOSAIC_CHAT_UNLOCK);let sent=0
- try{for(const supported of [false,true]){globalThis.fetch=async(url)=>{if(url.endsWith('/chat/stream'))sent++;return Response.json(url.endsWith('/openapi.json')?{components:{schemas:{ChatRequest:{properties:supported?{text_only:{type:'boolean'}}:{}}}}}:{policy:{enabled:false,exclusive_ollama:false}})};assert.equal((await handle(req({op:'send',id,message:'hello',reasoning:'default'},cap))).status,503)}assert.equal(sent,0)}finally{globalThis.fetch=original}
+ try{for(const supported of [false,true]){globalThis.fetch=async(url)=>{if(url.endsWith('/integration/session'))return new Response(null,{status:404});if(url.endsWith('/chat/stream'))sent++;return Response.json(url.endsWith('/openapi.json')?{components:{schemas:{ChatRequest:{properties:supported?{text_only:{type:'boolean'}}:{}}}}}:{policy:{enabled:false,exclusive_ollama:false}})};assert.equal((await handle(req({op:'send',id,message:'hello',reasoning:'default'},cap))).status,503)}assert.equal(sent,0)}finally{globalThis.fetch=original}
 })
 test('stream sends only text-only fields, projects tokens and propagates cancel upstream',async()=>{
  const original=globalThis.fetch,cap=unlock(process.env.MOSAIC_CHAT_UNLOCK);let aborted=false
  globalThis.fetch=async(url,init)=>{
+  if(url.endsWith('/integration/session'))return new Response(null,{status:404});
   if(url.endsWith('/openapi.json'))return Response.json({components:{schemas:{ChatRequest:{properties:{text_only:{type:'boolean'}}}}}})
   if(url.endsWith('/resources'))return Response.json({policy:{enabled:true,exclusive_ollama:false}})
   const body=JSON.parse(init.body);assert.equal(body.text_only,true);assert.equal(body.voice_mode,false);assert.equal(body.rag,false)

@@ -4,6 +4,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 import asyncio
 import sqlite3
+from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -157,6 +158,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         telemetry={'tracing':False, 'metrics':False, 'logs':False,
                    'operation_spans':False, 'auto_configure':False})
     app.add_middleware(LocalHTTPBoundary)
+    app.state.service_instance = str(uuid4())
 
     @app.exception_handler(KnowledgeError)
     async def knowledge_error(_request: Request,exc: KnowledgeError) -> JSONResponse:

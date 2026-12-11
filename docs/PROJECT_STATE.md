@@ -1,5 +1,9 @@
 # Project state
 
+## Low-latency integration checkpoint A/B — 2026-12-11
+
+On base `4c5edb8`, ordinary chat skips the desktop-action probe, canonical done events remove the post-stream conversation read, and epoch-guarded history refresh runs independently of speech. An authenticated instance/revision handshake caches OpenAPI validation until service restart/contract change; model admission remains fresh. Notes writes reuse durable request IDs, read back the saved record, and invalidate mounted Notes lists. A repeated save with changed content is a conflict, not a second Note. Synthetic backend recreation verifies persistence. Hey MOSAIC remains deferred; actual native Notes restart and audible latency are still owner gates. Verification: 123 frontend integration tests, 39 focused backend tests and TypeScript passed. Initial accumulated-context fixture used a prompt that no longer fit after earlier system-prompt growth; its bounded size was corrected while retaining overflow rejection.
+
 ## Personal data recovery correction — 2026-12-11
 
 Verified at base `9c0208a`: `scripts/native/MOSAIC.command` omitted `--personal-data`; the desktop launcher defaulted to a temporary database. The personal database is schema 6 with 0 notes, 0 tasks, 0 memories, 1 conversation and 16 messages. Three surviving MOSAIC temporary databases contain respectively 1/20, 0/0 and 1/8 conversations/messages; all contain zero notes/tasks/memories. Original repositories, permanent worktrees and MOSAIC Application Support were scanned for SQLite files/backups using schemas and counts only. No note contents were displayed. The four original databases were snapshotted into the owner-only personal `backups/` directory and integrity-checked. Session conversation counts are not deduplicated totals. No records were merged or removed.

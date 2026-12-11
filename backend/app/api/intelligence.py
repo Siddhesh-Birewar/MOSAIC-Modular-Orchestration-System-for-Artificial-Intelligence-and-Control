@@ -344,6 +344,7 @@ async def _local_events(body: ChatRequest, request: Request, conversation: Conve
         for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(answer,final=True),1):
             yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,'language':segment.language,'safety':'completed_orchestration'})
     yield _sse('done',{'conversation_id':current.id,'model':current.model,'tool_calls':0,'metrics':{},
+        'completed_response':{'role':'assistant','content':answer},
         'source':'automation_proposal' if proposal else 'protected_policy',
         **({'automation_proposal': proposal} if proposal else {})})
 
@@ -409,7 +410,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                 'language':segment.language,'safety':'completed_orchestration'})
                     request.app.state.conversations.append_turn(current,policy.storage_message(body.message),notice,**({"project_id":body.project_id} if body.project_context else {}))
                     yield _sse('done',{'conversation_id':current.id,'model':model,'metrics':{'total_duration_seconds':time.monotonic()-started},
-                                      'tool_calls':0,**evidence.metadata(notice)})
+                                      'tool_calls':0,'completed_response':{'role':'assistant','content':notice},**evidence.metadata(notice)})
                     return
                 messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, current, body.message, model, include_memories=not body.text_only)
                 if body.voice_mode:
@@ -774,6 +775,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     "metrics": {**asdict(metrics), **({'voice_language_repair_seconds':round(repair_seconds,6),
                                                       'voice_language_repair_attempts':1} if repair_seconds is not None else {})},
                     "tool_calls": tool_calls_used,
+                    "completed_response": {"role":"assistant", "content":visible_answer},
                     **(evidence.metadata(''.join(answer)) if evidence else {}),
                 })
                 logger.info("Streaming chat completed")

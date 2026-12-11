@@ -18,7 +18,7 @@ export function memory(v:unknown):Memory {const r=object(v);if(typeof r.enabled!
 export function document(v:unknown):KnowledgeDocument {const r=object(v);return {id:string(r.id),title:string(r.title),status:string(r.status),collection_id:string(r.collection_id)};}
 
 export interface ProductivityPort {
-  notes(query?:string,archived?:boolean):Promise<Note[]>; createNote(input:NoteInput):Promise<Note>; updateNote(id:string,input:NoteInput,revision:number):Promise<Note>;
+  notes(query?:string,archived?:boolean):Promise<Note[]>; createNote(input:NoteInput,requestId?:string):Promise<Note>; updateNote(id:string,input:NoteInput,revision:number):Promise<Note>;
   revisions(id:string):Promise<Note[]>; archiveNote(id:string,revision:number,archived:boolean):Promise<Note>; exportNote(id:string):Promise<string>;
   tasks():Promise<Task[]>; createTask(input:TaskInput):Promise<Task>; updateTask(id:string,input:TaskInput,revision:number):Promise<Task>;
   completeTask(id:string,revision:number):Promise<Task>; cancelTask(id:string,revision:number):Promise<Task>;
@@ -32,16 +32,22 @@ export class PrivateProductivityClient implements ProductivityPort {
   async status():Promise<{enabled:boolean;unlocked:boolean;desktop:boolean;storage:'persistent'|'disposable'|null}> {const response=await fetch('/api/productivity/session',{cache:'no-store',credentials:'same-origin',headers:{'X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability}});if(!response.ok)throw Error('status_unavailable');const data=object(await response.json());if(typeof data.enabled!=='boolean'||typeof data.unlocked!=='boolean'||(data.storage!==undefined&&!['persistent','disposable'].includes(String(data.storage))))throw Error('protocol');if(typeof data.session==='string')this.capability=data.session;this.assessedAt=Date.now();return {enabled:data.enabled,unlocked:data.unlocked,desktop:data.desktop===true,storage:data.storage==='persistent'||data.storage==='disposable'?data.storage:null};}
   async unlock(code:string):Promise<void> {const response=await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05'},body:JSON.stringify({code})});const data=object(await response.json());if(!response.ok||typeof data.session!=='string')throw Error(String(data.error||'unlock_rejected'));this.capability=data.session;}
   async lock():Promise<void> {const old=this.capability;this.capability='';if(old)await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':old},body:JSON.stringify({lock:true})}).catch(()=>{});}
-  private async call(op:Operation,values:Record<string,unknown>={}):Promise<Record<string,unknown>> {
+  private async call(op:Operation,values:Record<string,unknown>={},requestId=crypto.randomUUID()):Promise<Record<string,unknown>> {
     if(!this.capability || Date.now()-this.assessedAt>5*60_000)await this.status();if(!this.capability)throw Error('productivity_locked');
     let response:Response;
-    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId:crypto.randomUUID(),...values})});}
+    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId,...values})});}
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
   async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
   async notes(query='',archived=false){return list(await this.call('notes',{query,archived}),'notes').map(note);}
-  async createNote(input:NoteInput){return note(await this.call('createNote',{data:input}));}
+  async createNote(input:NoteInput,requestId?:string){
+    const saved=note(await this.call('createNote',{data:input},requestId));
+    const readback=note(await this.call('note',{id:saved.id}));
+    if(readback.id!==saved.id||readback.title!==input.title||readback.content!==input.content)throw Error('note_readback_failed');
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('mosaic-notes-changed'));
+    return readback;
+  }
   async updateNote(id:string,input:NoteInput,revision:number){return note(await this.call('updateNote',{id,data:{...input,revision}}));}
   async revisions(id:string){return list(await this.call('noteRevisions',{id}),'revisions').map(row=>({ ...note({...row,id:object(row).note_id,updated_at:object(row).created_at}),updated_at:string(object(row).created_at) }));}
   async archiveNote(id:string,revision:number,archived:boolean){return note(await this.call('archiveNote',{id,data:{revision,archived}}));}

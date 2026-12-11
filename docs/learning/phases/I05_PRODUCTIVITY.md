@@ -56,3 +56,6 @@ and [backend contracts](../../../backend/app/personal/contracts.py) with this gu
 18. Limits: deleted temporary files may be unrecoverable; current Notes contain no saved rows; owner conversation imports and WKWebView restart remain unverified.
 19. Exercise: create only synthetic records, close/recreate the backend, snapshot, stage and inspect; assert duplicate import rolls back.
 20. Educational content: demonstrate how a wrong lifetime for a data directory defeats otherwise-correct database writes.
+
+
+**2026-12-11 A/B continuation of topics 1–20:** reuse `Library.create(import_key, import_hash)` for UUID-scoped manual Note receipts, preserve the key through UI retry, confirm readback, then dispatch a content-free Notes-change event. [Backend fixtures](../../../backend/tests/test_latency_integration.py) reopen a synthetic database and reject a changed payload for the same key; [client fixture](../../../frontend/particle-preview/tests/note-readback.test.mjs) checks notification ordering. No owner data, migration or native restart ran. Trade-off: Note confirmation still waits for readback while unrelated history never blocks speech. Rebuild by dropping a synthetic response after commit and retrying the same key. The previous oversized context fixture failure was unrelated to Notes; no context budget was weakened. No end-to-end latency result is claimed.

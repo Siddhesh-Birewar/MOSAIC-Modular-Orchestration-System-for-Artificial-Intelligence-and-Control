@@ -47,14 +47,14 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
   try {body=await jsonBody(request);operation=plan(body);}catch{return fail('invalid_request',400);}
   const requestId=body.requestId as string;
   if(operation.mutation) {
-    if(session.value.used.has(requestId)||session.value.used.size>=200)return fail('duplicate_or_session_limit',409);
+    if((session.value.used.has(requestId)&&body.op!=='createNote')||(!session.value.used.has(requestId)&&session.value.used.size>=200))return fail('duplicate_or_session_limit',409);
     session.value.used.add(requestId);
   }
   let fetched=false;
   try {
     const signal=AbortSignal.any([request.signal,AbortSignal.timeout(Math.max(1,Math.min(12000,session.value.expires-Date.now())))]);
     const response=await fetcher(config.backend+operation.path,{method:operation.method,signal,cache:'no-store',redirect:'error',
-      headers:{Authorization:`Bearer ${config.token}`,...(operation.payload?{'Content-Type':'application/json'}:{})},
+      headers:{Authorization:`Bearer ${config.token}`,...(operation.payload?{'Content-Type':'application/json'}:{}),...(body.op==='createNote'?{'X-Mosaic-Note-Request':requestId}:{})},
       ...(operation.payload?{body:JSON.stringify(operation.payload)}:{})});
     fetched=true;
     if(!response.ok) {

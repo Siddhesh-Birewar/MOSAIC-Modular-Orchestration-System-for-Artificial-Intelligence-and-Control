@@ -22,6 +22,7 @@ export type ChatEvent = {
     type: 'done';
     conversation_id: string;
     model: string;
+    completed_response?: Message;
 } | {
     type: 'error';
     detail: string;
@@ -55,7 +56,7 @@ export function safeError(v: unknown): string {
 }
 export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
     const reader = body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });
-    let buffer = '', bytes = 0, started = false, terminal = false, visible = false, id = '', model = '';
+    let buffer = '', bytes = 0, started = false, terminal = false, visible = false, id = '', model = '', content = '';
     try {
         while (true) {
             const next = await reader.read();
@@ -96,6 +97,8 @@ export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<
                     if (!started || typeof value.text !== 'string' || value.text.length > 50000)
                         throw Error('protocol');
                     visible ||= !!value.text.trim();
+                    content += value.text;
+                    if(content.length>50000)throw Error('stream_limit');
                     yield { type, text: value.text };
                 }
                 else if (type === 'done') {
@@ -104,7 +107,9 @@ export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<
                     if (!visible)
                         throw Error('model_empty_response');
                     terminal = true;
-                    yield { type, conversation_id: id, model };
+                    const completed = value.completed_response;
+                    if(completed !== undefined && (!completed || completed.role!=='assistant' || completed.content!==content))throw Error('protocol');
+                    yield { type, conversation_id: id, model, ...(completed ? {completed_response:{role:'assistant',content}} : {}) };
                 }
                 else if (type === 'error') {
                     terminal = true;

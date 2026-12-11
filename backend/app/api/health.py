@@ -23,6 +23,16 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get('/integration/session', dependencies=[Depends(require_local_token)])
+async def integration_session(request: Request):
+    """Tiny authenticated restart/policy handshake; no model or telemetry calls."""
+    budgets = request.app.state.resources.budgets
+    return JSONResponse({'instance_id':request.app.state.service_instance, 'revision':1,
+        'text_only':True, 'completed_response':True,
+        'policy':{'enabled':budgets.enabled, 'exclusive_ollama':budgets.exclusive_ollama}},
+        headers={'Cache-Control':'no-store'})
+
+
 @router.get("/health/ollama")
 async def ollama_health(request: Request) -> dict[str, str]:
     try:

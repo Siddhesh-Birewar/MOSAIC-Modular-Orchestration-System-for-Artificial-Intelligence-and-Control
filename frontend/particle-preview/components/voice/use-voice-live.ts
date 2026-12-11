@@ -144,7 +144,7 @@ export function useVoiceLive(enabled: boolean) {
 
   const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal):Promise<string>=>{
     const answer=await chat.sendForVoice(text,signal);
-    const result=await finishSpokenNote(notesClient,text,answer,signal);
+    const result=await finishSpokenNote(notesClient,text,answer,signal,chat.completedTurnId());
     if(result.status!=='not_requested')setNoteSave({status:result.status,storage:result.storage});
     if(signal.aborted)throw Error('cancelled');
     return result.reply;

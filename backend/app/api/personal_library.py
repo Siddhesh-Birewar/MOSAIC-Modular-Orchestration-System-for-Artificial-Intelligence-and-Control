@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter,Depends,Query,Request,Response as HeaderResponse
+from fastapi import APIRouter,Depends,Query,Request,Header,Response as HeaderResponse
 from fastapi.responses import Response
 from pydantic import Field
 
@@ -35,7 +35,11 @@ def instant(value: datetime | None):
 
 
 @router.post('/library/notes',status_code=201)
-async def create(body: Note,request: Request):return request.app.state.library.create(body)
+async def create(body: Note,request: Request,x_mosaic_note_request: UUID | None=Header(default=None)):
+    from app.personal.library import fingerprint
+    return request.app.state.library.create(body,
+        import_key='manual:'+str(x_mosaic_note_request) if x_mosaic_note_request else None,
+        import_hash=fingerprint(body.model_dump(mode='json')) if x_mosaic_note_request else None)
 
 @router.post('/library/capture-imports',status_code=201)
 async def import_capture(body: CaptureImport,request: Request):return request.app.state.library.import_capture(body)

@@ -1,5 +1,14 @@
 import type { Conversation } from './wire';
 
+/** Scheduling hint only. All authorization and execution stay in the backend. */
+export function mayRouteDesktopAction(text:string):boolean {
+  const value=text.trim().replace(/[.?!]+$/,'').trim().toLowerCase();
+  return /^(?:open|play|pause|resume|skip|next|previous|launch|run|delete|change settings|search|find)\b/.test(value)
+    || ['battery','battery status','what is my battery level','how much battery do i have','am i charging',
+      'system information','macos version','cpu usage','memory usage','available memory','disk space',
+      'system uptime',"what's playing",'what is playing'].includes(value);
+}
+
 export type DesktopActionReply =
   | { handled: false; status: 'not_handled' }
   | { handled: true; status: 'completed'; conversation_id: string; reply: string }

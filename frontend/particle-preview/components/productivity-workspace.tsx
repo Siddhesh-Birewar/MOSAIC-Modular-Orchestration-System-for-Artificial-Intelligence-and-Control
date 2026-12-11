@@ -67,6 +67,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   const dictationRef=useRef<LongDictation|null>(null);
   const generation=useRef(0);
   const readSequence=useRef(0);
+  const draftNoteRequest=useRef(crypto.randomUUID());
   const port=mode==='fixture'?fixture:privateClient;
 
   const refresh=useCallback(async()=>{
@@ -84,6 +85,11 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{
+    const changed=()=>{if(section==='notes'&&mode==='private'&&unlocked){setQuery('');setSearchTerm('');setShowArchived(false);void refresh();}};
+    window.addEventListener('mosaic-notes-changed',changed);
+    return()=>window.removeEventListener('mosaic-notes-changed',changed);
+  },[section,mode,unlocked,refresh]);
   useEffect(()=>()=>{void privateClient.lock();},[privateClient]);
   useEffect(()=>()=>{dictationRef.current?.cancel();voice?.releaseDictation();},[voice?.releaseDictation]);
   useEffect(()=>{if(section!=='notes')dictationRef.current?.cancel();},[section]);
@@ -110,9 +116,10 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
     if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}).catch(()=>setEnabled(false));
   }
-  function editNote(row:Note|null){setSelected(row);setNoteDraft(row?{title:row.title,content:row.content,category:row.category,subject_id:row.subject_id,tags:row.tags,archived:row.archived}:EMPTY_NOTE);setTagsText(row?.tags.join(', ')||'');setEditing(true);setHistory(null);}
+  function editNote(row:Note|null){draftNoteRequest.current=crypto.randomUUID();setSelected(row);setNoteDraft(row?{title:row.title,content:row.content,category:row.category,subject_id:row.subject_id,tags:row.tags,archived:row.archived}:EMPTY_NOTE);setTagsText(row?.tags.join(', ')||'');setEditing(true);setHistory(null);}
   function reviewDictation(text:string){
     if(!text.trim())return;
+    draftNoteRequest.current=crypto.randomUUID();
     setSelected(null);setNoteDraft({...EMPTY_NOTE,title:'Voice note',content:text});setTagsText('voice');setEditing(true);
     setNotice('Transcript ready for review. Edit and save it to Notes.');
   }
@@ -131,7 +138,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     const tags=tagsText.split(',').map(t=>t.trim()).filter(Boolean);
     if(tags.length>20||tags.some(t=>t.length>40)){setError('Use at most 20 tags, each up to 40 characters.');return;}
     const input={...noteDraft,tags};
-    const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input),'Note saved.');
+    const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input,draftNoteRequest.current),'Note saved.');
     if(okay){setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
   }
   async function saveTask(){

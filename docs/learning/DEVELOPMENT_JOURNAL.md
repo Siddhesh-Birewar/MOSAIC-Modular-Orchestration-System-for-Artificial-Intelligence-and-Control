@@ -947,3 +947,8 @@ runtime denials and production process identity remain pending.
 ## Personal persistence correction — 2026-12-11
 
 Source inspection found the launcher omitted personal storage. Four original databases were counted and backed up without displaying contents. The first regression run exposed Path.open(opener=...) incompatibility and a fixture using /memory instead of /memories; both were corrected. Synthetic restart and recovery checks then passed. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.
+
+
+## Latency checkpoint A/B — 2026-12-11
+
+[Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).

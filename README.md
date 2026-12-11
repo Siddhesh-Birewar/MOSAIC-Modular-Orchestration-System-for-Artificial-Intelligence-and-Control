@@ -430,3 +430,6 @@ After a restart removed the earlier temporary checkout, the native branch was
 restored at `~/Projects/MOSAIC-worktrees/personal-alpha-native`. Its ignored
 Python environment is `backend/.venv`; frontend packages come from the tracked
 `pnpm-lock.yaml`. Use the updated [owner launch steps](docs/integration/I11_NATIVE_REAL_ACCEPTANCE.md).
+
+
+Voice latency follow-up: the shared controller delivers verified completed answers before history refresh. Notes save retries are idempotent and confirmed by readback; physical native verification remains open. See [project state](docs/PROJECT_STATE.md).

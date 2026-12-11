@@ -55,7 +55,7 @@ class Library:
             if import_key:
                 old=conn.execute('SELECT note_id,import_hash FROM personal_note_metadata WHERE import_key=?',(import_key,)).fetchone()
                 if old:
-                    if old['import_hash']!=import_hash:raise KnowledgeError('capture_import_changed',409)
+                    if old['import_hash']!=import_hash:raise KnowledgeError('note_request_conflict' if import_key.startswith('manual:') else 'capture_import_changed',409)
                     identity=old['note_id']
             duplicate=conn.execute('SELECT 1 FROM notes WHERE id=?',(identity,)).fetchone() is not None
             if not duplicate:

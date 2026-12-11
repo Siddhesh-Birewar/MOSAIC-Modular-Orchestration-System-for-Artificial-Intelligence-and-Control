@@ -321,3 +321,8 @@ makes integration reviewable without waiving them or repeating OCR/RAG audits.
 ## I02 optional text-only isolation (1.0.2)
 
 `ChatRequest.text_only` is a strict boolean, default false. When true, chat/stream require enabled resource admission, reject voice/RAG/project/non-default reasoning, skip saved memories and automation proposals, and expose/execute no tools. Action requests receive the existing unperformed-action notice. The integration proxy requires this guard before live chat; older servers remain blocked. No backend path was added. See [I02 private authorization and owner test](integration/I02_CHAT.md).
+
+
+### Additive native latency extension (2026-12-11)
+
+Owner-only `GET /integration/session` returns per-app `instance_id`, revision 1, text-only/completed-response capabilities and configured admission enabled/exclusive flags. No model/status sampling occurs. Revalidate schema on identity/revision change; retain backend admission on execution. SSE `done.completed_response` is emitted after canonical persistence and must match visible streamed content. Optional UUID header `X-Mosaic-Note-Request` on `POST /library/notes` supplies a durable Note idempotency key: same key/content returns the same receipt, changed content conflicts. Authentication and private productivity scope still apply.

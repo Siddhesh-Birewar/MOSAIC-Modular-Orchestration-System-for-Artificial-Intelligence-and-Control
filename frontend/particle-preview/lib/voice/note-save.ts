@@ -14,6 +14,7 @@ export async function saveSpokenNote(
   client:Pick<PrivateProductivityClient,'status'|'createNote'>,
   request:string,
   answer:string,
+  requestId?:string,
 ):Promise<{id:string;storage:'persistent'|'disposable'|null;title:string}> {
   if(!requestsVoiceNote(request))throw Error('note_intent_required');
   const content=answer.trim();
@@ -21,7 +22,7 @@ export async function saveSpokenNote(
   const status=await client.status();
   if(!status.unlocked)throw Error('productivity_locked');
   const title=/\bsummary\b/i.test(request)?'Voice summary':'Voice note';
-  const saved=await client.createNote({title,content,category:'Voice',subject_id:null,tags:['voice'],archived:false});
+  const saved=await client.createNote({title,content,category:'Voice',subject_id:null,tags:['voice'],archived:false},requestId);
   if(!saved.id)throw Error('note_receipt_missing');
   return {id:saved.id,storage:status.storage,title};
 }
@@ -34,13 +35,14 @@ export async function finishSpokenNote(
   request:string,
   answer:string,
   signal:AbortSignal,
+  requestId?:string,
 ):Promise<VoiceNoteOutcome> {
   if(!requestsVoiceNote(request)||signal.aborted)return {status:'not_requested',reply:answer};
   let receipt:Awaited<ReturnType<typeof saveSpokenNote>>;
-  try {receipt=await saveSpokenNote(client,request,answer);}
+  try {receipt=await saveSpokenNote(client,request,answer,requestId);}
   catch(error) {
     const code=error instanceof Error?error.message:'';
-    if(signal.aborted||['backend_unavailable','note_receipt_missing'].includes(code))
+    if(signal.aborted||['backend_unavailable','note_receipt_missing','note_readback_failed'].includes(code))
       return {status:'uncertain',reply:'I could not verify the note save. Check Notes before trying again.'};
     return {status:'failed',reply:'I prepared your note in Chat, but could not save it to Notes. Open Chat and choose Save to Notes.'};
   }

@@ -142,10 +142,10 @@ def test_isolated_light_model_profile_rejects_accumulated_conversation_context()
     runtime.list_models=installed
     with TestClient(create_app(configured,runtime),headers=AUTH_HEADERS) as client:
         client.app.state.resources.monitor=ReadyMonitor()
-        first=client.post('/chat/stream',json={'message':'a'*6500,'text_only':True,'model':'qwen3:1.7b'})
+        first=client.post('/chat/stream',json={'message':'a'*4000,'text_only':True,'model':'qwen3:1.7b'})
         assert 'event: done' in first.text
         conversation=client.get('/conversations').json()['conversations'][0]['id']
-        second=client.post('/chat/stream',json={'message':'a'*6500,'text_only':True,
+        second=client.post('/chat/stream',json={'message':'a'*4000,'text_only':True,
             'model':'qwen3:1.7b','conversation_id':conversation})
         assert 'model_prompt_context_budget' in second.text
         assert len(runtime.calls)==1
