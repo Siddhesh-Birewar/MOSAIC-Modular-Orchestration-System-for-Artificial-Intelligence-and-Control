@@ -5,7 +5,7 @@ import json
 import logging
 import time
 from contextlib import asynccontextmanager
-from uuid import uuid4
+from uuid import UUID, uuid4
 from collections.abc import Iterator
 from dataclasses import asdict
 from typing import Any
@@ -17,6 +17,7 @@ from app.automation.templates import chat_proposal
 from app.conversations import Conversation, ConversationNotFoundError
 from app.core.prompts import build_system_prompt
 from app.models.metrics import InferenceMetrics
+from app.models.scheduling import PriorityInferenceLock
 from app.models.ollama_client import (
     OllamaClient,
     OllamaConnectionError,
@@ -58,14 +59,15 @@ class InferenceBusyError(RuntimeError):
 
 
 @asynccontextmanager
-async def _inference_slot(lock: asyncio.Lock, wait_seconds: float):
+async def _inference_slot(lock: asyncio.Lock | PriorityInferenceLock, wait_seconds: float):
+    queued = time.monotonic()
     try:
         async with asyncio.timeout(wait_seconds):
-            await lock.acquire()
+            await (lock.acquire(interactive=True) if isinstance(lock,PriorityInferenceLock) else lock.acquire())
     except TimeoutError as exc:
         raise InferenceBusyError from exc
     try:
-        yield
+        yield time.monotonic()-queued
     finally:
         lock.release()
 
@@ -263,6 +265,8 @@ async def delete_conversation(conversation_id: str, request: Request) -> None:
 
 @router.post("/chat", response_model=ChatResponse, dependencies=[Depends(require_local_token)])
 async def chat(body: ChatRequest, request: Request) -> ChatResponse:
+    if body.speech_segments:
+        raise HTTPException(422, "Sentence speech requires streaming")
     if body.text_only:
         if body.voice_mode or body.rag or body.project_context or body.reasoning != 'default':
             raise HTTPException(422, 'Text-only chat does not enable other modalities or reasoning preferences')
@@ -329,18 +333,24 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
     )
 
 
+def _request_identity(request: Request) -> str:
+    value=request.headers.get('x-mosaic-request-id','')
+    try:return str(UUID(value))
+    except ValueError:return str(uuid4())
+
+
 def _sse(event: str, data: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
 async def _local_events(body: ChatRequest, request: Request, conversation: Conversation, answer: str, proposal=None):
-    turn = str(uuid4())
+    turn = _request_identity(request)
     async with request.app.state.inference_lock:
         current = request.app.state.conversations.set_model(conversation.id,conversation.model)
         request.app.state.conversations.append_turn(current,request.app.state.policy.storage_message(body.message),answer)
     yield _sse('start',{'conversation_id':current.id,'model':current.model,'turn_id':turn})
     yield _sse('token',{'text':answer})
-    if body.voice_mode:
+    if body.voice_mode or body.speech_segments:
         for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(answer,final=True),1):
             yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,'language':segment.language,'safety':'completed_orchestration'})
     yield _sse('done',{'conversation_id':current.id,'model':current.model,'tool_calls':0,'metrics':{},
@@ -351,6 +361,8 @@ async def _local_events(body: ChatRequest, request: Request, conversation: Conve
 
 @router.post("/chat/stream", dependencies=[Depends(require_local_token)])
 async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
+    if body.speech_segments and (not body.text_only or body.voice_tools or body.voice_language != "en"):
+        raise HTTPException(422, "Native sentence speech requires isolated English text chat")
     authorization = request.headers.get("authorization")
     if authorization and not local_token_is_valid(request, authorization):
         raise HTTPException(status_code=401, detail="Invalid authentication token")
@@ -394,17 +406,20 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
         first_model_content_at: float | None = None
         answer: list[str] = []
         model = conversation.model
-        turn = str(uuid4())
+        turn = _request_identity(request)
         policy = request.app.state.policy
         yield _sse("start", {"conversation_id": conversation.id, "model": model,'turn_id':turn})
         try:
-            async with _inference_slot(request.app.state.inference_lock, min(15.0, request.app.state.settings.max_orchestration_seconds)):
+            waiting=request.app.state.inference_lock.locked()
+            if waiting:yield _sse('queue',{'state':'waiting'})
+            async with _inference_slot(request.app.state.inference_lock, min(15.0, request.app.state.settings.max_orchestration_seconds)) as queue_seconds:
+                if waiting:yield _sse('queue',{'state':'running','wait_ms':round(queue_seconds*1000,3)})
                 current = request.app.state.conversations.set_model(conversation.id, model)
                 evidence=await _evidence(body,request)
                 if evidence and not evidence.context:
                     notice=insufficient_notice(resolve_language(body.message,body.voice_language))
                     yield _sse('token',{'text':notice})
-                    if body.voice_mode:
+                    if body.voice_mode or body.speech_segments:
                         for seq,segment in enumerate(Segmenter(language=resolve_language(body.message,body.voice_language)).feed_segments(notice,final=True),1):
                             yield _sse('speech_segment',{'sequence':seq,'segment_id':f'{turn}:{seq}','text':segment.text,
                                 'language':segment.language,'safety':'completed_orchestration'})
@@ -413,7 +428,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                       'tool_calls':0,'completed_response':{'role':'assistant','content':notice},**evidence.metadata(notice)})
                     return
                 messages = evidence.messages(body,model,request.app.state.settings,policy) if evidence else _messages(request, current, body.message, model, include_memories=not body.text_only)
-                if body.voice_mode:
+                if body.voice_mode or body.speech_segments:
                     messages[0]["content"] += ("\nVoice conversation: answer naturally and concisely, without repeated introductions or decorative emojis. "
                         "Use minimal formatting. Explain at length when the user requests it. Preserve teaching accuracy and tool safety.")
                     if resolve_language(body.message,body.voice_language) == 'en':
@@ -522,7 +537,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                             first_chunk_at = time.monotonic()
                                         answer.append(chunk.content)
                                         yield _sse("token", {"text": chunk.content})
-                                        if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
+                                        if (body.voice_mode or body.speech_segments) and not body.voice_tools and body.voice_playback != 'stable':
                                             for event in speech_events(speech.feed_segments(evidence.spoken(chunk.content) if evidence else chunk.content),'tool_free'):
                                                 yield event
                                 if chunk.done:
@@ -546,7 +561,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                 first_chunk_at = time.monotonic()
                             answer.append(tail)
                             yield _sse('token',{'text':tail})
-                            if body.voice_mode and not body.voice_tools and body.voice_playback != 'stable':
+                            if (body.voice_mode or body.speech_segments) and not body.voice_tools and body.voice_playback != 'stable':
                                 for event in speech_events(speech.feed_segments(evidence.spoken(tail) if evidence else tail),'tool_free'):
                                     yield event
                     if calls is None:
@@ -742,7 +757,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                         'termination':termination_reason or 'unreported'}})
                     return
                 request.app.state.conversations.append_turn(conversation, policy.storage_message(body.message), visible_answer,**({"project_id":body.project_id} if body.project_context else {}))
-                if body.voice_mode:
+                if body.voice_mode or body.speech_segments:
                     final_speech = "".join(iteration_answer) if body.voice_tools or body.voice_playback == 'stable' else ""
                     if evidence:final_speech=evidence.spoken(final_speech)
                     # Failed action turns already contain a deterministic notice and any
@@ -753,7 +768,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     safety = 'completed_orchestration' if body.voice_tools else 'tool_free'
                     for event in speech_events(speech.feed_segments(final_speech,final=True),safety):
                         yield event
-                    if needs_repair:
+                    if needs_repair and body.voice_mode:
                         yield _sse('voice_warning', {'category':'response_language_mismatch','recovery':'one_tool_free_rewrite'})
                         remaining = request.app.state.settings.max_orchestration_seconds-(time.monotonic()-started)
                         repair_started = time.monotonic()
@@ -772,7 +787,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                 yield _sse("done", {
                     "conversation_id": conversation.id,
                     "model": model,
-                    "metrics": {**asdict(metrics), **({'voice_language_repair_seconds':round(repair_seconds,6),
+                    "metrics": {**asdict(metrics), "inference_queue_seconds":round(queue_seconds,6), **({'voice_language_repair_seconds':round(repair_seconds,6),
                                                       'voice_language_repair_attempts':1} if repair_seconds is not None else {})},
                     "tool_calls": tool_calls_used,
                     "completed_response": {"role":"assistant", "content":visible_answer},

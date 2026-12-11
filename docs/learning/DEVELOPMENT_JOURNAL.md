@@ -952,3 +952,6 @@ Source inspection found the launcher omitted personal storage. Four original dat
 ## Latency checkpoint A/B — 2026-12-11
 
 [Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).
+
+
+**Sentence/scheduling continuation — 2026-12-11:** Connected safe sentence events, bounded playback, resource deferral fallback and priority scheduling. Fixtures caught a duplicate playback-stop cleanup and a missing queued status label; both were corrected. No model/device trial ran. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.

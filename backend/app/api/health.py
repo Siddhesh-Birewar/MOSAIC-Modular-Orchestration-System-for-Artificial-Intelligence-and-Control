@@ -27,8 +27,8 @@ async def health() -> dict[str, str]:
 async def integration_session(request: Request):
     """Tiny authenticated restart/policy handshake; no model or telemetry calls."""
     budgets = request.app.state.resources.budgets
-    return JSONResponse({'instance_id':request.app.state.service_instance, 'revision':1,
-        'text_only':True, 'completed_response':True,
+    return JSONResponse({'instance_id':request.app.state.service_instance, 'revision':2,
+        'text_only':True, 'completed_response':True, 'speech_segments':True,
         'policy':{'enabled':budgets.enabled, 'exclusive_ollama':budgets.exclusive_ollama}},
         headers={'Cache-Control':'no-store'})
 

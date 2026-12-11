@@ -223,3 +223,6 @@ instructions; no inference was used to verify recovery.
 ## Personal persistence correction — 2026-12-11
 
 The personal persistence correction is traced in the I05 guide and the reviewed recovery procedure. Synthetic backend recreation is verified; actual native restart/preferences remain owner-gated. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.
+
+
+The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence extension, bounded shared VoiceSession, interactive inference priority and content-free timing. Automated results: 133 frontend tests, 281 focused backend tests, TypeScript and production build pass; native audible/latency/Notes restart remain owner acceptance gates. No new physical measurement was made.

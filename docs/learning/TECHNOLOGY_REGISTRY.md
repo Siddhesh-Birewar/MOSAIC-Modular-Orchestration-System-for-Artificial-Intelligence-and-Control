@@ -393,3 +393,6 @@ SQLite Connection.backup copies committed WAL data consistently. O_EXCL prevents
 ## Latency checkpoint A/B — 2026-12-11
 
 [Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).
+
+
+**Sentence/scheduling continuation — 2026-12-11:** Existing asyncio futures/heapq implement bounded owner scheduling. Existing browser PCM WAVs are joined for replay; no new dependency, model or public listener was installed. Existing Whisper server binary 1.9.6 was discovered but never started. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.

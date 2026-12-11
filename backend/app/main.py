@@ -42,6 +42,7 @@ from app.core.logging import configure_logging
 from app.database import Database
 from app.conversations import ConversationStore
 from app.models.ollama_client import OllamaClient
+from app.models.scheduling import PriorityInferenceLock
 from app.security.approvals import ApprovalManager
 from app.security.auth import validate_credentials
 from app.security.audit import AuditLog
@@ -81,7 +82,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.database = Database(config.database_path)
             cleanup.callback(app.state.database.close)
             app.state.conversations = ConversationStore(app.state.database)
-            app.state.inference_lock = asyncio.Lock()
+            app.state.inference_lock = PriorityInferenceLock()
             app.state.resources = ResourceManager(config.resources, app.state.ollama,
                 app.state.inference_lock, set(config.allowed_models) | {config.embedding_model, config.ocr_model},
                 HostMonitor(str(Path(config.database_path).parent)),

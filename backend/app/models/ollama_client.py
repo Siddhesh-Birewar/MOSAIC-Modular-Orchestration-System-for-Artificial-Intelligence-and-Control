@@ -300,7 +300,7 @@ class OllamaClient:
                                 assistant_message["tool_calls"] = deepcopy(accumulated_tool_calls)
                             yield StreamEvent(
                                 content=content,
-                                metrics=payload if done else None,
+                                metrics={**payload,'cold_admission':lease.cold if lease is not None and getattr(getattr(self.resources,'budgets',None),'enabled',False) else None} if done else None,
                                 tool_calls=deepcopy(accumulated_tool_calls) if done and accumulated_tool_calls else None,
                                 assistant_message=assistant_message,
                                 done=done,

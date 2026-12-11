@@ -32,6 +32,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
     <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>
     <label className="feature-field">Silence before sending<select value={voice.silenceMs} disabled={voice.busy} onChange={e=>voice.setSilenceMs(Number(e.target.value))}><option value="800">0.8 seconds</option><option value="1100">1.1 seconds</option><option value="1500">1.5 seconds</option><option value="2000">2 seconds</option></select></label>
+    <details className="developer-only"><summary>Advanced playback</summary><label className="feature-field">Speech delivery<select value={voice.playbackMode} disabled={voice.busy} onChange={event=>voice.setPlaybackMode(event.target.value as 'stable'|'balanced')}><option value="stable">Stable · finish generation first</option><option value="balanced">Balanced · experimental sentence overlap</option></select></label></details>
     <p role="status">{labels[voice.state.phase]}</p>
     {voice.noteSave&&<p role={voice.noteSave.status==='saved'?'status':'alert'}>{voice.noteSave.status==='saved'?'The spoken note was saved to Notes.':voice.noteSave.status==='uncertain'?'The note save was interrupted. Check Notes before trying again.':'The answer is in Chat, but the note was not saved. Open Chat and use Save to Notes.'}</p>}
     {voice.unavailableReason && <p role="alert" style={{color:'#e9c4d5'}}>{voiceIssue[voice.unavailableReason] || 'Voice is unavailable. Review the local service diagnostics.'}</p>}
@@ -55,6 +56,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
 
 export function VoiceDiagnostics({voice}:{voice:LiveVoiceController}) {return <><p>Configured: Kokoro / af_bella / English / {voice.speed}×. Last synthesis: {voice.activeProvider ? "Kokoro / af_bella" : "none"}.</p>
     <details style={{marginTop:18}}><summary>Audio diagnostics · no content stored</summary>
+      {voice.timings.length>0&&<ol aria-label="Response timing diagnostics">{voice.timings.map((event,index)=><li key={index}>{event.requestId.slice(0,8)} · {event.stage.replaceAll('_',' ')} · {event.durationMs.toFixed(1)} ms · offset {event.offsetMs.toFixed(1)} ms{event.context?.cold!==undefined?` · ${event.context.cold?'cold':'resident'} admission`:''}{event.context?.contextTokens?` · ${event.context.contextTokens} tokens`:''}</li>)}</ol>}
       <ol aria-label="Audio stage diagnostics" style={{paddingLeft:22,lineHeight:1.7}}>{voice.diagnostics.map((event,index) =>
         <li key={index}>{event.source === 'speaker_test' ? 'Speaker test' : 'Response'} · {event.stage.replaceAll('_',' ')}
           {event.audio && ` · ${event.audio.mimeType} · ${event.audio.bytes} bytes · ${event.audio.durationSeconds}s · ${event.audio.sampleRate} Hz · RMS ${event.audio.rms} · peak ${event.audio.peak}`}

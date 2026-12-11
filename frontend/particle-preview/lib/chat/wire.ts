@@ -1,3 +1,5 @@
+import type {TimingStage,TimingContext} from '../voice/timing.ts';
+export type SpeechSentence={sequence:number;segment_id:string;text:string};
 /** Strict, bounded incremental SSE projection. Hidden reasoning/tool fields never escape. */
 export type Message = {
     role: 'user' | 'assistant';
@@ -10,7 +12,7 @@ export type Conversation = {
     messages: Message[];
 };
 export type Summary = Omit<Conversation, 'messages'>;
-export type ChatEvent = {
+export type ChatEvent = {type:'timing';stage:TimingStage;duration_ms:number;context?:TimingContext} | {type:'queue';state:'waiting'|'running';wait_ms?:number} | ({type:'speech_segment';language:'en';safety:'tool_free'|'completed_orchestration'} & SpeechSentence) | {
     type: 'start';
     conversation_id: string;
     model: string;
@@ -54,8 +56,9 @@ export function safeError(v: unknown): string {
         return v;
     return ({ 'Local inference is busy': 'resource_inference_busy', 'Ollama is unavailable': 'backend_unavailable', 'Ollama request timed out': 'timeout', 'Selected model is not installed': 'model_not_installed', 'Model is not allowed by MOSAIC configuration': 'model_not_allowed', 'Selected reasoning mode is not advertised by the installed model': 'reasoning_unavailable' } as Record<string, string>)[v] || 'backend_error';
 }
-export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
+export async function* events(body: ReadableStream<Uint8Array>,options:{speech?:boolean}={}): AsyncGenerator<ChatEvent> {
     const reader = body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });
+    let speechSequence=0,spokenChars=0,turn='';
     let buffer = '', bytes = 0, started = false, terminal = false, visible = false, id = '', model = '', content = '';
     try {
         while (true) {
@@ -89,7 +92,7 @@ export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<
                     if (started || !uuid(value.conversation_id) || !uuid(value.turn_id) || !modelName(value.model))
                         throw Error('protocol');
                     started = true;
-                    id = value.conversation_id;
+                    id = value.conversation_id;turn=value.turn_id;
                     model = value.model;
                     yield { type, conversation_id: id, model, turn_id: value.turn_id };
                 }
@@ -101,11 +104,26 @@ export async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<
                     if(content.length>50000)throw Error('stream_limit');
                     yield { type, text: value.text };
                 }
+                else if(type==='timing') {
+                    if(!started||!['preflight','inference_queue','generation'].includes(value.stage)||!Number.isFinite(value.duration_ms)||value.duration_ms<0)throw Error('protocol');
+                    const context:TimingContext={};if(typeof value.context?.cold==='boolean')context.cold=value.context.cold;if(Number.isSafeInteger(value.context?.contextTokens)&&value.context.contextTokens>=512&&value.context.contextTokens<=1000000)context.contextTokens=value.context.contextTokens;
+                    yield {type,stage:value.stage,duration_ms:value.duration_ms,...(Object.keys(context).length?{context}:{})};
+                }
+                else if(type==='queue') {
+                    if(!started||!['waiting','running'].includes(value.state)||(value.wait_ms!==undefined&&(!Number.isFinite(value.wait_ms)||value.wait_ms<0)))throw Error('protocol');
+                    yield {type,state:value.state,...(value.wait_ms!==undefined?{wait_ms:value.wait_ms}:{})};
+                }
+                else if(type==='speech_segment') {
+                    if(!options.speech||!started||value.sequence!==speechSequence+1||value.segment_id!==`${turn}:${value.sequence}`||value.language!=='en'||!['tool_free','completed_orchestration'].includes(value.safety)||typeof value.text!=='string'||!value.text.trim()||value.text.length>500)throw Error('protocol');
+                    speechSequence++;spokenChars+=value.text.length;if(speechSequence>64||spokenChars>1000)throw Error('stream_limit');
+                    yield {type,sequence:speechSequence,segment_id:value.segment_id,text:value.text,language:'en',safety:value.safety};
+                }
                 else if (type === 'done') {
                     if (!started || value.conversation_id !== id || value.model !== model || (value.tool_calls !== undefined && value.tool_calls !== 0))
                         throw Error('protocol');
                     if (!visible)
                         throw Error('model_empty_response');
+                    for(const [key,stage] of [['inference_queue_seconds','inference_queue'],['total_duration_seconds','generation']] as const){const seconds=value.metrics?.[key];if(typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0)yield {type:'timing',stage,duration_ms:seconds*1000,context:{...(typeof value.metrics?.cold_admission==='boolean'?{cold:value.metrics.cold_admission}:{}),...(Number.isSafeInteger(value.metrics?.effective_context_window_tokens)?{contextTokens:value.metrics.effective_context_window_tokens}:{})}};}
                     terminal = true;
                     const completed = value.completed_response;
                     if(completed !== undefined && (!completed || completed.role!=='assistant' || completed.content!==content))throw Error('protocol');

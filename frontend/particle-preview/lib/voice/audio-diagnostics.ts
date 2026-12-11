@@ -1,5 +1,21 @@
 /** Content-free validation of the mono PCM WAV returned by the local TTS route. */
 export type AudioSummary = { mimeType: 'audio/wav'; bytes: number; sampleRate: number; durationSeconds: number; rms: number; peak: number };
+
+/** Join validated PCM segments for explicit replay, without rerunning generation. */
+export function joinAudio(parts:Uint8Array[]):Uint8Array {
+  const blocks:Uint8Array[]=[];let rate=0,total=0;
+  for(const wav of parts){
+    const summary=summarizeAudio(wav);if(rate&&rate!==summary.sampleRate)throw new PlaybackFailure('decode_error');rate=summary.sampleRate;
+    const view=new DataView(wav.buffer,wav.byteOffset,wav.byteLength);
+    for(let at=12;at+8<=wav.length;){const size=view.getUint32(at+4,true);if(String.fromCharCode(...wav.subarray(at,at+4))==='data'){const block=wav.subarray(at+8,at+8+size);blocks.push(block);total+=block.length;}at+=8+size+(size&1);}
+  }
+  if(!rate||!total||total>rate*2*60||total+44>8*1024*1024)throw new PlaybackFailure('decode_error');
+  const result=new Uint8Array(total+44),view=new DataView(result.buffer);
+  for(const [at,text] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']] as const)for(let i=0;i<text.length;i++)result[at+i]=text.charCodeAt(i);
+  view.setUint32(4,total+36,true);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);view.setUint32(40,total,true);
+  let at=44;for(const block of blocks){result.set(block,at);at+=block.length;}return result;
+}
 export type PlaybackErrorCategory = 'not_allowed' | 'not_supported' | 'decode_error' | 'cancelled' | 'output_error';
 
 export class PlaybackFailure extends Error {

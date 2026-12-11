@@ -13,6 +13,7 @@ def nanoseconds_to_seconds(value: Any) -> float | None:
 
 @dataclass
 class InferenceMetrics:
+    cold_admission: bool | None = None
     model_load_seconds: float | None = None
     prompt_processing_seconds: float | None = None
     model_generation_seconds: float | None = None
@@ -34,6 +35,7 @@ class InferenceMetrics:
         if isinstance(output_tokens, int) and eval_seconds and eval_seconds > 0:
             rate = round(output_tokens / eval_seconds, 3)
         return cls(
+            cold_admission=payload.get('cold_admission') if type(payload.get('cold_admission')) is bool else None,
             model_load_seconds=load_seconds,
             prompt_processing_seconds=nanoseconds_to_seconds(payload.get('prompt_eval_duration')),
             model_generation_seconds=eval_seconds,

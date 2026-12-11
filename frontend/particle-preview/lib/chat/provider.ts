@@ -6,7 +6,7 @@ export interface ChatProvider {
     change(id: string, model: string): Promise<Conversation>;
     reset(id: string): Promise<Conversation>;
     delete(id: string): Promise<void>;
-    send(id: string, message: string, requestId: string, signal: AbortSignal): AsyncGenerator<ChatEvent>;
+    send(id: string, message: string, requestId: string, signal: AbortSignal,speech?:'stable'|'balanced'): AsyncGenerator<ChatEvent>;
     stop(requestId: string): Promise<void>;
 }
 export class BackendChatProvider implements ChatProvider {
@@ -31,11 +31,13 @@ export class BackendChatProvider implements ChatProvider {
     async change(id: string, model: string) { return conversation(await (await this.operation('model', { id, model })).json()); }
     async reset(id: string) { return conversation(await (await this.operation('reset', { id })).json()); }
     async delete(id: string) { await this.operation('delete', { id }); }
-    async *send(id: string, message: string, requestId: string, signal: AbortSignal) {
-        const response = await this.operation('send', { id, message, requestId, reasoning: 'default' }, signal);
+    async *send(id: string, message: string, requestId: string, signal: AbortSignal,speech?:'stable'|'balanced') {
+        const response = await this.operation('send', { id, message, requestId, reasoning: 'default',...(speech?{speech}:{}) }, signal);
         if (!response.body || !response.headers.get('content-type')?.startsWith('text/event-stream'))
             throw Error('protocol');
-        yield* events(response.body);
+        const preflight=/mosaic_preflight;dur=([0-9.]+)/.exec(response.headers.get('server-timing')||'');
+        if(preflight&&Number.isFinite(Number(preflight[1])))yield {type:'timing' as const,stage:'preflight' as const,duration_ms:Number(preflight[1])};
+        yield* events(response.body,{speech:!!speech});
     }
     async stop(requestId: string) { await this.operation('stop', { requestId }); }
 }

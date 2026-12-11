@@ -31,7 +31,7 @@ export function encodeWav(chunks: Float32Array[], rate: number): Uint8Array {
   return wav;
 }
 
-export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = () => {}, sourceKind: AudioDiagnostic['source'] = 'response', endpoint?: {automatic:boolean;silenceMs:number}):
+export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = () => {}, sourceKind: AudioDiagnostic['source'] = 'response', endpoint?: {automatic:boolean;silenceMs:number;onEndpoint?:(durationMs:number)=>void}):
   Pick<VoicePorts, 'permission' | 'capture' | 'playback'> & { resumePlayback(): void } {
   let stream: MediaStream | null = null;
   let context: AudioContext | null = null;
@@ -95,6 +95,7 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
         try {
           await ended;
           if(endpoint?.automatic && (outcome==='no_speech'||!detector.speechDetected))throw new NoSpeechError();
+          endpoint?.onEndpoint?.(detector.endpointDelayMs);
           const wav = encodeWav(chunks, rate);
           releaseCapture();
           return { wav, release: () => { wav.fill(0); chunks.forEach(chunk => chunk.fill(0)); } };

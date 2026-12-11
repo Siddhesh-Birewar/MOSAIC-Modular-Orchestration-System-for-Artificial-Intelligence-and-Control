@@ -93,3 +93,23 @@ test('oversized history is cancelled before unbounded buffering',async()=>{
  globalThis.fetch=async()=>new Response(new ReadableStream({start(c){c.enqueue(new Uint8Array(2*1024*1024+1))},cancel(){cancelled=true}}))
  try{const r=await handle(req({op:'list'},cap));assert.equal(r.status,502);assert.equal((await r.json()).error,'response_limit');assert(cancelled)}finally{globalThis.fetch=original}
 })
+
+test('native sentence transport keeps English text-only isolation and only projects ordered safe speech',async()=>{
+ const original=globalThis.fetch,cap=unlock(process.env.MOSAIC_CHAT_UNLOCK),instance=randomUUID();
+ globalThis.fetch=async(url,init)=>{
+  if(url.endsWith('/integration/session'))return Response.json({instance_id:instance,revision:2,text_only:true,speech_segments:true,policy:{enabled:true,exclusive_ollama:false}});
+  if(url.endsWith('/openapi.json'))return Response.json({components:{schemas:{ChatRequest:{properties:{text_only:{type:'boolean'},speech_segments:{type:'boolean'}}}}}});
+  const body=JSON.parse(init.body);
+  assert.equal(body.text_only,true);assert.equal(body.voice_mode,false);assert.equal(body.voice_tools,false);
+  assert.equal(body.speech_segments,true);assert.equal(body.voice_language,'en');assert.equal(body.voice_playback,'balanced');
+  const data=frame({type:'start',conversation_id:id,turn_id:turn,model})+frame({type:'token',text:'Safe sentence.'})+
+    frame({type:'speech_segment',sequence:1,segment_id:`${turn}:1`,text:'Safe sentence.',language:'en',safety:'tool_free'})+
+    frame({type:'done',conversation_id:id,model,completed_response:{role:'assistant',content:'Safe sentence.'}});
+  return new Response(data,{headers:{'content-type':'text/event-stream'}});
+ };
+ try{const response=await handle(req({op:'send',id,message:'Explain local storage.',reasoning:'default',speech:'balanced'},cap));
+  assert.equal(response.status,200);const projected=[];for await(const event of events(response.body,{speech:true}))projected.push(event);
+  assert.equal(projected.filter(v=>v.type==='speech_segment').length,1);
+  assert.equal(projected.at(-1).completed_response.content,'Safe sentence.');
+ }finally{globalThis.fetch=original;}
+});

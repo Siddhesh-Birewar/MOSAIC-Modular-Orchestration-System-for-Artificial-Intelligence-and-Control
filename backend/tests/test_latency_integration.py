@@ -39,3 +39,28 @@ def test_note_request_receipt_survives_retry_and_restart_without_duplicate(tmp_p
         assert retried['id']==saved['id'] and retried['duplicate']
         assert len(client.get('/library/notes',headers=AUTH).json()['notes'])==1
         assert client.post('/library/notes',headers=headers,json={**body,'content':'Changed'}).status_code==409
+
+
+def test_isolated_sentence_speech_uses_existing_segmenter_and_keeps_tools_disabled():
+    from app.models.ollama_client import StreamEvent
+    class Sentences(TextRuntime):
+        async def stream_chat(self,model,messages,keep_alive='5m',tools=None,**options):
+            self.definitions=tools
+            yield StreamEvent(content='First safe sentence. ')
+            yield StreamEvent(content='Second safe sentence. ')
+            yield StreamEvent(done=True,tool_calls=[])
+    for mode in ('stable','balanced'):
+        runtime=Sentences()
+        with TestClient(create_app(settings(),runtime),headers=AUTH_HEADERS) as client:
+            body={'message':'Explain local systems.','text_only':True,'speech_segments':True,
+                  'voice_tools':False,'voice_language':'en','voice_playback':mode}
+            response=client.post('/chat/stream',json=body)
+            assert response.status_code==200
+            assert 'event: speech_segment' in response.text and 'event: done' in response.text
+            assert runtime.definitions==[]
+            frames=[(block.split('\n')[0],json.loads(block.split('data: ')[1])) for block in response.text.strip().split('\n\n')]
+            segments=[data for event,data in frames if event=='event: speech_segment']
+            assert [s['sequence'] for s in segments]==list(range(1,len(segments)+1))
+            assert all(s['language']=='en' and s['safety'] in ('tool_free','completed_orchestration') for s in segments)
+            assert 'First safe sentence.' in ' '.join(s['text'] for s in segments)
+            assert client.post('/chat/stream',json={**body,'voice_tools':True}).status_code==422

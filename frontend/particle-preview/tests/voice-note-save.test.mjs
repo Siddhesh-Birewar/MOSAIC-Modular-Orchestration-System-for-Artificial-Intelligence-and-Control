@@ -59,3 +59,10 @@ test('locked collection, unsupported intent and missing receipt cannot claim sav
   const uncertain=await finishSpokenNote(noReceipt,'Create a note about this','Synthetic answer',new AbortController().signal);
   assert.equal(uncertain.status,'uncertain');
 });
+
+test('Stop during Notes authorization cannot start a subsequent write',async()=>{
+  const controller=new AbortController();let writes=0;
+  const client={status:async()=>{controller.abort();return {unlocked:true,storage:'persistent'};},createNote:async()=>{writes++;return {id:'should-not-write'};}};
+  const result=await finishSpokenNote(client,'Make a note about this','Synthetic draft.',controller.signal,'synthetic-request');
+  assert.equal(result.status,'uncertain');assert.equal(writes,0);
+});

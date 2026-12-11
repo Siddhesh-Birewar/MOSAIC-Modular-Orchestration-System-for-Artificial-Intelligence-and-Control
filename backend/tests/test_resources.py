@@ -319,3 +319,22 @@ def test_cold_requirements_include_reserve_workspace_and_other_reservations_once
             assert m.memory_reason(m.monitor.read()) is None
         assert not m.reservations
     asyncio.run(check())
+
+
+def test_sentence_overlap_uses_model_reservations_and_keeps_protected_reserve():
+    async def check():
+        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072})
+        monitor=Monitor(available_bytes=8*1024*MIB)
+        m=ResourceManager(budgets,Models(),asyncio.Lock(),{'qwen3:1.7b'},monitor)
+        async with m.model('qwen3:1.7b','5m',context_window=4096) as lease:
+            # Before model load, the model reservation makes overlap inadmissible.
+            with pytest.raises(KnowledgeError):await m.begin_voice(ready=False)
+            assert m.last_voice_admission['other_reservations_bytes']==3584*MIB
+            assert m.last_voice_admission['protected_reserve_bytes']==4096*MIB
+            lease.loaded()
+            voice=await m.begin_voice(ready=False)
+            assert m.last_voice_admission['other_reservations_bytes']==512*MIB
+            assert sum(m.reservations.values())==(512+1536)*MIB
+            m.end_voice(voice)
+        assert not m.reservations and not m.ollama.unloaded
+    asyncio.run(check())

@@ -146,3 +146,27 @@ the [typed session](../../../frontend/particle-preview/lib/voice/session.ts).
 18. **Limitations:** Output-device routing and sound reaching speakers cannot be inferred from `playing`; WKWebView behavior in the owner run remains to be observed.
 19. **Rebuilding exercise:** Make fake `play()` reject `NotAllowedError`, then accept after a simulated click; assert one VoiceSession stays Audio ready and Speaking starts only on `playing`.
 20. **Educational content idea:** Compare “WAV generated,” “player started,” and “sound heard” as three distinct evidence levels.
+
+
+## Native sentence integration — 2026-12-11 (topics 1–20)
+
+1. Problem: native speech waited for generation, history reads and complete response synthesis.
+2. Scope: remove waits, reuse sentence events, preserve Bella and personal data; wake remains deferred.
+3. Prerequisites: distinguish synthesis readiness, player start and actual audible onset.
+4. Requirements: no tools/reasoning exposed by the native text-only speech extension.
+5. Architecture: backend Segmenter → strict same-origin projection → shared VoiceSession → existing Kokoro → browser playback.
+6. Trade-off: Stable is default; Balanced is per-session opt-in until native continuity acceptance.
+7. Flow: transcribe → route → stream → bounded text jobs → admitted synthesis → ordered playback → standby.
+8. Algorithms: sequence validation, three-job backpressure, one active WAV, PCM replay join; deferred concurrent TTS waits until generation ends once.
+9. Chronology: A/B checkpoint 72f3633 → connect sentences → cancellation/order fixtures → priority slot → timing fields → production build.
+10. Source: [session](../../../frontend/particle-preview/lib/voice/session.ts), [projection](../../../frontend/particle-preview/lib/chat/wire.ts), [scheduler](../../../backend/app/models/scheduling.py).
+11. Communication: fixture success is not physical audio acceptance; no measured real latency gain is claimed.
+12. Commands: existing [owner procedure](../../integration/I03_VOICE_PREPARATION.md) defines the exact launch, fixed prompt, modes and stopping conditions.
+13. Failures: fixtures detected duplicate playback cleanup; TypeScript detected a missing queued label. Both were corrected.
+14. Measurements: in-memory numeric stage timings, request UUID, actual cold/resident admission and configured context; no owner trial collected yet.
+15. Security: fresh per-launch identity, private scopes, no model text to shell, no budget reduction, no new TTS/STT listener.
+16. Tests: [sentence fixtures](../../../frontend/particle-preview/tests/sentence-voice.test.mjs), [scheduling fixtures](../../../backend/tests/test_inference_scheduling.py), existing auth/resource/empty-stream/cancellation suites and production build.
+17. Git: continue feature/personal-alpha-native-shell from 72f3633, preserving 4c5edb8 persistence; no merge/tag while manual gates remain.
+18. Limits: installed whisper-server needs reviewed ownership/authentication and calibrated residency; CLI startup per chunk remains. Native voice/Notes restart and performance remain owner-gated.
+19. Rebuild exercise: defer the first synthetic synthesis during generation, then verify sequential fallback does not rerun generation or duplicate a played sentence.
+20. Teaching idea: compare default Stable and admitted Balanced event ordering with synthetic data, then explain why genuine p95 needs enough comparable physical trials.

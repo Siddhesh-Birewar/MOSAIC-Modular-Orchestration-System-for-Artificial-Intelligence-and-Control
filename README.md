@@ -433,3 +433,6 @@ Python environment is `backend/.venv`; frontend packages come from the tracked
 
 
 Voice latency follow-up: the shared controller delivers verified completed answers before history refresh. Notes save retries are idempotent and confirmed by readback; physical native verification remains open. See [project state](docs/PROJECT_STATE.md).
+
+
+English voice now uses the existing safe sentence events with Stable playback as default. Advanced offers per-session experimental Balanced overlap, guarded by resource admission and sequential fallback; owner audible verification is pending. Timing diagnostics remain content-free.

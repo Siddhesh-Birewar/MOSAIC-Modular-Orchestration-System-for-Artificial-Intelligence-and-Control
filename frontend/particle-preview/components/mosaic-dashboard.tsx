@@ -195,7 +195,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const native=useNativeAssistant()
   const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
-  const presenceLabel = ({ idle: 'Standing by', thinking: 'Thinking', responding: 'Responding', approval: 'Approval needed', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
+  const presenceLabel = ({ idle: 'Standing by', queued:'Waiting for local AI', thinking: 'Thinking', responding: 'Responding', approval: 'Approval needed', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]
   const connection = useConnection()
   const backend = connection.snapshot
   const connectionLabel = connection.mode === 'demo' ? 'DEMO / PREVIEW' : connection.pending && !backend ? 'CONNECTING' : backend?.health.ok ? 'LOCAL BACKEND' : 'DISCONNECTED'

@@ -40,9 +40,10 @@ export async function handle(request: Request): Promise<Response> {
     catch {
         return fail('invalid_body');
     }
-    if (Object.keys(body).some(k => !['op', 'id', 'model', 'message', 'requestId', 'reasoning'].includes(k)) || typeof body.op !== 'string' || !operations.includes(body.op) || !uuid(body.requestId))
+    if (Object.keys(body).some(k => !['op', 'id', 'model', 'message', 'requestId', 'reasoning', 'speech'].includes(k)) || typeof body.op !== 'string' || !operations.includes(body.op) || !uuid(body.requestId))
         return fail('invalid_request');
     const op = body.op;
+    if(body.speech!==undefined&&(op!=='send'||!['stable','balanced'].includes(String(body.speech))))return fail('invalid_request');
     if (['get', 'model', 'reset', 'delete', 'send'].includes(op) && !uuid(body.id))
         return fail('invalid_conversation');
     if (['create', 'model'].includes(op) && !modelName(body.model))
@@ -70,17 +71,19 @@ export async function handle(request: Request): Promise<Response> {
         state.active.set(session.id, { id: body.requestId, abort: controller });
     const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(Math.max(1, Math.min(180000, session.value.expires - Date.now())))]);
     async function upstream(path: string, method = 'GET', data?: object): Promise<Response> {
-        return fetch(config.backend + path, { method, signal, cache: 'no-store', redirect: 'error', headers: { Authorization: `Bearer ${config.token}`, ...(data ? { 'Content-Type': 'application/json' } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}) });
+        return fetch(config.backend + path, { method, signal, cache: 'no-store', redirect: 'error', headers: { Authorization: `Bearer ${config.token}`, ...(op==='send'?{'X-Mosaic-Request-ID':body.requestId as string}:{}), ...(data ? { 'Content-Type': 'application/json' } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}) });
     }
-    let streaming = false;
+    let streaming = false,preflightMs=0;
     try {
         if (op === 'send') {
-            try{await verifyCompatibility(config.backend,config.token,upstream);}
+            const started=performance.now();
+            try{await verifyCompatibility(config.backend,config.token,upstream,!!body.speech);}
             catch(error){const code=error instanceof Error?error.message:'';return fail(['unauthorized','text_only_backend_required','i02_resource_policy_required'].includes(code)?code:'preflight_unavailable',503);}
+            preflightMs=performance.now()-started;
         }
         const path = ['list', 'create'].includes(op) ? '/conversations' : op === 'send' ? '/chat/stream' : `/conversations/${body.id}${op === 'reset' ? '/reset' : ''}`;
         const method = op === 'create' || op === 'reset' || op === 'send' ? 'POST' : op === 'model' ? 'PATCH' : op === 'delete' ? 'DELETE' : 'GET';
-        const payload = op === 'send' ? { conversation_id: body.id, message: body.message, reasoning: 'default', text_only: true, voice_mode: false, voice_tools: false, rag: false, project_context: false } : op === 'create' || op === 'model' ? { model: body.model } : op === 'reset' ? {} : undefined;
+        const payload = op === 'send' ? { conversation_id: body.id, message: body.message, reasoning: 'default', text_only: true, voice_mode: false, voice_tools: false, ...(body.speech?{speech_segments:true,voice_playback:body.speech,voice_language:'en'}:{}), rag: false, project_context: false } : op === 'create' || op === 'model' ? { model: body.model } : op === 'reset' ? {} : undefined;
         const response = await upstream(path, method, payload);
         if (!response.ok) {
             let detail: unknown;
@@ -93,7 +96,7 @@ export async function handle(request: Request): Promise<Response> {
         if (op === 'send') {
             if (!response.headers.get('content-type')?.startsWith('text/event-stream') || !response.body)
                 return fail('protocol', 502);
-            const iterator = events(response.body), encoder = new TextEncoder();
+            const iterator = events(response.body,{speech:!!body.speech}), encoder = new TextEncoder();
             streaming = true;
             const cleanup = () => { controller.abort(); if (state.active.get(session.id)?.id === body.requestId)
                 state.active.delete(session.id); };
@@ -118,7 +121,7 @@ export async function handle(request: Request): Promise<Response> {
                     }
                 },
                 async cancel() { cleanup(); await iterator.return(undefined).catch(() => { }); }
-            }), { headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' } });
+            }), { headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no','Server-Timing':`mosaic_preflight;dur=${preflightMs.toFixed(3)}` } });
         }
         if (op === 'delete')
             return Response.json({ deleted: true }, { headers });

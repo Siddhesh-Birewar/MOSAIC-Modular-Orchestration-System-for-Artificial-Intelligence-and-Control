@@ -842,3 +842,8 @@ Read-only recovery inventory found a schema-6 personal DB (1 conversation/16 mes
 ## Latency checkpoint A/B — 2026-12-11
 
 [Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).
+
+
+**Sentence/scheduling continuation — 2026-12-11:** No real latency benchmark, generated audio, device-stream or audible measurement ran in this follow-up. New timing fields and fixture ordering assertions are instrumentation, not measured performance improvements. Cold/resident labels originate in actual admission, not estimated model load time. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.
+
+Verification for the sentence/scheduling checkpoint: 133 frontend integration tests, 281 focused backend tests (one optional integration excluded), TypeScript and production build passed. These test durations are not application latency measurements; real before/after median/tail results remain unmeasured pending owner approval.

@@ -641,3 +641,6 @@ An empty collection can result from a temporary launch profile even when the SQL
 ## Latency checkpoint A/B — 2026-12-11
 
 [Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).
+
+
+**Sentence/scheduling continuation — 2026-12-11:** Speech state follows playback, queued audio is cancelled, and a denied concurrent synthesis can wait for completed generation. Note readback failure remains uncertain rather than falsely saved. Never infer acoustic success from a playing event. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.

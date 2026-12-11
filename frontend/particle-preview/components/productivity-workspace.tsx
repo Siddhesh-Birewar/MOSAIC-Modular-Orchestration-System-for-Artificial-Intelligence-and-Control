@@ -69,19 +69,22 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   const readSequence=useRef(0);
   const draftNoteRequest=useRef(crypto.randomUUID());
   const port=mode==='fixture'?fixture:privateClient;
+  const filterKey=JSON.stringify([mode,section,searchTerm,showArchived]);
+  const visibleFilter=useRef(filterKey);visibleFilter.current=filterKey;
 
   const refresh=useCallback(async()=>{
+    if(visibleFilter.current!==filterKey)return;
     const current=generation.current,sequence=++readSequence.current;
     if(mode==='private'&&!unlocked){setNotes([]);setTasks([]);setMemories([]);setDocuments([]);return;}
     setLoading(true);setError('');
     try {
-      if(section==='notes'){const rows=await port.notes(searchTerm,showArchived);if(generation.current===current&&readSequence.current===sequence)setNotes(rows);}
-      if(section==='tasks'){const rows=await port.tasks();if(generation.current===current&&readSequence.current===sequence)setTasks(rows);}
-      if(section==='memory'){const rows=searchTerm?await port.searchMemories(searchTerm):await port.memories();if(generation.current===current&&readSequence.current===sequence)setMemories(rows);}
-      if(section==='knowledge'){const rows=await port.knowledgeDocuments();if(generation.current===current&&readSequence.current===sequence)setDocuments(rows);}
-    }catch(e){if(generation.current===current&&readSequence.current===sequence)setError(e instanceof Error?e.message:'backend_unavailable');}
-    finally{if(generation.current===current&&readSequence.current===sequence)setLoading(false);}
-  },[mode,unlocked,section,port,searchTerm,showArchived]);
+      if(section==='notes'){const rows=await port.notes(searchTerm,showArchived);if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setNotes(rows);}
+      if(section==='tasks'){const rows=await port.tasks();if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setTasks(rows);}
+      if(section==='memory'){const rows=searchTerm?await port.searchMemories(searchTerm):await port.memories();if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setMemories(rows);}
+      if(section==='knowledge'){const rows=await port.knowledgeDocuments();if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setDocuments(rows);}
+    }catch(e){if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setError(e instanceof Error?e.message:'backend_unavailable');}
+    finally{if(generation.current===current&&readSequence.current===sequence&&visibleFilter.current===filterKey)setLoading(false);}
+  },[mode,unlocked,section,port,searchTerm,showArchived,filterKey]);
   useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);

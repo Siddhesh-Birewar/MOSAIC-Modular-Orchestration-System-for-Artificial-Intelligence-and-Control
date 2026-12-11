@@ -15,14 +15,16 @@ export async function saveSpokenNote(
   request:string,
   answer:string,
   requestId?:string,
+  signal?:AbortSignal,
 ):Promise<{id:string;storage:'persistent'|'disposable'|null;title:string}> {
   if(!requestsVoiceNote(request))throw Error('note_intent_required');
   const content=answer.trim();
   if(!content||content.length>50000)throw Error('invalid_note');
   const status=await client.status();
+  if(signal?.aborted)throw Error('cancelled');
   if(!status.unlocked)throw Error('productivity_locked');
   const title=/\bsummary\b/i.test(request)?'Voice summary':'Voice note';
-  const saved=await client.createNote({title,content,category:'Voice',subject_id:null,tags:['voice'],archived:false},requestId);
+  const saved=await client.createNote({title,content,category:'Voice',subject_id:null,tags:['voice'],archived:false},requestId,signal);
   if(!saved.id)throw Error('note_receipt_missing');
   return {id:saved.id,storage:status.storage,title};
 }
@@ -39,7 +41,7 @@ export async function finishSpokenNote(
 ):Promise<VoiceNoteOutcome> {
   if(!requestsVoiceNote(request)||signal.aborted)return {status:'not_requested',reply:answer};
   let receipt:Awaited<ReturnType<typeof saveSpokenNote>>;
-  try {receipt=await saveSpokenNote(client,request,answer,requestId);}
+  try {receipt=await saveSpokenNote(client,request,answer,requestId,signal);}
   catch(error) {
     const code=error instanceof Error?error.message:'';
     if(signal.aborted||['backend_unavailable','note_receipt_missing','note_readback_failed'].includes(code))

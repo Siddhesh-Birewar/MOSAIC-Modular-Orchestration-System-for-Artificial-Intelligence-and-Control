@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChat } from '@/components/chat/state';
 import { browserAudio } from '@/lib/voice/live-audio';
 import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePorts, type VoiceState } from '@/lib/voice/session';
-import { PlaybackFailure, summarizeAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
+import { PlaybackFailure, summarizeAudio, joinAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
 import { BrowserWakeCapture } from '@/lib/voice/wake-audio';
 import { WakeSession, type WakeStatus } from '@/lib/voice/wake';
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle';
 import { PrivateProductivityClient } from '@/lib/productivity/client';
-import { finishSpokenNote } from '@/lib/voice/note-save';
+import type {TimingEvent,TimingSink} from '@/lib/voice/timing';
+import type {SpeechSentence} from '@/lib/chat/wire';
+import { finishSpokenNote, requestsVoiceNote } from '@/lib/voice/note-save';
 
 const initial: VoiceState = { phase:'idle', reason:null };
 const ongoing = new Set(['permission','listening','transcribing','thinking','synthesizing','playback_ready','speaking']);
@@ -22,7 +24,8 @@ export function useVoiceLive(enabled: boolean) {
   const [silenceMs,setSilenceMs]=useState(1100);
   const [speakResponses,setSpeakResponses]=useState(true);
   const [speed,setSpeed]=useState(1);
-  useEffect(()=>{try{setSpeakResponses(localStorage.getItem('mosaic-speak-responses')!=='false');const v=Number(localStorage.getItem('mosaic-voice-speed'));if([0.75,1,1.25].includes(v))setSpeed(v);}catch{}},[]);
+  const [playbackMode,setPlaybackMode]=useState<'stable'|'balanced'>('stable');
+  useEffect(()=>{try{setSpeakResponses(localStorage.getItem('mosaic-speak-responses')!=='false');const endpoint=Number(localStorage.getItem('mosaic-endpoint-silence'));if([800,1100,1500,2000].includes(endpoint))setSilenceMs(endpoint);const v=Number(localStorage.getItem('mosaic-voice-speed'));if([0.75,1,1.25].includes(v))setSpeed(v);}catch{}},[]);
   const [state, setState] = useState<VoiceState>(initial);
   const [transcript, setTranscript] = useState('');
   const [answer, setAnswer] = useState('');
@@ -35,6 +38,8 @@ export function useVoiceLive(enabled: boolean) {
   const [configured, setConfigured] = useState<ApprovedVoice | null>(null);
   const [activeProvider, setActiveProvider] = useState<ApprovedVoice | null>(null);
   const [active, setActive] = useState(false);
+  const [timings,setTimings]=useState<TimingEvent[]>([]);
+  const recordTiming=useCallback((event:TimingEvent)=>setTimings(rows=>[...rows.slice(-63),event]),[]);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostic[]>([]);
   const [speakerReady, setSpeakerReady] = useState(false);
   const [speakerPreparing, setSpeakerPreparing] = useState(false);
@@ -142,13 +147,20 @@ export function useVoiceLive(enabled: boolean) {
     }
   }, [record, request, speed]);
 
-  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal):Promise<string>=>{
-    const answer=await chat.sendForVoice(text,signal);
+  const cacheResponse=useCallback((bytes:Uint8Array)=>{
+    responseAudio.current=responseAudio.current?joinAudio([responseAudio.current,bytes]):bytes;
+    setResponseReady(true);
+  },[]);
+
+  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal,onSentence?:(sentence:SpeechSentence)=>Promise<void>,onTiming?:TimingSink):Promise<string>=>{
+    const answer=await chat.sendForVoice(text,signal,requestsVoiceNote(text)?undefined:onSentence,playbackMode,onTiming,voiceId.current);
+    const noteAt=performance.now();
     const result=await finishSpokenNote(notesClient,text,answer,signal,chat.completedTurnId());
+    if(result.status!=='not_requested')onTiming?.('notes_save',performance.now()-noteAt);
     if(result.status!=='not_requested')setNoteSave({status:result.status,storage:result.storage});
     if(signal.aborted)throw Error('cancelled');
     return result.reply;
-  },[chat,notesClient]);
+  },[chat,notesClient,playbackMode]);
 
   const assess = useCallback(async () => {
     if (!enabled || !grant) { setReadiness('unavailable'); setUnavailableReason('chat_locked'); return; }
@@ -193,9 +205,9 @@ export function useVoiceLive(enabled: boolean) {
     pauseWake();
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
-    setDiagnostics([]); setNoteSave(null); responseAudio.current = null; setResponseReady(false);
+    setDiagnostics([]);setTimings([]); setNoteSave(null); responseAudio.current = null; setResponseReady(false);
     currentSource.current = 'response';
-    const audio = browserAudio(record, 'response',{automatic:automaticOverride ?? automatic,silenceMs}); playback.current = audio;
+    const audio = browserAudio(record, 'response',{automatic:automaticOverride ?? automatic,silenceMs,onEndpoint:duration=>session.current?.recordTiming('endpoint_delay',duration)}); playback.current = audio;
     const ports: VoicePorts = {
       ...audio,
       transcription: { async transcribe(wav, signal) {
@@ -207,18 +219,18 @@ export function useVoiceLive(enabled: boolean) {
       response: { generate: generateVoiceAnswer },
       synthesis: { async synthesize(text, signal) {
         const bytes = await synthesize(text, 'response', signal);
-        responseAudio.current = bytes; setResponseReady(true);
+        cacheResponse(bytes);
         return bytes;
       } },
     };
     const next = new VoiceSession(ports,
       value => { if (generation.current === epoch) setState(value); },
-      { onTranscript: value => { if (generation.current === epoch) setTranscript(value); },
+      { requestId:id,onTiming:event=>{if(generation.current===epoch)recordTiming(event);},onTranscript: value => { if (generation.current === epoch) setTranscript(value); },
         onAnswer: value => { if (generation.current === epoch) setAnswer(value); } });
     session.current = next;
     setTranscript(''); setAnswer(''); setActive(true);
     void next.run(speakResponses).finally(() => { if (generation.current === epoch) voiceId.current = ''; });
-  }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, speakResponses,automatic,silenceMs,pauseWake]);
+  }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, cacheResponse, recordTiming, speakResponses,automatic,silenceMs,pauseWake]);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
     if (!enabled || !grant || !bytes || busy || dictationActive.current) return;
@@ -240,29 +252,30 @@ export function useVoiceLive(enabled: boolean) {
     if(!enabled||!grant||busy||chat.busy||dictationActive.current)return;
     pauseWake();
     currentSource.current='response';
+    responseAudio.current=null;setResponseReady(false);
     const audio=browserAudio(record,'response');playback.current=audio;
     voiceId.current=crypto.randomUUID();const epoch=++generation.current;
     const next=new VoiceSession({...audio,
       transcription:{transcribe:async()=>{throw Error('read_aloud');}},
       response:{generate:async()=>{throw Error('read_aloud');}},
-      synthesis:{synthesize:async(value,signal)=>{const bytes=await synthesize(value,'response',signal);if(!signal.aborted){responseAudio.current=bytes;setResponseReady(true);}return bytes;}},
+      synthesis:{synthesize:async(value,signal)=>{const bytes=await synthesize(value,'response',signal);if(!signal.aborted){cacheResponse(bytes);}return bytes;}},
     },value=>{if(generation.current===epoch)setState(value);});
     session.current=next;setActive(true);void next.speakText(text);
-  },[enabled,grant,busy,chat.busy,record,synthesize,pauseWake]);
+  },[enabled,grant,busy,chat.busy,record,synthesize,cacheResponse,pauseWake]);
 
   const sendText=useCallback((text:string)=>{
     if(!enabled||!grant||chat.busy||dictationActive.current)return;
     pauseWake();setNoteSave(null);
-    session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
+    setTimings([]);session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
     currentSource.current='response';
     const audio=browserAudio(record,'response');playback.current=audio;
     const next=new VoiceSession({...audio,
       transcription:{transcribe:async()=>{throw Error('text_only');}},
       response:{generate:generateVoiceAnswer},
-      synthesis:{synthesize:async(value,signal)=>{const bytes=await synthesize(value,'response',signal);if(!signal.aborted){responseAudio.current=bytes;setResponseReady(true);}return bytes;}},
-    },value=>{if(generation.current===epoch)setState(value);},{onAnswer:value=>{if(generation.current===epoch)setAnswer(value);}});
+      synthesis:{synthesize:async(value,signal)=>{const bytes=await synthesize(value,'response',signal);if(!signal.aborted){cacheResponse(bytes);}return bytes;}},
+    },value=>{if(generation.current===epoch)setState(value);},{requestId:voiceId.current,onTiming:event=>{if(generation.current===epoch)recordTiming(event);},onAnswer:value=>{if(generation.current===epoch)setAnswer(value);}});
     responseAudio.current=null;setResponseReady(false);setTranscript(text);session.current=next;setActive(true);void next.respondText(text,speakResponses);
-  },[enabled,grant,chat,record,synthesize,generateVoiceAnswer,speakResponses,pauseWake]);
+  },[enabled,grant,chat,record,synthesize,generateVoiceAnswer,speakResponses,cacheResponse,recordTiming,pauseWake]);
 
   const prepareDictation=useCallback(()=>{
     if(!enabled||!grant||!chat.unlocked||chat.demo||chat.busy||busy||dictationActive.current||!sttReady)return false;
@@ -307,7 +320,8 @@ export function useVoiceLive(enabled: boolean) {
     canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,
-    automatic,setAutomatic,silenceMs,setSilenceMs:(v:number)=>{if([800,1100,1500,2000].includes(v))setSilenceMs(v);},
+    playbackMode,setPlaybackMode:(value:'stable'|'balanced')=>{if(busy)return;setPlaybackMode(value);},
+    timings,automatic,setAutomatic,silenceMs,setSilenceMs:(v:number)=>{if([800,1100,1500,2000].includes(v)){setSilenceMs(v);try{localStorage.setItem('mosaic-endpoint-silence',String(v));}catch{}}},
     speakResponses, setSpeakResponses:(v:boolean)=>{setSpeakResponses(v);try{localStorage.setItem('mosaic-speak-responses',String(v));}catch{}},
     speed, setSpeed:(v:number)=>{if(![0.75,1,1.25].includes(v))return;cancel();speakerAudio.current=null;setSpeakerReady(false);setSpeed(v);try{localStorage.setItem('mosaic-voice-speed',String(v));}catch{}},
     sendText, readAloud, prepareSpeaker, assess, start, release: () => session.current?.stopListening(), cancel, reset,

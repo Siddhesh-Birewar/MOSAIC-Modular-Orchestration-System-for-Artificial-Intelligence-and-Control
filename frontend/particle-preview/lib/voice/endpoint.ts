@@ -23,6 +23,7 @@ export class SpeechEndpoint {
     else if(this.elapsed>=this.options.maxMs)this.terminal=this.voiced>=this.options.minSpeechMs?'maximum':'no_speech';
     return this.terminal;
   }
+  get endpointDelayMs():number{return this.quiet;}
   get speechDetected():boolean{return this.speaking;}
 }
 export class NoSpeechError extends Error {constructor(){super('no_speech');}}

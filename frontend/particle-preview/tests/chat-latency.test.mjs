@@ -27,3 +27,13 @@ test('authoritative completion is accepted only when it matches the visible stre
   assert.equal((await parse('Visible.')).at(-1).completed_response.content,'Visible.');
   await assert.rejects(parse('Different.'),/protocol/);
 });
+
+test('a stale sidebar read cannot replace a newer result or cross conversation epochs',async()=>{
+  const {LatestRead}=await import('../lib/chat/latest-read.ts');
+  const guard=new LatestRead(),values=[];let finish;
+  const old=guard.run(()=>new Promise(resolve=>finish=resolve),v=>values.push(v));
+  await guard.run(async()=>['new'],v=>values.push(v));finish(['old']);await old;
+  assert.deepEqual(values,[['new']]);
+  let current=true,complete;const pending=guard.run(()=>new Promise(resolve=>complete=resolve),v=>values.push(v),()=>current);
+  current=false;complete(['other conversation']);await pending;assert.deepEqual(values,[['new']]);
+});

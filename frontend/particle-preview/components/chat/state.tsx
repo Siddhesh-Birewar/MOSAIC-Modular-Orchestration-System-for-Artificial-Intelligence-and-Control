@@ -1,16 +1,19 @@
 'use client';
+import type {TimingSink} from '@/lib/voice/timing';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
 import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
+import {LatestRead} from '@/lib/chat/latest-read';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
 import { desktopAction, mayRouteDesktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
-import type { Conversation, Message, Summary } from '@/lib/chat/wire';
+import type { Conversation, Message, Summary, SpeechSentence } from '@/lib/chat/wire';
 import { VoiceDeferredError, VoiceDisconnectedError } from '@/lib/voice/session';
-export type Phase = 'idle' | 'thinking' | 'responding' | 'approval' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
+export type Phase = 'idle' | 'queued' | 'thinking' | 'responding' | 'approval' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
 function useController() {
     const connection = useConnection(), demo = connection.mode === 'demo';
     const lastSendError = useRef('');
     const completedVoiceTurn = useRef<string|undefined>(undefined);
+    const historyReads=useRef(new LatestRead());
     const capability = useRef(''), generation = useRef(0), lock = useRef(false), active = useRef<{
         controller: AbortController;
         id: string;
@@ -86,7 +89,7 @@ function useController() {
                 setAssessed(true);setEnabled(value.enabled === true);setDesktop(value.desktop===true);
                 if (value.desktop === true && typeof value.session === 'string') {
                     capability.current = value.session; setUnlocked(true);
-                    void real.list().then(setHistory).catch(recordOperationFailure);
+                    refreshHistoryInBackground(generation.current,real);
                 }
                 if (value.enabled !== true) {
                     setError(authorizationFailureMessage('chat_disabled')!);
@@ -97,29 +100,22 @@ function useController() {
         return () => controller.abort();
     }, [demo, real]);
     useEffect(() => { stop(); lock.current = false; setBusy(false); setDataMode(demo); generation.current++; setCurrent(null); setMessages([]); setHistory([]); setPendingAction(null); setError(''); setPhase('idle'); setModel(''); setDraft(null); const epoch = generation.current; if (demo || capability.current)
-        void (demo ? synthetic : real).list().then(rows => { if (epoch === generation.current)
-            setHistory(rows); }).catch(() => { }); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
+        refreshHistoryInBackground(epoch,demo ? synthetic : real); return () => { generation.current++; active.current?.controller.abort(); if (active.current)
         void active.current.provider.stop(active.current.id).catch(() => { }); }; }, [demo, stop, synthetic, real]);
     useEffect(() => { if (demo || !unlocked) return; const timer = setInterval(() => { if(active.current)return; void fetch('/api/chat/session', {credentials:'same-origin',headers:{'X-Mosaic-Client':'i02'}}).then(r=>r.json()).then(v=>{if(v.desktop && v.session) capability.current=v.session;}).catch(()=>{}); }, 60_000); return ()=>clearInterval(timer); }, [demo,unlocked]);
-    async function refresh() { if (!demo && !unlocked)
-        return; const epoch = generation.current; try {
-        const rows = await provider.list();
-        if (epoch === generation.current)
-            setHistory(rows);
-        if (current) {
-            const row = await provider.get(current.id);
-            if (epoch === generation.current) {
-                setCurrent(row);
-                setMessages(row.messages);
-                setError('');
-                setPhase('idle');
-            }
-        }
+    async function refresh() {
+        if(lock.current||pendingAction||(!demo&&!unlocked))return;
+        const epoch=generation.current;
+        historyReads.current.invalidate();
+        try {
+            await historyReads.current.run(()=>Promise.all([
+                provider.list(), current?provider.get(current.id):Promise.resolve(null),
+            ]),([rows,row])=>{
+                setHistory(rows);
+                if(row){setCurrent(row);setMessages(row.messages);setError('');setPhase('idle');}
+            },()=>epoch===generation.current);
+        }catch(e){if(epoch===generation.current)recordOperationFailure(e);}
     }
-    catch (e) {
-        if (epoch === generation.current)
-            recordOperationFailure(e);
-    } }
     async function unlock(code: string) {
         const epoch = generation.current;
         setError('');
@@ -190,7 +186,7 @@ function useController() {
     async function mutate(op: 'reset' | 'delete' | 'model', next?: string) {
         if (lock.current || pendingAction || !current)
             return;
-        const epoch = generation.current;
+        const epoch = ++generation.current;
         lock.current = true;
         setBusy(true);
         try {
@@ -227,9 +223,10 @@ function useController() {
         }
     }
     function refreshHistoryInBackground(epoch:number, source:ChatProvider) {
-        void source.list().then(rows=>{if(epoch===generation.current)setHistory(rows);}).catch(()=>{});
+        void historyReads.current.run(()=>source.list(),setHistory,()=>epoch===generation.current).catch(()=>{});
     }
-    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void }): Promise<boolean> {
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string }): Promise<boolean> {
+        const sendStarted=performance.now();let firstToken=false;
         lastSendError.current = '';
         if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
             lastSendError.current = 'generation_active';
@@ -258,7 +255,9 @@ function useController() {
             const abortVoiceAction = () => controller.abort();
             if (voice) { if (voice.signal.aborted) controller.abort(); else voice.signal.addEventListener('abort', abortVoiceAction, { once: true }); }
             try {
+                const routingAt=performance.now();
                 const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model }, controller.signal);
+                voice?.onTiming?.('routing',performance.now()-routingAt);
                 if (controller.signal.aborted || epoch !== generation.current) return false;
                 if (action.handled) {
                     if (action.status === 'approval_required') {
@@ -286,12 +285,13 @@ function useController() {
                 if (epoch === generation.current) { lock.current = false; setBusy(false); }
             }
         }
+        voice?.onTiming?.('routing',performance.now()-sendStarted);
         if (!model) { lastSendError.current = 'model_unavailable'; setError('Select a local model first.'); return false; }
         lock.current = true;
         setBusy(true);
         setError('');
         setPhase('thinking');
-        const epoch = ++generation.current, controller = new AbortController(), id = crypto.randomUUID();
+        const epoch = ++generation.current, controller = new AbortController(), id = voice?.requestId ?? crypto.randomUUID();
         active.current = { controller, id, provider };
         const abortVoice = () => stop();
         if (voice) {
@@ -311,16 +311,21 @@ function useController() {
                 setCurrent(row);
             }
             setMessages(base);
-            for await (const event of provider.send(row.id, text, id, controller.signal)) {
+            for await (const event of provider.send(row.id, text, id, controller.signal,voice?.onSentence?voice.speech:undefined)) {
                 if (epoch !== generation.current || controller.signal.aborted)
                     break;
                 if (event.type === 'start') {turnId=event.turn_id;setPhase('thinking');}
+                if(event.type==='timing')voice?.onTiming?.(event.stage,event.duration_ms,event.context);
+                if(event.type==='queue'&&event.wait_ms!==undefined)voice?.onTiming?.('inference_queue',event.wait_ms);
                 if (event.type === 'token') {
+                    if(!firstToken){firstToken=true;voice?.onTiming?.('first_token',performance.now()-sendStarted);}
                     answer += event.text;
                     setPhase('responding');
                     if (!timer)
                         timer = setTimeout(() => { timer = undefined; flush(); }, 50);
                 }
+                if(event.type==='queue')setPhase(event.state==='waiting'?'queued':'thinking');
+                if(event.type==='speech_segment'&&voice?.onSentence)await voice.onSentence(event);
                 if (event.type === 'error')
                     throw Error(event.detail);
                 if (event.type === 'done') { complete = true; completedResponse=event.completed_response; }
@@ -389,9 +394,9 @@ function useController() {
             }
         }
     }
-    async function sendForVoice(text: string, signal: AbortSignal): Promise<string> {
+    async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string): Promise<string> {
         let answer = '';
-        const sent = await send(text, { signal, onComplete: value => { answer = value; } });
+        const sent = await send(text, { signal, onSentence,speech,onTiming,requestId, onComplete: value => { answer = value; } });
         if (signal.aborted) throw Error('cancelled');
         if (!sent) {
             const reason = lastSendError.current;
@@ -403,7 +408,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction, generating: dataMode === demo && busy && (phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

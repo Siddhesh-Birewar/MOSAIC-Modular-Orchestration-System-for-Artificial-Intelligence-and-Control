@@ -392,3 +392,6 @@ Explain a real local-first failure using synthetic examples: durable SQLite cann
 ## Latency checkpoint A/B — 2026-12-11
 
 [Chat controller](../../frontend/particle-preview/components/chat/state.tsx) now delivers the persisted completion before epoch-guarded background history refresh; [compatibility](../../frontend/particle-preview/lib/chat/compatibility.ts) validates service instance/revision before reusing schema checks. [Notes regression](../../backend/tests/test_latency_integration.py) verifies durable retry identity and backend restart readback; no physical latency measurement or owner record was used. Base `4c5edb8`; no main merge/tag. See [project state](../PROJECT_STATE.md).
+
+
+**Sentence/scheduling continuation — 2026-12-11:** Use synthetic event timelines to explain first-sentence playback, bounded queues and cancellation. Label them as control-flow fixtures; do not present them as M4 audible benchmarks. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.

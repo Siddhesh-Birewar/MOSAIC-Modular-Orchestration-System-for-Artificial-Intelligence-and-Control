@@ -205,6 +205,8 @@ class ResourceManager:
         return None
 
     def background_allowed(self) -> bool:
+        if getattr(self.inference_lock,'interactive_waiting',False):
+            return False
         if not self.budgets.enabled:
             return True
         sample = self.monitor.read()
