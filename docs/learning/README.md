@@ -218,3 +218,8 @@ instructions; no inference was used to verify recovery.
 ## Native audio follow-up
 
 [The I03 guide](phases/I03_VOICE.md) and [integration record](../integration/I03_VOICE_PREPARATION.md) now distinguish the owner silent-output report, source-supported possibilities, deterministic playback fixtures and the still-pending audible owner test.
+
+
+## Personal persistence correction — 2026-12-11
+
+The personal persistence correction is traced in the I05 guide and the reviewed recovery procedure. Synthetic backend recreation is verified; actual native restart/preferences remain owner-gated. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

@@ -32,3 +32,27 @@ and [backend contracts](../../../backend/app/personal/contracts.py) with this gu
 18. **Limitations:** Subject selection, AI proposals, reminder approval, semantic indexing, hard library-note deletion and native notifications are not exposed. Live owner data was not tested.
 19. **Rebuilding exercise:** Add a new synthetic note, force a stale revision, and show that the pending editor content survives the error without another write.
 20. **Educational content idea:** Demonstrate how a manual task and a keyword note search work with no model load, then explain why reminders still need separate approval.
+
+
+## Personal persistence recovery continuation — 2026-12-11 (topics 1–20)
+
+1. Problem: normal native launch selected temporary data; the owner saw empty Notes.
+2. Scope: correct storage selection and recover existing files; no voice/visual redesign.
+3. Prior knowledge: SQLite persistence needs a permanent path and a committed write.
+4. Requirements: keep owner data, credentials, authorization and resource protection separate.
+5. Architecture: reuse Database, personal_database and existing productivity routes.
+6. Alternatives: blindly replacing/merging databases was rejected; snapshots and reviewed insertion preserve evidence.
+7. Flow: launcher selects personal profile → validate owner path → snapshot existing DB → backend lease/migration → existing API.
+8. Algorithm: read-only inspection, SQLite backup, SHA-256 conversation plan and transaction-conflict rejection.
+9. Chronology: count files → back up originals → fix launcher/incognito policy → fixtures/build → document open physical gate.
+10. Source: [launcher](../../../scripts/acceptance/i11_native_owner_launch.py), [permissions](../../../scripts/native/personal_permissions.py), [recovery](../../../scripts/native/recovery.py), [native window](../../../src-tauri/src/main.rs).
+11. Communication: zero Note rows were found; 1/16, 1/20 and 1/8 conversation/message counts are per-file and not deduplicated.
+12. Commands: use the exact commands and variable definitions in the [recovery procedure](../../integration/I11_PERSONAL_DATA_RECOVERY.md).
+13. Failures: initial tests caught unsupported Path.open(opener=...) and wrong /memory fixture route; use built-in open and /memories.
+14. Measurements: record counts and integrity only; no latency/memory/audio benchmark or inferred benefit.
+15. Security: 0700 directories, 0600 files, no symlink DB, exclusive backend ownership; no secret storage in preferences or imports of permissions.
+16. Tests: [focused recovery fixtures](../../../scripts/native/test_personal_recovery.py) plus persistence, productivity and native profile regressions; no physical hardware used.
+17. Git: base 9c0208a on feature/personal-alpha-native-shell; commit this correction independently, no main merge/tag until manual gate.
+18. Limits: deleted temporary files may be unrecoverable; current Notes contain no saved rows; owner conversation imports and WKWebView restart remain unverified.
+19. Exercise: create only synthetic records, close/recreate the backend, snapshot, stage and inspect; assert duplicate import rolls back.
+20. Educational content: demonstrate how a wrong lifetime for a data directory defeats otherwise-correct database writes.

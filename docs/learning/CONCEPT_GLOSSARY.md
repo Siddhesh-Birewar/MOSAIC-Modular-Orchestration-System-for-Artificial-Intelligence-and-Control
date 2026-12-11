@@ -504,3 +504,8 @@ not authorization to stop a conversation or inference request.
 
 **User activation:** A browser gesture that may be required when calling `HTMLAudioElement.play()`. **Autoplay block:** `NotAllowedError` from `play()`; [browserAudio](../../frontend/particle-preview/lib/voice/live-audio.ts) now waits at Audio ready for an owner click. **RMS amplitude:** Content-free normalized measure of WAV signal energy, not proof that sound reached the selected speaker.
 ## Floating assistant terms: **WebView reparenting** moves the same browser view between native window hosts; see [`Presentation::control`](../../src-tauri/src/assistant.rs). **Speech endpoint** is the local PCM decision to stop an owner-started recording after bounded speech and silence; see [`SpeechEndpoint`](../../frontend/particle-preview/lib/voice/endpoint.ts). It does not recognize “Hey MOSAIC.” **Native fixture** is a disposable local service and window check, not owner microphone or visual acceptance.
+
+
+## Personal persistence correction — 2026-12-11
+
+Persistence profile: the choice of durable versus disposable storage. A backup copies data; migration changes schema; import inserts selected records into a destination. None automatically turns conversational text into a Note. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

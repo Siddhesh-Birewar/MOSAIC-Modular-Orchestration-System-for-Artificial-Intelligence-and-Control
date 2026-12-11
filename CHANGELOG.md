@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — personal storage default and guarded recovery
+
+- Default trusted desktop launches to the existing personal SQLite profile; require `--disposable-data` for temporary developer collections.
+- Snapshot existing personal SQLite/WAL data before backend migrations; provide content-free inspection, staging and explicitly fingerprint-approved conversation imports with conflict rejection.
+- Retain supported local voice/appearance preferences in personal WebViews and explicit application selections in a private validated profile. Keep fresh per-launch credentials and per-action approvals.
+- Preserve four discovered databases in private integrity-checked backups. Found zero stored Notes; prior conversation text requires owner review before becoming Notes. Synthetic restart checks pass; physical native restart remains open.
+
 ## Unreleased — verified spoken Notes handoff
 
 - Hide the nonworking Hey MOSAIC Arm controls at the owner's request; keep tap-to-Listen and postpone wake development.

@@ -505,3 +505,8 @@ Reuse the [one-utterance VoiceSession](../../frontend/particle-preview/lib/voice
 
 Keep native permissions and CSP unchanged. [browserAudio](../../frontend/particle-preview/lib/voice/live-audio.ts) retains Audio ready after `NotAllowedError` and retries `play()` only on an owner click; [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) still enters Speaking from `playing`. A local fixed-phrase speaker test and cached response replay use the same authoritative session abstraction. Autoplay as the owner-run root cause remains unconfirmed.
 ## Unreleased native decision: [`Presentation::control`](../../src-tauri/src/assistant.rs) moves one WebView between two window hosts, preserving one React/Chat/VoiceSession instance and one service stack. A second renderer would split session and audio state. The compact window is transparent; always-on-top is an explicit session-only owner choice. [`SpeechEndpoint`](../../frontend/particle-preview/lib/voice/endpoint.ts) detects bounded speech energy only after owner activation; it is not a wake-word recognizer or an idle microphone service. Owner acceptance is pending.
+
+
+## Personal persistence correction — 2026-12-11
+
+Reuse the existing SQLite database and exclusive backend lease. Default trusted desktop sessions to personal storage; explicit developer data remains ephemeral. Personal WebViews retain existing preferences, while credentials and single-use approvals remain fresh. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

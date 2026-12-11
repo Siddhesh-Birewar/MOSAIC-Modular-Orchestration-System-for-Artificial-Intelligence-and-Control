@@ -382,3 +382,8 @@ Explain, using the [state machine](../../frontend/particle-preview/lib/voice/ses
 
 Use synthetic WAV and [fake playback tests](../../frontend/particle-preview/tests/voice-playback.test.mjs) to show the difference between synthesis completed, playback started and audible sound. Explain `NotAllowedError` and direct-click recovery without exposing a private answer or claiming physical acceptance.
 ## Unreleased teaching idea: show the first failed native orb size probe (1440×900 CSS viewport in a compact host) beside the corrected 330×370 probe, then explain why one reparented WebView preserves Chat and VoiceSession. Use synthetic frames and label the figures as fixture measurements; do not present them as an owner screenshot or a measured memory saving. Source: [`Presentation::control`](../../src-tauri/src/assistant.rs).
+
+
+## Personal persistence correction — 2026-12-11
+
+Explain a real local-first failure using synthetic examples: durable SQLite cannot preserve files that a temporary runtime directory deletes. Show exclusive snapshots and separate Chat/Notes receipts without displaying private data. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

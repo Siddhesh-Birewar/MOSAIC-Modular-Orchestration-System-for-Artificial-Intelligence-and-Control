@@ -832,3 +832,8 @@ No new-device timing or memory benchmark was run for the [opt-in voice path](../
 
 The owner reported silence, not a timed generated-audio, device-stream or audible sample. [Audio diagnostics](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts) can report WAV byte count, duration, rate, RMS and peak on the next supervised run. `playing` is not evidence of physical sound. No timing or memory savings are claimed.
 ## Unreleased fixture-only native orb probe after `6699bfe`: three 10-second frame samples reported approximately 60 FPS at 330×370 CSS pixels and DPR 2 after the size fix. The earlier failed probe reported 1440×900 CSS pixels despite a 330×370 host, so it is a defect observation, not a comparable performance baseline. No screenshot, WebContent/GPU attribution, idle CPU, memory pressure, microphone endpoint overhead or physical audible timing was captured. Do not infer production performance or a resource saving from these samples.
+
+
+## Personal persistence correction — 2026-12-11
+
+Read-only recovery inventory found a schema-6 personal DB (1 conversation/16 messages), temporary DBs with 1/20 and 1/8, and one empty temporary DB; all zero notes/tasks/memories. Private snapshots passed integrity checks. These are record counts, not performance measurements; no audio or inference timing ran. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

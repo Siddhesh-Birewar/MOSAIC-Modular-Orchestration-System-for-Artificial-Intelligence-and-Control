@@ -1,5 +1,9 @@
 # MOSAIC feature inventory — 2026-12-07
 
+## Personal persistence correction — 2026-12-11
+
+F05/F06/F07/F02 now use the existing personal database by default for trusted desktop launch. F33 retains current local appearance/voice preferences in the personal WebView and validated explicit application selections in a 0600 profile; no Settings application-permission editor is claimed. Backup/recovery and synthetic backend restart tests are implemented. Actual native restart/preference checks remain open; the historical inventory counts below are not reclassified as physical acceptance. See [recovery evidence](I11_PERSONAL_DATA_RECOVERY.md).
+
 **2026-12-10 owner correction:** F05 now has a fixture-tested explicit spoken-note handoff through the private Notes client with a verified record-ID receipt; the orb offers View Notes and shows failure/uncertain states. Actual native save visibility remains owner acceptance work. F09/F40 Arm controls are removed from the orb and Voice settings at the owner's request; tap-to-Listen remains, and hands-free wake is deferred. No completed-feature count changes.
 
 **2026-12-09 owner Notes/voice continuation:** F05 now has an explicit Chat-answer-to-Note review/save path; F29 has a bounded five-minute local dictation draft; F09/F40 wake capture no longer resets at 2.5-second idle boundaries. An opt-in native persistent database profile is prepared, while disposable acceptance remains the default. Fixtures pass, but physical recognition, dictation, note saving and restart persistence are not owner accepted. No feature classification/count changes yet.

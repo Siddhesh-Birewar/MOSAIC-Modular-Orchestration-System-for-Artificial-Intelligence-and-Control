@@ -250,7 +250,10 @@ fn main() {
                 WebviewUrl::External(frontend_url)
             };
             let mut builder = WebviewWindowBuilder::new(app, "main", initial_url)
-                .incognito(true)
+                // Only owner-selected personal mode retains local appearance/voice
+                // preferences. Auth grants remain process-local and per-launch.
+                .incognito(!(real_mode && desktop_session.is_some()
+                    && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() == Ok("1")))
                 .transparent(true)
                 .visible(!start_orb)
                 .on_page_load(|view,_|{assistant::sync(view.app_handle());})

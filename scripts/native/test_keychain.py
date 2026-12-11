@@ -13,7 +13,7 @@ class NativeCredentialTest(unittest.TestCase):
         with self.assertRaises(CredentialUnavailable):launch_credential(b'x')
 
     def test_desktop_launch_never_prompts_for_manual_unlocks(self):
-        with patch.object(launcher.APP.__class__,'is_file',return_value=True), patch.object(launcher,'device_identity',return_value=b'x'*32), patch.object(launcher,'getpass') as prompt, patch.object(launcher.subprocess,'Popen') as spawn:
+        with patch.object(launcher.APP.__class__,'is_file',return_value=True), patch.object(launcher,'applications',return_value=()), patch.object(launcher,'device_identity',return_value=b'x'*32), patch.object(launcher,'getpass') as prompt, patch.object(launcher.subprocess,'Popen') as spawn:
             spawn.return_value.wait.return_value=0
             self.assertEqual(launcher.main(['--desktop']),0)
             prompt.assert_not_called()

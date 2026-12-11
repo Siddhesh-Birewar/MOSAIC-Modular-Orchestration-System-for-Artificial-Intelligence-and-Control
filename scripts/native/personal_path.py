@@ -20,4 +20,8 @@ def personal_database(home: Path, *, create: bool = False) -> Path:
     database = parent / 'mosaic.sqlite3'
     if database.is_symlink():
         raise ValueError('invalid_personal_storage')
+    if database.exists():
+        info = database.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or info.st_mode & 0o077:
+            raise ValueError('invalid_personal_storage')
     return database

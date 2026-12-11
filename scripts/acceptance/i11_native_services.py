@@ -13,6 +13,7 @@ import secrets
 import select
 import socket
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'backend'))
 from scripts.native.personal_path import personal_database
+from scripts.native.recovery import snapshot
 FRONTEND = ROOT / 'frontend' / 'particle-preview'
 NODE = Path('/opt/homebrew/bin/node')
 BACKEND_PORT = 18082
@@ -174,7 +176,14 @@ def main(mode: str = 'fixture') -> int:
             data.mkdir(mode=0o700)
             try:
                 personal_path = personal_database(Path(pwd.getpwuid(os.getuid()).pw_dir), create=True) if personal else None
-            except (OSError, ValueError):
+                if personal_path is not None and personal_path.exists():
+                    backups = personal_path.parent / 'backups'
+                    if not backups.exists() and not backups.is_symlink():
+                        backups.mkdir(mode=0o700)
+                    # Snapshot committed SQLite/WAL data before backend migrations.
+                    # Invalid/unwritable storage fails startup; never substitute temp.
+                    snapshot(personal_path, backups / ('launch-' + secrets.token_hex(12) + '.sqlite3'))
+            except (OSError, ValueError, sqlite3.Error):
                 print('STARTUP_FAILED personal_storage_invalid', flush=True)
                 return 1
             token = secrets.token_hex(40)

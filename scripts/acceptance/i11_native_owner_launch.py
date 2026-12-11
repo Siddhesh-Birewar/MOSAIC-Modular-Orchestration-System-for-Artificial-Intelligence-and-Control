@@ -7,11 +7,13 @@ import subprocess
 import sys
 import secrets
 import time
+import pwd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'backend'))
 from app.tools.builtin.applications import APPLICATION_CANDIDATES
 from scripts.native.keychain import CredentialUnavailable, device_identity, launch_credential
+from scripts.native.personal_permissions import applications
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / 'src-tauri' / 'target' / 'debug' / 'mosaic-native-spike'
@@ -25,11 +27,14 @@ def valid_unlocks(chat: str, productivity: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description='Owner-controlled disposable native acceptance')
+    parser = argparse.ArgumentParser(description='Owner-controlled native MOSAIC; desktop data persists by default')
     parser.add_argument('--voice', action='store_true', help='enable English I03 physical voice acceptance')
-    parser.add_argument('--desktop', action='store_true', help='trusted local desktop with Keychain identity and disposable data')
-    parser.add_argument('--personal-data', action='store_true', help='explicit persistent owner-held personal database; no disposable data migration')
-    parser.add_argument('--allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
+    parser.add_argument('--desktop', action='store_true', help='trusted local desktop with Keychain identity and persistent personal data')
+    storage = parser.add_mutually_exclusive_group()
+    storage.add_argument('--personal-data', action='store_true', help='persistent owner-held collection (desktop default); no automatic migration')
+    storage.add_argument('--disposable-data', action='store_true', help='explicit developer test: temporary collection and ephemeral preferences')
+    parser.add_argument('--clear-app-permissions', action='store_true', help='forget saved application selections; action approvals are never saved')
+    parser.add_argument('--allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=None,
                         help='explicitly permit a known app name for later separately approved launch')
     args = parser.parse_args(argv if argv is not None else [])
     if args.allow_app and not args.desktop:
@@ -38,10 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.personal_data and not args.desktop:
         print('--personal-data requires --desktop.')
         return 2
+    if args.clear_app_permissions and (not args.desktop or args.disposable_data or args.allow_app):
+        parser.error('--clear-app-permissions requires a personal desktop session without --allow-app')
+    personal = args.desktop and not args.disposable_data
     if not APP.is_file():
         print('Build the debug native shell before launching acceptance.')
         return 2
-    print('MOSAIC: trusted local session; persistent personal collection; no inference until your action.' if args.personal_data else
+    print('MOSAIC: trusted local session; persistent personal collection; no inference until your action.' if personal else
           'MOSAIC: trusted local session; temporary collection; no inference until your action.' if args.desktop else
           'REAL VOICE ACCEPTANCE: microphone, model and playback require your actions.' if args.voice else
           'REAL AI ACCEPTANCE: actual local backend; temporary data; no inference until you submit.')
@@ -52,6 +60,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f'Desktop credentials unavailable: {error}. Allow MOSAIC access in Keychain and launch again.')
             return 2
         chat, productivity = secrets.token_hex(32), secrets.token_hex(32)
+        try:
+            allowed = applications(Path(pwd.getpwuid(os.getuid()).pw_dir), [] if args.clear_app_permissions else args.allow_app) if personal else tuple(args.allow_app or ())
+        except (OSError, ValueError):
+            print('Personal storage or saved application permissions are invalid. No temporary fallback was started.')
+            return 2
     else:
         chat = getpass('Choose a new chat unlock (32–128 printable ASCII characters): ')
         productivity = getpass('Choose a different productivity unlock (32–128 characters): ')
@@ -66,8 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.desktop:
         env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop_session,
                     'MOSAIC_NATIVE_SESSION_EXPIRES': str(int(time.time()*1000) + 8*60*60*1000),
-                    'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(dict.fromkeys(args.allow_app))})
-    if args.personal_data:
+                    'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(allowed)})
+    if personal:
         env['MOSAIC_NATIVE_PERSONAL_DATA'] = '1'
     if args.voice:
         env['MOSAIC_NATIVE_VOICE_ACCEPTANCE'] = '1'

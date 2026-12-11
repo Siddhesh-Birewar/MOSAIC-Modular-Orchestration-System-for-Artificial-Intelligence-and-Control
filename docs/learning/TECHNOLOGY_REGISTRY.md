@@ -383,3 +383,8 @@ Existing Web Audio APIs encode bounded PCM WAV in [live-audio.ts](../../frontend
 
 Existing browser `HTMLAudioElement`, Blob URLs and `DataView` inspect returned WAV in [audio-diagnostics.ts](../../frontend/particle-preview/lib/voice/audio-diagnostics.ts); existing macOS `say` remains the speech provider. No new package, model or WebView permission was added. Physical output device behavior remains pending.
 ## Unreleased native additions: existing Tauri 2 tray and macOS private transparency features support the window/menu in [`assistant.rs`](../../src-tauri/src/assistant.rs); a fixed Carbon hotkey registers only ⌘⇧Space. No new package or model was installed. Existing Web Audio PCM blocks feed [`SpeechEndpoint`](../../frontend/particle-preview/lib/voice/endpoint.ts); Whisper and Kokoro remain the approved input/output providers. Actual shortcut/device behavior is pending owner verification.
+
+
+## Personal persistence correction — 2026-12-11
+
+SQLite Connection.backup copies committed WAL data consistently. O_EXCL prevents snapshot replacement; owner-only atomic JSON stores explicit app selections. No new dependency was added. See [recovery procedure](../integration/I11_PERSONAL_DATA_RECOVERY.md), [source](../../scripts/native/recovery.py) and [focused fixtures](../../scripts/native/test_personal_recovery.py). Base revision: `9c0208a`; no owner import or native launch performed.

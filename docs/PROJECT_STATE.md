@@ -1,5 +1,11 @@
 # Project state
 
+## Personal data recovery correction — 2026-12-11
+
+Verified at base `9c0208a`: `scripts/native/MOSAIC.command` omitted `--personal-data`; the desktop launcher defaulted to a temporary database. The personal database is schema 6 with 0 notes, 0 tasks, 0 memories, 1 conversation and 16 messages. Three surviving MOSAIC temporary databases contain respectively 1/20, 0/0 and 1/8 conversations/messages; all contain zero notes/tasks/memories. Original repositories, permanent worktrees and MOSAIC Application Support were scanned for SQLite files/backups using schemas and counts only. No note contents were displayed. The four original databases were snapshotted into the owner-only personal `backups/` directory and integrity-checked. Session conversation counts are not deduplicated totals. No records were merged or removed.
+
+Desktop launch now selects personal storage by default; `--disposable-data` explicitly selects developer data. Invalid personal storage fails startup. Each existing personal DB is snapshotted before backend startup/migration. Personal native WebViews retain existing local appearance/voice preferences; developer views remain incognito. Explicit `--allow-app` selections persist in an owner-only validated profile; one-time tool approvals and credentials are never persisted there. Reviewed conversation-only import rejects changed fingerprints, duplicate IDs and project-linked data and takes a destination backup. No owner import was executed. See the [recovery procedure](integration/I11_PERSONAL_DATA_RECOVERY.md) and [synthetic regressions](../scripts/native/test_personal_recovery.py). Native two-launch preference/Notes acceptance remains open; no device, inference, main merge or tag.
+
 ## Owner-reported orb note-save gap and wake deferral — 2026-12-10
 
 **Owner observation:** tapping Listen on the floating orb works. Arm Hey MOSAIC still does not activate a reliable wake response. The owner asked to remove Arm and postpone wake development. The owner also reported that an orb conversation produced short notes in Chat and MOSAIC said they could be viewed in Notes, but the Notes frontend showed no saved note. This is owner-reported UI behavior, not an independently inspected transcript or database record.

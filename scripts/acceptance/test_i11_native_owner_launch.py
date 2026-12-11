@@ -61,7 +61,7 @@ class OwnerLaunchTest(unittest.TestCase):
                   patch.object(launcher, 'launch_credential', return_value='a'*64),
                   patch.object(launcher.subprocess, 'Popen', return_value=Child()) as spawn,
                   redirect_stdout(StringIO())):
-                self.assertEqual(launcher.main(['--desktop','--allow-app','Calculator']), 0)
+                self.assertEqual(launcher.main(['--desktop','--disposable-data','--allow-app','Calculator']), 0)
             self.assertEqual(spawn.call_args.kwargs['env']['MOSAIC_NATIVE_ALLOWED_APPLICATIONS'], 'Calculator')
             self.assertEqual(spawn.call_count, 1)
 
