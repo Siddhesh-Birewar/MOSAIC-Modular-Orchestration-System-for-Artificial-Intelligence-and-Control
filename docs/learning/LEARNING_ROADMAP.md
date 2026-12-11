@@ -344,3 +344,6 @@ Personal persistence follow-up: default desktop profile, SQLite snapshots and re
 
 
 **Sentence/scheduling continuation — 2026-12-11:** Next trace restricted sentence SSE into the same VoiceSession; keep physical native continuity and before/after timing open. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.
+
+
+**Native owner-session preparation — 2026-12-11:** Trace native permission metadata through env_clear, then numeric owner diagnostics before physical acceptance. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.

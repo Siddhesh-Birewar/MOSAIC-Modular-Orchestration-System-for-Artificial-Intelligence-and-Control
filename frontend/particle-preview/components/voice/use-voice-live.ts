@@ -39,7 +39,6 @@ export function useVoiceLive(enabled: boolean) {
   const [activeProvider, setActiveProvider] = useState<ApprovedVoice | null>(null);
   const [active, setActive] = useState(false);
   const [timings,setTimings]=useState<TimingEvent[]>([]);
-  const recordTiming=useCallback((event:TimingEvent)=>setTimings(rows=>[...rows.slice(-63),event]),[]);
   const [diagnostics, setDiagnostics] = useState<AudioDiagnostic[]>([]);
   const [speakerReady, setSpeakerReady] = useState(false);
   const [speakerPreparing, setSpeakerPreparing] = useState(false);
@@ -59,6 +58,10 @@ export function useVoiceLive(enabled: boolean) {
   const wakeSession = useRef<WakeSession | null>(null);
   const wakeActions = useRef<{ transcribe:(wav:Uint8Array,signal:AbortSignal)=>Promise<string>; command:(text:string)=>void } | null>(null);
   const grant = chat.voiceGrant();
+  const recordTiming=useCallback((event:TimingEvent)=>{
+    setTimings(rows=>[...rows.slice(-63),event]);
+    if(grant)void fetch('/api/voice/timing',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i02','X-Mosaic-Session':grant},body:JSON.stringify({mode:playbackMode,event})}).catch(()=>{});
+  },[grant,playbackMode]);
   const busy = ongoing.has(state.phase);
   const pauseWake = useCallback(() => { wakeSession.current?.stop(); wakeSession.current=null; }, []);
   const disarmWake = useCallback(() => { pauseWake(); setWakeEnabled(false); setWakeStatus('off'); setWakeReason(null); }, [pauseWake]);

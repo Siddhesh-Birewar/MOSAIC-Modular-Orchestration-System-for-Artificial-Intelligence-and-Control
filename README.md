@@ -436,3 +436,6 @@ Voice latency follow-up: the shared controller delivers verified completed answe
 
 
 English voice now uses the existing safe sentence events with Stable playback as default. Advanced offers per-session experimental Balanced overlap, guarded by resource admission and sequential fallback; owner audible verification is pending. Timing diagnostics remain content-free.
+
+
+For an explicitly approved native acceptance launch, `--session-allow-app Calculator` makes only that supported app available for this session while preserving remembered selections; actual execution still needs its one-time approval. Owner-only local timing collection accepts no content. See [native owner procedure](docs/integration/I03_VOICE_PREPARATION.md).

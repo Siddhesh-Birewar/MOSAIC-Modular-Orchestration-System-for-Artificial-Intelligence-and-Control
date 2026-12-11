@@ -517,3 +517,6 @@ Persistence profile: the choice of durable versus disposable storage. A backup c
 
 
 **Sentence/scheduling continuation — 2026-12-11:** Backpressure bounds queued speech by waiting for current work to drain. Non-preemptive priority changes who gets the next slot; it never interrupts active inference. Stable generates first; Balanced permits admitted speech overlap. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.
+
+
+**Native owner-session preparation — 2026-12-11:** Environment propagation: a parent selection has no effect if a clean child environment omits it. Session-only permission selection is distinct from remembered selection and exact one-time action approval. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.

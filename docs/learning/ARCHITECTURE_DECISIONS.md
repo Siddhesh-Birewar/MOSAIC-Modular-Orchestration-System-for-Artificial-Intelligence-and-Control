@@ -518,3 +518,6 @@ Reuse the existing SQLite database and exclusive backend lease. Default trusted 
 
 
 **Sentence/scheduling continuation — 2026-12-11:** Keep one non-preemptive inference slot and one VoiceSession. Interactive waiters precede deferrable queued work; Stable remains default and Balanced is session-only opt-in. Reuse Segmenter and Kokoro, not a second engine. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.
+
+
+**Native owner-session preparation — 2026-12-11:** Preserve ephemeral per-launch app selections separately from durable owner selections. Reuse private Chat authority for local numeric diagnostics; no new action or model authority. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.

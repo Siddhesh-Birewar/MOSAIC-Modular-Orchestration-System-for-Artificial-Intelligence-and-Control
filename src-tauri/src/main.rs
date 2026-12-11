@@ -20,6 +20,14 @@ fn valid_desktop_session(value: &str) -> bool {
             .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
+fn forward_application_selections(command: &mut Command, allowed: &str) -> Result<(), &'static str> {
+    if allowed.len() > 2048 || allowed.chars().any(char::is_control) {
+        return Err("invalid_native_application_allowlist");
+    }
+    command.env("MOSAIC_NATIVE_ALLOWED_APPLICATIONS", allowed);
+    Ok(())
+}
+
 fn permission_response(voice_mode: bool, kind: PermissionKind) -> PermissionResponse {
     if voice_mode && kind == PermissionKind::Microphone {
         PermissionResponse::Allow
@@ -85,6 +93,11 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
             command
                 .env("MOSAIC_NATIVE_DESKTOP_SESSION", session)
                 .env("MOSAIC_NATIVE_SESSION_EXPIRES", expiry);
+            // The supervisor applies the canonical registered-app allowlist.
+            // Preserve explicit launcher selections across env_clear without
+            // granting an arbitrary executable or skipping one-time approvals.
+            let allowed = std::env::var("MOSAIC_NATIVE_ALLOWED_APPLICATIONS").unwrap_or_default();
+            forward_application_selections(&mut command, &allowed)?;
         }
         let chat = std::env::var("MOSAIC_NATIVE_CHAT_UNLOCK").map_err(|_| "unlocks_missing")?;
         let productivity =
@@ -502,6 +515,16 @@ mod tests {
         assert!(!valid_desktop_session(&"b".repeat(63)));
         assert!(!valid_desktop_session(&"B".repeat(64)));
         assert!(!valid_desktop_session(&format!("{}\n", "b".repeat(63))));
+    }
+
+    #[test]
+    fn explicit_application_selection_survives_clean_environment() {
+        let mut command = std::process::Command::new("unused-fixture");
+        command.env_clear();
+        super::forward_application_selections(&mut command, "Calculator").unwrap();
+        assert!(command.get_envs().any(|(key,value)| key == "MOSAIC_NATIVE_ALLOWED_APPLICATIONS"
+            && value == Some(std::ffi::OsStr::new("Calculator"))));
+        assert!(super::forward_application_selections(&mut command, "Calculator\n").is_err());
     }
 
     #[test]

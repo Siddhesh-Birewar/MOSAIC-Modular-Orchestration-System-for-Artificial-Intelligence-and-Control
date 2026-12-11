@@ -36,8 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--clear-app-permissions', action='store_true', help='forget saved application selections; action approvals are never saved')
     parser.add_argument('--allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=None,
                         help='explicitly permit a known app name for later separately approved launch')
+    parser.add_argument('--session-allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
+                        help='permit a supported app for this launch only; never change saved selections')
     args = parser.parse_args(argv if argv is not None else [])
-    if args.allow_app and not args.desktop:
+    if (args.allow_app or args.session_allow_app) and not args.desktop:
         print('--allow-app requires --desktop.')
         return 2
     if args.personal_data and not args.desktop:
@@ -62,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         chat, productivity = secrets.token_hex(32), secrets.token_hex(32)
         try:
             allowed = applications(Path(pwd.getpwuid(os.getuid()).pw_dir), [] if args.clear_app_permissions else args.allow_app) if personal else tuple(args.allow_app or ())
+            allowed = tuple(dict.fromkeys((*allowed,*args.session_allow_app)))
         except (OSError, ValueError):
             print('Personal storage or saved application permissions are invalid. No temporary fallback was started.')
             return 2

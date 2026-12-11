@@ -395,3 +395,6 @@ Explain a real local-first failure using synthetic examples: durable SQLite cann
 
 
 **Sentence/scheduling continuation — 2026-12-11:** Use synthetic event timelines to explain first-sentence playback, bounded queues and cancellation. Label them as control-flow fixtures; do not present them as M4 audible benchmarks. Sources: [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts), [scheduler](../../backend/app/models/scheduling.py), [fixtures](../../frontend/particle-preview/tests/sentence-voice.test.mjs), [owner procedure](../integration/I03_VOICE_PREPARATION.md). Base `72f3633`; no main merge/tag.
+
+
+**Native owner-session preparation — 2026-12-11:** Use a synthetic Calculator example to explain a dropped environment variable and why metadata handoff, permission eligibility and verified execution are three different stages. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.

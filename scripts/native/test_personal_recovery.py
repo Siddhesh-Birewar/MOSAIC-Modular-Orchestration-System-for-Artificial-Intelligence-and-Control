@@ -61,6 +61,14 @@ def test_invalid_profile_never_falls_back_to_temporary():
         spawn.assert_not_called()
 
 
+def test_session_application_selection_does_not_modify_saved_permissions():
+    with patch.object(Path,'is_file',return_value=True), patch.object(launcher,'device_identity',return_value=b'x'*32), patch.object(launcher,'applications',return_value=('Notes',)) as profile, patch.object(launcher.subprocess,'Popen') as spawn:
+        spawn.return_value.wait.return_value=0
+        assert launcher.main(['--desktop','--session-allow-app','Calculator'])==0
+        assert profile.call_args.args[1] is None
+        assert spawn.call_args.kwargs['env']['MOSAIC_NATIVE_ALLOWED_APPLICATIONS']=='Notes,Calculator'
+
+
 def test_reviewed_conversation_import_preserves_target_and_rejects_conflict(tmp_path):
     from app.conversations import ConversationStore
     source = tmp_path / 'source.sqlite3'

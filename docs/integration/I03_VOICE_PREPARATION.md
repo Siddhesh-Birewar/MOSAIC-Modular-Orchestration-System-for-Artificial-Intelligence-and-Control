@@ -148,3 +148,17 @@ The rebuilt personal launcher remains `backend/.venv/bin/python scripts/acceptan
 5. Compare matching modes/conditions/workloads only. This is a Stable/Balanced comparison within the new implementation, not a fabricated historical 9c0208a baseline. Report the sample count; three samples permit a small-sample median, not a defensible p95. No real before/after timing data was captured by this coding run. Playback diagnostics report HTML media events, not independent acoustic onset.
 
 The current CLI reloads Whisper for each bounded chunk. An installed `whisper-server` is a candidate, not an enabled optimization: do not start a permanent unauthenticated listener or assume RAM savings without identity/cancellation/residency review and owner measurements.
+
+
+### Consolidated owner session preparation (base 9b14bc5)
+
+A one-launch approval is retained while an older temporary-profile session is still open. Finish its drafts before closing; a private byte-level SQLite snapshot was taken without inspecting records. The approved launch should use:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data --session-allow-app Calculator
+```
+
+Calculator is a proposed bounded application check, never launched automatically. The session option does not save/replace application permissions. Rust now forwards the reviewed launcher selections to Python instead of dropping them across env_clear. Keep Stable, Speak responses and Bella 1× for the first synthetic voice turn. Owner actions: ordinary short conversation → Stop/replay → Battery/Available memory → supported app with exact approval → synthetic manual Task create/complete → synthetic Note save/active-list visibility. Voice task routing is not claimed; use the existing Tasks UI for the manual CRUD acceptance. Balanced is compared only by explicit owner selection and safe admission. A separate restart needs separate approval.
+
+Owner-only `GET/POST /api/voice/timing` is guarded by the existing local boundary, private Chat grant and desktop cookie where enabled. It retains at most eight request reports, each 64 numeric events, in process memory. It rejects content/unknown fields and cross-session reads; it never accepts prompts/audio/credentials or runs model/tool work. Test-monitor requests must use only credentials of the verified app-owned processes and collect only this metadata. Software player timings are not physical acoustic measurements; the owner reports audible continuity and approximate heard onset separately. This preparation has no new audible/model acceptance evidence.
