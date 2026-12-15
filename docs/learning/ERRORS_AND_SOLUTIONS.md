@@ -647,3 +647,10 @@ An empty collection can result from a temporary launch profile even when the SQL
 
 
 **Native owner-session preparation — 2026-12-11:** The Rust clean environment omitted MOSAIC_NATIVE_ALLOWED_APPLICATIONS even when the launcher supplied it. Forward the bounded value and retain canonical Python allowlist validation/one-time ToolExecutor approval. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+Source finding: browser LongDictation keeps unsaved text in memory, lacks Capture overlap/journaling, and receives no backend segment timings through the native proxy. A durable integration is proposed, not implemented. Historical opening omission remains causally unresolved.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

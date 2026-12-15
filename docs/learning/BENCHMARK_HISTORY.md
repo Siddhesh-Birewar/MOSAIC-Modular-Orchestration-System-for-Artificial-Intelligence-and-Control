@@ -850,3 +850,10 @@ Verification for the sentence/scheduling checkpoint: 133 frontend integration te
 
 
 **Native owner-session preparation — 2026-12-11:** Authenticated old-session point telemetry: 6.957 GiB available, normal pressure, CPU 19.4%, zero active model requests and reservations. No inference, generated audio, playback or audible latency was measured; native consolidated acceptance remains pending old-session closure. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+No N00 benchmark executed. Existing 32.625 s file / 1.897636 s processing sample implies RTF ≈0.058, while a different repeated-speech fixture omitted words. Historical RSS is not total unified-memory allocation. Future paired corpus and safety stop conditions are in the audit.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

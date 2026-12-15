@@ -1003,3 +1003,8 @@ An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, a
 ## I11 personal alpha native WebView feasibility — isolated spike
 
 **Current verification:** `feature/personal-alpha-native-shell` begins at personal alpha `5963925`. The owner-installed Rust/Apple Silicon target and macOS SDK were verified. A Tauri 2 debug window loaded the unchanged dynamic Next frontend from fixed disposable `127.0.0.1:3162`, with no native capability grant or backend/model/device access. Actual native window captures showed full face, rose orb, halo and a compact resized view; the capture interface did not export PNG artifacts. Exact-origin navigation has a focused Rust unit test. Matched one-run frame probes found Chrome about 55 FPS settled and WebKit about 43–46 FPS settled; minimized WebKit CPU remained high in short samples. See [spike evidence](spikes/I11_PERSONAL_ALPHA_NATIVE.md). Production native, security, resource, chat and physical acceptance remain open; no main merge or release tag.
+
+
+## N00 audit — 2026-12-15
+
+N00 audit at a32281e is documented in [the Notes and Speech report](audit/N00_NOTES_SPEECH_ARCHITECTURE.md). Source review identifies disconnected durable Capture, memory-only browser dictation and discarded segment metadata. Proposed N01 awaits owner approval; no application changes/tests, physical trials, budget changes or release-gate closures.

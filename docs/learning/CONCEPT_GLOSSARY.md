@@ -520,3 +520,10 @@ Persistence profile: the choice of durable versus disposable storage. A backup c
 
 
 **Native owner-session preparation — 2026-12-11:** Environment propagation: a parent selection has no effect if a clean child environment omits it. Session-only permission selection is distinct from remembered selection and exact one-time action approval. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+WER measures word edit errors; CER measures character edit errors; RTF is processing time divided by audio duration. Frame coverage does not prove linguistic completeness. A raw checkpoint is distinct from a cleaned revision and an approved library Note.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

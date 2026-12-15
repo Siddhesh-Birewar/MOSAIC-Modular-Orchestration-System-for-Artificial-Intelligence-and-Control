@@ -226,3 +226,6 @@ The personal persistence correction is traced in the I05 guide and the reviewed 
 
 
 The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence extension, bounded shared VoiceSession, interactive inference priority and content-free timing. Automated results: 133 frontend tests, 281 focused backend tests, TypeScript and production build pass; native audible/latency/Notes restart remain owner acceptance gates. No new physical measurement was made.
+
+
+[N00 Notes and Speech audit guide](phases/N00_NOTES_SPEECH.md) records the 2026-12-15 source review and proposed durable Capture integration. No implementation or physical acceptance was performed.

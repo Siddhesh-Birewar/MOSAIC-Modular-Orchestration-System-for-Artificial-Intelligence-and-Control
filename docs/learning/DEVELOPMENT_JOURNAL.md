@@ -958,3 +958,10 @@ Source inspection found the launcher omitted personal storage. Four original dat
 
 
 **Native owner-session preparation — 2026-12-11:** Found the dropped application allowlist before launching. Added a session-only selection and bounded local timing projection; tests/build passed. An initial readiness probe used a wrong nonce length and was correctly rejected; the corrected nonce verified the owned old backend. A backup guard first rejected a macOS path alias, then succeeded after validating the canonical owned runtime root. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+Audit at a32281e traced three recording paths, checked remote draft PRs #5–#11 and Vercel status, and researched official provider contracts. No devices, inference or application tests were run.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

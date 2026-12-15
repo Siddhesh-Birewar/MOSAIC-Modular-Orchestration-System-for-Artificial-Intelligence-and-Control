@@ -398,3 +398,10 @@ Explain a real local-first failure using synthetic examples: durable SQLite cann
 
 
 **Native owner-session preparation — 2026-12-11:** Use a synthetic Calculator example to explain a dropped environment variable and why metadata handoff, permission eligibility and verified execution are three different stages. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+Educational idea: trace one synthetic sentence from microphone to raw checkpoint, edited derivative and approved Note; explain why a saved Chat answer is not a saved Note. Label the native durable bridge as proposed and avoid private audio/content.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

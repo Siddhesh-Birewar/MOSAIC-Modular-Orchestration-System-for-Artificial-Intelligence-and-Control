@@ -399,3 +399,10 @@ SQLite Connection.backup copies committed WAL data consistently. O_EXCL prevents
 
 
 **Native owner-session preparation — 2026-12-11:** Existing Rust Command environment forwarding, Next request handlers and SQLite backup were reused. No package/model was installed. Timing reports remain bounded process-local metadata. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+No technology installed. Current STT is whisper.cpp Small. MLX Whisper is an alternative runtime; Large V3 Turbo is a different model; OpenWhispr is an application/tooling stack; Wispr API and remote MCP are distinct hosted interfaces.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

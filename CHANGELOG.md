@@ -513,3 +513,8 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 - Added a minimal Tauri 2 macOS WebView for the existing dynamic Next frontend, with one exact loopback origin, denied new windows and no native renderer capabilities.
 - Verified native face, orb, halo, synthetic navigation and compact resize; recorded matched Chrome/WebKit frame samples and the unresolved minimized WebKit CPU cost.
 - Kept the shell on an isolated branch without model, owner data, microphone, backend supervision, packaging or production acceptance.
+
+
+## N00 audit — 2026-12-15
+
+Documentation only: N00 Notes and Speech architecture audit, official provider comparison, controlled benchmark proposal and learning guide. No application behavior, dependencies, storage schema or resource budgets changed.

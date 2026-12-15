@@ -439,3 +439,8 @@ English voice now uses the existing safe sentence events with Stable playback as
 
 
 For an explicitly approved native acceptance launch, `--session-allow-app Calculator` makes only that supported app available for this session while preserving remembered selections; actual execution still needs its one-time approval. Owner-only local timing collection accepts no content. See [native owner procedure](docs/integration/I03_VOICE_PREPARATION.md).
+
+
+## N00 audit — 2026-12-15
+
+The [N00 Notes and Speech audit](docs/audit/N00_NOTES_SPEECH_ARCHITECTURE.md) traces current capture, transcription and Notes integration. Its proposed N01 milestone awaits owner approval; no new speech provider or production acceptance is claimed.

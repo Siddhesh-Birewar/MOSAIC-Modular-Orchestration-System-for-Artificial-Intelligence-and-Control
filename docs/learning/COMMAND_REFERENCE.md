@@ -586,3 +586,10 @@ From the permanent native worktree: scripts/native/MOSAIC.command launches perso
 
 
 **Native owner-session preparation — 2026-12-11:** The one approved personal launch can add --session-allow-app Calculator without rewriting saved application selections. Existing old session closure and a later restart remain distinct owner decisions. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+Audit-only checks: from the permanent native worktree, git status --short --branch and git ls-remote origin refs/heads/feature/personal-alpha-native-shell refs/heads/main. gh was absent; connected GitHub reads checked PR/status data. No launch commands executed.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).

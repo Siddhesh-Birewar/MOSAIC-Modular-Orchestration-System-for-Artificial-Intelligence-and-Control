@@ -347,3 +347,10 @@ Personal persistence follow-up: default desktop profile, SQLite snapshots and re
 
 
 **Native owner-session preparation — 2026-12-11:** Trace native permission metadata through env_clear, then numeric owner diagnostics before physical acceptance. Sources: [launcher](../../scripts/acceptance/i11_native_owner_launch.py), [native supervisor](../../src-tauri/src/main.rs), [timing boundary](../../frontend/particle-preview/lib/voice/timing-transport.ts), [fixture](../../frontend/particle-preview/tests/voice-timing-transport.test.mjs). Base `9b14bc5`; one launch is approved but not yet used; no physical acceptance or main merge/tag.
+
+
+## N00 audit — 2026-12-15
+
+Study CaptureSession → WhisperCpp → NotesBundle → Library before adding another speech engine. Proposed N01 is durable English Capture-to-Notes; implementation awaits approval.
+
+See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
