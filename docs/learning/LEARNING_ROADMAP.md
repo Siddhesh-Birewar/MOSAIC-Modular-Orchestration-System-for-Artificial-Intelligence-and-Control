@@ -354,3 +354,10 @@ Personal persistence follow-up: default desktop profile, SQLite snapshots and re
 Study CaptureSession → WhisperCpp → NotesBundle → Library before adding another speech engine. Proposed N01 is durable English Capture-to-Notes; implementation awaits approval.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+N01 delivers the authorized recovery-first slice. Study immutable Capture snapshots, deterministic derivatives and explicit Library import. Live microphone ownership remains the next blocker.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

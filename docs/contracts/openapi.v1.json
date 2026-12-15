@@ -269,6 +269,11 @@
             "title": "Reasoning",
             "type": "string"
           },
+          "speech_segments": {
+            "default": false,
+            "title": "Speech Segments",
+            "type": "boolean"
+          },
           "text_only": {
             "default": false,
             "title": "Text Only",
@@ -939,6 +944,33 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "digest",
+          "title",
+          "approved"
+        ],
+        "title": "ImportRequest",
         "type": "object"
       },
       "IngestPath": {
@@ -1798,6 +1830,47 @@
         "title": "SubjectInput",
         "type": "object"
       },
+      "Submit": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "text": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Submit",
+        "type": "object"
+      },
       "Task": {
         "additionalProperties": false,
         "properties": {
@@ -2299,6 +2372,26 @@
           }
         },
         "required": [
+          "approved"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "app__api__desktop_actions__Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "ticket": {
+            "pattern": "^[A-Za-z0-9_-]{20,40}$",
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
           "approved"
         ],
         "title": "Decision",
@@ -3682,6 +3775,174 @@
         "x-mosaic-source": "backend/app/api/capture_notes.py:format_transcript"
       }
     },
+    "/capture/recovery": {
+      "get": {
+        "operationId": "sessions_capture_recovery_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sessions",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/capture_recovery.py:sessions"
+      }
+    },
+    "/capture/recovery/{identity}": {
+      "get": {
+        "operationId": "review_capture_recovery__identity__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/capture_recovery.py:review"
+      }
+    },
+    "/capture/recovery/{identity}/import": {
+      "post": {
+        "operationId": "import_note_capture_recovery__identity__import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Note",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/capture_recovery.py:import_note"
+      }
+    },
     "/chat": {
       "post": {
         "operationId": "chat_chat_post",
@@ -4157,6 +4418,158 @@
         "x-mosaic-source": "backend/app/api/intelligence.py:reset_conversation"
       }
     },
+    "/desktop/actions": {
+      "post": {
+        "operationId": "submit_desktop_actions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-mosaic-action-scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mosaic-Action-Scope"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Desktop Actions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/desktop_actions.py:submit"
+      }
+    },
+    "/desktop/actions/decision": {
+      "post": {
+        "operationId": "decide_desktop_actions_decision_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-mosaic-action-scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mosaic-Action-Scope"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__desktop_actions__Decision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Decide Desktop Actions Decision Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/desktop_actions.py:decide"
+      }
+    },
     "/guest/chat": {
       "post": {
         "operationId": "chat_guest_chat_post",
@@ -4243,6 +4656,53 @@
         "summary": "Ollama Health",
         "x-mosaic-runtime-access": "public_local",
         "x-mosaic-source": "backend/app/api/health.py:ollama_health"
+      }
+    },
+    "/integration/session": {
+      "get": {
+        "description": "Tiny authenticated restart/policy handshake; no model or telemetry calls.",
+        "operationId": "integration_session_integration_session_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Integration Session",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/health.py:integration_session"
       }
     },
     "/knowledge/collections": {
@@ -5898,6 +6358,23 @@
       "post": {
         "operationId": "create_library_notes_post",
         "parameters": [
+          {
+            "in": "header",
+            "name": "x-mosaic-note-request",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mosaic-Note-Request"
+            }
+          },
           {
             "in": "header",
             "name": "authorization",

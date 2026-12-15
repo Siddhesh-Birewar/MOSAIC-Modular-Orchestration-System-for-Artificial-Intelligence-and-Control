@@ -229,3 +229,6 @@ The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence e
 
 
 [N00 Notes and Speech audit guide](phases/N00_NOTES_SPEECH.md) records the 2026-12-15 source review and proposed durable Capture integration. No implementation or physical acceptance was performed.
+
+
+[N01 guide](phases/N01_CAPTURE_NOTES.md) records recovery-first implementation and the live microphone blocker; no physical acceptance is claimed.

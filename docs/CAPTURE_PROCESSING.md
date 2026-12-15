@@ -135,3 +135,8 @@ preservation, genuine repeats, annotations, source gaps, escaped Markdown, gramm
 validation, auth, resource deferral, rejected tools and disconnect cleanup. All
 physical recognition/cancellation/production gates stay open. PR #10/#11 draft;
 Phase 11 NO-GO, no merge or milestone tag.
+
+
+## N01 recovery-first increment — 2026-12-15
+
+[Implementation and acceptance boundary](integration/N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.

@@ -654,3 +654,10 @@ An empty collection can result from a temporary launch profile even when the SQL
 Source finding: browser LongDictation keeps unsaved text in memory, lacks Capture overlap/journaling, and receives no backend segment timings through the native proxy. A durable integration is proposed, not implemented. Historical opening omission remains causally unresolved.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Regenerating the contract uncovered an older test omitting the existing queue SSE event; its expectation now matches the already-implemented event. Recovery rejects source-digest changes, missing approval and conflicting repeated imports; no silent retry.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

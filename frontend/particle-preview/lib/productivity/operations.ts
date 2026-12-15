@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -43,6 +43,9 @@ export function plan(v:unknown):Plan {
   const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
   const write=(path:string,method:'POST'|'PUT'|'DELETE',payload?:Record<string,unknown>):Plan=>({path,method,payload,mutation:true});
   switch(d.op as Operation) {
+    case 'captureSessions':return get('/capture/recovery');
+    case 'captureReview':return get(`/capture/recovery/${id()}`);
+    case 'captureImport':{const data=record(d.data);keys(data,['digest','title']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/recovery/${id()}/import`,'POST',{digest:data.digest,title:str(data.title,200),approved:true});}
     case 'projects':return get('/projects');
     case 'plugins':return get('/plugins');
     case 'automations':return get('/automations');

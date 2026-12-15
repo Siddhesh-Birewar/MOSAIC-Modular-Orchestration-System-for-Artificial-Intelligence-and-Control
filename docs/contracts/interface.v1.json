@@ -18,6 +18,7 @@
         {
           "dynamic_keys_or_unpacks": true,
           "literal_keys": [
+            "completed_response",
             "conversation_id",
             "metrics",
             "model",
@@ -28,6 +29,7 @@
         {
           "dynamic_keys_or_unpacks": true,
           "literal_keys": [
+            "completed_response",
             "conversation_id",
             "metrics",
             "model",
@@ -47,6 +49,21 @@
           "literal_keys": [
             "detail",
             "diagnostics"
+          ]
+        }
+      ],
+      "queue": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "state"
+          ]
+        },
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "state",
+            "wait_ms"
           ]
         }
       ],
@@ -544,13 +561,43 @@
     },
     {
       "access": "owner_bearer",
+      "function": "sessions",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/capture/recovery",
+      "response_model": false,
+      "source": "backend/app/api/capture_recovery.py",
+      "source_line": 34
+    },
+    {
+      "access": "owner_bearer",
+      "function": "review",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/capture/recovery/{identity}",
+      "response_model": false,
+      "source": "backend/app/api/capture_recovery.py",
+      "source_line": 39
+    },
+    {
+      "access": "owner_bearer",
+      "function": "import_note",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/capture/recovery/{identity}/import",
+      "response_model": false,
+      "source": "backend/app/api/capture_recovery.py",
+      "source_line": 44
+    },
+    {
+      "access": "owner_bearer",
       "function": "chat",
       "literal_return_shapes": [],
       "method": "POST",
       "path": "/chat",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 264
+      "source_line": 266
     },
     {
       "access": "owner_bearer",
@@ -560,7 +607,7 @@
       "path": "/chat/stream",
       "response_model": false,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 351
+      "source_line": 362
     },
     {
       "access": "owner_bearer",
@@ -577,7 +624,7 @@
       "path": "/conversations",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 248
+      "source_line": 250
     },
     {
       "access": "owner_bearer",
@@ -587,7 +634,7 @@
       "path": "/conversations",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 193
+      "source_line": 195
     },
     {
       "access": "owner_bearer",
@@ -597,7 +644,7 @@
       "path": "/conversations/{conversation_id}",
       "response_model": false,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 255
+      "source_line": 257
     },
     {
       "access": "owner_bearer",
@@ -607,7 +654,7 @@
       "path": "/conversations/{conversation_id}",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 200
+      "source_line": 202
     },
     {
       "access": "owner_bearer",
@@ -617,7 +664,7 @@
       "path": "/conversations/{conversation_id}",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 217
+      "source_line": 219
     },
     {
       "access": "owner_bearer",
@@ -627,7 +674,46 @@
       "path": "/conversations/{conversation_id}/reset",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 208
+      "source_line": 210
+    },
+    {
+      "access": "owner_bearer",
+      "function": "submit",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "handled",
+            "status"
+          ]
+        },
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "conversation_id",
+            "expires_in_seconds",
+            "handled",
+            "prompt",
+            "status",
+            "ticket"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/desktop/actions",
+      "response_model": true,
+      "source": "backend/app/api/desktop_actions.py",
+      "source_line": 171
+    },
+    {
+      "access": "owner_bearer",
+      "function": "decide",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/desktop/actions/decision",
+      "response_model": true,
+      "source": "backend/app/api/desktop_actions.py",
+      "source_line": 189
     },
     {
       "access": "guest_bearer",
@@ -670,6 +756,16 @@
       "method": "GET",
       "path": "/health/ollama",
       "response_model": true,
+      "source": "backend/app/api/health.py",
+      "source_line": 36
+    },
+    {
+      "access": "owner_bearer",
+      "function": "integration_session",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/integration/session",
+      "response_model": false,
       "source": "backend/app/api/health.py",
       "source_line": 26
     },
@@ -961,7 +1057,7 @@
       "path": "/library/capture-imports",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 40
+      "source_line": 44
     },
     {
       "access": "owner_bearer",
@@ -978,7 +1074,7 @@
       "path": "/library/notes",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 43
+      "source_line": 47
     },
     {
       "access": "owner_bearer",
@@ -1006,7 +1102,7 @@
       "path": "/library/notes/search",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 52
+      "source_line": 56
     },
     {
       "access": "owner_bearer",
@@ -1016,7 +1112,7 @@
       "path": "/library/notes/{identity}",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 58
+      "source_line": 62
     },
     {
       "access": "owner_bearer",
@@ -1026,7 +1122,7 @@
       "path": "/library/notes/{identity}",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 61
+      "source_line": 65
     },
     {
       "access": "owner_bearer",
@@ -1036,7 +1132,7 @@
       "path": "/library/notes/{identity}/archive",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 64
+      "source_line": 68
     },
     {
       "access": "owner_bearer",
@@ -1046,7 +1142,7 @@
       "path": "/library/notes/{identity}/export",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 73
+      "source_line": 77
     },
     {
       "access": "owner_bearer",
@@ -1063,7 +1159,7 @@
       "path": "/library/notes/{identity}/revisions",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 70
+      "source_line": 74
     },
     {
       "access": "owner_bearer",
@@ -1073,7 +1169,7 @@
       "path": "/library/notes/{identity}/semantic-index",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 78
+      "source_line": 82
     },
     {
       "access": "owner_bearer",
@@ -1170,7 +1266,7 @@
       "path": "/models",
       "response_model": true,
       "source": "backend/app/api/health.py",
-      "source_line": 35
+      "source_line": 45
     },
     {
       "access": "public_local",
@@ -1187,7 +1283,7 @@
       "path": "/models/running",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 804
+      "source_line": 821
     },
     {
       "access": "public_local",
@@ -1207,7 +1303,7 @@
       "path": "/models/{model_name}/availability",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 812
+      "source_line": 829
     },
     {
       "access": "owner_bearer",
@@ -1225,7 +1321,7 @@
       "path": "/models/{model_name}/unload",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 824
+      "source_line": 841
     },
     {
       "access": "owner_bearer",
@@ -1506,7 +1602,7 @@
       "path": "/productivity/tasks",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 85
+      "source_line": 89
     },
     {
       "access": "owner_bearer",
@@ -1516,7 +1612,7 @@
       "path": "/productivity/tasks",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 82
+      "source_line": 86
     },
     {
       "access": "owner_bearer",
@@ -1526,7 +1622,7 @@
       "path": "/productivity/tasks/{identity}",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 92
+      "source_line": 96
     },
     {
       "access": "owner_bearer",
@@ -1536,7 +1632,7 @@
       "path": "/productivity/tasks/{identity}",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 95
+      "source_line": 99
     },
     {
       "access": "owner_bearer",
@@ -1546,7 +1642,7 @@
       "path": "/productivity/tasks/{identity}/approve",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 98
+      "source_line": 102
     },
     {
       "access": "owner_bearer",
@@ -1556,7 +1652,7 @@
       "path": "/productivity/tasks/{identity}/cancel",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 104
+      "source_line": 108
     },
     {
       "access": "owner_bearer",
@@ -1566,7 +1662,7 @@
       "path": "/productivity/tasks/{identity}/complete",
       "response_model": false,
       "source": "backend/app/api/personal_library.py",
-      "source_line": 101
+      "source_line": 105
     },
     {
       "access": "owner_bearer",
@@ -1774,7 +1870,7 @@
       "path": "/resources",
       "response_model": false,
       "source": "backend/app/api/health.py",
-      "source_line": 48
+      "source_line": 58
     },
     {
       "access": "public_local",
@@ -1818,7 +1914,7 @@
       "path": "/voice/cancel/{session_id}",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 66
+      "source_line": 69
     },
     {
       "access": "owner_bearer",
@@ -1832,6 +1928,7 @@
             "language_quality_verified",
             "last_synthesis",
             "max_recording_seconds",
+            "neural_issue",
             "recordings_retained",
             "stt",
             "stt_ready",
@@ -1845,7 +1942,7 @@
       "path": "/voice/status",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 80
+      "source_line": 83
     },
     {
       "access": "owner_bearer",
@@ -1855,7 +1952,7 @@
       "path": "/voice/synthesize",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 156
+      "source_line": 173
     },
     {
       "access": "owner_bearer",
@@ -1878,7 +1975,7 @@
       "path": "/voice/transcribe",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 107
+      "source_line": 124
     },
     {
       "access": "owner_bearer",
@@ -1895,7 +1992,7 @@
       "path": "/voice/voices",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 94
+      "source_line": 111
     },
     {
       "access": "owner_bearer",
@@ -1905,32 +2002,35 @@
       "path": "/voice/warmup",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 141
+      "source_line": 158
     }
   ],
   "source_sha256": {
     "backend/app/api/__init__.py": "d93b5f927d5548a8ac36fcb08ff9ea4d61844066f86244c9564b8b01c01428b4",
     "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
+    "backend/app/api/capture_recovery.py": "d211cd34469c9c5a3cf48538808de8031050e8a3313272cf98b8c891e50656d3",
+    "backend/app/api/desktop_actions.py": "9136654d29c2dc00da2030bfbf8760a7b163eafe6b0b41e885d33aa4a6e2dd9a",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
-    "backend/app/api/health.py": "5a8cb57761f04ca5db3ac1d0e56b5f3aa92cb1e9526fad94fb140fb2a8a353b5",
-    "backend/app/api/intelligence.py": "bd2a03ff8ab8a5ef7a38ece3a8ae69acbf18df121331afea8589a3605c2bd01d",
+    "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
+    "backend/app/api/intelligence.py": "0a4ec1c18b58d9d4c9fa78c60ddcd46399ba0dcb549c1f0d015272f982d5b02d",
     "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
     "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
-    "backend/app/api/personal_library.py": "f154da587ce12b8ef584a8c5dcd5e4439f290db0f434b930c9fabf7e764c5e7f",
+    "backend/app/api/personal_library.py": "1c3e5a5308523457898cbb4da282b23cf7b6a8d4ab28e1d2f65a8645c51a8d2b",
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
     "backend/app/api/projects.py": "fc3e6aaeafb55be868686f23e725e655f61e39f4feeab277d5ad250dab979712",
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
-    "backend/app/api/voice.py": "1e9cebe39055052c164521b68fd4f689eeb6acc41f458f6dcdf02ba8e1d295a8",
+    "backend/app/api/voice.py": "790fb712e84c69c60dfd5dbf893b7e760797f913c5e6c0a6fa7615c142f86b60",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
+    "backend/app/personal/capture_recovery.py": "9d2a7e850a02310376327dc3a6dab9a031b24a9eade02f89d2d6f5185cf50585",
     "backend/app/personal/contracts.py": "caf836731891462dd57bb10948d7bea6f019febfa5de828219d33f90dbab1c65",
-    "backend/app/personal/library.py": "d230eb9761cba37f215ce9a2270b98e456a79c4f3bee2ab3f3d3605a3ab6545d",
+    "backend/app/personal/library.py": "6a8eb3438ab91582ebc40d7ab1b5766069eafbe7b73d449a9730426dbc2dba98",
     "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
     "backend/app/personal/tasks.py": "55d821a9a1c7965f51a78132b73c0514b8f10f154f2931a04c4f4b628220dd6b",
-    "backend/app/resources.py": "94fb53a65eb7f33f248c2aff6655d981e87af9052e07c42ec95f606b3f3f5558",
-    "backend/app/schemas.py": "9c6da0fa60c7477218fc7772a18479f98d6512eb73e4c28502ee845580bc78ca",
+    "backend/app/resources.py": "ebe4806ed0aae9e3e2259738a7ce8cb4695cf674d45072e06d87e7fd130705f5",
+    "backend/app/schemas.py": "855016c253c5fb209719f233df4002a5cb0ec62c2b9da32df6dc7f69f9121509",
     "backend/app/security/auth.py": "7d3ef865aceb285ad0ce79d60338896a082ae0a50426179a8ad7d295ab9d8b79",
     "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",
     "backend/app/voice/diagnostics.py": "fe49ab8022aa5c16d23b7ed9a3320c82f23729410a4f5c9f4ebd7e29dfd3dfed",

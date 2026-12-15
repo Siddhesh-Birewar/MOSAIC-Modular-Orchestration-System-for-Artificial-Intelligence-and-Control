@@ -75,3 +75,18 @@ test('project/plugin/automation lists use exact read routes and hide paths and p
  }
  state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('N01 recovery requires productivity grant and explicit import review, pins local routes',async()=>{
+ setup();const session=unlock('p'.repeat(32));let calls=0;
+ const invoke=async(url,options)=>{calls++;assert.equal(url,backend+'/capture/recovery/'+id+'/import');assert.deepEqual(JSON.parse(options.body),{digest:'a'.repeat(64),title:'Synthetic Capture',approved:true});return Response.json({id,title:'Synthetic Capture',revision:1});};
+ assert.equal((await handle(req('',body('captureSessions')),invoke)).status,401);
+ assert.equal((await handle(req(session,body('captureImport',{id,data:{digest:'a'.repeat(64),title:'Synthetic Capture'}})),invoke)).status,400);
+ assert.equal(calls,0);
+ const response=await handle(req(session,body('captureImport',{id,confirmed:true,data:{digest:'a'.repeat(64),title:'Synthetic Capture'}})),invoke);
+ assert.equal(response.status,200);assert.equal(calls,1);
+ const listResponse=await handle(req(session,body('captureSessions')),async()=>Response.json({sessions:[{id,digest:'a'.repeat(64),status:'interrupted',checkpoint_count:1,partial_last_record:true,path:'must not escape'}]}));
+ assert.equal('path' in (await listResponse.json()).sessions[0],false);
+ const review=await handle(req(session,body('captureReview',{id})),async()=>Response.json({id,digest:'a'.repeat(64),raw:[{epoch:2,segments:[{start:0,end:1}]}],path:'hidden',processing:'deterministic_no_inference'}));
+ const data=await review.json();assert.equal(data.raw[0].epoch,2);assert.equal(data.raw[0].segments[0].end,1);assert.equal('path' in data,false);
+ state.grants.clear();Object.assign(process.env,saved);
+});

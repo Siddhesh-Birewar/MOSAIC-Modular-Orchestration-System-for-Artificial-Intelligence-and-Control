@@ -405,3 +405,10 @@ Explain a real local-first failure using synthetic examples: durable SQLite cann
 Educational idea: trace one synthetic sentence from microphone to raw checkpoint, edited derivative and approved Note; explain why a saved Chat answer is not a saved Note. Label the native durable bridge as proposed and avoid private audio/content.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Demonstrate a synthetic interrupted journal recovering its complete checkpoint while rejecting the incomplete trailing line; then review and import the Note. Explicitly label this recovery-only and avoid private content.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

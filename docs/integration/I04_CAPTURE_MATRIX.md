@@ -37,3 +37,8 @@ filesystem roots. [Fixture tests](../../frontend/particle-preview/tests/capture-
 cover pending acknowledgments, duration/frame accounting, private checkpoint reads,
 cancellation and stale events. They cannot establish device behavior or provenance
 of a real recording.
+
+
+## N01 recovery-first increment — 2026-12-15
+
+[Implementation and acceptance boundary](N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.

@@ -593,3 +593,10 @@ From the permanent native worktree: scripts/native/MOSAIC.command launches perso
 Audit-only checks: from the permanent native worktree, git status --short --branch and git ls-remote origin refs/heads/feature/personal-alpha-native-shell refs/heads/main. gh was absent; connected GitHub reads checked PR/status data. No launch commands executed.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+From the permanent native worktree, backend/.venv/bin/python -m pytest backend/tests/test_capture_recovery.py -q exercises synthetic data only. Owner staging and separately approved launch commands are in the N01 procedure.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

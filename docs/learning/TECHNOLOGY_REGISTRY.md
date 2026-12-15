@@ -406,3 +406,10 @@ SQLite Connection.backup copies committed WAL data consistently. O_EXCL prevents
 No technology installed. Current STT is whisper.cpp Small. MLX Whisper is an alternative runtime; Large V3 Turbo is a different model; OpenWhispr is an application/tooling stack; Wispr API and remote MCP are distinct hosted interfaces.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Only existing stdlib tempfile/pathlib/os/hashlib, FastAPI/Pydantic, SQLite and React/Next are used. No provider, decoder or dependency changed.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

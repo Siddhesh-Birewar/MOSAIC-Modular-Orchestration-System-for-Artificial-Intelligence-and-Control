@@ -39,6 +39,9 @@ export class PrivateProductivityClient implements ProductivityPort {
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
+  async captureSessions(){return list(await this.call('captureSessions'),'sessions') as CaptureSummary[];}
+  async captureReview(id:string){return await this.call('captureReview',{id}) as unknown as CaptureReview;}
+  async captureImport(id:string,digest:string,title:string){const saved=note(await this.call('captureImport',{id,data:{digest,title},confirmed:true}));const verified=note(await this.call('note',{id:saved.id}));if(verified.revision!==saved.revision||verified.id!==saved.id||object(verified.capture).session_id!==id||object(verified.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return verified;}
   async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
   async notes(query='',archived=false){return list(await this.call('notes',{query,archived}),'notes').map(note);}
   async createNote(input:NoteInput,requestId?:string,signal?:AbortSignal){
@@ -67,3 +70,6 @@ export class PrivateProductivityClient implements ProductivityPort {
   async knowledgeDocuments(){return list(await this.call('knowledgeDocuments'),'documents').map(document);}
   async keywordKnowledge(query:string){return list(await this.call('keywordKnowledge',{query}),'results');}
 }
+
+export type CaptureSummary={id:string;digest:string;status:string;partial_last_record:boolean;checkpoint_count:number};
+export type CaptureReview=CaptureSummary & {raw:Record<string,unknown>[];cleaned:Record<string,unknown>;notes:Record<string,unknown>;linguistic_completeness:'unverified';processing:string;provider_metadata:Record<string,unknown>[]};

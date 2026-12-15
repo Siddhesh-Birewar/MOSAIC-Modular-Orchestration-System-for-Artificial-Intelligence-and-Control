@@ -35,3 +35,22 @@ test('a committed write followed by failed readback reports uncertainty without 
   try{await assert.rejects(new PrivateProductivityClient().createNote(input,'same-save-id'),/note_readback_failed/);assert.equal(notified,0);}
   finally{globalThis.fetch=previous;globalThis.window=previousWindow;}
 });
+
+test('Capture import notifies Notes only after canonical source-matched readback',async()=>{
+ const previous=globalThis.fetch,previousWindow=globalThis.window;
+ const target=new EventTarget();globalThis.window=target;let notices=0;
+ target.addEventListener('mosaic-notes-changed',()=>notices++);
+ const identity='00000000-0000-4000-8000-000000000001',digest='a'.repeat(64);
+ const row={id:identity,title:'Synthetic',content:'NumPy 23 watts',tags:[],archived:false,revision:1,updated_at:'2026-01-01',capture:{session_id:identity,raw_sha256:digest}};
+ let mismatch=false;
+ globalThis.fetch=async(url,options)=>{
+  if(url==='/api/productivity/session')return Response.json({enabled:true,unlocked:true,session:'s'.repeat(64),desktop:true});
+  const body=JSON.parse(options.body);
+  if(body.op==='captureImport'){assert.equal(body.confirmed,true);return Response.json(row);}
+  assert.equal(body.op,'note');return Response.json(mismatch?{...row,capture:{session_id:identity,raw_sha256:'b'.repeat(64)}}:row);
+ };
+ try{
+  const client=new PrivateProductivityClient();assert.equal((await client.captureImport(identity,digest,'Synthetic')).id,identity);assert.equal(notices,1);
+  mismatch=true;await assert.rejects(client.captureImport(identity,digest,'Synthetic'),/note_readback_failed/);assert.equal(notices,1);
+ }finally{globalThis.fetch=previous;globalThis.window=previousWindow;}
+});

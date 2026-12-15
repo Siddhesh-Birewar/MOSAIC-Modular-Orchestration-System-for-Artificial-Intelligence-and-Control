@@ -1008,3 +1008,10 @@ An isolated branch adds typed frontend voice ports, a one-utterance lifecycle, a
 ## N00 audit — 2026-12-15
 
 N00 audit at a32281e is documented in [the Notes and Speech report](audit/N00_NOTES_SPEECH_ARCHITECTURE.md). Source review identifies disconnected durable Capture, memory-only browser dictation and discarded segment metadata. Proposed N01 awaits owner approval; no application changes/tests, physical trials, budget changes or release-gate closures.
+
+
+## N01 recovery-first increment — 2026-12-15
+
+[Implementation and acceptance boundary](integration/N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.
+
+Verification: baseline 81 backend/135 frontend; focused N01 regression selection 143 backend/137 frontend and 7 Rust passed. TypeScript/Next production build passed. Synthetic restart is not physical native acceptance. Regenerated additive contract stays in the compatible 1.0.3 family; reviewed draft PRs #5–#11 remain open. No owner data or devices accessed.

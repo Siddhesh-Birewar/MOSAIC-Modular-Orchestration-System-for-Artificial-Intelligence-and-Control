@@ -857,3 +857,10 @@ Verification for the sentence/scheduling checkpoint: 133 frontend integration te
 No N00 benchmark executed. Existing 32.625 s file / 1.897636 s processing sample implies RTF ≈0.058, while a different repeated-speech fixture omitted words. Historical RSS is not total unified-memory allocation. Future paired corpus and safety stop conditions are in the audit.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+N01 has no physical timing, RAM savings or WER result. Baseline:81 backend/135 frontend; focused implementation selection:143 backend/137 frontend,7 Rust. Synthetic passes do not establish audible or device behavior.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

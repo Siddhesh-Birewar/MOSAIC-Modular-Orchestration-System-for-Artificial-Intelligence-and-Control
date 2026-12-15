@@ -28,7 +28,7 @@ def test_contract_covers_runtime_routes_and_distinguishes_guest_owner_public_acc
     assert not ops['POST','/library/capture-imports']['response_model']
     assert schema['paths']['/chat/stream']['post']['responses']['200']['content'].get('application/json') is not None
     assert interface['chat_sse']['content_type']=='text/event-stream'
-    assert set(interface['chat_sse']['events'])=={'start','token','speech_segment','approval_required','tool_failure','tool_outcome','voice_warning','error','done'}
+    assert set(interface['chat_sse']['events'])=={'start','token','speech_segment','approval_required','tool_failure','tool_outcome','voice_warning','error','done','queue'}
 
 
 def test_snapshot_is_reproducible_and_source_hashes_are_fresh():

@@ -527,3 +527,10 @@ Persistence profile: the choice of durable versus disposable storage. A backup c
 WER measures word edit errors; CER measures character edit errors; RTF is processing time divided by audio duration. Frame coverage does not prove linguistic completeness. A raw checkpoint is distinct from a cleaned revision and an approved library Note.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Recovery snapshot: immutable copy of completed journal bytes. Approval: explicit consent to import the reviewed digest. Readback: authoritative retrieval before presenting saved status. Device lease: missing shared ownership mechanism required before live Capture.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

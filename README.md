@@ -444,3 +444,8 @@ For an explicitly approved native acceptance launch, `--session-allow-app Calcul
 ## N00 audit — 2026-12-15
 
 The [N00 Notes and Speech audit](docs/audit/N00_NOTES_SPEECH_ARCHITECTURE.md) traces current capture, transcription and Notes integration. Its proposed N01 milestone awaits owner approval; no new speech provider or production acceptance is claimed.
+
+
+## N01 recovery-first increment — 2026-12-15
+
+[Implementation and acceptance boundary](docs/integration/N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.

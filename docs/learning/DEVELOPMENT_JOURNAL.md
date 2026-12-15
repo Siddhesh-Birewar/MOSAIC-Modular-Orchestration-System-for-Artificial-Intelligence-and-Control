@@ -965,3 +965,10 @@ Source inspection found the launcher omitted personal storage. Four original dat
 Audit at a32281e traced three recording paths, checked remote draft PRs #5–#11 and Vercel status, and researched official provider contracts. No devices, inference or application tests were run.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Starting from clean, remotely matched b682cc7, baseline checks passed 81 backend/135 frontend tests. Implemented recovery routes and explicit staging; synthetic recovery/save/search/export/restart passed. No physical session launched.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

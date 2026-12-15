@@ -528,3 +528,10 @@ Reuse the existing SQLite database and exclusive backend lease. Default trusted 
 Proposed decision: use native device ownership, an authenticated adapter around existing CaptureSession, existing Library/SQLite, and optional provider adapters. MCP is not the primary transcription or Notes storage path. Decision awaits implementation approval.
 
 See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide](phases/N00_NOTES_SPEECH.md).
+
+
+## N01 recovery-first — 2026-12-15
+
+Use recovery-first scope because CaptureSession and WebView VoiceSession have no shared cross-process microphone lease. Do not expose live capture until ownership/cancellation is enforced. Reuse NotesBundle and Library; no new database.
+
+[Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).

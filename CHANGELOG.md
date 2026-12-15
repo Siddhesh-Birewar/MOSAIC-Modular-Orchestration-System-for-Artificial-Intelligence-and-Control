@@ -518,3 +518,8 @@ Conversation CRUD/model/context and ordered SSE text streaming are connected beh
 ## N00 audit — 2026-12-15
 
 Documentation only: N00 Notes and Speech architecture audit, official provider comparison, controlled benchmark proposal and learning guide. No application behavior, dependencies, storage schema or resource budgets changed.
+
+
+## N01 recovery-first increment — 2026-12-15
+
+[Implementation and acceptance boundary](docs/integration/N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.
