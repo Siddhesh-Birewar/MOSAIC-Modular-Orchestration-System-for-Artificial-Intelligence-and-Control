@@ -1,4 +1,5 @@
 'use client';
+import {ownedMicrophone,stopOwnedMicrophone} from './microphone.ts';
 
 import { SpeechEndpoint, NoSpeechError } from './endpoint.ts';
 import type { CaptureResult, VoicePorts } from './session';
@@ -45,7 +46,7 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
   const releaseCapture = () => {
     processor?.disconnect(); source?.disconnect(); sink?.disconnect();
     processor = null; source = null; sink = null;
-    stream?.getTracks().forEach(track => track.stop()); stream = null;
+    if(stream)stopOwnedMicrophone(stream); stream = null;
     if (context) void context.close().catch(() => {});
     context = null;
   };
@@ -58,12 +59,12 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
     permission: { async request(signal) {
       if (signal.aborted) throw Error('cancelled');
       try {
-        const requested = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false });
-        if (signal.aborted) { requested.getTracks().forEach(track => track.stop()); throw Error('cancelled'); }
+        const requested = await ownedMicrophone('conversation',{ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false },signal);
+        if (signal.aborted) { stopOwnedMicrophone(requested); throw Error('cancelled'); }
         stream = requested;
         return 'granted';
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted || error instanceof Error&&error.message.startsWith('microphone_')) throw error;
         return 'denied';
       }
     } },

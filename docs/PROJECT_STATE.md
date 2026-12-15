@@ -1015,3 +1015,10 @@ N00 audit at a32281e is documented in [the Notes and Speech report](audit/N00_NO
 [Implementation and acceptance boundary](integration/N01_CAPTURE_NOTES.md): native Notes can review explicitly staged durable Capture journals and approve idempotent canonical Library imports without inference. Raw checkpoints/available timing/epochs and deterministic NotesBundle views are preserved; existing edit/history/search/export are reused. Live recording remains blocked on shared microphone ownership and an authenticated lifecycle bridge. No physical acceptance, device use, model/budget change, merge or tag.
 
 Verification: baseline 81 backend/135 frontend; focused N01 regression selection 143 backend/137 frontend and 7 Rust passed. TypeScript/Next production build passed. Synthetic restart is not physical native acceptance. Regenerated additive contract stays in the compatible 1.0.3 family; reviewed draft PRs #5–#11 remain open. No owner data or devices accessed.
+
+
+## N01B live Capture — physical gate open
+
+[Ownership, implementation and owner procedure](integration/N01B_LIVE_CAPTURE.md): durable kernel-locked ownership now precedes browser and supervised Python input. Native Notes has live Capture controls, sequenced durable checkpoints and verified finalized review/import. Pause retains ownership; uncertain cleanup blocks acquisition. The existing explicit desktop voice profile opts in; generic settings remain disabled. Browser cleanup acknowledgment loss and physical five-minute/restart/permission checks remain open. No inference, device, native launch, model/budget change, merge or tag was performed during development.
+
+N01B verification: baseline 69 backend/137 frontend; focused final backend/native-service selection 197 passed (one existing Starlette/httpx deprecation warning), frontend 142 passed, Rust 7 passed. TypeScript, Next production build, offline native build and contract reproducibility passed. Follow-up provider-metadata/privacy edits passed the affected recovery/live/ownership/contract checks. These are synthetic checks; no physical recording/owner data/inference/native launch was performed.

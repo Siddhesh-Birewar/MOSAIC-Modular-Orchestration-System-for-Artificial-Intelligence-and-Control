@@ -20,6 +20,7 @@ const NOTES=['id','note_id','title','content','category','subject_id','subject',
 const TASKS=['id','title','description','note_id','note_revision','origin','state','priority','due_at','remind_at','approved_at','revision','reminder_enabled','reminder_next_run','reminder_state','created_at','updated_at'];
 const MEMORIES=['id','text','category','source','enabled','importance','created_at','updated_at'];
 function project(op:string,v:unknown):Record<string,unknown> {
+  if(['captureLiveStatus','captureLiveStart','captureLiveControl'].includes(op))return pick(v,['session','ownership','ready']);
   if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,['id','digest','status','partial_last_record','checkpoint_count']))};}
   if(op==='captureReview')return pick(v,['id','digest','status','partial_last_record','checkpoint_count','raw','cleaned','notes','linguistic_completeness','processing','provider_metadata']);
   if(['projects','plugins','automations'].includes(op)) {
@@ -62,7 +63,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
     if(!response.ok) {
       let code='backend_error';
       try {const error=object(JSON.parse(await boundedText(response,4096)));const value=error.detail??error.code;
-        if(typeof value==='string'&&/^(resource|personal|note|task|memory|knowledge|subject|reminder|capture)_[a-z_]{1,70}$/.test(value))code=value;
+        if(typeof value==='string'&&/^(resource|personal|note|task|memory|knowledge|subject|reminder|capture|microphone)_[a-z_]{1,70}$/.test(value))code=value;
       }catch{/* Do not echo arbitrary backend text. */}
       return fail(response.status===401?'unauthorized':response.status===403?'forbidden':code,response.status);
     }

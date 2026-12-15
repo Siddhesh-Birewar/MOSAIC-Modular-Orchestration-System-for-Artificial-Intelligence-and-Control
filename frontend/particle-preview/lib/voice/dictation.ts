@@ -1,4 +1,5 @@
 'use client';
+import {ownedMicrophone,stopOwnedMicrophone} from './microphone.ts';
 
 import { encodeWav } from './live-audio.ts';
 
@@ -44,7 +45,7 @@ export class LongDictation {
       if(this.context.state!=='running')await this.context.resume();
       if(this.context.state!=='running')throw Error('dictation_audio_inactive');
       if(this.controller.signal.aborted)return;
-      this.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
+      this.stream=await ownedMicrophone('dictation',{audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false},this.controller.signal);
       if(this.controller.signal.aborted){this.closeMicrophone();return;}
       const context=this.context;
       this.source=context.createMediaStreamSource(this.stream);
@@ -55,7 +56,7 @@ export class LongDictation {
       this.firstSample=setTimeout(()=>{if(this.totalFrames===0)this.fail('dictation_audio_inactive');},4000);
       this.report({phase:'recording'});
     }catch(error){
-      this.fail(error instanceof Error&&error.name==='NotAllowedError'?'permission_denied':error instanceof Error&&error.message==='dictation_audio_inactive'?'dictation_audio_inactive':'dictation_microphone_unavailable');
+      this.fail(error instanceof Error&&error.message.startsWith('microphone_')?error.message:error instanceof Error&&error.name==='NotAllowedError'?'permission_denied':error instanceof Error&&error.message==='dictation_audio_inactive'?'dictation_audio_inactive':'dictation_microphone_unavailable');
     }
   }
   private consume(input:Float32Array,rate:number):void{
@@ -103,14 +104,14 @@ export class LongDictation {
   private fail(reason:string):void{
     if(this.controller.signal.aborted)return;
     this.controller.abort();this.closeMicrophone();this.eraseChunks();
-    this.report({phase:'error',reason:['resource_deferred','permission_denied','dictation_audio_inactive','dictation_backpressure','dictation_no_speech'].includes(reason)?reason:'dictation_transcription_failed'});
+    this.report({phase:'error',reason:['microphone_busy','microphone_cleanup_unverified','microphone_authorization_unavailable','resource_deferred','permission_denied','dictation_audio_inactive','dictation_backpressure','dictation_no_speech'].includes(reason)?reason:'dictation_transcription_failed'});
   }
   private eraseChunks():void{this.chunks.forEach(chunk=>chunk.fill(0));this.chunks=[];this.chunkFrames=0;this.chunkEnergy=0;}
   private closeMicrophone():void{
     if(this.firstSample){clearTimeout(this.firstSample);this.firstSample=null;}
     if(this.processor)this.processor.onaudioprocess=null;
     this.processor?.disconnect();this.source?.disconnect();this.sink?.disconnect();
-    this.stream?.getTracks().forEach(track=>track.stop());
+    if(this.stream)stopOwnedMicrophone(this.stream);
     if(this.context)void this.context.close().catch(()=>{});
     this.processor=null;this.source=null;this.sink=null;this.stream=null;this.context=null;
   }

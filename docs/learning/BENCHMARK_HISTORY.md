@@ -864,3 +864,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 N01 has no physical timing, RAM savings or WER result. Baseline:81 backend/135 frontend; focused implementation selection:143 backend/137 frontend,7 Rust. Synthetic passes do not establish audible or device behavior.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+No new audio, WER, host-memory savings, physical latency or native minimized CPU measurements. Tests use synthetic journals/fake input. Baseline counts are not physical acceptance. Final deterministic/build counts are in PROJECT_STATE and the N01B acceptance record.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

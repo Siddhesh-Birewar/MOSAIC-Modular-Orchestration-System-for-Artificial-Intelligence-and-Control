@@ -661,3 +661,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Regenerating the contract uncovered an older test omitting the existing queue SSE event; its expectation now matches the already-implemented event. Recovery rejects source-digest changes, missing approval and conflicting repeated imports; no silent retry.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+A terminal Cancelled state can precede finished worker/journal cleanup. The lease remains held until confirmed handoff. New tests initially asserted too early; they now wait for review_ready. Browser cleanup loss has no automatic reset and remains an explicit availability limit.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

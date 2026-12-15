@@ -361,3 +361,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 N01 delivers the authorized recovery-first slice. Study immutable Capture snapshots, deterministic derivatives and explicit Library import. Live microphone ownership remains the next blocker.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+Study durable device arbitration before the live Capture bridge: flock, persistent capability, browser track cleanup, Python process identities, then Notes handoff. N01 remains physically gated; N02 is not started.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

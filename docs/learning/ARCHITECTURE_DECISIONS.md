@@ -535,3 +535,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Use recovery-first scope because CaptureSession and WebView VoiceSession have no shared cross-process microphone lease. Do not expose live capture until ownership/cancellation is enforced. Reuse NotesBundle and Library; no new database.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+Use a persistent capability plus kernel lock across updated browser/Python paths; no TTL takeover. Browser cleanup is trusted ended-track evidence, not Python hardware attestation. Lost acknowledgments stay blocked. Python recovery needs holder and device PID/birth-time death proof.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

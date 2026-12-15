@@ -972,3 +972,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Starting from clean, remotely matched b682cc7, baseline checks passed 81 backend/135 frontend tests. Implemented recovery routes and explicit staging; synthetic recovery/save/search/export/restart passed. No physical session launched.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+N01B baseline a862b90 was clean and remote-matched. Baseline 69 backend/137 frontend checks passed. Added ownership and live Capture with fake-device verification. Initial browser fixtures lacked authority and were updated explicitly; a cancellation assertion was corrected to wait for verified teardown rather than only a state label.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

@@ -412,3 +412,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Demonstrate a synthetic interrupted journal recovering its complete checkpoint while rejecting the incomplete trailing line; then review and import the Note. Explicitly label this recovery-only and avoid private content.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+Use fake input to demonstrate Bella-versus-Notes contention, pause retaining ownership and durable save readback. Explain why a timer must not free a microphone lease. Clearly label physical tests pending and never publish private audio or capability values.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

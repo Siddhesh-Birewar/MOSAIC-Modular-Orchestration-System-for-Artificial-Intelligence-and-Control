@@ -184,3 +184,8 @@ resource denial, HTTP cancellation, raw/derived overlap and privacy. This is not
 it was given a realistic startup allowance without changing production timeouts.
 The newest deterministic CI evidence is in draft PR #11. Physical microphone,
 2–3 minute linguistic coverage and crash/cancel recovery remain owner gates.
+
+
+## N01B live Capture — physical gate open
+
+[Ownership, implementation and owner procedure](integration/N01B_LIVE_CAPTURE.md): durable kernel-locked ownership now precedes browser and supervised Python input. Native Notes has live Capture controls, sequenced durable checkpoints and verified finalized review/import. Pause retains ownership; uncertain cleanup blocks acquisition. The existing explicit desktop voice profile opts in; generic settings remain disabled. Browser cleanup acknowledgment loss and physical five-minute/restart/permission checks remain open. No inference, device, native launch, model/budget change, merge or tag was performed during development.

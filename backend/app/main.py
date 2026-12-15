@@ -25,6 +25,9 @@ from app.api.desktop_actions import router as desktop_actions_router, DesktopAct
 from app.api.voice import router as voice_router
 from app.api.capture_notes import router as capture_notes_router
 from app.api.capture_recovery import router as capture_recovery_router
+from app.api.microphone import router as microphone_router
+from app.api.live_capture import router as live_capture_router
+from app.personal.live_capture import LiveCapture
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as projects_router
 from app.api.plugins import router as plugins_router
@@ -94,6 +97,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             if isinstance(app.state.ollama, OllamaClient):
                 app.state.ollama.resources = app.state.resources
             app.state.voice_lock = asyncio.Lock()
+            app.state.live_capture = LiveCapture(app.state, Path(config.database_path).absolute().parent/'capture-sessions')
             app.state.voice_requests = {}
             app.state.voice_cancelled_sessions = {}
             app.state.stt = WhisperCpp(config.whisper_executable, config.whisper_model)
@@ -152,6 +156,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             cleanup.push_async_callback(app.state.automation.close)
             app.state.resources.start()
             app.state.automation.start()
+            cleanup.push_async_callback(app.state.live_capture.close)
             yield
 
     # MOSAIC exposes only explicit, authenticated local diagnostics. Ambient OTel
@@ -188,6 +193,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(voice_router)
     app.include_router(capture_notes_router)
     app.include_router(capture_recovery_router)
+    app.include_router(microphone_router)
+    app.include_router(live_capture_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)

@@ -232,3 +232,6 @@ The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence e
 
 
 [N01 guide](phases/N01_CAPTURE_NOTES.md) records recovery-first implementation and the live microphone blocker; no physical acceptance is claimed.
+
+
+[N01B guide](phases/N01B_LIVE_CAPTURE.md) traces shared microphone ownership and live durable Notes, with fake-device evidence and physical gates open.

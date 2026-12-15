@@ -413,3 +413,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Only existing stdlib tempfile/pathlib/os/hashlib, FastAPI/Pydantic, SQLite and React/Next are used. No provider, decoder or dependency changed.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+Reuse fcntl, existing psutil, CaptureSession/ContinuousSupervisor, current WhisperCpp, NotesBundle and Library. The backend venv lacks sounddevice; the existing approved voice Python runtime has it and is reused for the existing worker. No installation or model change.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

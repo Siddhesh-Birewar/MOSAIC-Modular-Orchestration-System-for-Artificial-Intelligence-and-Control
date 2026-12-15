@@ -61,3 +61,8 @@ A separately approved restart must reopen the same profile and verify saved note
 After a shared microphone lease/live bridge is implemented and separately approved: five-minute English fixture with opening/closing markers, AI/ML terminology, 23 watts/42 pages, a repeated sentence twice, quiet speech, acknowledged pause/resume; verify pause closes the input, no concurrent orb microphone, Stop drains, durable checkpoints remain, review/approve/readback/search/export, then separate restart/recovery. Stop on resource deferral, pressure or cancellation; never infer missed speech from coverage. CaptureSession's existing 30-minute wall cap and bounds must remain. No new inference is required for deterministic Notes. No current launch approval authorizes this future test.
 
 Keep N01 partial and draft; no N02, merge, tag or release gate closure.
+
+
+## N01B live Capture — physical gate open
+
+[Ownership, implementation and owner procedure](N01B_LIVE_CAPTURE.md): durable kernel-locked ownership now precedes browser and supervised Python input. Native Notes has live Capture controls, sequenced durable checkpoints and verified finalized review/import. Pause retains ownership; uncertain cleanup blocks acquisition. The existing explicit desktop voice profile opts in; generic settings remain disabled. Browser cleanup acknowledgment loss and physical five-minute/restart/permission checks remain open. No inference, device, native launch, model/budget change, merge or tag was performed during development.

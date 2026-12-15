@@ -90,3 +90,13 @@ test('N01 recovery requires productivity grant and explicit import review, pins 
  const data=await review.json();assert.equal(data.raw[0].epoch,2);assert.equal(data.raw[0].segments[0].end,1);assert.equal('path' in data,false);
  state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('live Capture uses only reviewed lifecycle commands and explicit start confirmation',async()=>{
+ setup();const session=unlock('p'.repeat(32));let calls=0;
+ const invoke=async(url,options)=>{calls++;assert.equal(url,backend+'/capture/live/control');assert.deepEqual(JSON.parse(options.body),{id,action:'pause',revision:0});return Response.json({session:{id,state:'pausing',last_event_sequence:2},ownership:{owner:'capture',blocked:true},ready:true});};
+ assert.equal((await handle(req(session,body('captureLiveStart')),invoke)).status,400);
+ assert.equal((await handle(req(session,body('captureLiveControl',{id,data:{action:'shell'}})),invoke)).status,400);
+ const valid=await handle(req(session,body('captureLiveControl',{id,data:{action:'pause',revision:0}})),invoke);
+ assert.equal(valid.status,200);assert.equal((await valid.json()).session.state,'pausing');assert.equal(calls,1);
+ state.grants.clear();Object.assign(process.env,saved);
+});

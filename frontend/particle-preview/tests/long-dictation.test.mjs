@@ -1,3 +1,5 @@
+import {configureMicrophoneTransport} from '../lib/voice/microphone.ts';
+configureMicrophoneTransport(async(op,body)=>op==='microphoneAcquire'?{id:crypto.randomUUID(),secret:'f'.repeat(64),session:body.session}:{released:true});
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LongDictation } from '../lib/voice/dictation.ts';

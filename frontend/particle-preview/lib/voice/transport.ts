@@ -42,7 +42,7 @@ async function backendError(response: Response): Promise<string> {
     const raw = await boundedBytes(response.body, 4096);
     const value = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(raw));
     const detail = value.detail;
-    if (typeof detail === 'string' && /^resource_[a-z_]{1,80}$/.test(detail)) return detail;
+    if (typeof detail === 'string' && /^(resource|microphone)_[a-z_]{1,80}$/.test(detail)) return detail;
     if (value.diagnostic?.category === 'memory_limit') return 'resource_voice_memory';
     if (value.diagnostic?.category === 'unavailable' && value.diagnostic.stage === 'assets') return 'kokoro_assets_missing';
     if (value.diagnostic?.category === 'unavailable' && value.diagnostic.stage === 'interpreter') return 'kokoro_runtime_missing';
@@ -80,7 +80,16 @@ export async function operate(request: Request): Promise<Response> {
   const c = context(request); if (c instanceof Response) return c;
   const op = request.headers.get('x-mosaic-voice-operation');
   const id = request.headers.get('x-mosaic-voice-session');
-  if (!uuid(id) || !['transcribe','synthesize','cancel'].includes(op || '')) return fail('invalid_request');
+  if (!uuid(id) || !['transcribe','synthesize','cancel','microphoneAcquire','microphoneRelease'].includes(op || '')) return fail('invalid_request');
+  if(op==='microphoneAcquire'||op==='microphoneRelease'){
+    try{
+      const raw=await boundedBytes(request.body,1024);const body=JSON.parse(new TextDecoder().decode(raw));
+      if(body.session!==id)return fail('invalid_request');
+      const result=await fetch(c.config.backend+'/voice/microphone'+(op==='microphoneRelease'?'/release':''),{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000),headers:{Authorization:`Bearer ${c.config.token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!result.ok)return fail(await backendError(result),result.status);
+      return Response.json(JSON.parse(new TextDecoder().decode(await boundedBytes(result.body,1024))),{headers});
+    }catch{return fail('microphone_cleanup_unverified',503);}
+  }
   if (op === 'cancel') {
     const owned = active.get(c.id);
     if (!owned || owned.id !== id) return fail('voice_session_inactive', 409);

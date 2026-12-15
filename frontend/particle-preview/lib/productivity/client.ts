@@ -39,6 +39,9 @@ export class PrivateProductivityClient implements ProductivityPort {
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
+  async captureLiveStatus(){return await this.call('captureLiveStatus') as unknown as LiveCaptureStatus;}
+  async captureLiveStart(){return await this.call('captureLiveStart',{confirmed:true}) as unknown as LiveCaptureStatus;}
+  async captureLiveControl(id:string,action:'pause'|'resume'|'stop'|'cancel',revision:number){return await this.call('captureLiveControl',{id,data:{action,revision}}) as unknown as LiveCaptureStatus;}
   async captureSessions(){return list(await this.call('captureSessions'),'sessions') as CaptureSummary[];}
   async captureReview(id:string){return await this.call('captureReview',{id}) as unknown as CaptureReview;}
   async captureImport(id:string,digest:string,title:string){const saved=note(await this.call('captureImport',{id,data:{digest,title},confirmed:true}));const verified=note(await this.call('note',{id:saved.id}));if(verified.revision!==saved.revision||verified.id!==saved.id||object(verified.capture).session_id!==id||object(verified.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return verified;}
@@ -73,3 +76,5 @@ export class PrivateProductivityClient implements ProductivityPort {
 
 export type CaptureSummary={id:string;digest:string;status:string;partial_last_record:boolean;checkpoint_count:number};
 export type CaptureReview=CaptureSummary & {raw:Record<string,unknown>[];cleaned:Record<string,unknown>;notes:Record<string,unknown>;linguistic_completeness:'unverified';processing:string;provider_metadata:Record<string,unknown>[]};
+
+export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocked:boolean};session:null|{id:string;state:string;category:string|null;last_event_sequence:number;control_revision:number;elapsed_seconds:number;review_ready:boolean;worker_reaped:boolean;checkpoints:Record<string,unknown>[]}};

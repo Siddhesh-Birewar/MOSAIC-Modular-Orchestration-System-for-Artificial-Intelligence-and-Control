@@ -441,6 +441,38 @@
         "title": "CollectionInput",
         "type": "object"
       },
+      "Command": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "pause",
+              "resume",
+              "stop",
+              "cancel"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "revision"
+        ],
+        "title": "Command",
+        "type": "object"
+      },
       "Compute": {
         "additionalProperties": false,
         "properties": {
@@ -1021,6 +1053,31 @@
           "seconds"
         ],
         "title": "Interval",
+        "type": "object"
+      },
+      "LeaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "enum": [
+              "conversation",
+              "dictation",
+              "wake"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "session": {
+            "format": "uuid",
+            "title": "Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session",
+          "owner"
+        ],
+        "title": "LeaseRequest",
         "type": "object"
       },
       "Manual": {
@@ -1654,6 +1711,38 @@
         "title": "ReadTool",
         "type": "object"
       },
+      "ReleaseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cleanup_verified": {
+            "title": "Cleanup Verified",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "secret": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Secret",
+            "type": "string"
+          },
+          "session": {
+            "format": "uuid",
+            "title": "Session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session",
+          "id",
+          "secret",
+          "cleanup_verified"
+        ],
+        "title": "ReleaseRequest",
+        "type": "object"
+      },
       "Revision": {
         "additionalProperties": false,
         "properties": {
@@ -1800,6 +1889,12 @@
           "text"
         ],
         "title": "SpeechRequest",
+        "type": "object"
+      },
+      "StartRequest": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "StartRequest",
         "type": "object"
       },
       "SubjectInput": {
@@ -3773,6 +3868,180 @@
         "summary": "Format Transcript",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/capture_notes.py:format_transcript"
+      }
+    },
+    "/capture/live": {
+      "get": {
+        "operationId": "status_capture_live_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Cursor",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/live_capture.py:status"
+      },
+      "post": {
+        "operationId": "start_capture_live_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/StartRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/live_capture.py:start"
+      }
+    },
+    "/capture/live/control": {
+      "post": {
+        "operationId": "control_capture_live_control_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Control",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/live_capture.py:control"
       }
     },
     "/capture/recovery": {
@@ -10356,6 +10625,162 @@
         "summary": "Cancel",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/voice.py:cancel"
+      }
+    },
+    "/voice/microphone": {
+      "get": {
+        "operationId": "status_voice_microphone_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/microphone.py:status"
+      },
+      "post": {
+        "operationId": "acquire_voice_microphone_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acquire",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/microphone.py:acquire"
+      }
+    },
+    "/voice/microphone/release": {
+      "post": {
+        "operationId": "release_voice_microphone_release_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/microphone.py:release"
       }
     },
     "/voice/status": {

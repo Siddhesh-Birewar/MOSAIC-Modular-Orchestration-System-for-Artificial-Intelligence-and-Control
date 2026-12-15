@@ -60,3 +60,8 @@ The original [feature list](../FEATURES.md) and [roadmap](../ROADMAP.md) include
 ## Audit method and limits
 
 Read the route registration in `backend/app/main.py`, API decorators in `backend/app/api/`, service/schema/tool modules, native shell `src-tauri/src/main.rs`, frontend screen routing in `components/mosaic-dashboard.tsx`, `FeatureWorkspace`, `ProductivityWorkspace`, chat/voice adapters and Next API routes. Cross-check with tests and existing acceptance records. No model, microphone, speaker, private database, or privileged tool was invoked. Files were inspected at a fixed Git checkpoint; no owner device flow was rerun. A passing fixture test is evidence of code behavior only. Each feature's exact path, authorization, evidence and missing link is in the matrix.
+
+
+## N01B live Capture implementation — owner gate open
+
+The [N01B bridge](N01B_LIVE_CAPTURE.md) connects F29/F05 with shared persisted device ownership, acknowledged live controls and finalized Notes review/import. Deterministic evidence does not reclassify this as owner-accepted. Existing historical feature counts are not revised. Browser cleanup loss, native permissions, five-minute recognition and restart checks remain open.

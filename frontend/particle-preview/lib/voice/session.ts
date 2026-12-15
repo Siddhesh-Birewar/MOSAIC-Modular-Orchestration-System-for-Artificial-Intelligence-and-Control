@@ -9,7 +9,7 @@ import { PlaybackFailure } from './audio-diagnostics.ts';
 export type VoicePhase = 'idle' | 'permission' | 'listening' | 'transcribing' |
   'thinking' | 'synthesizing' | 'playback_ready' | 'speaking' |
   'deferred' | 'disconnected' | 'cancelled' | 'error';
-export type VoiceFailure = 'no_speech' | 'permission_denied' | 'resource_deferred' |
+export type VoiceFailure = 'microphone_busy'|'microphone_cleanup_unverified'|'microphone_authorization_unavailable'| 'no_speech' | 'permission_denied' | 'resource_deferred' |
   'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
   'playback_not_started' | 'playback_not_allowed' | 'playback_not_supported' |
   'playback_decode_error' | 'playback_cancelled' | 'playback_output_error' | 'disconnected' | 'adapter_error';
@@ -274,7 +274,7 @@ export class VoiceSession {
   }
 
   private failure(error: unknown): VoiceFailure {
-    if(error instanceof Error&&['empty_response','speech_text_too_long','invalid_audio'].includes(error.message))return error.message as VoiceFailure;
+    if(error instanceof Error&&['empty_response','speech_text_too_long','invalid_audio','microphone_busy','microphone_cleanup_unverified','microphone_authorization_unavailable'].includes(error.message))return error.message as VoiceFailure;
     if (error instanceof NoSpeechError)return 'no_speech';
     if (error instanceof VoiceDeferredError) return 'resource_deferred';
     if (error instanceof VoiceDisconnectedError) return 'disconnected';

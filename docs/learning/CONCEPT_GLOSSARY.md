@@ -534,3 +534,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 Recovery snapshot: immutable copy of completed journal bytes. Approval: explicit consent to import the reviewed digest. Readback: authoritative retrieval before presenting saved status. Device lease: missing shared ownership mechanism required before live Capture.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+Device lease: unique session capability preventing cooperating recorders from opening input together. Reaping: confirmation that an owned process exited. Birth time distinguishes PID reuse. A terminal phase is distinct from verified cleanup. Browser track-end evidence is trusted client evidence, not hardware attestation.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

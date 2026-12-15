@@ -67,6 +67,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     return Settings(
         api_token=env['MOSAIC_API_TOKEN'],
         desktop_actions_enabled=env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
+        capture_enabled=voice and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
         database_path=str(database),
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,

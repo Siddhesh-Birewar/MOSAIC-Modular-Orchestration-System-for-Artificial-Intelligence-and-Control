@@ -5,6 +5,7 @@ import { useChat } from '@/components/chat/state';
 import { browserAudio } from '@/lib/voice/live-audio';
 import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePorts, type VoiceState } from '@/lib/voice/session';
 import { PlaybackFailure, summarizeAudio, joinAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
+import {configureMicrophoneTransport,microphoneCleanupIssue} from '@/lib/voice/microphone';
 import { BrowserWakeCapture } from '@/lib/voice/wake-audio';
 import { WakeSession, type WakeStatus } from '@/lib/voice/wake';
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle';
@@ -68,6 +69,18 @@ export function useVoiceLive(enabled: boolean) {
   const record = useCallback((event: AudioDiagnostic) => {
     setDiagnostics(rows => [...rows.slice(-15), event]);
   }, []);
+
+  useEffect(()=>{
+    if(!enabled||!grant){configureMicrophoneTransport(null);return;}
+    configureMicrophoneTransport(async(operation,body,id)=>{
+      const response=await fetch('/api/voice/operation',{method:'POST',credentials:'same-origin',keepalive:operation==='microphoneRelease',
+        headers:{'Content-Type':'application/json','X-Mosaic-Client':'i03','X-Mosaic-Session':grant,'X-Mosaic-Voice-Operation':operation,'X-Mosaic-Voice-Session':id},body:JSON.stringify(body)});
+      const value=await response.json();if(!response.ok)throw Error(value.error||'microphone_unavailable');return value;
+    });return()=>configureMicrophoneTransport(null);
+  },[enabled,grant]);
+
+  const [microphoneIssue,setMicrophoneIssue]=useState<string|null>(null);
+  useEffect(()=>{const changed=()=>setMicrophoneIssue(microphoneCleanupIssue());changed();window.addEventListener('mosaic-microphone-cleanup',changed);return()=>window.removeEventListener('mosaic-microphone-cleanup',changed);},[]);
 
   const request = useCallback(async (operation: 'transcribe'|'synthesize', body: Uint8Array | string, signal: AbortSignal, id = voiceId.current) => {
     const response = await fetch('/api/voice/operation', {
@@ -319,7 +332,7 @@ export function useVoiceLive(enabled: boolean) {
     return()=>window.clearTimeout(timer);
   },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,chat.pendingAction,armWake]);
 
-  return { state, active, busy:busy||speakerPreparing||dictating, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
+  return {microphoneIssue, state, active, busy:busy||speakerPreparing||dictating, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
     canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,

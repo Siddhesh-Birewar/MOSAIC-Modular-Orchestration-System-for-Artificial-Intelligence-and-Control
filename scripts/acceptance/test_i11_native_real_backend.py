@@ -57,6 +57,7 @@ class RealNativeProfileTest(unittest.TestCase):
             with patch.dict(os.environ, env, clear=True):
                 module = importlib.import_module('scripts.acceptance.i11_native_real_backend')
                 config = module.acceptance_settings(env)
+            self.assertFalse(config.capture_enabled)
             self.assertEqual(config.allowed_models, ('qwen3:1.7b',))
             self.assertEqual(config.primary_model, 'qwen3:1.7b')
             self.assertEqual(config.database_path, env['MOSAIC_NATIVE_DB_PATH'])
@@ -121,6 +122,7 @@ class RealNativeProfileTest(unittest.TestCase):
             self.assertEqual(config.tts_provider, 'kokoro')
             self.assertEqual(config.kokoro_model, str(cache / 'snapshots' / ('a' * 40)))
             self.assertEqual(config.neural_python, '/opt/anaconda3/envs/mosaic-voice/bin/python')
+            self.assertFalse(config.capture_enabled)  # plain --voice without desktop authority
             self.assertEqual(config.neural_lock_dir, str(Path(temp) / '.cache/mosaic-voice'))
             self.assertFalse(config.tts_fallback)
             self.assertEqual(config.whisper_executable, '/opt/homebrew/bin/whisper-cli')

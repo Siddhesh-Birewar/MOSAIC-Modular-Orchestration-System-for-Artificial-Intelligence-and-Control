@@ -104,10 +104,14 @@ class ContinuousSupervisor(CaptureSupervisor):
         started=time.monotonic();last=started;releasing=None;ready=False;done=None;frames=sequence=epoch=0;state=None;stamp_at=0.0
         selector=selectors.DefaultSelector();buffer=bytearray();limit_sent=False
         self.metrics={'worker_reaped':False,'outcome':'failed','state':'starting'}
+        spawned=False
         try:
+            self._acquire_microphone()
             self.process=subprocess.Popen(self._command(),stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,env=env,start_new_session=True)
             process=self.process
+            spawned=True
+            self.microphone_owner.attach_worker(self.microphone_lease,process.pid)
             process.stdin.write(json.dumps(config).encode()+b'\n');process.stdin.flush()
             os.set_blocking(process.stdout.fileno(),False);selector.register(process.stdout,selectors.EVENT_READ)
             while True:
@@ -170,4 +174,5 @@ class ContinuousSupervisor(CaptureSupervisor):
                     self.process=None
                 finally:
                     process.stdin.close();process.stdout.close()
+            self._release_microphone(bool(self.metrics.get('worker_reaped')) or not spawned)
             self.metrics['total_seconds']=round(time.monotonic()-started,6)

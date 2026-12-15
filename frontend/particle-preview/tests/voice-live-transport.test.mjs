@@ -125,3 +125,18 @@ test('explicit bounded speaking speed preserves the approved provider/voice and 
   assert.equal((await operate(request('POST','synthesize',JSON.stringify({text:'hello',speed:10}),{'Content-Type':'application/json'}))).status,400);assert.equal(calls.length,1);
  }finally{done();}
 });
+
+test('microphone lease proxy is exact, authorized, session-bound and reports contention safely',async()=>{
+ let calls=0;
+ const done=setup(async(url,options)=>{
+  calls++;assert.equal(url,'http://127.0.0.1:18082/voice/microphone');assert.equal(options.method,'POST');
+  assert.equal(JSON.parse(options.body).session,id);
+  return Response.json({detail:'microphone_busy'},{status:409});
+ });
+ try{
+  const response=await operate(request('POST','microphoneAcquire',JSON.stringify({session:id,owner:'conversation'}),{'Content-Type':'application/json'}));
+  assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'microphone_busy'});assert.equal(calls,1);
+  const invalid=await operate(request('POST','microphoneAcquire',JSON.stringify({session:'other',owner:'conversation'}),{'Content-Type':'application/json'}));
+  assert.equal(invalid.status,400);assert.equal(calls,1);
+ }finally{done();}
+});

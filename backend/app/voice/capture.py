@@ -29,10 +29,32 @@ class CaptureSupervisor:
         self.process: subprocess.Popen | None = None
         self.last_speech_end_at: float | None = None
         self.metrics: dict = {}
+        self.microphone_owner=None
+        self.microphone_lease=None
+        self.externally_leased=False
+        self.worker_python=sys.executable
+
+    def _acquire_microphone(self) -> None:
+        from app.voice.ownership import MicrophoneOwnership,device_root
+        from uuid import uuid4
+        self.microphone_owner=self.microphone_owner or MicrophoneOwnership(device_root())
+        if self.externally_leased:
+            with self.microphone_owner.locked():
+                value=self.microphone_lease
+                self.microphone_owner.validate(value['session'],value['id'],value['secret'])
+        else:
+            self.microphone_lease=self.microphone_owner.acquire(str(uuid4()),'cli')
+
+    def _release_microphone(self, verified: bool) -> None:
+        if self.microphone_lease and not self.externally_leased and verified:
+            value=self.microphone_lease
+            self.microphone_owner.release(value['session'],value['id'],value['secret'],cleanup_verified=True)
+            self.microphone_lease=None
 
     def _command(self) -> list[str]:
         worker = Path(__file__).resolve().parents[3] / 'scripts/audio_capture_worker.py'
-        return [sys.executable, '-I', '-u', str(worker)]
+        if not Path(self.worker_python).is_absolute() or not os.access(self.worker_python,os.X_OK):raise VoiceError('capture_runtime_unavailable')
+        return [self.worker_python, '-I', '-u', str(worker)]
 
     @staticmethod
     def _wait(process: subprocess.Popen, seconds: float) -> bool:
@@ -94,10 +116,17 @@ class CaptureSupervisor:
         if threading.current_thread() is threading.main_thread():
             startup_handler = signal.signal(signal.SIGINT, defer_interrupt)
         try:
+            self._acquire_microphone()
             process = subprocess.Popen(self._command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        stderr=subprocess.DEVNULL, env=env, start_new_session=True)
             self.process = process
+            self.microphone_owner.attach_worker(self.microphone_lease,process.pid)
         except BaseException as exc:
+            if self.process is not None:
+                self._cleanup(self.process)
+                self._release_microphone(self.process.poll() is not None)
+                self.process.stdin.close();self.process.stdout.close()
+            else:self._release_microphone(True)
             selector.close()
             if startup_handler is not None:
                 signal.signal(signal.SIGINT, startup_handler)
@@ -185,6 +214,7 @@ class CaptureSupervisor:
                 self.metrics['state'] = 'releasing'
                 self.metrics['escalation'] = self._cleanup(process)
                 self.metrics['worker_reaped'] = process.poll() is not None
+                self._release_microphone(self.metrics['worker_reaped'])
                 self.metrics['state'] = 'stopped'
                 self.process = None
             finally:

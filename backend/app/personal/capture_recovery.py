@@ -79,7 +79,7 @@ class CaptureRecovery:
                     'partial_last_record': journal['partial_last_record'], 'checkpoint_count': len(bundle.source.units),
                     'raw': list(bundle.source.units), 'cleaned': bundle.latest('cleaned'), 'notes': bundle.latest(),
                     'linguistic_completeness': 'unverified', 'processing': 'deterministic_no_inference',
-                    'provider_metadata': [{k: r[k] for k in ('language', 'sample_rate', 'window_frames', 'overlap_frames', 'maximum_seconds') if k in r} for r in journal['records'] if r.get('kind') == 'session']}
+                    'provider_metadata': [{k: r[k] for k in ('provider','model_file','language', 'sample_rate', 'window_frames', 'overlap_frames', 'maximum_seconds') if k in r} for r in journal['records'] if r.get('kind') in {'session','provider_metadata'}]}
             if self.policy.secret_data(result):
                 raise CaptureError('capture_source_contains_secret')
             return result

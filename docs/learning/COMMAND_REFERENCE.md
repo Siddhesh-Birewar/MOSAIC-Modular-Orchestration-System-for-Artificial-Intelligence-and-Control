@@ -600,3 +600,10 @@ See [N00 report](../audit/N00_NOTES_SPEECH_ARCHITECTURE.md) and [learning guide]
 From the permanent native worktree, backend/.venv/bin/python -m pytest backend/tests/test_capture_recovery.py -q exercises synthetic data only. Owner staging and separately approved launch commands are in the N01 procedure.
 
 [Implementation](../integration/N01_CAPTURE_NOTES.md) · [source guide](phases/N01_CAPTURE_NOTES.md).
+
+
+## N01B — live Capture ownership
+
+The exact separately approved native launch is in the N01B procedure: permanent worktree, backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data. Do not print per-launch environment or manually remove ownership markers. No physical command was executed during development.
+
+[Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).

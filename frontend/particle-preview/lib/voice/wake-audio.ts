@@ -1,4 +1,5 @@
 'use client';
+import {ownedMicrophone,stopOwnedMicrophone} from './microphone.ts';
 
 import { SpeechEndpoint } from './endpoint.ts';
 import { encodeWav } from './live-audio.ts';
@@ -30,14 +31,14 @@ export class BrowserWakeCapture implements WakeCapture {
     if (signal.aborted) { this.close(); throw Error('cancelled'); }
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false });
+      stream = await ownedMicrophone('wake',{ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true }, video:false },signal);
     } catch (error) {
       this.close();
       if (error instanceof DOMException && ['NotAllowedError','SecurityError','PermissionDeniedError'].includes(error.name))
         throw Error('permission_denied');
       throw Error('wake_microphone_unavailable');
     }
-    if (signal.aborted) { stream.getTracks().forEach(track => track.stop()); this.close(); throw Error('cancelled'); }
+    if (signal.aborted) { stopOwnedMicrophone(stream); this.close(); throw Error('cancelled'); }
     try {
       this.stream = stream;
       const context = this.context!;
@@ -110,7 +111,7 @@ export class BrowserWakeCapture implements WakeCapture {
     this.interrupt?.();
     this.processor?.disconnect(); this.source?.disconnect(); this.sink?.disconnect();
     if (this.processor) this.processor.onaudioprocess = null;
-    this.stream?.getTracks().forEach(track => track.stop());
+    if(this.stream)stopOwnedMicrophone(this.stream);
     if (this.context) void this.context.close().catch(() => {});
     this.stream = null; this.context = null; this.source = null; this.processor = null; this.sink = null;
   }
