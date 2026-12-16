@@ -11,6 +11,8 @@ ALIASES = {
     'battery percentage batao': 'battery',
     'बैटरी परसेंटेज बताओ': 'battery',
     'check memory': 'available memory',
+    'check cpu usage': 'cpu usage',
+    'check ram': 'available memory',
     'कितनी ram उपलब्ध है': 'available memory',
     'कितनी रैम उपलब्ध है': 'available memory',
     'kitni ram free hai': 'available memory',
@@ -26,6 +28,8 @@ def canonical_alias(text: str) -> str:
     caffeinate = re.fullmatch(r'caffeinate u r self( for [0-9]{1,4} (?:minutes?|hours?))?', lowered)
     if caffeinate:
         return 'caffeinate yourself' + (caffeinate[1] or '')
+    if re.fullmatch(r'(?:(?:what is|what\x27s|check|show|tell me) )?(?:the |my )?(?:current )?(?:ram|memory) (?:status|usage)', lowered):
+        return 'available memory'
     app = re.fullmatch(r"([a-z][a-z .]{0,40}) (?:kholo|खोलो)", lowered)
     if app:
         return 'open ' + app[1]

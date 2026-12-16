@@ -689,3 +689,6 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 
 
 - Persistent native wake · Minimizing the base WebView disarmed the listener. Separating detection and presentation removes this lifecycle coupling. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · The prior router missed “What is the RAM status?” and fell through to inference. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

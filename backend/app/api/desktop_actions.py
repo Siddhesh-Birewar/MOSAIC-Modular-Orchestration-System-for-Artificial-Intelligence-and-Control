@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.tools import require_local_token
 from app.conversations import ConversationNotFoundError
 from app.desktop_actions import DesktopIntent, route_intent, normalize_command
+from app.personal.command_aliases import canonical_alias
 from app.security.approvals import ApprovalError
 from app.knowledge.types import KnowledgeError
 from app.tools.base import ToolContext
@@ -29,7 +30,7 @@ class Submit(BaseModel):
     conversation_id: str | None = Field(default=None, pattern=r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
     shortcut_id: str | None=Field(default=None,pattern=r'^[0-9a-f-]{36}$')
     shortcut_revision: int | None=Field(default=None,ge=1,strict=True)
-    source: Literal["run", "keyboard", "chat", "voice"] = "chat"
+    source: Literal["run", "keyboard", "chat", "voice", "wake"] = "chat"
     model: str | None = Field(default=None, max_length=200, pattern=r'^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$')
 
 
@@ -91,9 +92,10 @@ def _enabled(request: Request) -> None:
 def _conversation(request: Request, identity: str | None, model: str | None):
     store = request.app.state.conversations
     try:
-        if model and model not in request.app.state.settings.allowed_models:
-            raise HTTPException(422, 'model_not_allowed')
-        return store.get(identity) if identity else store.create(model or request.app.state.settings.primary_model)
+        if identity:
+            return store.get(identity)
+        settings=request.app.state.settings
+        return store.create(model if model in settings.allowed_models else settings.primary_model)
     except ConversationNotFoundError as exc:
         raise HTTPException(404, 'conversation_not_found') from exc
 
@@ -187,11 +189,23 @@ def _shortcut_receipt(request: Request, reply: dict, shortcut_id: str | None, re
     return {**reply, 'shortcut_outcome': status}
 
 
+def _wake_trace(receipt: dict, source: str, text: str, action: str | None,
+                authorization: str, outcome: str, started: float) -> dict:
+    if source == 'wake':
+        receipt['wake_trace'] = {
+            'normalized': canonical_alias(normalize_command(text)),
+            'action': action, 'authorization': authorization, 'outcome': outcome,
+            'duration_ms': round((time.monotonic()-started)*1000, 1), 'llm_used': False,
+        }
+    return receipt
+
+
 async def _invoke(request: Request, scope: str, conversation_id: str, text: str, intent: DesktopIntent,
                   approval_id: str | None = None, shortcut_id: str | None=None, shortcut_revision: int | None=None, source: str="chat") -> dict:
+    started=time.monotonic()
     personal_policy = getattr(request.app.state, 'personal_desktop_permissions', None)
     try:
-        if personal_policy:
+        if personal_policy and intent.tool_id in {'applications_launch','system_volume_set','display_awake_start'}:
             request.app.state.permission_manager.desktop_policy = personal_policy(None)
         call = await request.app.state.tool_executor.invoke(
             intent.tool_id, intent.arguments,
@@ -204,19 +218,24 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
                    'The action did not complete. No success was confirmed.')
         if exc.category=='permission_denied' and intent.tool_id=='applications_launch':
             message='Check that the app is installed and review its permission in Settings → Local action permissions.'
-        return _shortcut_receipt(request, _persist(request, conversation_id, text, message), shortcut_id, shortcut_revision,
-                                 source, "permission_denied" if exc.category == "permission_denied" else "failed")
+        denied = exc.category == 'permission_denied'
+        outcome = 'permission_denied' if denied else 'failed'
+        reply = _shortcut_receipt(request, _persist(request, conversation_id, text, message),
+                                  shortcut_id, shortcut_revision, source, outcome)
+        return _wake_trace(reply, source, text, intent.tool_id, 'denied' if denied else 'unknown', outcome, started)
     except (OSError, ValueError):
-        return _persist(request, conversation_id, text, "Local permissions could not be read. Check Settings before retrying.")
+        reply = _persist(request, conversation_id, text, "Local permissions could not be read. Check Settings before retrying.")
+        return _wake_trace(reply, source, text, intent.tool_id, 'unavailable', 'failed', started)
     if call.state == 'approval_required':
         item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision,source)
         ticket = await request.app.state.desktop_action_state.put(item)
-        return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation_id,
-                'ticket': ticket, 'prompt': f'Allow once: {intent.label}?', 'expires_in_seconds': 90}
+        return _wake_trace({'handled': True, 'status': 'approval_required', 'conversation_id': conversation_id,
+                'ticket': ticket, 'prompt': f'Allow once: {intent.label}?', 'expires_in_seconds': 90},
+                source, text, intent.tool_id, 'approval_required', 'pending', started)
     result = call.result or {}
     receipt = _persist(request, conversation_id, text, _reply(intent, result))
     outcome = "verified"
-    if shortcut_id is not None:
+    if shortcut_id is not None or source == 'wake':
         value = result.get('result', {})
         if intent.tool_id == 'applications_launch':
             outcome = "submitted" if value.get('status') == 'launch_requested' else "failed"
@@ -228,13 +247,15 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
             outcome = "failed"
         elif value.get('available') is False or not value:
             outcome = "failed"
-    return _shortcut_receipt(request, receipt, shortcut_id, shortcut_revision, source, outcome)
+    reply = _shortcut_receipt(request, receipt, shortcut_id, shortcut_revision, source, outcome)
+    return _wake_trace(reply, source, text, intent.tool_id, 'allowed', outcome, started)
 
 
 @router.post('')
 async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | None = Header(default=None)) -> dict:
     _enabled(request)
     scope = _scope(x_mosaic_action_scope)
+    started=time.monotonic()
     command=normalize_command(body.text)
     named=re.fullmatch(r'run shortcut:? (.{1,80})',command,re.IGNORECASE)
     if not body.shortcut_id:
@@ -260,16 +281,18 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
             raise HTTPException(404, 'shortcut_not_found')
         from app.personal.commands import task_command
         intent = route_intent(body.text) or task_command(request.app.state, command)
-    if intent is None and body.source == 'voice':
+    if intent is None and body.source in {'voice','wake'}:
         from app.personal.command_aliases import clarify_voice_command
         clarification = clarify_voice_command(command)
         if clarification:
             intent = DesktopIntent(None, {}, clarification)
     if intent is None:
-        return {'handled': False, 'status': 'not_handled'}
+        return _wake_trace({'handled': False, 'status': 'not_handled'}, body.source, body.text,
+                           None, 'not_checked', 'unmatched', started)
     conversation = _conversation(request, body.conversation_id, body.model)
     if intent.tool_id is None:
-        return _persist(request, conversation.id, body.text, intent.label)
+        reply = _persist(request, conversation.id, body.text, intent.label)
+        return _wake_trace(reply, body.source, body.text, None, 'not_checked', 'clarification', started)
     if intent.tool_id in {'task_add','task_complete','task_remind'}:
         if request.app.state.policy.secret_data(body.text):
             raise HTTPException(422,'personal_secret_input')
@@ -316,7 +339,8 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
         if item.approval_id:
             request.app.state.approvals.revoke(item.approval_id)
         receipt = _persist(request, item.conversation_id, item.text, 'I did not perform that action because you declined approval.')
-        return _shortcut_receipt(request, receipt, item.shortcut_id, item.shortcut_revision, item.source, 'declined')
+        reply = _shortcut_receipt(request, receipt, item.shortcut_id, item.shortcut_revision, item.source, 'declined')
+        return _wake_trace(reply, item.source, item.text, item.intent.tool_id, 'declined', 'declined', time.monotonic())
     if item.stage == 'task':
         from app.personal.commands import apply_task
         try:

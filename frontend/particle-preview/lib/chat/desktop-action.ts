@@ -19,14 +19,17 @@ export function mayRouteDesktopAction(text:string):boolean {
       'keep display awake','stop keeping display awake','keep awake status','system uptime',"what's playing",'what is playing'].includes(value);
 }
 
-export type DesktopActionReply =
+export type WakeActionTrace = {
+  normalized:string;action:string|null;authorization:string;outcome:string;duration_ms:number;llm_used:false;
+};
+export type DesktopActionReply = (
   | { handled: false; status: 'not_handled' }
   | { handled: true; status: 'completed'; conversation_id: string; reply: string; shortcut_outcome?: string }
-  | { handled: true; status: 'approval_required'; conversation_id: string; ticket: string; prompt: string };
+  | { handled: true; status: 'approval_required'; conversation_id: string; ticket: string; prompt: string }) & {wake_trace?:WakeActionTrace};
 
 export type PendingDesktopAction = Extract<DesktopActionReply, { status: 'approval_required' }>;
 
-export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string;shortcutId?:string;shortcutRevision?:number;source?:'keyboard'|'run'|'chat'|'voice' } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
+export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string;shortcutId?:string;shortcutRevision?:number;source?:'keyboard'|'run'|'chat'|'voice'|'wake' } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
   const body = payload.op === 'submit'
     ? { op: 'submit', requestId: crypto.randomUUID(), text: payload.text, conversationId: payload.conversation?.id || null, model: payload.model || null,...(payload.source ? {source:payload.source} : {}),...(payload.shortcutId?{shortcutId:payload.shortcutId,shortcutRevision:payload.shortcutRevision}:{}) }
     : { op: 'decision', requestId: crypto.randomUUID(), ticket: payload.ticket, approved: payload.approved };

@@ -75,3 +75,18 @@ test('native action transport preserves keyboard source and the terminal executi
   assert.equal((await response.json()).shortcut_outcome,'permission_denied');
   Object.assign(process.env,saved);
 });
+
+test('wake source transports a bounded execution trace without a fallback tool call', async()=>{
+  const session=setup();
+  const res=await handle(request(session,{...submit,text:'What is the RAM status?',source:'wake'}),async(_url,options)=>{
+    assert.equal(JSON.parse(options.body).source,'wake');
+    return Response.json({handled:true,status:'completed',conversation_id:id,reply:'Available memory is 8 GiB.',
+      wake_trace:{normalized:'available memory',action:'system_memory',authorization:'allowed',outcome:'verified',
+        duration_ms:4,llm_used:false,unreviewed:'omit this'}});
+  });
+  const body=await res.json();
+  assert.equal(body.wake_trace.action,'system_memory');
+  assert.equal(body.wake_trace.llm_used,false);
+  assert.equal(body.wake_trace.unreviewed,undefined);
+  Object.assign(process.env,saved);
+});

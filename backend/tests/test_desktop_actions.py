@@ -215,3 +215,49 @@ def test_caffeinate_shorthand_uses_the_existing_bounded_power_intent():
     assert route_intent('caffeinate u r self for 10 minutes') == route_intent('caffeinate yourself for 10 minutes')
     assert route_intent('caffeinate u r self for 25 hours').tool_id is None
     assert route_intent('what does caffeinate u r self mean?') is None
+
+
+def test_wake_instructions_use_canonical_authorized_actions_without_model_admission(tmp_path):
+    from unittest.mock import AsyncMock
+    from app.voice.native_wake import wake_instruction
+    from app.tools.builtin.applications import LaunchApplicationTool
+    from app.tools.schemas import ObjectOutput
+
+    settings=Settings(api_token=TOKEN,desktop_actions_enabled=True,
+        database_path=str(tmp_path/'wake-actions.sqlite3'),
+        allowed_applications=('Calculator',),allowed_models=('qwen3:1.7b',),primary_model='qwen3:1.7b',
+        resources=ResourceBudgets(enabled=True,reserve_mb=81920))
+    with TestClient(create_app(settings)) as client:
+        state=client.app.state
+        runtime=AsyncMock(side_effect=AssertionError('No Ollama discovery for wake actions'))
+        state.ollama.list_models=runtime
+        state.permission_manager.application_available=lambda name:name=='Calculator'
+        action=lambda text,**kwargs:client.post('/desktop/actions',headers=AUTH,json={
+            'text':wake_instruction('Hey MOSAIC, '+text), 'source':'wake','model':'old-model',**kwargs}).json()
+        first=action('What is the RAM status?')
+        assert 'Available memory is ' in first['reply']
+        assert first['wake_trace']['normalized']=='available memory'
+        context={'conversation_id':first['conversation_id']}
+        for phrase,tool in [
+            ('check memory','system_memory'),('available memory','system_memory'),
+            ('check battery','system_battery'),('check CPU usage','system_cpu_usage'),
+            ('open Calculator','applications_launch'),('keep my display awake for 10 minutes','display_awake_start'),
+        ]:
+            result=action(phrase,**context)
+            assert result['conversation_id']==first['conversation_id']
+            trace=result['wake_trace']
+            assert trace['action']==tool and not trace['llm_used'] and trace['duration_ms']>=0
+            if tool in {'applications_launch','display_awake_start'}:
+                assert result['status']=='approval_required' and trace['authorization']=='approval_required'
+                if tool=='applications_launch':
+                    async def accept_launch(_tool,arguments,_context):
+                        return ObjectOutput(result={'application':arguments.application,'status':'launch_requested'})
+                    with patch.object(LaunchApplicationTool,'execute',accept_launch):
+                        decision=client.post('/desktop/actions/decision',headers=AUTH,json={'ticket':result['ticket'],'approved':True}).json()
+                    assert decision['wake_trace']['outcome']=='submitted'
+        denied=action('open Safari',**context)
+        assert denied['wake_trace']['authorization']=='denied'
+        unknown=action('A garbled request',**context)
+        assert not unknown['handled'] and unknown['wake_trace']['outcome']=='unmatched'
+        assert state.resources.last_model_admission is None
+        runtime.assert_not_called()

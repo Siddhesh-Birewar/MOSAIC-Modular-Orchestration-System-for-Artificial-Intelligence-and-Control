@@ -78,6 +78,7 @@ export function useVoiceLive(enabled: boolean) {
   const wakeActivation=useRef(0);
   const wakeReady=useRef(false);
   const wakeResponse=useRef<(() => void)|null>(null);
+  const [approvedWakeReply,setApprovedWakeReply]=useState('');
 
   const updateWake=useCallback(async(action:string,fields:object={})=>{
     if(!wakeAvailable)return;
@@ -232,7 +233,7 @@ export function useVoiceLive(enabled: boolean) {
     setResponseReady(true);
   },[]);
 
-  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal,onSentence?:(sentence:SpeechSentence)=>Promise<void>,onTiming?:TimingSink,source:'voice'|'chat'='voice'):Promise<string>=>{
+  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal,onSentence?:(sentence:SpeechSentence)=>Promise<void>,onTiming?:TimingSink,source:'voice'|'chat'|'wake'='voice'):Promise<string>=>{
     if(source==='voice' && wakeAvailable && /^disable hey mosaic[.!?]*$/i.test(text.trim())){
       const live=await wakeControl(grant,'visibility',{visible:!decorativeRenderingPaused()&&document.hasFocus()});
       const disabled=await wakeControl(grant,'preferences',{preferences:{...live.preferences,enabled:false}});
@@ -240,6 +241,7 @@ export function useVoiceLive(enabled: boolean) {
       return 'Hey MOSAIC is off.';
     }
     const answer=await chat.sendForVoice(text,signal,requestsVoiceNote(text)?undefined:onSentence,playbackMode,onTiming,voiceId.current,source);
+    if(source==='wake')return answer;
     const noteAt=performance.now();
     const result=await finishSpokenNote(notesClient,text,answer,signal,chat.completedTurnId());
     if(result.status!=='not_requested')onTiming?.('notes_save',performance.now()-noteAt);
@@ -364,7 +366,18 @@ export function useVoiceLive(enabled: boolean) {
     session.current=next;setActive(true);void next.speakText(text);
   },[enabled,grant,busy,chat.busy,record,synthesize,cacheResponse,withWakePlayback]);
 
-  const sendText=useCallback((text:string,source:'voice'|'chat'='chat')=>{
+  useEffect(()=>{
+    const received=(event:Event)=>setApprovedWakeReply(String((event as CustomEvent).detail||''));
+    window.addEventListener('mosaic-wake-action-result',received);
+    return()=>window.removeEventListener('mosaic-wake-action-result',received);
+  },[]);
+  useEffect(()=>{
+    if(!approvedWakeReply||chat.busy||busy)return;
+    setApprovedWakeReply('');
+    if(speakResponses&&wakeAvailable)readAloud(approvedWakeReply);
+  },[approvedWakeReply,chat.busy,busy,speakResponses,wakeAvailable,readAloud]);
+
+  const sendText=useCallback((text:string,source:'voice'|'chat'|'wake'='chat')=>{
     if(!enabled||!grant||chat.busy||dictationActive.current)return;
     setNoteSave(null);
     setTimings([]);session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
@@ -428,7 +441,7 @@ export function useVoiceLive(enabled: boolean) {
           cancel();
         }else{
           const isResponding=()=>wakeResponse.current!==null;
-          const result=await sendText(ready.command,'voice');
+          const result=await sendText(ready.command,'wake');
           if(result?.phase==='idle'&&ready.preferences.continuous&&isResponding()){
             continuing.current=true;setRearming(true);
           }

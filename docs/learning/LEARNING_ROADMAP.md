@@ -389,3 +389,6 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 
 
 - Persistent native wake · Trace the microphone lease through passive listening, wake confirmation and Capture handoff. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Trace a recognized RAM question through canonical normalization and the action receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

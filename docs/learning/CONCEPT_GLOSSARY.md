@@ -562,3 +562,6 @@ Inserted source text is the exact text received from an external app, not proof 
 
 
 - Persistent native wake · Keyword spotting uses a constrained acoustic match to decide whether a short utterance should be transcribed. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · RSS describes one process and can contain shared pages. It does not establish incremental unified-memory use. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

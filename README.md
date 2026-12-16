@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Wake command diagnostics
+
+Open Voice → Hey MOSAIC → Last wake command diagnostics after a test. The view shows the most recent command and its local execution result for one minute. Wake runs registered commands and asks for clarification if it cannot match one. Use Chat or manual voice for open-ended conversation.
+
 ## Hey MOSAIC
 
 Open Voice in the native personal app. Enable Hey MOSAIC and record two examples to enroll. The saved profile can restore listening on the next authenticated launch. [Owner checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-wake-owner-check).

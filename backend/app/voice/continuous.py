@@ -23,6 +23,7 @@ def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
     if type(config.get('wake_blocks', False)) is not bool:
         raise ValueError('invalid_capture_configuration')
     microphone, limit = config['microphone'], config['max_seconds']
+    read_frames = 1600 if config.get('wake_blocks') else 320
     if microphone is not None and (type(microphone) is not int or microphone < 0):
         raise ValueError('invalid_capture_configuration')
     if type(limit) not in (int,float) or not math.isfinite(limit) or not .1 <= limit <= 1800:
@@ -62,7 +63,7 @@ def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
             stream=None
     def open_stream() -> None:
         nonlocal stream
-        stream=driver.RawInputStream(samplerate=RATE,channels=1,dtype='int16',device=microphone,blocksize=320)
+        stream=driver.RawInputStream(samplerate=RATE,channels=1,dtype='int16',device=microphone,blocksize=read_frames)
         stream.start()
         send({'kind':'state','state':'recording','epoch':epoch})
     try:
@@ -84,9 +85,9 @@ def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
             if paused:
                 send({'kind':'heartbeat'});continue
             if not block:block_start=time.monotonic()-started
-            data,overflow=stream.read(320)
-            if overflow or len(data)!=640:raise VoiceError('capture_overflow')
-            block.extend(data);frames+=320
+            data,overflow=stream.read(read_frames)
+            if overflow or len(data)!=read_frames*2:raise VoiceError('capture_overflow')
+            block.extend(data);frames+=read_frames
             if len(block)>=(3200 if config.get("wake_blocks") else RATE*2):flush()
     finally:
         close('cleanup')
@@ -133,7 +134,7 @@ class ContinuousSupervisor(CaptureSupervisor):
                     process.stdin.write(json.dumps({'command':command}).encode()+b'\n');process.stdin.flush()
                     # Bound acknowledgment even if native read is stuck before it can close.
                     if command in {'pause','stop','cancel'}:releasing=now
-                if not selector.select(.05):continue
+                if not selector.select(.1 if config.get('wake_blocks') else .05):continue
                 data=os.read(process.stdout.fileno(),65536)
                 if not data:break
                 buffer.extend(data)

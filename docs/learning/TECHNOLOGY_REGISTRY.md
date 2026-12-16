@@ -441,3 +441,6 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 
 
 - Persistent native wake · The existing sounddevice module loads in the native worker interpreter. NumPy computes the enrollment features. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Use macOS App Intents for supported shortcut discovery in a packaged app. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

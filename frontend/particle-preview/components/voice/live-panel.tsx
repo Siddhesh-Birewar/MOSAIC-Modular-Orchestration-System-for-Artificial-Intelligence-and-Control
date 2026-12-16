@@ -71,6 +71,23 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
         </div></details>
         {voice.wake.last_detected!==null&&<p>Last verified “Hey MOSAIC” · {new Date(voice.wake.last_detected*1000).toLocaleTimeString()}</p>}
       </>}
+      <details><summary>Last wake command diagnostics</summary>
+        <p>Private to this view. Cleared after one minute.</p>
+        <dl>
+          <dt>Wake phrase</dt><dd>{voice.wake?.last_detected?'Detected':'Waiting for detection'}</dd>
+          <dt>Wake state</dt><dd>{voice.wakeStatus.replaceAll('_',' ')}</dd>
+          {chat.wakeDiagnostics&&<>
+            <dt>Recognized instruction</dt><dd>{chat.wakeDiagnostics.raw}</dd>
+            <dt>Normalized instruction</dt><dd>{chat.wakeDiagnostics.trace?.normalized||'Unavailable'}</dd>
+            <dt>Matched action</dt><dd>{chat.wakeDiagnostics.trace?.action||'None'}</dd>
+            <dt>Authorization</dt><dd>{chat.wakeDiagnostics.trace?.authorization.replaceAll('_',' ')||'Unavailable'}</dd>
+            <dt>Execution result</dt><dd>{chat.wakeDiagnostics.result}</dd>
+            <dt>LLM used</dt><dd>No</dd>
+            <dt>Execution duration</dt><dd>{chat.wakeDiagnostics.trace?chat.wakeDiagnostics.trace.duration_ms+' ms':'Unavailable'}</dd>
+          </>}
+        </dl>
+        {chat.wakeDiagnostics&&<button className="feature-button" onClick={chat.clearWakeDiagnostics}>Clear diagnostic</button>}
+      </details>
       {voice.wakeReason&&<p role="alert">{wakeHelp[voice.wakeReason]??voice.wakeReason.replaceAll('_',' ')}</p>}
     </section>}
     <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.chooseInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>

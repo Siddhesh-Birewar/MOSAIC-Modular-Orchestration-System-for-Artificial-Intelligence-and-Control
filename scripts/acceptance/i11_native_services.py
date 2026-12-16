@@ -256,17 +256,21 @@ def main(mode: str = 'fixture') -> int:
                 authenticated_ready(frontend_port, 'frontend', frontend_secret, frontend)
                 print('READY real' if mode == 'real' else 'READY fixture', flush=True)
                 wake_activity = 0
+                next_wake_probe = 0.0
                 while True:
                     for kind, child in children:
                         if child.poll() is not None:
                             print(f'SERVICE_EXIT {kind}', flush=True)
                             return 1
-                    if mode=='real' and desktop and voice:
+                    if mode=='real' and desktop and voice and time.monotonic()>=next_wake_probe:
+                        next_wake_probe=time.monotonic()+3.0
                         try:
                             request=urllib.request.Request(f'http://127.0.0.1:{backend_port}/voice/wake',
                                                            headers={'Authorization':f'Bearer {token}'})
                             with urllib.request.urlopen(request,timeout=.3) as response:
                                 value=json.loads(response.read(4096))
+                            if value.get('preferences',{}).get('enabled'):
+                                next_wake_probe=time.monotonic()+.45
                             activity=value.get('activation')
                             if type(activity) is int and activity>wake_activity:
                                 wake_activity=activity

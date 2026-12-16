@@ -1,5 +1,9 @@
 # Project state
 
+## Wake routing and idle sample
+
+A targeted read-only check found “What is the RAM status?” in the reported failed turn. The previous deterministic parser did not recognize the wording and fell through to the conversational model. The router now recognizes it and routes wake through the canonical registered action path. Diagnostics expire in the UI after 60 seconds. The running build was left in place. Six wake phrases and approval handling passed synthetic checks. Physical verification of the repaired build remains open.
+
 ## Persistent native wake · physical acceptance open
 
 The base WebView detector disarmed on minimize and depended on a page-local audio stream and in-memory examples. The native voice profile now uses the supervised capture worker and durable microphone lease. A protected owner-only file stores settings and two derived feature sequences. The listener starts only after authenticated application setup and stops at grant expiry or verified app cleanup. Synthetic fixtures cover enrollment storage, microphone handoff and both command shapes. Native device permission, wake accuracy, minimized and unfocused behavior, TTS isolation and full restart remain open.

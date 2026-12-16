@@ -1,5 +1,11 @@
 # Changelog
 
+## Wake command routing and idle capture
+
+- Recognize RAM-status wording and report the actual local authorization and action result for wake commands.
+- Read one native block per detector tick and avoid importing the full voice CLI in the passive worker.
+- Show transient wake diagnostics and keep unmatched wake commands out of conversational inference.
+
 ## Persistent native wake · in progress
 
 - Move passive wake detection into the app-owned microphone worker. Persist derived enrollment features, wake and continuous voice preferences locally.

@@ -1,24 +1,33 @@
 import { createHash } from 'node:crypto';
 import { configuration } from '../../../../lib/integration/server.ts';
 import { boundary, enabled, grant, headers, jsonBody, state } from '../../../../lib/chat/session.ts';
+import type {WakeActionTrace} from '../../../../lib/chat/desktop-action.ts';
 import { uuid } from '../../../../lib/chat/wire.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status, headers });
-type ActionReply = { handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string; shortcut_outcome?: string };
+type ActionReply = { handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string; shortcut_outcome?: string; wake_trace?:WakeActionTrace };
 
 function decode(value: unknown): ActionReply {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('protocol');
   const data = value as Record<string, unknown>;
-  if (data.handled === false && data.status === 'not_handled') return { handled: false, status: 'not_handled' };
+  const trace = data.wake_trace as Partial<WakeActionTrace>|undefined;
+  const diagnostic = trace && typeof trace.normalized==='string' && trace.normalized.length<=400 &&
+    (trace.action===null||(typeof trace.action==='string'&&/^[a-z_]{1,80}$/.test(trace.action))) &&
+    typeof trace.authorization==='string'&&/^[a-z_]{1,40}$/.test(trace.authorization) &&
+    typeof trace.outcome==='string'&&/^[a-z_]{1,40}$/.test(trace.outcome) &&
+    typeof trace.duration_ms==='number'&&Number.isFinite(trace.duration_ms)&&trace.duration_ms>=0&&trace.llm_used===false
+    ? {wake_trace:{normalized:trace.normalized,action:trace.action,authorization:trace.authorization,
+      outcome:trace.outcome,duration_ms:trace.duration_ms,llm_used:false} as WakeActionTrace} : {};
+  if (data.handled === false && data.status === 'not_handled') return { handled: false, status: 'not_handled', ...diagnostic };
   if (data.handled !== true || !uuid(data.conversation_id)) throw Error('protocol');
   if (data.status === 'completed' && typeof data.reply === 'string' && data.reply.length <= 1000 && data.reply.trim())
-    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply,
+    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply, ...diagnostic,
       ...(['verified','submitted','failed','permission_denied','declined'].includes(String(data.shortcut_outcome)) ? {shortcut_outcome:String(data.shortcut_outcome)} : {}) };
   if (data.status === 'approval_required' && typeof data.ticket === 'string' && /^[A-Za-z0-9_-]{20,40}$/.test(data.ticket) && typeof data.prompt === 'string' && data.prompt.length <= 240)
-    return { handled: true, status: 'approval_required', conversation_id: data.conversation_id, ticket: data.ticket, prompt: data.prompt };
+    return { handled: true, status: 'approval_required', conversation_id: data.conversation_id, ticket: data.ticket, prompt: data.prompt, ...diagnostic };
   throw Error('protocol');
 }
 
@@ -33,7 +42,7 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   const op = body.op;
   if (op !== 'submit' && op !== 'decision') return fail('invalid_request');
   if (!uuid(body.requestId) || Object.keys(body).some(key => !['op', 'requestId', 'text', 'conversationId', 'model', 'ticket', 'approved','shortcutId','shortcutRevision','source'].includes(key))) return fail('invalid_request');
-  if (body.source !== undefined && (op !== 'submit' || !['run','keyboard','chat','voice'].includes(String(body.source)))) return fail('invalid_request');
+  if (body.source !== undefined && (op !== 'submit' || !['run','keyboard','chat','voice','wake'].includes(String(body.source)))) return fail('invalid_request');
   if (op === 'submit' && ('ticket' in body || 'approved' in body)) return fail('invalid_request');
   if(op==='submit'&&body.shortcutId!==undefined&&(!uuid(body.shortcutId)||!Number.isSafeInteger(body.shortcutRevision)||Number(body.shortcutRevision)<1))return fail('invalid_request');
   if (op === 'decision' && ('shortcutId' in body||'shortcutRevision' in body||'text' in body || 'conversationId' in body || 'model' in body)) return fail('invalid_request');

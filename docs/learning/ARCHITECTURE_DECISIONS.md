@@ -563,3 +563,6 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 
 
 - Persistent native wake · Use the existing supervised microphone worker and confirm only filtered candidates with Whisper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Keep optional Siri activation separate from independent wake capture and accept no external command payload. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

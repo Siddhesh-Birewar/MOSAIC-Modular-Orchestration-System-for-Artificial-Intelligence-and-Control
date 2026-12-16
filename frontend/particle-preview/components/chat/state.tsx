@@ -6,7 +6,7 @@ import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/
 import {shortcutFeedback} from '@/lib/shortcut-binding';
 import {LatestRead} from '@/lib/chat/latest-read';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
-import { desktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
+import { desktopAction, type PendingDesktopAction, type WakeActionTrace } from '@/lib/chat/desktop-action';
 import type { Conversation, Message, Summary, SpeechSentence } from '@/lib/chat/wire';
 import { VoiceDeferredError, VoiceDisconnectedError } from '@/lib/voice/session';
 export type Phase = 'idle' | 'queued' | 'thinking' | 'responding' | 'approval' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
@@ -22,6 +22,12 @@ function useController() {
     } | null>(null);
     const real = useMemo(() => new BackendChatProvider(() => capability.current), []), synthetic = useMemo(() => new DemoChatProvider(), []), provider = demo ? synthetic : real;
     const [dataMode, setDataMode] = useState(demo);
+    const [wakeDiagnostics,setWakeDiagnostics]=useState<{raw:string;trace?:WakeActionTrace;result:string}|null>(null);
+    useEffect(()=>{
+        if(!wakeDiagnostics)return;
+        const timer=setTimeout(()=>setWakeDiagnostics(null),60000);
+        return()=>clearTimeout(timer);
+    },[wakeDiagnostics]);
     const [pendingAction, setPendingAction] = useState<PendingDesktopAction | null>(null);
     const actionController = useRef<AbortController | null>(null);
     const [desktop,setDesktop]=useState(false);
@@ -155,7 +161,7 @@ function useController() {
                 setError('Private chat unlock could not be completed. Keep the owner test open and try unlocking private chat again.');
         }
     }
-    function relock() { stop(); generation.current++; revokeCapability(); setError(''); setPhase('idle'); }
+    function relock() { setWakeDiagnostics(null); stop(); generation.current++; revokeCapability(); setError(''); setPhase('idle'); }
     async function select(id: string) { if (lock.current || pendingAction)
         return; const epoch = ++generation.current; setBusy(true); try {
         const row = await provider.get(id);
@@ -205,6 +211,11 @@ function useController() {
             if (result.status === 'approval_required') { setPendingAction(result); setPhase('approval'); return; }
             if (result.status !== 'completed') throw Error('desktop_action_protocol');
             setPendingAction(null);
+            if(result.wake_trace){
+                const trace=result.wake_trace;
+                setWakeDiagnostics(previous=>previous?{...previous,trace,result:result.reply}:null);
+                if(approved)window.dispatchEvent(new CustomEvent('mosaic-wake-action-result',{detail:result.reply}));
+            }
             if(result.shortcut_outcome){
                 shortcutFeedback(result.reply);
                 window.dispatchEvent(new Event('mosaic-shortcut-run'));
@@ -265,7 +276,7 @@ function useController() {
     function refreshHistoryInBackground(epoch:number, source:ChatProvider) {
         void historyReads.current.run(()=>source.list(),setHistory,()=>epoch===generation.current).catch(()=>{});
     }
-    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string;source?:'voice'|'chat' }): Promise<boolean> {
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string;source?:'voice'|'chat'|'wake' }): Promise<boolean> {
         const sendStarted=performance.now();let firstToken=false;
         lastSendError.current = '';
         if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
@@ -299,6 +310,16 @@ function useController() {
                 const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model, source:voice?.source||'chat' }, controller.signal);
                 voice?.onTiming?.('routing',performance.now()-routingAt);
                 if (controller.signal.aborted || epoch !== generation.current) return false;
+                if (voice?.source==='wake') {
+                    const clarification='I did not match a local action. Try “check memory” or “check battery.”';
+                    setWakeDiagnostics({raw:text,trace:action.wake_trace,
+                        result:action.handled?(action.status==='completed'?action.reply:action.prompt):clarification});
+                    if(!action.handled){
+                        setPhase('idle');
+                        voice.onReceipt?.(clarification);
+                        return true;
+                    }
+                }
                 if (action.handled) {
                     if (action.status === 'approval_required') {
                         setPendingAction(action); setMessages([...(current?.messages || []), { role: 'user', content: text }]); setPhase('approval');
@@ -328,6 +349,12 @@ function useController() {
                 if (epoch === generation.current && !controller.signal.aborted) {
                     const code = e instanceof Error ? e.message : 'desktop_action_failed';
                     lastSendError.current = code;
+                    if(voice?.source==='wake'){
+                        const message = code==='chat_locked'||code==='unauthorized'?'Unlock the private desktop session and try again.':
+                            code==='forbidden'?'Wake actions require the authenticated local desktop.':
+                            'Wake command could not reach the local action service. Open Chat to check connection.';
+                        setWakeDiagnostics({raw:text,result:message});
+                    }
                     if (!handleAuthorizationFailure(code)) { setError('Desktop command routing is unavailable. Your input is retained.'); setPhase('error'); }
                 }
                 return false;
@@ -336,6 +363,12 @@ function useController() {
                 if (actionController.current === controller) actionController.current = null;
                 if (epoch === generation.current) { lock.current = false; setBusy(false); }
             }
+        }
+        if(voice?.source==='wake'){
+            const message='Wake commands require an authenticated native session and a short local instruction.';
+            setWakeDiagnostics({raw:text,result:message});
+            setError(message);
+            return false;
         }
         voice?.onTiming?.('routing',performance.now()-sendStarted);
         if (!model) { lastSendError.current = 'model_unavailable'; setError('Select a local model first.'); return false; }
@@ -448,7 +481,7 @@ function useController() {
             }
         }
     }
-    async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string,source:'voice'|'chat'='voice'): Promise<string> {
+    async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string,source:'voice'|'chat'|'wake'='voice'): Promise<string> {
         let answer = '';
         const receipt = Promise.withResolvers<string>();
         const completion = send(text, { signal, onSentence,speech,onTiming,requestId,source,
@@ -468,7 +501,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction,runShortcut, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), chooseModel, setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction,runShortcut, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), chooseModel, setModel, clearDraft, wakeDiagnostics,clearWakeDiagnostics:()=>setWakeDiagnostics(null), stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

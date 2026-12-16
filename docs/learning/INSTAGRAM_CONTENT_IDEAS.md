@@ -440,3 +440,6 @@ Use synthetic text to show raw source → deterministic review → approved veri
 
 
 - Persistent native wake · Show a synthetic wake event handing off to a deterministic available-memory command. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Demonstrate how the words RAM status can route to the same local tool as Available memory. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

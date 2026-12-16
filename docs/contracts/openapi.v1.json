@@ -2139,7 +2139,8 @@
               "run",
               "keyboard",
               "chat",
-              "voice"
+              "voice",
+              "wake"
             ],
             "title": "Source",
             "type": "string"

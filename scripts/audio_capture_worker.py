@@ -12,19 +12,24 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'backend')]
 
 
 def record() -> None:
-    from scripts.voice import AudioDevice
-    from app.voice.audio import VoiceError
     config = json.loads(sys.stdin.buffer.readline(1024))
     if isinstance(config,dict) and config.get('mode')=='continuous':
         from app.voice.continuous import native_capture
+        if config.get('wake_blocks') is True:
+            import sounddevice as driver
+        else:
+            from scripts.voice import AudioDevice
+            driver = AudioDevice._driver()
         def packet(value):
             sys.stdout.write(json.dumps(value,separators=(',',':'))+'\n');sys.stdout.flush()
-        native_capture(config,AudioDevice._driver(),packet)
+        native_capture(config,driver,packet)
         return
     if not isinstance(config, dict) or set(config) != {'microphone', 'threshold', 'silence_seconds'}:
         raise ValueError()
     if config['microphone'] is not None and (type(config['microphone']) is not int or config['microphone'] < 0):
         raise ValueError()
+    from scripts.voice import AudioDevice
+    from app.voice.audio import VoiceError
     device = AudioDevice(**config)
     cancelled = threading.Event()
     def control() -> None:

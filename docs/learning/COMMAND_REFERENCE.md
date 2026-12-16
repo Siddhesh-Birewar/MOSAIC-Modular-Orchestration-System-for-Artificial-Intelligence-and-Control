@@ -628,3 +628,6 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 
 
 - Persistent native wake · Launch from the permanent worktree using the normal personal launcher and test through Voice. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Use the native owner launcher and Voice diagnostics for the grouped check. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).

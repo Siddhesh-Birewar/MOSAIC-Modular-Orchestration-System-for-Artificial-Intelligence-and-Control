@@ -143,5 +143,5 @@ export type Topic=Subject&{progress:number|null;revision_date:string|null;descri
 export type InboxEntry={id:string;title:string;message:string;read:boolean;created:string};
 export type ApplicationMode="always"|"ask"|"never";
 export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean;mode?:ApplicationMode};
-export type ShortcutRun={id:number;shortcut_id:string;name:string;source:'keyboard'|'run'|'chat'|'voice';tool_id:string;status:string;result:string;created_at:number};
+export type ShortcutRun={id:number;shortcut_id:string;name:string;source:'keyboard'|'run'|'chat'|'voice'|'wake';tool_id:string;status:string;result:string;created_at:number};
 export type Shortcut={description?:string;triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};

@@ -16,7 +16,7 @@ const appNames=['Calculator','Finder','Notes','Safari','Google Chrome','Visual S
 const outcomes: Record<string,string> = {
   verified:'Verified result', submitted:'Launch requested', failed:'Failed', permission_denied:'Permission denied', declined:'Declined',
 };
-const sources: Record<string,string> = {run:'Run button',keyboard:'Keyboard',chat:'Chat',voice:'Voice'};
+const sources: Record<string,string> = {run:'Run button',keyboard:'Keyboard',chat:'Chat',voice:'Voice',wake:'Hey MOSAIC'};
 const newDraft=(): Omit<Shortcut,'id'|'revision'>=>({name:'',description:'',tool_id:'system_memory',enabled:true,binding:null,arguments:{},triggers:[]});
 
 function KeyboardCapture({binding,onChange,conflict,testOnly=false}: {

@@ -892,3 +892,6 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 
 
 - Persistent native wake · Synthetic acoustic check median 0.65 ms, p95 0.69 ms and 0.19 MiB RSS delta. Physical costs and recognition rates remain unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+
+- Wake routing and idle capture · Armed capture used 0.77% of one core and 50.1 MiB RSS across 12 seconds. The separate disabled sample had no capture worker. Energy remains unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
