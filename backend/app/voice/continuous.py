@@ -18,7 +18,9 @@ RATE = 16000
 
 def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
     """Worker-only native I/O. Parent EOF exits even if native read/close hangs."""
-    if set(config) != {'mode','microphone','max_seconds'} or config['mode'] != 'continuous':
+    if set(config) not in ({'mode','microphone','max_seconds'}, {'mode','microphone','max_seconds','wake_blocks'}) or config['mode'] != 'continuous':
+        raise ValueError('invalid_capture_configuration')
+    if type(config.get('wake_blocks', False)) is not bool:
         raise ValueError('invalid_capture_configuration')
     microphone, limit = config['microphone'], config['max_seconds']
     if microphone is not None and (type(microphone) is not int or microphone < 0):
@@ -85,7 +87,7 @@ def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
             data,overflow=stream.read(320)
             if overflow or len(data)!=640:raise VoiceError('capture_overflow')
             block.extend(data);frames+=320
-            if len(block)>=RATE*2:flush()
+            if len(block)>=(3200 if config.get("wake_blocks") else RATE*2):flush()
     finally:
         close('cleanup')
 

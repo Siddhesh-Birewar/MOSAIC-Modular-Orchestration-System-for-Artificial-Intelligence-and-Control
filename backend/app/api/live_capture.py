@@ -35,7 +35,13 @@ async def status(request: Request,cursor: int=Query(default=0,ge=0)):
     return guarded(lambda:service(request).status(cursor))
 @router.post('')
 async def start(request: Request,body: StartRequest | None=None):
-    return guarded(lambda:service(request).start(asyncio.get_running_loop(),body.minutes if body else 30))
+    def begin():
+        return guarded(lambda:service(request).start(asyncio.get_running_loop(),body.minutes if body else 30))
+    wake=getattr(request.app.state,'native_wake',None)
+    if wake is not None:
+        async with wake.borrow():
+            return begin()
+    return begin()
 @router.post('/control')
 async def control(body: Command,request: Request):
     return guarded(lambda:service(request).control(str(body.id),body.action,body.revision))

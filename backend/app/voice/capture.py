@@ -17,6 +17,7 @@ from app.voice.audio import VoiceError, decode_wav
 
 
 class CaptureSupervisor:
+    lease_owner = 'cli'
     def __init__(self, *, capture_seconds: float = 35, shutdown_seconds: float = 2,
                  grace_seconds: float = 0.25, terminate_seconds: float = 0.5) -> None:
         if any(not math.isfinite(value) or value <= 0 for value in
@@ -43,7 +44,7 @@ class CaptureSupervisor:
                 value=self.microphone_lease
                 self.microphone_owner.validate(value['session'],value['id'],value['secret'])
         else:
-            self.microphone_lease=self.microphone_owner.acquire(str(uuid4()),'cli')
+            self.microphone_lease=self.microphone_owner.acquire(str(uuid4()),self.lease_owner)
 
     def _release_microphone(self, verified: bool) -> None:
         if self.microphone_lease and not self.externally_leased and verified:

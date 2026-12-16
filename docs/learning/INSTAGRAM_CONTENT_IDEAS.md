@@ -437,3 +437,6 @@ Use synthetic text to show raw source → deterministic review → approved veri
 
 
 - PA-REPAIR-02 · Use a synthetic Hindi battery request to demonstrate routing before Ollama. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Show a synthetic wake event handing off to a deterministic available-memory command. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

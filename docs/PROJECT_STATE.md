@@ -1,5 +1,9 @@
 # Project state
 
+## Persistent native wake · physical acceptance open
+
+The base WebView detector disarmed on minimize and depended on a page-local audio stream and in-memory examples. The native voice profile now uses the supervised capture worker and durable microphone lease. A protected owner-only file stores settings and two derived feature sequences. The listener starts only after authenticated application setup and stops at grant expiry or verified app cleanup. Synthetic fixtures cover enrollment storage, microphone handoff and both command shapes. Native device permission, wake accuracy, minimized and unfocused behavior, TTS isolation and full restart remain open.
+
 - The desktop router now recognizes “caffeinate u r self” and its timed form as an exact alias. Focused checks confirmed the existing duration bound and tool routing. The running app requires a relaunch to pick up the change.
 
 ## PA-REPAIR-02 · 2026-12-17

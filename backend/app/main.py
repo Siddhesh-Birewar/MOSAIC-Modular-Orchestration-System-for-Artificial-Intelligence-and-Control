@@ -26,6 +26,7 @@ from app.api.voice import router as voice_router
 from app.api.capture_notes import router as capture_notes_router
 from app.api.capture_recovery import router as capture_recovery_router
 from app.api.microphone import router as microphone_router
+from app.api.native_wake import router as native_wake_router
 from app.api.live_capture import router as live_capture_router
 from app.api.text_notes import router as text_notes_router
 from app.api.shortcuts import router as shortcuts_router
@@ -105,6 +106,10 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.voice_requests = {}
             app.state.voice_cancelled_sessions = {}
             app.state.stt = WhisperCpp(config.whisper_executable, config.whisper_model)
+            if expiry := getattr(app.state,'native_wake_expiry',None):
+                from app.voice.native_wake import NativeWake
+                app.state.native_wake = NativeWake(app.state, Path(config.database_path).parent/'wake-profile.json', expiry)
+                cleanup.push_async_callback(app.state.native_wake.close)
             app.state.neural = KokoroWorker(config.neural_python, config.kokoro_model,
                 warmup=config.neural_warmup, timeout=config.neural_timeout,
                 idle_seconds=config.neural_idle_seconds, queue_size=config.neural_queue_size,
@@ -201,6 +206,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(capture_notes_router)
     app.include_router(capture_recovery_router)
     app.include_router(microphone_router)
+    app.include_router(native_wake_router)
     app.include_router(live_capture_router)
     app.include_router(text_notes_router)
     app.include_router(shortcuts_router)

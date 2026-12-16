@@ -115,7 +115,12 @@ async def voices(request: Request, provider: Literal["kokoro", "macos"] | None =
             async with request.app.state.voice_lock:
                 engine = request.app.state.voice_engine if provider == "kokoro" else (request.app.state.voice_engine.macos if provider == "macos" else request.app.state.tts)
                 return await engine.voices()
-        result = await _connected(request, operation())
+        wake=getattr(request.app.state,'native_wake',None)
+        if wake is not None:
+            async with wake.borrow():
+                result = await _connected(request, operation())
+        else:
+            result = await _connected(request, operation())
         return {"voices": [asdict(item) for item in result]}
     except VoiceError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

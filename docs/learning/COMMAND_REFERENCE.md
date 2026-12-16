@@ -625,3 +625,6 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 
 
 - PA-REPAIR-02 · Use --model-idle-seconds 5..300 for the personal owner launch. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Launch from the permanent worktree using the normal personal launcher and test through Voice. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

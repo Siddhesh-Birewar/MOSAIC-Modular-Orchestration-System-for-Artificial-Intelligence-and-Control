@@ -27,7 +27,12 @@ def ownership(request: Request) -> MicrophoneOwnership:
 @router.get('')
 async def status(request: Request):return ownership(request).status()
 @router.post('')
-async def acquire(body: LeaseRequest,request: Request):return ownership(request).acquire(str(body.session),body.owner)
+async def acquire(body: LeaseRequest,request: Request):
+    wake=getattr(request.app.state,'native_wake',None)
+    if wake is not None:
+        async with wake.borrow():
+            return ownership(request).acquire(str(body.session),body.owner)
+    return ownership(request).acquire(str(body.session),body.owner)
 @router.post('/release')
 async def release(body: ReleaseRequest,request: Request):
     ownership(request).release(str(body.session),str(body.id),body.secret,cleanup_verified=body.cleanup_verified)

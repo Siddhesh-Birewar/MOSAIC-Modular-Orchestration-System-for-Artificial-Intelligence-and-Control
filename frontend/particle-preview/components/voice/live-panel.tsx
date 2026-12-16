@@ -30,21 +30,40 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <p> Bella · English · Local audio</p>
     {chat.desktop&&<section className="settings-group" aria-label="Wake word">
       <h3>Hey MOSAIC</h3>
-      <label className="motion-setting"><span>Enable Hey MOSAIC setup</span><input type="checkbox" checked={voice.wakeSetup} onChange={event=>voice.setWakeSetup(event.target.checked)}/></label>
-      <p>Microphone service {voice.sttReady?'ready':'unavailable'} · Wake detector {voice.examples===2?'enrolled':'needs two examples'} · {voice.wakeEnabled?'Armed for this session':'Disarmed'}</p>
-      {voice.wakeSetup&&<>
-      <p>Record “Hey MOSAIC” twice, one sample per click. Local Whisper checks the samples. The acoustic patterns stay in memory for this session.</p>
-      <p>Enabling wake keeps the mic on in the dashboard or floating orb. Say “Hey MOSAIC, available memory” in one breath. Stop before other dictation. Hiding or minimizing turns it off.</p>
-      {voice.examples<2?<button className="feature-button" disabled={!voice.sttReady||voice.busy||chat.busy||!!chat.pendingAction} onClick={()=>void voice.enrollWake()}>Record example {voice.examples+1} of 2</button>:
-      <button className="feature-button" onClick={voice.toggleWake}>{voice.wakeEnabled?'Disarm wake microphone':'Arm wake microphone'}</button>}
-      {(voice.enrolling||voice.examples>0)&&<button className="feature-button" onClick={voice.forgetWake}>Stop and forget examples</button>}
-      {voice.examples===2&&<button className="feature-button" disabled={voice.busy||voice.wakeEnabled||!voice.sttReady} onClick={()=>void voice.enrollWake(true)}>Test wake phrase</button>}
-      {voice.lastWake!==null&&<p>Last verified “Hey MOSAIC” · {new Date(voice.lastWake).toLocaleTimeString()}</p>}
-      <p role="status">{voice.examples}/2 verified · {voice.wakeStatus.replaceAll('_',' ')}</p>
-      {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_repeat'?'Say only Hey MOSAIC, at the same speed and distance.':voice.wakeReason.replaceAll('_',' ')}</p>}
-    </>}</section>}
-    <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.setInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
-    <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
+      {!voice.wake?<p role="status">Connecting to the local wake service…</p>:<>
+        <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled}
+          onChange={event=>voice.setWakePreferences({enabled:event.target.checked})}/></label>
+        <p role="status">Detector {voice.wake.phase.replaceAll('_',' ')} · Microphone {voice.wake.microphone_active?'in use':'idle or used by another activity'}</p>
+        <label className="motion-setting"><span>Automatically listen on startup</span><input type="checkbox" checked={voice.wake.preferences.startup}
+          onChange={event=>voice.setWakePreferences({startup:event.target.checked})}/></label>
+        <label className="motion-setting"><span>Listen while minimized or unfocused</span><input type="checkbox" checked={voice.wake.preferences.background}
+          onChange={event=>voice.setWakePreferences({background:event.target.checked})}/></label>
+        <label className="motion-setting"><span>Activation sound</span><input type="checkbox" checked={voice.wake.preferences.sound}
+          onChange={event=>voice.setWakePreferences({sound:event.target.checked})}/></label>
+        <label className="feature-field">Wake sensitivity<select value={voice.wake.preferences.sensitivity}
+          onChange={event=>voice.setWakePreferences({sensitivity:event.target.value as 'low'|'normal'|'high'})}>
+          <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option>
+        </select></label>
+        <p>Voice profile · {voice.wake.examples}/2 examples. Enrollment saves derived features on this Mac. Speak only “Hey MOSAIC” for each example.</p>
+        <div className="feature-actions">
+          {voice.wake.examples<2&&<button className="feature-button" disabled={voice.busy||['starting','training','checking'].includes(voice.wake.phase)}
+            onClick={()=>void voice.updateWake('train',{consent:true})}>Record and save example {voice.wake.examples+1}</button>}
+          {voice.wake.examples===2&&<button className="feature-button" disabled={voice.busy||['starting','testing','checking'].includes(voice.wake.phase)}
+            onClick={()=>void voice.updateWake('test')}>Test wake phrase</button>}
+          {voice.wake.examples>0&&<button className="feature-button" onClick={()=>void voice.updateWake('retrain')}>Retrain voice</button>}
+          {voice.wake.examples>0&&<button className="feature-button" onClick={()=>void voice.updateWake('delete')}>Delete voice profile</button>}
+        </div>
+
+        <details><summary>Wake controls</summary><div className="feature-actions">
+          <button className="feature-button" disabled={!voice.wakeEnabled||voice.wake.examples!==2} onClick={()=>void voice.updateWake('arm')}>Arm</button>
+          <button className="feature-button" onClick={()=>void voice.updateWake('disarm')}>Disarm</button>
+        </div></details>
+        {voice.wake.last_detected!==null&&<p>Last verified “Hey MOSAIC” · {new Date(voice.wake.last_detected*1000).toLocaleTimeString()}</p>}
+      </>}
+      {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_microphone_unavailable'?'Check macOS microphone access and the local audio worker.':voice.wakeReason.replaceAll('_',' ')}</p>}
+    </section>}
+    <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.chooseInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
+    <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.wake?.preferences.continuous??voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
     <p>Say “Stop listening” to end an active voice conversation. Spoken replies use Bella in English.</p>
     <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>

@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Hey MOSAIC
+
+Open Voice in the native personal app. Enable Hey MOSAIC and record two examples to enroll. The saved profile can restore listening on the next authenticated launch. [Owner checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-wake-owner-check).
+
 ## Model recovery and local permissions
 
 The personal model picker commits a choice without starting Ollama or loading a model. Chat shows incremental admission cost and offers Retry and a lightweight choice. Settings → Local action permissions controls when supported direct actions ask. Voice exposes session-only wake setup. [Native acceptance](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02-owner-checks).

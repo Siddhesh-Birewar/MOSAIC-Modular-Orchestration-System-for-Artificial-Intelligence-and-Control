@@ -686,3 +686,6 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 
 
 - PA-REPAIR-02 · Corrected runtime discovery gating on canonical model selection. Exact multilingual aliases handle the reported Hindi battery question. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Minimizing the base WebView disarmed the listener. Separating detection and presentation removes this lifecycle coupling. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

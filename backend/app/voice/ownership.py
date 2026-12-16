@@ -54,7 +54,7 @@ class MicrophoneOwnership:
         try:
             value=json.loads(raw)
             if len(raw)>4096 or not isinstance(value,dict) or not {'id','session','owner','secret','holder','device'}==set(value):raise ValueError()
-            if value['owner'] not in {'conversation','dictation','wake','capture','cli'} or any(not isinstance(value[k],str) or len(value[k])>128 for k in ('id','session','secret')):raise ValueError()
+            if value['owner'] not in {'conversation','dictation','wake','capture','cli','native_wake'} or any(not isinstance(value[k],str) or len(value[k])>128 for k in ('id','session','secret')):raise ValueError()
             return value
         except ValueError:raise KnowledgeError('microphone_cleanup_unverified',409) from None
 
@@ -78,7 +78,7 @@ class MicrophoneOwnership:
         with self.locked():
             value=self._read()
             if not value:return True
-            if value['owner'] not in {'capture','cli'} or not value['device']:return False
+            if value['owner'] not in {'capture','cli','native_wake'} or not value['device']:return False
             if self.gone(value['holder']) and self.gone(value['device']):
                 (self.directory/'microphone.json').unlink();return True
             return False

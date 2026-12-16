@@ -163,6 +163,7 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
             let Ok(line) = line else { break };
             if line == "READY real"
                 || line == "READY fixture"
+                || line == "WAKE activity"
                 || line == "SERVICE_EXIT backend"
                 || line == "SERVICE_EXIT frontend"
                 || line.starts_with("STARTUP_FAILED ")
@@ -470,6 +471,16 @@ fn main() {
                 let watched_window = window.clone();
                 std::thread::spawn(move || {
                     for event in events {
+                        if event == "WAKE activity" {
+                            let handle = watched_window.app_handle().clone();
+                            let task_handle = handle.clone();
+                            let _ = handle.run_on_main_thread(move || {
+                                let _ = assistant::control(&task_handle, "orb");
+                                if let Some(view) = task_handle.get_webview("main") {
+                                    let _ = view.eval("window.dispatchEvent(new Event('mosaic-native-wake'))");
+                                }
+                            });
+                        }
                         if event.starts_with("SERVICE_EXIT ") {
                             let _ = assistant::control(watched_window.app_handle(),"dashboard");
                             let _ = watched_window.set_title("MOSAIC — Local service unavailable");

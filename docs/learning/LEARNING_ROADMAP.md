@@ -386,3 +386,6 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 
 
 - PA-REPAIR-02 · Trace an offline model choice and a separate inference admission. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Trace the microphone lease through passive listening, wake confirmation and Capture handoff. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

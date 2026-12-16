@@ -223,7 +223,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     window.addEventListener('mosaic-native-listen',activate);window.addEventListener('mosaic-native-stop',stop);
     return()=>{window.removeEventListener('mosaic-native-listen',activate);window.removeEventListener('mosaic-native-stop',stop);};
   },[liveVoice,chat.unlocked,chat.demo,chat.pendingAction,voiceLive]);
-  const assistantState: AssistantState = liveVoice && voiceLive.busy ? voicePresence(voiceLive.state).assistant : liveVoice && voiceLive.wakeEnabled && ['armed','sampling','speech','checking','detected'].includes(voiceLive.wakeStatus) ? 'listening' : liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
+  const assistantState: AssistantState = liveVoice && voiceLive.busy ? voicePresence(voiceLive.state).assistant : liveVoice && voiceLive.wakeEnabled && ['armed','listening','checking','command_ready'].includes(voiceLive.wakeStatus) ? 'listening' : liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
   const [orbMode, setOrbMode] = useState(false)
@@ -311,7 +311,6 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   function selectSection(section: SectionId) {
     if (section !== 'voice' && voiceFixture.active) voiceFixture.reset()
     if (section !== 'chat' && section !== 'settings' && voiceLive.busy) voiceLive.cancel('navigation')
-    if (section==='notes'||section==='capture') {if(voiceLive.enrolling)voiceLive.forgetWake();else if(voiceLive.wakeEnabled)voiceLive.toggleWake()}
     if (assistantState === 'listening') {
       stopMicrophone()
       setBaseAssistantState('idle')
@@ -368,18 +367,21 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   useEffect(() => {
     setBaseAssistantState(chat.phase === 'thinking' || chat.phase === 'responding' ? 'thinking' : chat.phase === 'deferred' || chat.phase === 'error' ? 'approval' : chat.phase === 'disconnected' ? 'sleeping' : 'idle')
   }, [chat.phase])
-  const presenceNote = liveVoice && voiceLive.wakeEnabled && !voiceLive.busy ? 'HEY MOSAIC · LOCAL WAKE LISTENING' : liveVoice && voiceLive.active ? 'I03 LIVE VOICE · OWNER CONTROLLED' : voiceFixture.active ? 'I03 FIXTURE ONLY · NO MICROPHONE OR AUDIO' : assistantState === 'speaking'
+  const presenceNote = liveVoice && voiceLive.wake?.microphone_active && !voiceLive.busy ? 'HEY MOSAIC · MICROPHONE ACTIVE' : liveVoice && voiceLive.active ? 'I03 LIVE VOICE · OWNER CONTROLLED' : voiceFixture.active ? 'I03 FIXTURE ONLY · NO MICROPHONE OR AUDIO' : assistantState === 'speaking'
     ? 'SPEECH CUES NOT CONNECTED · NO AUDIO SYNC'
     : assistantState === 'listening'
       ? microphoneActive ? 'MIC LEVEL · LOCAL ONLY · NOT RECORDED' : 'LISTENING MOTION · MICROPHONE OFF'
       : assistantState === 'thinking'
         ? 'PROCEDURAL THINKING MOTION'
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
-  const wakeStage = {
+  const wakeLabels:Record<string,string> = {
     off:'Ready', requesting:'Starting microphone', armed:'Listening for Hey MOSAIC',
     sampling:'Mic samples arriving', speech:'Speech detected · pause to send',
     checking:'Checking wake phrase', detected:'Hey MOSAIC heard', error:'Wake stopped',
-  }[voiceLive.wakeStatus]
+    starting:'Starting wake microphone', listening:'Listening for your command', paused:'Wake microphone paused',
+    responding:'Responding', disabled:'Disarmed', command_ready:'Wake command ready',
+  }
+  const wakeStage=wakeLabels[voiceLive.wakeStatus]||voiceLive.wakeStatus.replaceAll('_',' ')
   const wakeIssue = voiceLive.wakeReason === 'resource_deferred' ? 'Wake stopped: memory protection deferred transcription.'
     : voiceLive.wakeReason === 'wake_audio_inactive' ? 'Wake stopped: no microphone samples reached the app.'
     : voiceLive.wakeReason === 'permission_denied' ? 'Wake stopped: microphone permission denied.'
@@ -450,7 +452,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           </div>
           <div className="topbar-actions">
             {chat.desktop&&chat.unlocked&&mode==='overview'&&<ModelChoice compact disabled={voiceLive.busy||voiceLive.rearming}/>}
-            {(voiceLive.wakeEnabled||voiceLive.enrolling)&&<button className="feature-button" onClick={voiceLive.enrolling?voiceLive.forgetWake:voiceLive.toggleWake}>Stop mic · {wakeStage}</button>}
+            {(voiceLive.wakeEnabled||voiceLive.wake?.microphone_active)&&<button className="feature-button" onClick={()=>{if(voiceLive.wakeEnabled)voiceLive.setWakePreferences({enabled:false});else void voiceLive.updateWake('disarm');}}>Stop mic · {wakeStage}</button>}
             <button className="system-strip" type="button" onClick={() => selectSection('settings')} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
               <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider developer-only" /><span className="system-strip-detail developer-only">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
             </button>
@@ -466,7 +468,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <dl>
             <div><dt>Model discovery</dt><dd>{resultLabel(backend?.models)}</dd></div><div><dt>Runtime</dt><dd>{resultLabel(backend?.runtime)}</dd></div><div><dt>Authentication</dt><dd>{backend?.authentication || 'unknown'}</dd></div>
             <div><dt>Storage</dt><dd>Not connected</dd></div>
-            <div><dt>Voice input</dt><dd>{voiceLive.wakeEnabled ? 'Hey MOSAIC microphone armed' : microphoneActive ? 'Microphone active locally' : 'Off until requested'}</dd></div>
+            <div><dt>Voice input</dt><dd>{voiceLive.wake?.microphone_active ? 'Hey MOSAIC microphone active' : microphoneActive ? 'Microphone active locally' : 'Off until requested'}</dd></div>
             <div><dt>Rendering</dt><dd>Canvas particles · {graphicsMode}</dd></div>
           </dl>
           <ConnectionControls />
@@ -501,7 +503,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.rearming?'Preparing to listen again':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?wakeStage:voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
         {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}
         {voiceLive.microphoneIssue&&<p className="floating-result" role="alert">{voiceLive.microphoneIssue}</p>}{voiceLive.state.reason && <p className="floating-result">{voiceLive.state.reason==='microphone_busy'?'Notes or another MOSAIC session owns the microphone. Stop it first.':voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?voiceLive.answer?'Answer saved. Speech paused by memory protection.':'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
-        {voiceLive.wakeEnabled&&<button type="button" className="feature-button" onClick={voiceLive.toggleWake}>Disable wake mic</button>}
+        {voiceLive.wakeEnabled&&<button type="button" className="feature-button" onClick={()=>voiceLive.setWakePreferences({enabled:false})}>Disable wake mic</button>}
         {wakeIssue && <p className="floating-result" role="alert">{wakeIssue}</p>}
         {voiceLive.noteSave&&<p className="floating-result" role={voiceLive.noteSave.status==='saved'?'status':'alert'}>{voiceLive.noteSave.status==='saved'?'Saved in Notes.':voiceLive.noteSave.status==='uncertain'?'Save interrupted. Check Notes before retrying.':'Not saved to Notes. Open Chat to save the answer.'}{voiceLive.noteSave.status==='saved'&&<button className="feature-button" type="button" onClick={()=>{selectSection('notes');nativeControl('dashboard');}}>View Notes</button>}</p>}
         {voiceLive.state.phase==='deferred' && voiceLive.answer && <p className="floating-result" aria-label="Saved assistant answer">{voiceLive.answer}</p>}

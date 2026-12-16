@@ -212,6 +212,7 @@ def main(mode: str = 'fixture') -> int:
                 backend_env = {**base, 'MOSAIC_NATIVE_READY_SECRET': backend_secret}
                 if mode == 'real':
                     backend_env.update({
+                        'MOSAIC_NATIVE_SESSION_EXPIRES': os.environ.get('MOSAIC_NATIVE_SESSION_EXPIRES','') if desktop else '',
                         'MOSAIC_NATIVE_TEMP_ROOT': temp,
                         'MOSAIC_NATIVE_DB_PATH': str(personal_path or data / 'mosaic.sqlite3'),
                     })
@@ -237,10 +238,10 @@ def main(mode: str = 'fixture') -> int:
                         pass
                 frontend_env = {**base, 'MOSAIC_NATIVE_READY_SECRET': frontend_secret,
                                 'MOSAIC_NATIVE_LISTEN_FD': str(listeners[1].fileno())}
-                desktop = os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION', '')
+                desktop_cookie = os.environ.get('MOSAIC_NATIVE_DESKTOP_SESSION', '')
                 expiry = os.environ.get('MOSAIC_NATIVE_SESSION_EXPIRES', '')
-                if mode == 'real' and len(desktop) == 64 and expiry.isdigit():
-                    frontend_env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop,
+                if mode == 'real' and len(desktop_cookie) == 64 and expiry.isdigit():
+                    frontend_env.update({'MOSAIC_NATIVE_DESKTOP_SESSION': desktop_cookie,
                                          'MOSAIC_NATIVE_SESSION_EXPIRES': expiry})
                 if unlocks:
                     frontend_env.update({'MOSAIC_CHAT_UNLOCK': unlocks[0],
@@ -254,12 +255,26 @@ def main(mode: str = 'fixture') -> int:
                 children.append(('frontend', frontend))
                 authenticated_ready(frontend_port, 'frontend', frontend_secret, frontend)
                 print('READY real' if mode == 'real' else 'READY fixture', flush=True)
+                wake_activity = 0
                 while True:
                     for kind, child in children:
                         if child.poll() is not None:
                             print(f'SERVICE_EXIT {kind}', flush=True)
                             return 1
-                    readable, _, _ = select.select([sys.stdin], [], [], 1)
+                    if mode=='real' and desktop and voice:
+                        try:
+                            request=urllib.request.Request(f'http://127.0.0.1:{backend_port}/voice/wake',
+                                                           headers={'Authorization':f'Bearer {token}'})
+                            with urllib.request.urlopen(request,timeout=.3) as response:
+                                value=json.loads(response.read(4096))
+                            activity=value.get('activation')
+                            if type(activity) is int and activity>wake_activity:
+                                wake_activity=activity
+                                if value.get('phase') in {'listening','command_ready','responding','checking'}:
+                                    print('WAKE activity',flush=True)
+                        except (OSError,ValueError,AttributeError):
+                            pass
+                    readable, _, _ = select.select([sys.stdin], [], [], .5 if voice and desktop else 1)
                     if readable and not sys.stdin.buffer.read(1):
                         return 0
             except (OSError, RuntimeError) as error:

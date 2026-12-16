@@ -150,3 +150,21 @@ export async function operate(request: Request): Promise<Response> {
     if (active.get(c.id)?.abort === controller) active.delete(c.id);
   }
 }
+
+export async function nativeWake(request: Request): Promise<Response> {
+  const c = context(request); if (c instanceof Response) return c;
+  if (process.env.MOSAIC_NATIVE_TRUSTED_DESKTOP !== '1') return fail('wake_unavailable',403);
+  try {
+    const input=await boundedBytes(request.body,2048);
+    const value=JSON.parse(new TextDecoder().decode(input));
+    if (!value || !['restore','visibility','preferences','train','test','delete','retrain','arm','disarm',
+      'disable_session','hold','release','take','done'].includes(value.action)) return fail('invalid_request');
+    const result=await fetch(c.config.backend+'/voice/wake',{
+      method:'POST',body:input,cache:'no-store',redirect:'error',
+      signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+c.config.token,'Content-Type':'application/json'},
+    });
+    const payload=JSON.parse(new TextDecoder().decode(await boundedBytes(result.body,4096)));
+    if(!result.ok)return fail(typeof payload.detail==='string'&&/^(wake|microphone|resource)_[a-z_]+$/.test(payload.detail)?payload.detail:'wake_unavailable',result.status);
+    return Response.json(payload,{headers});
+  } catch {return fail('wake_unavailable',503);}
+}

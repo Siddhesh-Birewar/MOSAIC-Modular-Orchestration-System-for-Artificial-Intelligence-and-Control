@@ -559,3 +559,6 @@ Inserted source text is the exact text received from an external app, not proof 
 
 
 - PA-REPAIR-02 · Incremental admission cost is the requested new allocation plus safety headroom and active reservations. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Keyword spotting uses a constrained acoustic match to decide whether a short utterance should be transcribed. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

@@ -2695,6 +2695,119 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WakeControl": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "restore",
+              "visibility",
+              "preferences",
+              "train",
+              "test",
+              "delete",
+              "retrain",
+              "arm",
+              "disarm",
+              "disable_session",
+              "hold",
+              "release",
+              "take",
+              "done"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "consent": {
+            "default": false,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WakePreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "visible": {
+            "default": true,
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "WakeControl",
+        "type": "object"
+      },
+      "WakePreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "default": true,
+            "title": "Background",
+            "type": "boolean"
+          },
+          "continuous": {
+            "default": false,
+            "title": "Continuous",
+            "type": "boolean"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "hi",
+              "auto"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "sensitivity": {
+            "default": "normal",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ],
+            "title": "Sensitivity",
+            "type": "string"
+          },
+          "sound": {
+            "default": true,
+            "title": "Sound",
+            "type": "boolean"
+          },
+          "startup": {
+            "default": true,
+            "title": "Startup",
+            "type": "boolean"
+          }
+        },
+        "title": "WakePreferences",
+        "type": "object"
+      },
       "Weekly": {
         "additionalProperties": false,
         "properties": {
@@ -11973,6 +12086,114 @@
         "summary": "Voices",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/voice.py:voices"
+      }
+    },
+    "/voice/wake": {
+      "get": {
+        "operationId": "status_voice_wake_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status Voice Wake Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/native_wake.py:status"
+      },
+      "post": {
+        "operationId": "control_voice_wake_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WakeControl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Control Voice Wake Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Control",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/native_wake.py:control"
       }
     },
     "/voice/warmup": {

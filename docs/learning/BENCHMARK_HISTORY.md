@@ -889,3 +889,6 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 
 
 - PA-REPAIR-02 · Read-only sample showed 24.00 GiB total, 10.33 GiB available and no resident models. No inference measurement followed. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Synthetic acoustic check median 0.65 ms, p95 0.69 ms and 0.19 MiB RSS delta. Physical costs and recognition rates remain unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).

@@ -1,5 +1,10 @@
 # Changelog
 
+## Persistent native wake · in progress
+
+- Move passive wake detection into the app-owned microphone worker. Persist derived enrollment features, wake and continuous voice preferences locally.
+- Pause wake for leased microphone activity and playback. Show the actual detector state and restore the orb on a confirmed wake event.
+
 - Accept “caffeinate u r self” and its timed form in personal desktop commands.
 
 ## PA-REPAIR-02 · in progress

@@ -587,7 +587,7 @@
       "path": "/capture/live/control",
       "response_model": false,
       "source": "backend/app/api/live_capture.py",
-      "source_line": 39
+      "source_line": 45
     },
     {
       "access": "owner_bearer",
@@ -2150,7 +2150,7 @@
       "path": "/voice/microphone/release",
       "response_model": false,
       "source": "backend/app/api/microphone.py",
-      "source_line": 31
+      "source_line": 36
     },
     {
       "access": "owner_bearer",
@@ -2188,7 +2188,7 @@
       "path": "/voice/synthesize",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 179
+      "source_line": 184
     },
     {
       "access": "owner_bearer",
@@ -2211,7 +2211,7 @@
       "path": "/voice/transcribe",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 124
+      "source_line": 129
     },
     {
       "access": "owner_bearer",
@@ -2232,13 +2232,33 @@
     },
     {
       "access": "owner_bearer",
+      "function": "status",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/voice/wake",
+      "response_model": true,
+      "source": "backend/app/api/native_wake.py",
+      "source_line": 32
+    },
+    {
+      "access": "owner_bearer",
+      "function": "control",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/voice/wake",
+      "response_model": true,
+      "source": "backend/app/api/native_wake.py",
+      "source_line": 37
+    },
+    {
+      "access": "owner_bearer",
       "function": "warmup",
       "literal_return_shapes": [],
       "method": "POST",
       "path": "/voice/warmup",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 164
+      "source_line": 169
     }
   ],
   "source_sha256": {
@@ -2251,8 +2271,9 @@
     "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
     "backend/app/api/intelligence.py": "7c5051c813b6f16ed7f9afd6f40f3b4cfa7e36507233b01ed181193bfe225cba",
     "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
-    "backend/app/api/live_capture.py": "c88feed43d878f33667b166b4c965404a333f2e5a34d84e110d3ae4f96a0176f",
-    "backend/app/api/microphone.py": "1bc1a7c86e1361f668d83c890342645a2412792a86cfadb5a6aca5e4f79ba00f",
+    "backend/app/api/live_capture.py": "1e68922511354af1c3c16cfed7e485ae7325fb617e64b90ebd367cfccd55f2e4",
+    "backend/app/api/microphone.py": "2bde15d5d33ae422cfcd7ecfb917174fcf0e0b06c5d53d424a8ccbe6c2e9dd8c",
+    "backend/app/api/native_wake.py": "8247a9109fe1e88750aa298d4e477c6e2ce457804ca231e02ad1e6a89170e471",
     "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
     "backend/app/api/personal_library.py": "1c3e5a5308523457898cbb4da282b23cf7b6a8d4ab28e1d2f65a8645c51a8d2b",
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
@@ -2261,12 +2282,12 @@
     "backend/app/api/shortcuts.py": "c32bc7911d1c234734d4b6f25c187c3f002b412bb3b11f72463e9277b9ef4c37",
     "backend/app/api/text_notes.py": "b24a1e543415e152c3c9977be03567b9d3bc4e6143ce189c7e8b1737fc93c5dc",
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
-    "backend/app/api/voice.py": "fe150e8fbf0c10b78e7f2262be6a57a5215ddd8e18d8f784e24fc66259ff3f4f",
+    "backend/app/api/voice.py": "3124628bcd89d08c97de6eecfb53a55246f6d7e2c7b9eb8421f730257208217c",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
     "backend/app/personal/capture_recovery.py": "b2a831a5406dae8365b8ccedc80856713ba8d9bc496c026c10f569b2794d9745",
-    "backend/app/personal/command_aliases.py": "c0052747db01e1505b075a02fd448ddf3dde05eafd780376286550973d4d1671",
+    "backend/app/personal/command_aliases.py": "cec09acf00a57498bd3475202be26b3edc13831a387cbcb14b8709a58936b3b4",
     "backend/app/personal/commands.py": "9335918c072cbd37805f9193d9fde4844b7b8b494f2e7b938523bd1b31548c2d",
     "backend/app/personal/contracts.py": "cbb7843268aa245a24ae6800560e21f4e01c3fdd365e31e39fba7b24ced8c21f",
     "backend/app/personal/library.py": "3ce8be1ef5a2ad5d1eda539813248682b4939648eb06d936b3d55241dfb552d1",

@@ -116,6 +116,11 @@ async def native_ready(request: Request):
     return JSONResponse({'proof': proof}, headers={'Cache-Control': 'no-store'})
 
 
+if os.environ.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1' and os.environ.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE')=='1':
+    expiry=os.environ.get('MOSAIC_NATIVE_SESSION_EXPIRES','')
+    if expiry.isascii() and expiry.isdigit() and len(expiry)==13:
+        app.state.native_wake_expiry=int(expiry)/1000
+
 if os.environ.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1':
     from scripts.native.personal_permissions import applications, desktop_permissions
     owner_home = Path(pwd.getpwuid(os.getuid()).pw_dir)

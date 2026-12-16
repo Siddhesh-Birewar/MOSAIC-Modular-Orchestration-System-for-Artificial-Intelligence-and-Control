@@ -560,3 +560,6 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 
 
 - PA-REPAIR-02 · Limit durable Always allow to the native personal command context. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+
+- Persistent native wake · Use the existing supervised microphone worker and confirm only filtered candidates with Whisper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
