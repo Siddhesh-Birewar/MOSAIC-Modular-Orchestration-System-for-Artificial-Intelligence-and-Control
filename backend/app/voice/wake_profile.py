@@ -10,6 +10,8 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 RATE = 16000
+MIN_ENROLLMENT_FRAMES = 14
+MAX_ENROLLMENT_FRAMES = 115
 WINDOW = np.hanning(400)
 BINS = np.rint(np.array([180,260,370,500,650,820,1020,1250,1520,1850,2250,2700,3200,3800,4500,5300,6200,7200])*2048/RATE).astype(int)
 
@@ -78,7 +80,7 @@ def read_profile(path: Path) -> WakeProfile:
             raise ValueError('wake_profile_unsafe')
         result=WakeProfile.model_validate_json(stream.read(131073))
     for example in result.examples:
-        if not 20<=len(example)<=115 or any(len(frame)!=len(BINS) or any(not -1.001<=x<=1.001 for x in frame) for frame in example):
+        if not MIN_ENROLLMENT_FRAMES<=len(example)<=MAX_ENROLLMENT_FRAMES or any(len(frame)!=len(BINS) or any(not -1.001<=x<=1.001 for x in frame) for frame in example):
             raise ValueError('wake_profile_invalid')
     return result
 

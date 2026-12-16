@@ -128,3 +128,13 @@ def test_persisted_auto_arm_requires_initial_authenticated_restore(tmp_path,monk
         assert not wake.armed_requested() and not read_profile(path).enabled
         await wake.close()
     asyncio.run(check())
+
+
+def test_wake_phrase_accepts_transcriber_punctuation_and_bounded_spelling_variants():
+    from app.voice.native_wake import wake_instruction
+
+    assert wake_instruction('“Hey, Mosaic!”') == ''
+    assert wake_instruction('Hey. Mozaic, Check memory.') == 'Check memory.'
+    assert wake_instruction('Could you say hey mosaic?') is None
+    assert wake_instruction('Hey Mosaicism') is None
+    assert wake_instruction("Hey Mosaic's status") is None

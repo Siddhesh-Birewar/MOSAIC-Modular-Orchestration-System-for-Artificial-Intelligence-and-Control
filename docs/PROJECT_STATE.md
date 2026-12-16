@@ -1078,3 +1078,7 @@ Stop invalidates the in-flight follow-up transcription. The synthetic late-resul
 
 ### Native integration controls
 Music can request a named local playlist, a single matching track by artist or album, and bounded Music volume. Reviewed native plugin toggles reuse the existing grants and plugin manager. The system plugin owns clock access. Run history, content-free tool events and explicitly requested project status use the existing authorization checks. No new filesystem roots, execution providers or catalog credentials were granted. Music device verification is open.
+
+### Wake enrollment feedback
+
+The owner reported a generic detector error on 1371073. A read-only status check showed wake_repeat_phrase with zero enrolled examples and no outstanding microphone lease. The old diagnostic grouped phrase mismatches and sample-duration failures. The verifier now accepts a small set of whole-phrase transcription variants and the UI explains the specific failure. The owner's next physical recording is unverified.

@@ -1002,3 +1002,5 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 
 
 - Persistent native wake · Replaced the presentation-bound wake listener with an app-owned worker and protected enrollment. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#persistent-native-wake).
+
+- Wake enrollment follow-up. The running app reported wake_repeat_phrase after recording and released microphone ownership. The old code grouped multiple verification failures under one name. [wake_instruction](../../backend/app/voice/native_wake.py) now handles bounded punctuation and spelling variations, and Voice displays separate enrollment failures.

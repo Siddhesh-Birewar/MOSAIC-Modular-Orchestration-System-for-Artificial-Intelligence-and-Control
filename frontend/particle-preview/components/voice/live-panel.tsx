@@ -22,6 +22,17 @@ const voiceIssue: Record<string,string> = {
 
 export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const chat = useChat();
+  const wakeHelp:Record<string,string> = {
+    wake_repeat_phrase:'The wake phrase did not pass verification. Record again and say only “Hey MOSAIC.”',
+    wake_phrase_not_recognized:'Speech was captured, but the wake phrase was not recognized. Record again and say “Hey MOSAIC” clearly.',
+    wake_phrase_not_heard:'No wake phrase was heard. Wait for the recorder to start, then say “Hey MOSAIC.”',
+    wake_phrase_has_instruction:'For enrollment, say only “Hey MOSAIC.” Save the instruction for the wake test.',
+    wake_sample_duration:'The recording was too short or too long. Say “Hey MOSAIC” once at a normal pace.',
+    wake_sample_mismatch:'This sample differed from your saved profile. Try speaking at the same distance and pace.',
+    wake_examples_differ:'The two examples sounded too different. Repeat the second example at the same pace.',
+    wake_audio_overrun:'Audio arrived too quickly to process. Try recording the example again.',
+    wake_microphone_unavailable:'The audio worker could not use the microphone. Check macOS microphone access and the input device.',
+  };
   const terminal = ['idle','deferred','disconnected','cancelled','error'].includes(voice.state.phase);
   const blocked = voice.state.phase === 'playback_ready' && voice.diagnostics.at(-1)?.stage === 'playback_blocked';
   const speakerBlocked = blocked && voice.diagnostics.at(-1)?.source === 'speaker_test';
@@ -33,7 +44,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       {!voice.wake?<p role="status">Connecting to the local wake service…</p>:<>
         <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled}
           onChange={event=>voice.setWakePreferences({enabled:event.target.checked})}/></label>
-        <p role="status">Detector {voice.wake.phase.replaceAll('_',' ')} · Microphone {voice.wake.microphone_active?'in use':'idle or used by another activity'}</p>
+        <p role="status">{voice.wake.phase==='error'?'Wake check failed':`Detector ${voice.wake.phase.replaceAll('_',' ')}`} · {voice.wake.microphone_active?'Wake microphone in use':voice.wake.phase==='paused'?'Wake microphone paused':'Wake microphone inactive'}</p>
         <label className="motion-setting"><span>Automatically listen on startup</span><input type="checkbox" checked={voice.wake.preferences.startup}
           onChange={event=>voice.setWakePreferences({startup:event.target.checked})}/></label>
         <label className="motion-setting"><span>Listen while minimized or unfocused</span><input type="checkbox" checked={voice.wake.preferences.background}
@@ -60,7 +71,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
         </div></details>
         {voice.wake.last_detected!==null&&<p>Last verified “Hey MOSAIC” · {new Date(voice.wake.last_detected*1000).toLocaleTimeString()}</p>}
       </>}
-      {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_microphone_unavailable'?'Check macOS microphone access and the local audio worker.':voice.wakeReason.replaceAll('_',' ')}</p>}
+      {voice.wakeReason&&<p role="alert">{wakeHelp[voice.wakeReason]??voice.wakeReason.replaceAll('_',' ')}</p>}
     </section>}
     <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.chooseInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
     <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.wake?.preferences.continuous??voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>

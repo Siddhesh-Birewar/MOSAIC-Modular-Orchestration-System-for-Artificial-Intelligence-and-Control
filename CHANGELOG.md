@@ -565,3 +565,5 @@ Documentation only: N00 Notes and Speech architecture audit, official provider c
 ## Independent product controls — 2026-12-16
 
 [Implemented paths and acceptance boundaries](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md): desktop-inserted text can enter durable Notes review/import without a recorder or LLM; typed named actions and focused-app key bindings persist in canonical schema-7 SQLite; fixed display-only caffeinate has approved Start, owned Status/Stop and duplicate prevention. Verified ended-track cleanup acknowledgments can be retried without overriding another lease. Base 1c7d73b and N01B are preserved; N01 physical recording/review/save/restart acceptance remains open and Hey MOSAIC deferred. No owner data, native launch, real power process, device or inference was accessed/executed during implementation.
+
+- Explain native wake enrollment failures and recognize bounded punctuation and spelling variations in “Hey MOSAIC.”

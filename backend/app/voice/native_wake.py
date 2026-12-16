@@ -6,6 +6,7 @@ from pathlib import Path
 from queue import Queue
 import re
 import time
+import unicodedata
 from uuid import uuid4
 
 import numpy as np
@@ -14,9 +15,19 @@ from app.knowledge.types import KnowledgeError
 from app.voice.audio import VoiceError, encode_wav
 from app.voice.continuous import ContinuousSupervisor
 from app.voice.ownership import MicrophoneOwnership, device_root
-from app.voice.wake_profile import WakePreferences, WakeProfile, accepts, distance, features, read_profile, write_profile
+from app.voice.wake_profile import (
+    MAX_ENROLLMENT_FRAMES, MIN_ENROLLMENT_FRAMES, WakePreferences, WakeProfile,
+    accepts, distance, features, read_profile, write_profile,
+)
 
-PHRASE = re.compile(r'^hey[\s,]+mosaic\b[\s,.:!?-]*(.*)$', re.I)
+PHRASE = re.compile(r'^hey[\s,.:!?–—-]+(?:mosaic|mozaic)(?:[\s,.:!?–—-]+(.*))?$', re.I)
+
+
+def wake_instruction(transcript: str) -> str | None:
+    """Recognize narrowly reviewed spellings at the start and preserve the command."""
+    normalized = ' '.join(unicodedata.normalize('NFKC', transcript).split()).strip(' "“”')
+    match = PHRASE.fullmatch(normalized)
+    return (match[1] or '').strip() if match else None
 
 
 class WakeCapture(ContinuousSupervisor):
@@ -142,6 +153,7 @@ class NativeWake:
                     await self._interrupt()
             elif action in {'disable_session','disarm','delete','retrain'}:
                 self.requested=False
+                self.error=None
                 if action in {'delete','retrain'}:
                     blank=self.profile.model_copy(update={'enabled':self.profile.enabled if action=='retrain' else False,'examples':[]})
                     write_profile(self.path,blank)
@@ -280,16 +292,19 @@ class NativeWake:
                     continue
                 self.phase='checking'
                 heard=await self._text(pcm,'en')
-                match=PHRASE.fullmatch(heard)
-                if dropping or not match:
-                    dropping=False
+                instruction=wake_instruction(heard)
+                if dropping or instruction is None:
                     if purpose!='passive':
-                        raise VoiceError('wake_repeat_phrase')
+                        raise VoiceError('wake_audio_overrun' if dropping else
+                                         'wake_phrase_not_recognized' if heard else 'wake_phrase_not_heard')
+                    dropping=False
                     self.phase='armed'
                     continue
                 if purpose=='train':
-                    if match[1] or not 20<=len(sample)<=115:
-                        raise VoiceError('wake_repeat_phrase')
+                    if instruction:
+                        raise VoiceError('wake_phrase_has_instruction')
+                    if not MIN_ENROLLMENT_FRAMES<=len(sample)<=MAX_ENROLLMENT_FRAMES:
+                        raise VoiceError('wake_sample_duration')
                     examples=self.profile.examples
                     if examples and distance(np.asarray(examples[0]),sample)>.58:
                         raise VoiceError('wake_examples_differ')
@@ -304,7 +319,7 @@ class NativeWake:
                     stage='tested'
                     break
                 self.activation+=1
-                command=match[1].strip()
+                command=instruction
                 if not command:
                     self.phase='listening'
                     follow=await utterance(packets,6,max_blocks=60)
@@ -317,7 +332,8 @@ class NativeWake:
             stage='armed' if purpose=='passive' and supervisor.metrics.get('outcome')=='stop' else 'error'
             code=getattr(exc,'code',None) or str(exc)
             self.error=None if stage=='armed' else code if code in {
-                'wake_phrase_not_heard','wake_sample_mismatch','wake_repeat_phrase','wake_examples_differ',
+                'wake_phrase_not_heard','wake_sample_mismatch','wake_examples_differ',
+                'wake_phrase_not_recognized','wake_phrase_has_instruction','wake_sample_duration','wake_audio_overrun',
                 'resource_voice_memory','resource_memory_budget','resource_memory_pressure',
             } else 'wake_microphone_unavailable'
         finally:
