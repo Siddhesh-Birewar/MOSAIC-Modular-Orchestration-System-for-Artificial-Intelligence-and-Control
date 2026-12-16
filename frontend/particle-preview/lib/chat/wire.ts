@@ -50,7 +50,7 @@ export function conversation(v: unknown): Conversation {
 export function safeError(v: unknown): string {
     if (typeof v !== 'string')
         return 'backend_error';
-    if (/^(cancelled|stream_interrupted|backend_unavailable|timeout|model_not_installed|model_not_allowed|reasoning_unavailable|model_output_limit_no_content|model_reasoning_only|model_empty_response)$/.test(v))
+    if (/^(cancelled|stream_interrupted|backend_unavailable|timeout|model_not_installed|model_not_allowed|reasoning_unavailable|model_output_limit_no_content|model_reasoning_only|model_empty_response|model_repetitive_response)$/.test(v))
         return v;
     if (/^(resource_[a-z_]{1,80}|i02_resource_policy_required)$/.test(v))
         return v;

@@ -435,3 +435,6 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 
 
 - Dedicated Shortcuts · React keyboard events expose modifier flags and physical codes in WKWebView. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Ollama process metadata can report resident model bytes and context length separately. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

@@ -10,7 +10,7 @@
 - Use type hints, clear interfaces, and focused changes. Stop at the requested roadmap phase.
 - Expose operating-system capabilities only through registered tools and `ToolExecutor`. Never pass arbitrary model text to a shell or executable.
 - Keep filesystem authorization empty unless `MOSAIC_ALLOWED_ROOTS` explicitly lists narrow roots. Never grant the home directory or MOSAIC repository by default.
-- Keep `MOSAIC_API_TOKEN` out of prompts, responses, logs, audit records, and Git. Application launches require a fresh user approval for each request.
+- Keep `MOSAIC_API_TOKEN` out of prompts, responses, logs, audit records, and Git. Agent-run application launches require fresh approval. Within the authenticated personal MOSAIC desktop, the owner may explicitly set Always allow for a supported app, system volume, starting display keep-awake or deterministic task commands (create, complete and schedule task reminders). Legacy app grants still ask. Desktop preferences never grant other entry points authority, and saving a shortcut conveys no permissions.
 - Protected identity/public creator profile live in `app.core.identity`; chat, memories and a general API token never grant identity-admin authority. Future RAG/plugin context must use `ApplicationPolicy.context` and the shared output-release policy, without weakening tool authorization. No conversational identity editing endpoint exists.
 - Keep Stable playback the default until Balanced passes user-confirmed audio verification. Simulation and generated WAV timing do not prove physical continuity or audible latency; never rewrite existing milestone tags for follow-up work.
 

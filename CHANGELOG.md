@@ -1,5 +1,12 @@
 # Changelog
 
+## PA-REPAIR-02 · in progress
+
+- Separate model selection from inference and add memory recovery with retained drafts.
+- Add reviewed multilingual commands and explicit local action preferences.
+- Expose wake setup and test in Voice and improve rearming after playback.
+- Stop sustained repeated sentence loops in plain conversational streams.
+
 ## Dedicated Shortcuts
 
 - Add a saved action workspace with search, a recorder, a detection-only test, explicit approval, recent execution results and timed display keep-awake.

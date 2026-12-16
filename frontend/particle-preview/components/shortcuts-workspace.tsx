@@ -198,7 +198,7 @@ export function ShortcutsWorkspace(){
       <KeyboardCapture binding={draft.binding} onChange={binding=>setDraft({...draft,binding})}
         conflict={binding=>rows.find(row=>row.id!==editing?.id&&row.binding===binding)?.name}/>
       <label className="shortcut-check"><input type="checkbox" checked={draft.enabled} onChange={event=>setDraft({...draft,enabled:event.target.checked})}/>Enabled</label>
-      <p>{draft.tool_id==='applications_launch'?'Allow the app in Settings → Applications. Each launch requires approval.':draft.tool_id==='display_awake_start'?'Each start requires approval.':'Uses the permissions of the registered action.'}</p>
+      <p>{draft.tool_id==='applications_launch'?'Choose how app launches are approved in Settings → Local action permissions.':draft.tool_id==='display_awake_start'?'Uses your display keep-awake permission in Settings.':'Uses the permissions of the registered action.'}</p>
       <div className="shortcut-actions"><button className="feature-button" disabled={busy||!draft.name.trim()} type="submit">Save shortcut</button>
       <button className="feature-button" type="button" disabled={busy} onClick={()=>{setDraft(null);setEditing(null);setMessage('');}}>Cancel</button></div>
     </form>}

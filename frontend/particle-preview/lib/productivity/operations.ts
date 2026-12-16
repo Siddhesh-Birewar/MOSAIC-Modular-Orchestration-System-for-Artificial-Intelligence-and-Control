@@ -46,9 +46,10 @@ export function plan(v:unknown):Plan {
   switch(d.op as Operation) {
     case 'applications':return get('/desktop/actions/applications');
     case 'allowApplication':{
-      const data=record(d.data);keys(data,['name','allowed']);
-      if(d.confirmed!==true||typeof data.allowed!=='boolean')throw Error('confirmation_required');
-      return write('/desktop/actions/applications','PUT',{name:str(data.name,100),allowed:data.allowed,confirmed:true});
+      const data=record(d.data);keys(data,['name','allowed','mode']);
+      const mode=data.mode;
+      if(d.confirmed!==true || (mode!==undefined ? !['always','ask','never'].includes(String(mode)) || data.allowed!==undefined : typeof data.allowed!=='boolean'))throw Error('confirmation_required');
+      return write('/desktop/actions/applications','PUT',{name:str(data.name,100),...(mode!==undefined?{mode}:{allowed:data.allowed}),confirmed:true});
     }
     case 'powerStatus':return get('/desktop/power');
     case 'powerStop':return write('/desktop/power/stop','POST',{});

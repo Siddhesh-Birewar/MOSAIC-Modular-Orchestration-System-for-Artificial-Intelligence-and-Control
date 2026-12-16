@@ -64,6 +64,9 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     allowed_apps = tuple(name for name in raw_apps.split(',') if name)
     if raw_apps != ','.join(allowed_apps) or len(set(allowed_apps)) != len(allowed_apps) or any(name not in APPLICATION_CANDIDATES for name in allowed_apps) or (allowed_apps and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1'):
         raise ValueError('invalid_native_application_allowlist')
+    idle_seconds = int(env.get('MOSAIC_NATIVE_MODEL_IDLE_SECONDS','60')) if personal else 300
+    if not 5 <= idle_seconds <= 300:
+        raise ValueError('invalid_native_model_retention')
     return Settings(
         api_token=env['MOSAIC_API_TOKEN'],
         desktop_actions_enabled=env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
@@ -72,8 +75,17 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,
         allowed_models=(MODEL, 'qwen3:8b', 'gpt-oss:20b') if personal else (MODEL,),
-        model_profiles={MODEL: ModelRuntimeProfile(context_window=4096,
-            max_output_tokens=128, prompt_safety_tokens=512, disable_thinking=True)},
+        model_profiles={
+            MODEL: ModelRuntimeProfile(context_window=4096, max_output_tokens=128,
+                                       prompt_safety_tokens=512, disable_thinking=True),
+            **({
+                'qwen3:8b': ModelRuntimeProfile(context_window=4096, max_output_tokens=384,
+                                               prompt_safety_tokens=512, disable_thinking=True),
+                'gpt-oss:20b': ModelRuntimeProfile(context_window=4096, max_output_tokens=512,
+                                                  prompt_safety_tokens=512),
+            } if personal else {}),
+        },
+        keep_alive=f'{idle_seconds}s' if personal else '5m',
         resources=resources,
         neural_warmup=False,
         whisper_executable=str(executable) if voice else '',
@@ -105,5 +117,7 @@ async def native_ready(request: Request):
 
 
 if os.environ.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1':
-    from scripts.native.personal_permissions import applications
-    app.state.personal_applications = lambda names: applications(Path(pwd.getpwuid(os.getuid()).pw_dir), names)
+    from scripts.native.personal_permissions import applications, desktop_permissions
+    owner_home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    app.state.personal_applications = lambda names: applications(owner_home, names)
+    app.state.personal_desktop_permissions = lambda selection: desktop_permissions(owner_home, selection)

@@ -338,3 +338,18 @@ def test_sentence_overlap_uses_model_reservations_and_keeps_protected_reserve():
             m.end_voice(voice)
         assert not m.reservations and not m.ollama.unloaded
     asyncio.run(check())
+
+
+def test_shared_resident_context_mismatch_defers_without_eviction():
+    async def check():
+        models=Models([{'name':'gpt-oss:20b','size':14*1024*MIB,'context_length':8192}])
+        resource=manager(models=models,monitor=Monitor(available_bytes=6*1024*MIB))
+        with pytest.raises(KnowledgeError) as failure:
+            async with resource.model('gpt-oss:20b','60s',context_window=4096):
+                pytest.fail('A shared runner should not be reconfigured')
+        assert failure.value.code=='resource_shared_context_mismatch'
+        assert resource.last_model_admission['additional_model_bytes']==0
+        assert models.unloaded==[] and not resource.reservations
+        async with resource.model('gpt-oss:20b','60s',context_window=8192):
+            assert sum(resource.reservations.values())==512*MIB
+    asyncio.run(check())

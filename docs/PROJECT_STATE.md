@@ -1,5 +1,13 @@
 # Project state
 
+## PA-REPAIR-02 · 2026-12-17
+
+Owner reported all 13 Shortcuts checks passed on e45fb2b, along with system actions, English voice cancellation, native dashboard and orb, and disposable screenshots. Editing and full personal restart are separate checks.
+
+Personal conversations can select configured models independently of Ollama discovery. Ollama requests carry bounded context and output limits, and the personal launcher accepts a bounded retention setting. Shared runtime ownership remains unverified, so the desktop does not offer eviction. Admission excludes resident model weights from the incremental requirement and checks a reported shared context mismatch. One read-only point sample showed 24.00 GiB total, 10.33 GiB available and zero resident models. It establishes neither a peak allocation nor a revised budget. The earlier owner-reported 11.50 GiB cold threshold is 7 GiB model estimate, 0.5 GiB request and 4 GiB reserve prior to other reservations.
+
+Reviewed Hindi and Hinglish aliases precede inference. A bounded recognition confusion prompts an exact restated command. Personal Settings persists explicitly confirmed Always allow, Ask every time and Never allow choices for supported apps, system volume, display keep-awake start and typed task commands. Existing app grants continue to ask. Separate Voice navigation exposes wake setup, sample verification, arm and disarm. Continuous rearm waits for the previous chat and audio turn. Native device and live model verification are open. See [owner checks](integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02-owner-checks).
+
 ## Dedicated Shortcuts · physical acceptance open
 
 Shortcuts now has its own sidebar workspace. Schema 9 preserves saved bindings and adds descriptions and bounded execution history. Record and Test Shortcut use physical key codes and keep ordinary text editing separate. The local action path records trigger source and actual tool outcome. App launch requests are shown as submitted. The frontend and native builds and focused tests passed. Physical key delivery after dashboard and orb reparenting, operating-system shortcut conflicts and recognition quality remain open.

@@ -104,7 +104,7 @@ class WhisperCpp:
                 and Path(self.model).is_absolute() and Path(self.model).is_file())
 
     async def transcribe(self, audio: bytes, language: str, *, vocabulary: tuple[str, ...] = ()) -> Transcript:
-        prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama."
+        prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama, Battery, RAM, MacBook."
         if vocabulary:
             prompt += " Shortcut vocabulary: " + ", ".join(vocabulary) + "."
         decoded = decode_wav(audio, microphone=True)

@@ -128,6 +128,11 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         command
             .env("MOSAIC_NATIVE_CHAT_UNLOCK", chat)
             .env("MOSAIC_NATIVE_PRODUCTIVITY_UNLOCK", productivity);
+        if let Ok(seconds) = std::env::var("MOSAIC_NATIVE_MODEL_IDLE_SECONDS") {
+            if seconds.parse::<u16>().is_ok_and(|value| (5..=300).contains(&value)) {
+                command.env("MOSAIC_NATIVE_MODEL_IDLE_SECONDS", seconds);
+            }
+        }
         if std::env::var("MOSAIC_NATIVE_VOICE_ACCEPTANCE").as_deref() == Ok("1") {
             command.env("MOSAIC_NATIVE_VOICE_ACCEPTANCE", "1");
         }

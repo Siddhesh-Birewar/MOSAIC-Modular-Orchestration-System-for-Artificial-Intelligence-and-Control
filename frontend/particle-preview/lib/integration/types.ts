@@ -29,6 +29,7 @@ export interface Resources {
     last_reason: string | null;
     policy_enabled: boolean | null;
     residency_available: boolean | null;
+    resident_models?: {name:string;size_bytes:number|null}[];
 }
 export interface AdmissionDecision {
     model: string;

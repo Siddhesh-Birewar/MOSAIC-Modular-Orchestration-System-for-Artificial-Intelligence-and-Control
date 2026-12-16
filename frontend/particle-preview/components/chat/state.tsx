@@ -28,6 +28,19 @@ function useController() {
     const [assessed,setAssessed]=useState(false);
     const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false), [draft, setDraft] = useState<string | null>(null);
     useEffect(() => { if (model || demo) return; if (connection.snapshot?.models.ok && connection.snapshot.models.data.some(row=>row.name==='qwen3:1.7b')) setModel('qwen3:1.7b'); }, [connection.snapshot, model, demo]);
+    useEffect(()=>{
+        if(!desktop||demo||current)return;
+        try{
+            const saved=localStorage.getItem('mosaic-default-conversation-model');
+            if(saved&&['qwen3:1.7b','qwen3:8b','gpt-oss:20b'].includes(saved))setModel(saved);
+        }catch{}
+    },[desktop,demo,current]);
+    async function chooseModel(next:string){
+        if(!next||lock.current||pendingAction)return;
+        if(current){await mutate('model',next);return;}
+        setModel(next);
+        if(desktop&&!demo)try{localStorage.setItem('mosaic-default-conversation-model',next);}catch{}
+    }
     function revokeCapability() {
         const session = capability.current;
         if (session)
@@ -252,7 +265,7 @@ function useController() {
     function refreshHistoryInBackground(epoch:number, source:ChatProvider) {
         void historyReads.current.run(()=>source.list(),setHistory,()=>epoch===generation.current).catch(()=>{});
     }
-    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string }): Promise<boolean> {
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string;source?:'voice'|'chat' }): Promise<boolean> {
         const sendStarted=performance.now();let firstToken=false;
         lastSendError.current = '';
         if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
@@ -283,7 +296,7 @@ function useController() {
             if (voice) { if (voice.signal.aborted) controller.abort(); else voice.signal.addEventListener('abort', abortVoiceAction, { once: true }); }
             try {
                 const routingAt=performance.now();
-                const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model, source:voice?'voice':'chat' }, controller.signal);
+                const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model, source:voice?.source||'chat' }, controller.signal);
                 voice?.onTiming?.('routing',performance.now()-routingAt);
                 if (controller.signal.aborted || epoch !== generation.current) return false;
                 if (action.handled) {
@@ -417,7 +430,8 @@ function useController() {
                     const emptyMessage = reason === 'backend_unavailable' ? 'Ollama is unavailable. Open Ollama and wait for the local models to reconnect.' :
                         reason === 'model_output_limit_no_content' ? 'The model reached its output limit before producing a visible answer.' :
                         reason === 'model_reasoning_only' ? 'The model finished reasoning without a visible answer.' :
-                        reason === 'model_empty_response' ? 'The model returned no visible answer.' : '';
+                        reason === 'model_empty_response' ? 'The model returned no visible answer.' :
+                        reason === 'model_repetitive_response' ? 'Generation stopped after the model repeated the same sentence.' : '';
                     setError(emptyMessage ? `${emptyMessage} Your input is retained. Refresh history before an explicit retry.` : reason + ' · Input retained. Refresh history before an explicit retry.');
                     setPhase(reason.startsWith('resource_') || reason === 'i02_resource_policy_required' ? 'deferred' : reason.includes('unavailable') ? 'disconnected' : 'error');
                 }
@@ -434,10 +448,10 @@ function useController() {
             }
         }
     }
-    async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string): Promise<string> {
+    async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string,source:'voice'|'chat'='voice'): Promise<string> {
         let answer = '';
         const receipt = Promise.withResolvers<string>();
-        const completion = send(text, { signal, onSentence,speech,onTiming,requestId,
+        const completion = send(text, { signal, onSentence,speech,onTiming,requestId,source,
             onReceipt: value => { answer=value; receipt.resolve(value); },
             onComplete: value => { answer = value; } });
         // Only the persisted deterministic reply can win this race. Keep the
@@ -454,7 +468,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction,runShortcut, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction,runShortcut, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), chooseModel, setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

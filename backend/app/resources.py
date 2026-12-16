@@ -332,7 +332,9 @@ class ResourceManager:
                 if type(size) is not int or size < 0:
                     raise ValueError
                 vram = row.get('size_vram')
+                reported_context = row.get('context_length')
                 safe.append({'name':name, 'size_bytes':size,
+                             'context_window_tokens':reported_context if type(reported_context) is int and reported_context > 0 else None,
                              'size_vram_bytes':vram if type(vram) is int and vram >= 0 else None})
             self.models, self.residency_at, self.residency_available = safe, self.clock(), True
             return safe
@@ -357,7 +359,11 @@ class ResourceManager:
 
     def model_decision(self, name: str, sample: HostSample, rows: list[dict],
                        *, context_window: int | None = None, require_resident: bool = False) -> dict[str, Any]:
-        resident = any(row['name'] == name for row in rows)
+        resident_row = next((row for row in rows if row['name'] == name), None)
+        resident = resident_row is not None
+        reported_context = resident_row.get('context_window_tokens') if resident_row else None
+        requested_context = context_window if context_window is not None else self.profile_contexts.get(name)
+        context_change = reported_context is not None and requested_context is not None and reported_context != requested_context
         estimate = self.budgets.model_mb.get(name)
         other = sum(self.reservations.values())
         model_bytes = estimate*MIB if estimate is not None else None
@@ -366,6 +372,7 @@ class ResourceManager:
         available = sample.available_bytes
         reason = ('resource_model_not_resident' if require_resident and not resident else
                   'resource_model_unmanaged' if name not in self.managed_models else
+                  'resource_shared_context_mismatch' if context_change and not self.budgets.exclusive_ollama else
                   'resource_model_budget_unknown' if additional is None else
                   self.memory_reason(sample, self.budgets.request_mb*MIB+additional))
         if not reason and not resident and sample.memory_pressure != 'normal':

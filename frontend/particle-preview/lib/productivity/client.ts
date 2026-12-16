@@ -42,7 +42,7 @@ export class PrivateProductivityClient implements ProductivityPort {
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
-  async applications(change?:{name:string;allowed:boolean}){
+  async applications(change?:{name:string;mode:ApplicationMode}){
     return list(await this.call(change?'allowApplication':'applications',change?{data:change,confirmed:true}:{}),'applications') as ApplicationChoice[];
   }
   async powerStatus(){return await this.call('powerStatus') as unknown as {active:boolean;expires_at?:number;supported:boolean};}
@@ -141,6 +141,7 @@ export type TextReview={id:string;digest:string;source_kind:'desktop_text';raw:s
 export type Subject={id:string;name:string};
 export type Topic=Subject&{progress:number|null;revision_date:string|null;description?:string};
 export type InboxEntry={id:string;title:string;message:string;read:boolean;created:string};
-export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean};
+export type ApplicationMode="always"|"ask"|"never";
+export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean;mode?:ApplicationMode};
 export type ShortcutRun={id:number;shortcut_id:string;name:string;source:'keyboard'|'run'|'chat'|'voice';tool_id:string;status:string;result:string;created_at:number};
 export type Shortcut={description?:string;triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};

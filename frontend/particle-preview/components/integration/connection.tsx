@@ -29,14 +29,17 @@ export function ConnectionBoundary({ children }: {
             const controller = new AbortController();
             request.current = controller;
             setPending(true);
+            let recovering = false;
             try {
                 const value = await provider.snapshot(controller.signal);
+                recovering = !value.runtime.ok || !value.models.ok;
                 if (!disposed && !controller.signal.aborted) {
                     setSnapshot(value);
                     setError(null);
                 }
             }
             catch (e) {
+                recovering = true;
                 if (!disposed && !controller.signal.aborted) {
                     setSnapshot(null);
                     setError(e instanceof Error ? e.message : 'unavailable');
@@ -46,7 +49,7 @@ export function ConnectionBoundary({ children }: {
                 if (!disposed && !controller.signal.aborted) {
                     setPending(false);
                     if (mode === 'live')
-                        timer = setTimeout(load, 30000);
+                        timer = setTimeout(load, recovering ? 5000 : 30000);
                 }
             }
         }

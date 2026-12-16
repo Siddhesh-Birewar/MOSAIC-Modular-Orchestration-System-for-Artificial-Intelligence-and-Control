@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChat } from '@/components/chat/state';
 import { browserAudio } from '@/lib/voice/live-audio';
-import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePorts, type VoiceState } from '@/lib/voice/session';
+import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, isVoiceStopCommand, type VoicePorts, type VoiceState } from '@/lib/voice/session';
 import { PlaybackFailure, summarizeAudio, joinAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
 import {configureMicrophoneTransport,microphoneCleanupIssue,retryVerifiedMicrophoneCleanup} from '@/lib/voice/microphone';
 import { BrowserWakeCapture } from '@/lib/voice/wake-audio';
@@ -27,10 +27,12 @@ export function useVoiceLive(enabled: boolean) {
   const [inputLanguage,setInputLanguage]=useState<'en'|'hi'|'auto'>('en');
   const [continuous,setContinuous]=useState(false);
   const continuing = useRef(false);
+  const [rearming,setRearming]=useState(false);
   const nextListen = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restartListening = useRef<() => void>(() => {});
   const stopContinuation = useCallback(() => {
     continuing.current = false;
+    setRearming(false);
     if (nextListen.current !== null) clearTimeout(nextListen.current);
     nextListen.current = null;
   }, []);
@@ -45,6 +47,8 @@ export function useVoiceLive(enabled: boolean) {
   const [readiness, setReadiness] = useState<'unknown'|'ready'|'unavailable'>('unknown');
   const [sttReady, setSttReady] = useState(false);
   const [wakeEnabled, setWakeEnabled] = useState(false);
+  const [wakeSetup,setWakeSetup]=useState(false);
+  const [lastWake,setLastWake]=useState<number|null>(null);
   const [wakeStatus, setWakeStatus] = useState<WakeStatus>('off');
   const [wakeReason, setWakeReason] = useState<string | null>(null);
   const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
@@ -72,7 +76,7 @@ export function useVoiceLive(enabled: boolean) {
   const [examples,setExamples]=useState(0),[enrolling,setEnrolling]=useState(false);
   const enrollment=useRef<AbortController|null>(null);
   const wakeSession = useRef<WakeSession | null>(null);
-  const wakeActions = useRef<{ transcribe:(wav:Uint8Array,signal:AbortSignal)=>Promise<string>; command:(text:string)=>void } | null>(null);
+  const wakeActions = useRef<{ transcribe:(wav:Uint8Array,signal:AbortSignal,followUp?:boolean)=>Promise<string>; command:(text:string)=>void } | null>(null);
   const grant = chat.voiceGrant();
   const recordTiming=useCallback((event:TimingEvent)=>{
     setTimings(rows=>[...rows.slice(-63),event]);
@@ -186,8 +190,8 @@ export function useVoiceLive(enabled: boolean) {
     setResponseReady(true);
   },[]);
 
-  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal,onSentence?:(sentence:SpeechSentence)=>Promise<void>,onTiming?:TimingSink):Promise<string>=>{
-    const answer=await chat.sendForVoice(text,signal,requestsVoiceNote(text)?undefined:onSentence,playbackMode,onTiming,voiceId.current);
+  const generateVoiceAnswer=useCallback(async(text:string,signal:AbortSignal,onSentence?:(sentence:SpeechSentence)=>Promise<void>,onTiming?:TimingSink,source:'voice'|'chat'='voice'):Promise<string>=>{
+    const answer=await chat.sendForVoice(text,signal,requestsVoiceNote(text)?undefined:onSentence,playbackMode,onTiming,voiceId.current,source);
     const noteAt=performance.now();
     const result=await finishSpokenNote(notesClient,text,answer,signal,chat.completedTurnId());
     if(result.status!=='not_requested')onTiming?.('notes_save',performance.now()-noteAt);
@@ -268,13 +272,21 @@ export function useVoiceLive(enabled: boolean) {
       if (generation.current !== epoch) return;
       voiceId.current = '';
       if (result.phase !== 'idle') stopContinuation();
-      if (continuing.current) nextListen.current = setTimeout(() => {
-        nextListen.current = null;
-        if (continuing.current && !decorativeRenderingPaused()) restartListening.current();
-      }, 850);
+      if (continuing.current) setRearming(true);
     });
   }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, cacheResponse, recordTiming, speakResponses,automatic,silenceMs,pauseWake,continuous,stopContinuation]);
   restartListening.current = () => start(true);
+  useEffect(()=>{
+    if(!rearming || chat.busy || chat.pendingAction || busy || speakerPreparing || dictating) return;
+    const timer=setTimeout(()=>{
+      nextListen.current=null;
+      if(!continuing.current||decorativeRenderingPaused()){stopContinuation();return;}
+      setRearming(false);
+      restartListening.current();
+    },250);
+    nextListen.current=timer;
+    return()=>{clearTimeout(timer);if(nextListen.current===timer)nextListen.current=null;};
+  },[rearming,chat.busy,chat.pendingAction,busy,speakerPreparing,dictating,stopContinuation]);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
     if (!enabled || !grant || !bytes || busy || dictationActive.current) return;
@@ -307,7 +319,7 @@ export function useVoiceLive(enabled: boolean) {
     session.current=next;setActive(true);void next.speakText(text);
   },[enabled,grant,busy,chat.busy,record,synthesize,cacheResponse,pauseWake]);
 
-  const sendText=useCallback((text:string)=>{
+  const sendText=useCallback((text:string,source:'voice'|'chat'='chat')=>{
     if(!enabled||!grant||chat.busy||dictationActive.current)return;
     pauseWake();setNoteSave(null);
     setTimings([]);session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
@@ -315,7 +327,7 @@ export function useVoiceLive(enabled: boolean) {
     const audio=browserAudio(record,'response');playback.current=audio;
     const next=new VoiceSession({...audio,
       transcription:{transcribe:async()=>{throw Error('text_only');}},
-      response:{generate:generateVoiceAnswer},
+      response:{generate:(value,signal,onSentence,onTiming)=>generateVoiceAnswer(value,signal,onSentence,onTiming,source)},
       synthesis:{synthesize:async(value,signal)=>{const bytes=await synthesize(value,'response',signal);if(!signal.aborted){cacheResponse(bytes);}return bytes;}},
     },value=>{if(generation.current===epoch)setState(value);},{requestId:voiceId.current,onTiming:event=>{if(generation.current===epoch)recordTiming(event);},onAnswer:value=>{if(generation.current===epoch)setAnswer(value);}});
     responseAudio.current=null;setResponseReady(false);setTranscript(text);session.current=next;setActive(true);void next.respondText(text,speakResponses);
@@ -337,10 +349,10 @@ export function useVoiceLive(enabled: boolean) {
   },[enabled,grant,chat.unlocked,chat.demo,request]);
 
   wakeActions.current = {
-    transcribe:async(wav,signal)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID(),'en');const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
-    command:sendText,
+    transcribe:async(wav,signal,followUp)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID(),followUp?inputLanguage:'en');const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
+    command:text=>{if(isVoiceStopCommand(text))cancel();else sendText(text,'voice');},
   };
-  const enrollWake=useCallback(async()=>{
+  const enrollWake=useCallback(async(testOnly=false)=>{
     if(enrollment.current||wakeEnabled||!grant||!enabled||chat.demo||chat.pendingAction||chat.busy||busy||!sttReady||dictationActive.current||decorativeRenderingPaused())return;
     const controller=new AbortController(),signal=controller.signal;
     enrollment.current=controller;
@@ -357,17 +369,22 @@ export function useVoiceLive(enabled: boolean) {
       const heard=await wakeActions.current!.transcribe(wav,signal);
       if(signal.aborted)return;
       if(wakeCommand(heard)!=='')throw Error('wake_repeat');
-      matcher.enroll(wav);setExamples(matcher.count);
+      if(testOnly){
+        if(!matcher.accepts(wav))throw Error('wake_sample_mismatch');
+        setLastWake(Date.now());
+      }else{
+        matcher.enroll(wav);setExamples(matcher.count);
+      }
     }catch(e){if(!signal.aborted)setWakeReason(e instanceof Error?e.message:'wake_repeat');}
     finally{clearTimeout(timer);wav?.fill(0);capture.close();enrollment.current=null;setEnrolling(false);setWakeStatus('off');}
   },[enabled,grant,chat.demo,chat.pendingAction,chat.busy,busy,sttReady,wakeEnabled,matcher]);
   const armWake = useCallback(() => {
     if(matcher.count!==2||enrollment.current||wakeSession.current || !wakeActions.current || dictationActive.current) return;
     let lastCandidate=-Infinity;
-    const next=new WakeSession(new BrowserWakeCapture(stage=>setWakeStatus(stage)),(wav,signal)=>wakeActions.current!.transcribe(wav,signal),command=>{
+    const next=new WakeSession(new BrowserWakeCapture(stage=>setWakeStatus(stage)),(wav,signal,followUp)=>wakeActions.current!.transcribe(wav,signal,followUp),command=>{
       wakeSession.current=null;
       nativeControl('orb');wakeActions.current?.command(command);
-    },(status,reason)=>{setWakeStatus(status);setWakeReason(reason??null);if(status==='error')setWakeEnabled(false);},wav=>{
+    },(status,reason)=>{setWakeStatus(status);if(status==='detected')setLastWake(Date.now());setWakeReason(reason??null);if(status==='error')setWakeEnabled(false);},wav=>{
       const at=performance.now();
       if(at-lastCandidate<3000||!matcher.accepts(wav))return false;
       lastCandidate=at;return true;
@@ -382,15 +399,15 @@ export function useVoiceLive(enabled: boolean) {
     setWakeEnabled(true);setWakeReason(null);armWake();
   },[wakeEnabled,disarmWake,enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,chat.busy,busy,sttReady,armWake]);
   useEffect(()=>{
-    if(!wakeEnabled||!enabled||!grant||!sttReady||chat.busy||busy||chat.pendingAction||wakeSession.current)return;
+    if(!wakeEnabled||!enabled||!grant||!sttReady||chat.busy||busy||rearming||chat.pendingAction||wakeSession.current)return;
     const timer=window.setTimeout(()=>{if(!decorativeRenderingPaused()&&!wakeSession.current)armWake();},500);
     return()=>window.clearTimeout(timer);
-  },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,chat.pendingAction,armWake]);
+  },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,rearming,chat.pendingAction,armWake]);
 
   return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating||enrolling, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
     canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     examples,enrolling,enrollWake,forgetWake:()=>{disarmWake();matcher.forget();setExamples(0);},
-    wakeEnabled,wakeStatus,wakeReason,toggleWake,
+    wakeEnabled,wakeStatus,wakeReason,toggleWake,wakeSetup,setWakeSetup:(enabled:boolean)=>{setWakeSetup(enabled);if(!enabled)disarmWake();},lastWake,rearming,
     diagnostics, speakerReady, speakerPreparing, responseReady,
     playbackMode,setPlaybackMode:(value:'stable'|'balanced')=>{if(busy)return;setPlaybackMode(value);},
     inputLanguage,setInputLanguage,continuous,setContinuous:(value:boolean)=>{setContinuous(value);if(!value)stopContinuation();},

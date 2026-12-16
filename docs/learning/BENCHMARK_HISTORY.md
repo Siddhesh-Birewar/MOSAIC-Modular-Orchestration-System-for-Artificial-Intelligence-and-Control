@@ -886,3 +886,6 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 
 
 - Dedicated Shortcuts · No physical keyboard latency or speech accuracy metrics were measured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Read-only sample showed 24.00 GiB total, 10.33 GiB available and no resident models. No inference measurement followed. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

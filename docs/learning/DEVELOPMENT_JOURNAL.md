@@ -994,3 +994,6 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 
 
 - Dedicated Shortcuts · Added the dedicated workspace and schema 9 after dce74d8. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Recorded owner-confirmed e45fb2b checks, then repaired local routing, permissions and recovery. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

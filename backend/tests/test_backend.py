@@ -338,3 +338,27 @@ def test_structured_tool_call_is_validated_executed_and_result_marked_untrusted(
         assert len(unauthenticated.requests) == 0
         assert unauthenticated.requests == []
         assert client.app.state.audit.recent() == []
+
+
+def test_repetition_detection_preserves_quotes_code_and_brief_repetition():
+    from app.models.repetition import repeats_sentence
+    sentence='आपके बैटरी स्तर को देखते हुए आपको चार्ज करना चाहिए।'
+    assert repeats_sentence((sentence+' ')*4)
+    assert not repeats_sentence((sentence+' ')*3)
+    assert not repeats_sentence('“'+(sentence+' ')*4+'”')
+    assert not repeats_sentence(chr(96)*3+(sentence+' ')*4)
+
+
+def test_select_conversation_model_without_ollama_call(tmp_path):
+    from unittest.mock import AsyncMock
+    settings=Settings(api_token='selection-fixture-'+'z'*32, database_path=str(tmp_path/'selection.db'),
+                      allowed_models=('qwen3:1.7b','qwen3:8b'),primary_model='qwen3:1.7b')
+    with TestClient(create_app(settings)) as client:
+        headers={'Authorization':'Bearer '+settings.api_token}
+        discovery=AsyncMock(side_effect=AssertionError('selection must not call runtime'))
+        client.app.state.ollama.list_models=discovery
+        row=client.post('/conversations',headers=headers,json={'model':'qwen3:1.7b'}).json()
+        changed=client.patch('/conversations/'+row['id'],headers=headers,json={'model':'qwen3:8b'})
+        assert changed.status_code==200
+        assert client.get('/conversations/'+row['id'],headers=headers).json()['model']=='qwen3:8b'
+        discovery.assert_not_called()

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
+import unicodedata
+from app.personal.command_aliases import canonical_alias
 from typing import Any
 
 from app.tools.builtin.applications import APPLICATION_CANDIDATES
@@ -17,7 +19,7 @@ class DesktopIntent:
 
 
 def normalize_command(message: str) -> str:
-    value = " ".join(message.replace("’", "'").split()).rstrip(".?!").strip()
+    value = " ".join(unicodedata.normalize("NFC", message).replace("’", "'").split()).rstrip(".?!।॥").strip()
     value = re.sub(r"^(?:hey\s+)?mosaic[, :]+", "", value, flags=re.I)
     value = re.sub(r"^(?:(?:could|would|can) you )?(?:please )?", "", value, flags=re.I)
     return re.sub(r",? please$", "", value, flags=re.I).strip()
@@ -28,6 +30,7 @@ def route_intent(message: str) -> DesktopIntent | None:
     text = normalize_command(message)
     if not text or len(text) > 400:
         return None
+    text = canonical_alias(text)
     lowered = text.casefold()
     if lowered == 'start ollama':
         return DesktopIntent('applications_launch', {'application':'Ollama'}, 'Open Ollama')

@@ -127,7 +127,7 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
     if intent.tool_id == 'system_memory':
         return f"Available memory is {value['available_bytes']/1073741824:.2f} GiB out of {value['total_bytes']/1073741824:.2f} GiB total." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Memory information is unavailable.'
     if intent.tool_id == 'system_disk':
-        return f"Available disk space is {round(value['available_bytes']/1073741824,2)} GiB." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Disk information is unavailable.'
+        return f"Free space on the filesystem measured at the system root is {value['available_bytes']/1073741824:.2f} GiB out of {value['total_bytes']/1073741824:.2f} GiB." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Disk information is unavailable.'
     if intent.tool_id == 'system_uptime':
         return f"System uptime is {value['human']}." if value.get('available') and isinstance(value.get('human'), str) else 'Uptime is unavailable.'
     if intent.tool_id == 'applications_launch':
@@ -189,10 +189,13 @@ def _shortcut_receipt(request: Request, reply: dict, shortcut_id: str | None, re
 
 async def _invoke(request: Request, scope: str, conversation_id: str, text: str, intent: DesktopIntent,
                   approval_id: str | None = None, shortcut_id: str | None=None, shortcut_revision: int | None=None, source: str="chat") -> dict:
+    personal_policy = getattr(request.app.state, 'personal_desktop_permissions', None)
     try:
+        if personal_policy:
+            request.app.state.permission_manager.desktop_policy = personal_policy(None)
         call = await request.app.state.tool_executor.invoke(
             intent.tool_id, intent.arguments,
-            ToolContext(conversation_id, request.app.state.tool_services), approval_id)
+            ToolContext(conversation_id, request.app.state.tool_services, personal_desktop_command=personal_policy is not None), approval_id)
     except ToolExecutionError as exc:
         message = {'permission_denied': 'That action is not authorized in this desktop session.',
                    'plugin_disabled': 'That plugin is off. Check Plugins.',
@@ -200,9 +203,11 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
                    'timeout': 'The action timed out without a verified result.'}.get(exc.category,
                    'The action did not complete. No success was confirmed.')
         if exc.category=='permission_denied' and intent.tool_id=='applications_launch':
-            message='Check that the app is installed and allow it under Settings → Applications. Each launch needs your approval.'
+            message='Check that the app is installed and review its permission in Settings → Local action permissions.'
         return _shortcut_receipt(request, _persist(request, conversation_id, text, message), shortcut_id, shortcut_revision,
                                  source, "permission_denied" if exc.category == "permission_denied" else "failed")
+    except (OSError, ValueError):
+        return _persist(request, conversation_id, text, "Local permissions could not be read. Check Settings before retrying.")
     if call.state == 'approval_required':
         item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision,source)
         ticket = await request.app.state.desktop_action_state.put(item)
@@ -255,6 +260,11 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
             raise HTTPException(404, 'shortcut_not_found')
         from app.personal.commands import task_command
         intent = route_intent(body.text) or task_command(request.app.state, command)
+    if intent is None and body.source == 'voice':
+        from app.personal.command_aliases import clarify_voice_command
+        clarification = clarify_voice_command(command)
+        if clarification:
+            intent = DesktopIntent(None, {}, clarification)
     if intent is None:
         return {'handled': False, 'status': 'not_handled'}
     conversation = _conversation(request, body.conversation_id, body.model)
@@ -263,6 +273,20 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
     if intent.tool_id in {'task_add','task_complete','task_remind'}:
         if request.app.state.policy.secret_data(body.text):
             raise HTTPException(422,'personal_secret_input')
+        personal_policy = getattr(request.app.state, 'personal_desktop_permissions', None)
+        try:
+            mode = personal_policy(None).get('Task commands', 'ask') if personal_policy else 'ask'
+        except (OSError, ValueError):
+            return _persist(request, conversation.id, body.text, 'Task permissions unavailable. Check Settings.')
+        if mode == 'never':
+            return _persist(request, conversation.id, body.text, 'Task commands are disabled in Settings.')
+        if mode == 'always':
+            from app.personal.commands import apply_task
+            try:
+                result = await apply_task(request.app.state, intent)
+            except KnowledgeError:
+                result = 'Could not confirm the task change. Check Tasks and reminder availability.'
+            return _persist(request, conversation.id, body.text, result)
         item=Pending(scope,conversation.id,body.text,intent,'task',None,time.monotonic()+90)
         return {'handled':True,'status':'approval_required','conversation_id':conversation.id,
                 'ticket':await request.app.state.desktop_action_state.put(item),
@@ -296,8 +320,11 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
     if item.stage == 'task':
         from app.personal.commands import apply_task
         try:
+            personal_policy = getattr(request.app.state, 'personal_desktop_permissions', None)
+            if personal_policy and personal_policy(None).get('Task commands') == 'never':
+                return _persist(request, item.conversation_id, item.text, 'Task commands are disabled in Settings.')
             result=await apply_task(request.app.state,item.intent)
-        except KnowledgeError:
+        except (KnowledgeError, OSError, ValueError):
             result='Could not confirm the task change. Check Tasks and reminder availability.'
         return _persist(request,item.conversation_id,item.text,result)
     if item.stage == 'enable_music':
@@ -313,12 +340,14 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
 class ApplicationSelection(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     name: str = Field(min_length=1,max_length=100)
-    allowed: bool
+    allowed: bool | None = None
+    mode: Literal["always", "ask", "never"] | None = None
     confirmed: Literal[True]
 
 
 async def application_choices(request: Request, change: ApplicationSelection | None = None) -> dict:
     from app.tools.builtin.applications import APPLICATION_CANDIDATES
+    from app.tools.builtin.applications import DESKTOP_ACTION_PERMISSIONS as ACTION_NAMES
     _enabled(request)
     state = request.app.state
     save = getattr(state, 'personal_applications', None)
@@ -330,32 +359,43 @@ async def application_choices(request: Request, change: ApplicationSelection | N
         installed = call.result['result']
     except (ToolExecutionError, KeyError, TypeError):
         raise HTTPException(503, 'application_discovery_unavailable') from None
+    policy = getattr(state, 'personal_desktop_permissions', None)
+    installed = {**installed, **({name: True for name in ACTION_NAMES} if policy else {})}
     try:
+        modes = policy(None) if policy else {}
         # Session-only selections must never leak into persisted grants.
         saved = set(save(None))
         active = set(state.permission_manager.allowed_applications)
         if change:
             name = change.name
-            if name not in APPLICATION_CANDIDATES or (change.allowed and not installed.get(name)):
+            if (change.mode is None) == (change.allowed is None):
+                raise HTTPException(422, 'application_permission_invalid')
+            mode = change.mode or ('ask' if change.allowed else 'never')
+            if name not in installed or (mode != 'never' and not installed.get(name)) or (change.mode is not None and not policy):
                 raise HTTPException(422,'application_unavailable')
             for names in (saved,active):
-                if change.allowed:
-                    names.add(name)
-                else:
-                    names.discard(name)
-            if set(save(sorted(saved))) != saved:
+                if name in APPLICATION_CANDIDATES:
+                    if mode != 'never':
+                        names.add(name)
+                    else:
+                        names.discard(name)
+            if policy:
+                modes = policy({**modes, name: mode})
+                state.permission_manager.desktop_policy = modes
+            elif set(save(sorted(saved))) != saved:
                 raise ValueError()
             state.permission_manager.allowed_applications = frozenset(active)
             state.tool_services['allowed_applications'] = tuple(sorted(active))
-            if not change.allowed:
+            if mode == 'never':
                 for item in list(state.desktop_action_state.pending.values()):
                     if item.intent.tool_id=='applications_launch' and item.intent.arguments.get('application')==name and item.approval_id:
                         state.approvals.revoke(item.approval_id)
     except (ValueError, OSError):
         raise HTTPException(503,'application_permissions_unavailable') from None
     return {'applications':[{'name':name,'installed':installed.get(name) is True,
-                             'allowed':name in active,'saved':name in saved}
-                            for name in APPLICATION_CANDIDATES]}
+                             'allowed':name in active,'saved':name in saved,
+                             **({'mode':modes.get(name, 'ask' if name in active or name in ACTION_NAMES else 'never')} if policy else {})}
+                            for name in installed]}
 
 
 @router.get('/applications')

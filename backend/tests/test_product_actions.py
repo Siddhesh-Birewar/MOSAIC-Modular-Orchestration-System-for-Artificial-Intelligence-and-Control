@@ -192,3 +192,51 @@ def test_schema8_shortcut_preserves_binding_and_disabled_trigger_stays_local(tmp
         assert answer['handled'] and 'disabled' in answer['reply']
         assert client.get('/desktop/shortcuts/history', headers=AUTH).json()['runs'] == []
         assert client.app.state.resources.last_model_admission is None
+
+
+def test_persistent_always_allow_stays_on_the_verified_desktop_path(tmp_path):
+    from app.tools.base import ToolContext
+    from app.tools.schemas import ObjectOutput
+    from scripts.native.personal_permissions import applications, desktop_permissions
+
+    async def launch(_tool, arguments, _context):
+        return ObjectOutput(result={'application': arguments.application, 'status':'launch_requested'})
+
+    with TestClient(app(tmp_path/'db.sqlite3')) as client, patch(
+        'app.tools.builtin.applications.installed_application_path',return_value='/synthetic'
+    ), patch('app.main.installed_application_path',return_value='/synthetic'), patch(
+        'app.tools.builtin.applications.LaunchApplicationTool.execute',new=launch
+    ):
+        state=client.app.state
+        state.personal_applications=lambda names:applications(tmp_path,names)
+        state.personal_desktop_permissions=lambda modes:desktop_permissions(tmp_path,modes)
+        path='/desktop/actions/applications'
+        body={'name':'Calculator','mode':'always','confirmed':True}
+        assert client.put(path,headers=AUTH,json=body).status_code==200
+        assert desktop_permissions(tmp_path)=={'Calculator':'always'}
+        result=client.post('/desktop/actions',headers=AUTH,json={'text':'Open Calculator'}).json()
+        assert result['status']=='completed' and 'requested macOS to open' in result['reply']
+        unrestricted=asyncio.run(state.tool_executor.invoke(
+            'applications_launch',{'application':'Calculator'},ToolContext('other-entry',state.tool_services)))
+        assert unrestricted.state=='approval_required'
+        assert client.put(path,headers=AUTH,json={**body,'mode':'never'}).status_code==200
+        denied=client.post('/desktop/actions',headers=AUTH,json={'text':'Open Calculator'}).json()
+        assert 'review its permission' in denied['reply']
+
+
+def test_persistent_task_command_always_and_revocation(tmp_path):
+    from scripts.native.personal_permissions import applications, desktop_permissions
+
+    with TestClient(app(tmp_path/'db.sqlite3')) as client:
+        state=client.app.state
+        state.personal_applications=lambda names:applications(tmp_path,names)
+        state.personal_desktop_permissions=lambda modes:desktop_permissions(tmp_path,modes)
+        payload={'name':'Task commands','mode':'always','confirmed':True}
+        assert client.put('/desktop/actions/applications',headers=AUTH,json=payload).status_code==200
+        action=client.post('/desktop/actions',headers=AUTH,json={'text':'Add Synthetic review to my tasks'}).json()
+        assert action['reply']=='Task created.'
+        assert client.put('/desktop/actions/applications',headers=AUTH,json={**payload,'mode':'never'}).status_code==200
+        denied=client.post('/desktop/actions',headers=AUTH,json={'text':'Add Second synthetic review to my tasks'}).json()
+        assert 'disabled' in denied['reply']
+        assert len(state.tasks.listing())==1
+        assert state.resources.last_model_admission is None

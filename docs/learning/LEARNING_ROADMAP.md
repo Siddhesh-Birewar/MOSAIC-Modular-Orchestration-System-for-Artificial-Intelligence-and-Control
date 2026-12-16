@@ -383,3 +383,6 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 
 
 - Dedicated Shortcuts · Trace a physical key code through the saved binding and tool receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Trace an offline model choice and a separate inference admission. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

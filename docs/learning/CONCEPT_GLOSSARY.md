@@ -556,3 +556,6 @@ Inserted source text is the exact text received from an external app, not proof 
 
 
 - Dedicated Shortcuts · A physical key code describes the key position. A character is the text it produces under the active layout. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Incremental admission cost is the requested new allocation plus safety headroom and active reservations. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

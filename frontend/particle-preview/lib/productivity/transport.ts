@@ -30,7 +30,7 @@ function project(op:string,v:unknown):Record<string,unknown> {
   if(op.endsWith('Reminder'))return pick(v,TASKS);
   if(op==='applications' ||op==='allowApplication'){
     const rows=object(v).applications;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');
-    return {applications:rows.map(r=>pick(r,['name','installed','allowed','saved']))};
+    return {applications:rows.map(r=>pick(r,['name','installed','allowed','saved','mode']))};
   }
   if(op==='powerStatus' ||op==='powerStop')return pick(v,['active','expires_at','scope','supported','physical_effect_verified']);
   if(op==='textSources'){const rows=object(v).sources;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sources:rows.map(row=>pick(row,['id','digest','created_at']))};}

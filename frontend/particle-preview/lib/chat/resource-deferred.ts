@@ -6,6 +6,14 @@ export interface ResourceDeferralCopy {
 }
 
 const copy: Record<string, ResourceDeferralCopy> = {
+    resource_shared_context_mismatch: {
+        title:'Loaded model has a different context size',
+        explanation:'Wait for the shared Ollama runner to go idle, or select another model. MOSAIC leaves the existing runner in place.',
+    },
+    resource_residency_budget: {
+        title:'Loaded models fill the residency budget',
+        explanation:'Wait for the shared runner to go idle or choose a model that fits. Your draft is retained.',
+    },
     resource_memory_budget: {
         title: 'Not enough available memory',
         explanation: 'The local memory check did not find enough room for this request while preserving its configured safety headroom.',

@@ -113,6 +113,15 @@ class ToolExecutor:
             raise ToolExecutionError("Permission denied", "permission_denied")
         if tool.requires_approval:
             decision = Decision.REQUIRE_APPROVAL
+        if context.personal_desktop_command and not require_fresh_approval:
+            key = {'system_volume_set':'System volume', 'display_awake_start':'Display keep-awake'}.get(tool_id)
+            if tool_id == 'applications_launch':
+                key = getattr(arguments, 'application', None)
+            mode = self.permissions.desktop_policy.get(key) if key else None
+            if mode == 'never':
+                raise ToolExecutionError("Permission denied", "permission_denied")
+            if mode == 'always' and approval_id is None:
+                decision = Decision.ALLOW
 
         if require_fresh_approval and decision != Decision.REQUIRE_APPROVAL:
             raise ToolExecutionError("Fresh approval required", "automation_fresh_approval_required")

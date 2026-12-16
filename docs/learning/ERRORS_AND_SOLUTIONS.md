@@ -683,3 +683,6 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 
 
 - Dedicated Shortcuts · Read composition state from the native event and preserve physical key codes when Option changes characters. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Corrected runtime discovery gating on canonical model selection. Exact multilingual aliases handle the reported Hindi battery question. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

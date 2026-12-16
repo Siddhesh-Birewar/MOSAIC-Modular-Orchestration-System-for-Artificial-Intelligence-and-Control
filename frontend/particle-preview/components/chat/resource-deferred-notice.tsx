@@ -30,14 +30,17 @@ export function ResourceDeferredNotice({ error, model }: { error: string; model:
       </div>
       <dl className="resource-deferred-metrics">
         <div><dt>Memory required · total with reserve</dt><dd>{formatGiB(matched?.total_required_bytes ?? null)}</dd></div>
+        <div><dt>Total unified memory</dt><dd>{formatGiB(host?.total_bytes ?? null)}</dd></div>
         <div><dt>Available memory · {sampleLabel}</dt><dd>{formatGiB(available)}</dd></div>
         {matched?.shortfall_bytes != null && <div><dt>Shortfall</dt><dd>{formatGiB(matched.shortfall_bytes)}</dd></div>}
-        {developer && matched && <div><dt>Model state</dt><dd>{matched.resident ? 'Resident · allocation already in available memory' : 'Cold load required'}</dd></div>}
+        {matched && <div><dt>Model state</dt><dd>{matched.resident ? 'Resident · allocation already in available memory' : 'Cold load required'}</dd></div>}
         {developer && matched && <div><dt>Cold-load model budget</dt><dd>{formatGiB(matched.model_estimate_bytes)}</dd></div>}
-        {developer && matched && <div><dt>Additional model load / request</dt><dd>{formatGiB(matched.additional_model_bytes)} / {formatGiB(matched.request_allowance_bytes)}</dd></div>}
+        {matched && <div><dt>Additional model load / request</dt><dd>{formatGiB(matched.additional_model_bytes)} / {formatGiB(matched.request_allowance_bytes)}</dd></div>}
         {developer && matched && matched.other_reservations_bytes !== null && matched.other_reservations_bytes > 0 && <div><dt>Other reservations</dt><dd>{formatGiB(matched.other_reservations_bytes)}</dd></div>}
-        {developer && reserve !== null && <div><dt>Protected headroom</dt><dd>{formatGiB(reserve)}</dd></div>}
+        {reserve !== null && <div><dt>Protected headroom</dt><dd>{formatGiB(reserve)}</dd></div>}
       </dl>
+      {resources?.resident_models?.length ? <p>Loaded locally · {resources.resident_models.map(row=>row.name+' '+formatGiB(row.size_bytes)).join(', ')}</p> : null}
+      <p>Shared Ollama models stay under the runtime’s control. Selecting a smaller model preserves the draft.</p>
       <div className="resource-deferred-footer">
         <span>{matched ? 'Recorded at admission. Refresh updates the advisory only.' : 'Admission reading unavailable; latest host sample shown.'}</span>
         <button type="button" className="resource-deferred-refresh" onClick={connection.refresh} disabled={connection.pending}>

@@ -27,6 +27,7 @@ class PermissionManager:
     ) -> None:
         self.file_access = file_access
         self.allowed_applications = frozenset(allowed_applications)
+        self.desktop_policy: dict[str, str] = {}
         self.application_available = application_available or (lambda _name: False)
 
     def evaluate(self, tool_id: str, requirements: tuple[PermissionRequirement, ...], arguments) -> Decision:

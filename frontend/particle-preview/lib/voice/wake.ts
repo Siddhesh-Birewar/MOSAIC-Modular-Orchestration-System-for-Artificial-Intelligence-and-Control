@@ -7,7 +7,7 @@ export interface WakeCapture {
 }
 
 export function wakeCommand(transcript: string): string | null {
-  const match = /^\s*hey[\s,]+mosaic\b[\s,.:!?-]*(.*)$/i.exec(transcript);
+  const match = /^\s*hey[\s,]+mosaic\b[\s,.:!?-]*(.*)$/i.exec(transcript.replace(/\s+/g, ' '));
   if (!match) return null;
   const command = match[1].trim();
   return command.length <= 1000 ? command : null;
@@ -16,12 +16,12 @@ export function wakeCommand(transcript: string): string | null {
 export class WakeSession {
   private controller: AbortController | null = null;
   private readonly capture: WakeCapture;
-  private readonly transcribe: (wav: Uint8Array, signal: AbortSignal) => Promise<string>;
+  private readonly transcribe: (wav: Uint8Array, signal: AbortSignal, followUp?: boolean) => Promise<string>;
   private readonly detected: (command: string) => void;
   private readonly update: (status: WakeStatus, reason?: string) => void;
 
   private readonly candidate:(wav:Uint8Array)=>boolean;
-  constructor(capture: WakeCapture, transcribe: (wav: Uint8Array, signal: AbortSignal) => Promise<string>,
+  constructor(capture: WakeCapture, transcribe: (wav: Uint8Array, signal: AbortSignal, followUp?: boolean) => Promise<string>,
     detected: (command: string) => void, update: (status: WakeStatus, reason?: string) => void, candidate:(wav:Uint8Array)=>boolean=()=>true) {
     this.candidate=candidate;
     this.capture = capture; this.transcribe = transcribe; this.detected = detected; this.update = update;
@@ -52,7 +52,7 @@ export class WakeSession {
               if (!follow) continue;
               try {
                 this.update('checking');
-                command = (await this.transcribe(follow, controller.signal)).trim();
+                command = (await this.transcribe(follow, controller.signal, true)).trim();
               } finally { follow.fill(0); }
               if (controller.signal.aborted) break;
               if (!command || command.length > 1000) continue;

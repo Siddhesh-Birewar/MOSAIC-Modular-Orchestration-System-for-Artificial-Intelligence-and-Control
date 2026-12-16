@@ -434,3 +434,6 @@ Use synthetic text to show raw source → deterministic review → approved veri
 
 
 - Dedicated Shortcuts · Show one press captured in Test Shortcut and compare it with a verified tool receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Use a synthetic Hindi battery request to demonstrate routing before Ollama. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

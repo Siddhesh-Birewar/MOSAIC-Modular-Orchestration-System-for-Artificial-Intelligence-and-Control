@@ -557,3 +557,6 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 
 
 - Dedicated Shortcuts · Use scoped keyboard recording and the same registered execution path for all sources. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Limit durable Always allow to the native personal command context. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

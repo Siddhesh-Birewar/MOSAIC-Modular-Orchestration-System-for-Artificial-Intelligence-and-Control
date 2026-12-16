@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
                         help='explicitly permit a known app name for later separately approved launch')
     parser.add_argument('--session-allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
                         help='permit a supported app for this launch only; never change saved selections')
+    parser.add_argument('--model-idle-seconds', type=int, choices=range(5,301), default=60, metavar='5..300',
+                        help='retention requested for personal conversational turns')
     parser.add_argument('--inspect-window', action='store_true', help='allow screen capture only in a disposable debug desktop session')
     args = parser.parse_args(argv if argv is not None else [])
     if (args.allow_app or args.session_allow_app) and not args.desktop:
@@ -88,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
                     'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(allowed)})
     if personal:
         env['MOSAIC_NATIVE_PERSONAL_DATA'] = '1'
+        env['MOSAIC_NATIVE_MODEL_IDLE_SECONDS'] = str(args.model_idle_seconds)
     if args.inspect_window:
         env['MOSAIC_NATIVE_INSPECT_WINDOW'] = '1'
     if args.voice:

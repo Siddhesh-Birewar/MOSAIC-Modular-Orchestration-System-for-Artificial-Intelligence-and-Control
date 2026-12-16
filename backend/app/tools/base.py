@@ -28,6 +28,7 @@ class ToolContext:
     project_id: str | None = None
     visible_tools: dict[str,int] | None = None
     before_dispatch: Callable[[], None] | None = None
+    personal_desktop_command: bool = False
 
 
 class Tool(ABC, Generic[InputT, OutputT]):

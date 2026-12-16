@@ -12,6 +12,8 @@ from app.tools.base import RiskLevel, Tool, ToolContext
 from app.tools.schemas import ApplicationInput, ObjectOutput
 
 
+DESKTOP_ACTION_PERMISSIONS = ('System volume', 'Display keep-awake', 'Task commands')
+
 APPLICATION_CANDIDATES = {
     "Visual Studio Code": ("/Applications/Visual Studio Code.app",),
     "Ollama": ("/Applications/Ollama.app",),

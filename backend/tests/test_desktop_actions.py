@@ -187,3 +187,23 @@ def test_desktop_task_approval_and_reminders_use_existing_personal_services(tmp_
 ])
 def test_reported_native_phrases_use_registered_actions(phrase, tool):
     assert route_intent(phrase).tool_id == tool
+
+
+@pytest.mark.parametrize(('phrase','tool','arguments'), [
+    ('मेरी बेट्री कितनी है।', 'system_battery', {}),
+    ('Battery percentage batao!', 'system_battery', {}),
+    ('Kitni RAM free hai?', 'system_memory', {}),
+    ('Calculator खोलो।', 'applications_launch', {'application':'Calculator'}),
+    ('Screen ko 10 minute tak on rakho.', 'display_awake_start', {'minutes':10}),
+])
+def test_multilingual_whole_command_aliases(phrase,tool,arguments):
+    intent=route_intent(phrase)
+    assert intent.tool_id==tool and intent.arguments==arguments
+
+
+def test_ambiguous_voice_requires_an_explicit_restated_command():
+    from app.personal.command_aliases import clarify_voice_command
+    assert route_intent('Internet yourself for 10 minutes.') is None
+    assert 'Say “Keep display awake for 10 minutes”' in clarify_voice_command('internet yourself for 10 minutes')
+    assert clarify_voice_command('I need the internet for 10 minutes') is None
+    assert route_intent('What does calculator kholo mean?') is None

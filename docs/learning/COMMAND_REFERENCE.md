@@ -622,3 +622,6 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 
 
 - Dedicated Shortcuts · Use the existing disposable inspection launch for synthetic shortcut checks. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).
+
+
+- PA-REPAIR-02 · Use --model-idle-seconds 5..300 for the personal owner launch. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).

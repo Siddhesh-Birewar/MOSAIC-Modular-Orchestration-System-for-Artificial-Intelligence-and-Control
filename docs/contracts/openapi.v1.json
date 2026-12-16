@@ -5,13 +5,36 @@
         "additionalProperties": false,
         "properties": {
           "allowed": {
-            "title": "Allowed",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed"
           },
           "confirmed": {
             "const": true,
             "title": "Confirmed",
             "type": "boolean"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "always",
+                  "ask",
+                  "never"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
           },
           "name": {
             "maxLength": 100,
@@ -22,7 +45,6 @@
         },
         "required": [
           "name",
-          "allowed",
           "confirmed"
         ],
         "title": "ApplicationSelection",

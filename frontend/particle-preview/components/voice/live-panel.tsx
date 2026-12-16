@@ -28,15 +28,21 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   return <section aria-label="Voice settings" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
     <h2>Voice</h2>
     <p> Bella · English · Local audio</p>
-    {chat.desktop&&<details className="settings-group"><summary>Hey MOSAIC · experimental</summary>
+    {chat.desktop&&<section className="settings-group" aria-label="Wake word">
+      <h3>Hey MOSAIC</h3>
+      <label className="motion-setting"><span>Enable Hey MOSAIC setup</span><input type="checkbox" checked={voice.wakeSetup} onChange={event=>voice.setWakeSetup(event.target.checked)}/></label>
+      <p>Microphone service {voice.sttReady?'ready':'unavailable'} · Wake detector {voice.examples===2?'enrolled':'needs two examples'} · {voice.wakeEnabled?'Armed for this session':'Disarmed'}</p>
+      {voice.wakeSetup&&<>
       <p>Record “Hey MOSAIC” twice, one sample per click. Local Whisper checks the samples. The acoustic patterns stay in memory for this session.</p>
       <p>Enabling wake keeps the mic on in the dashboard or floating orb. Say “Hey MOSAIC, available memory” in one breath. Stop before other dictation. Hiding or minimizing turns it off.</p>
       {voice.examples<2?<button className="feature-button" disabled={!voice.sttReady||voice.busy||chat.busy||!!chat.pendingAction} onClick={()=>void voice.enrollWake()}>Record example {voice.examples+1} of 2</button>:
-      <button className="feature-button" onClick={voice.toggleWake}>{voice.wakeEnabled?'Disable wake microphone':'Enable wake microphone for this session'}</button>}
+      <button className="feature-button" onClick={voice.toggleWake}>{voice.wakeEnabled?'Disarm wake microphone':'Arm wake microphone'}</button>}
       {(voice.enrolling||voice.examples>0)&&<button className="feature-button" onClick={voice.forgetWake}>Stop and forget examples</button>}
+      {voice.examples===2&&<button className="feature-button" disabled={voice.busy||voice.wakeEnabled||!voice.sttReady} onClick={()=>void voice.enrollWake(true)}>Test wake phrase</button>}
+      {voice.lastWake!==null&&<p>Last verified “Hey MOSAIC” · {new Date(voice.lastWake).toLocaleTimeString()}</p>}
       <p role="status">{voice.examples}/2 verified · {voice.wakeStatus.replaceAll('_',' ')}</p>
       {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_repeat'?'Say only Hey MOSAIC, at the same speed and distance.':voice.wakeReason.replaceAll('_',' ')}</p>}
-    </details>}
+    </>}</section>}
     <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.setInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
     <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
     <p>Say “Stop listening” to end an active voice conversation. Spoken replies use Bella in English.</p>
@@ -45,7 +51,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>
     <label className="feature-field">Silence before sending<select value={voice.silenceMs} disabled={voice.busy} onChange={e=>voice.setSilenceMs(Number(e.target.value))}><option value="800">0.8 seconds</option><option value="1100">1.1 seconds</option><option value="1500">1.5 seconds</option><option value="2000">2 seconds</option></select></label>
     <details className="developer-only"><summary>Advanced playback</summary><label className="feature-field">Speech delivery<select value={voice.playbackMode} disabled={voice.busy} onChange={event=>voice.setPlaybackMode(event.target.value as 'stable'|'balanced')}><option value="stable">Stable · finish generation first</option><option value="balanced">Balanced · experimental sentence overlap</option></select></label></details>
-    <p role="status">{labels[voice.state.phase]}</p>
+    <p role="status">{voice.rearming?'Preparing to listen again':labels[voice.state.phase]}</p>
     {voice.noteSave&&<p role={voice.noteSave.status==='saved'?'status':'alert'}>{voice.noteSave.status==='saved'?'The spoken note was saved to Notes.':voice.noteSave.status==='uncertain'?'The note save was interrupted. Check Notes before trying again.':'The answer is in Chat, but the note was not saved. Open Chat and use Save to Notes.'}</p>}
     {voice.unavailableReason && <p role="alert" style={{color:'#e9c4d5'}}>{voiceIssue[voice.unavailableReason] || 'Voice is unavailable. Review the local service diagnostics.'}</p>}
 

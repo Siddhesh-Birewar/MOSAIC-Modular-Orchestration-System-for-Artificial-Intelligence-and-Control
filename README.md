@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Model recovery and local permissions
+
+The personal model picker commits a choice without starting Ollama or loading a model. Chat shows incremental admission cost and offers Retry and a lightweight choice. Settings → Local action permissions controls when supported direct actions ask. Voice exposes session-only wake setup. [Native acceptance](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02-owner-checks).
+
 ## Shortcuts
 
 Open **Shortcuts** above Automations. Assign Control + Option + a letter, then use **Test Shortcut** to check detection without performing an action. Custom shortcuts work while the MOSAIC window is focused. [Native acceptance steps](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts-owner-check).

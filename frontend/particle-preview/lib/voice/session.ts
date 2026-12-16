@@ -192,7 +192,7 @@ export class VoiceSession {
       captured = null;
       finishedCapture.release();
       if (!transcript.trim()) return this.setFailure('empty_transcript');
-      if (/^(?:stop(?: listening| speaking)?|cancel)[.!?]*$/i.test(transcript.trim())) {
+      if (isVoiceStopCommand(transcript)) {
         this.cancel();
         return this.setCancelled();
       }
@@ -292,4 +292,8 @@ export class VoiceSession {
     this.set(reason === 'resource_deferred' ? 'deferred' : reason === 'disconnected' ? 'disconnected' : 'error', reason);
     return this.current;
   }
+}
+
+export function isVoiceStopCommand(text: string): boolean {
+  return /^(?:stop(?: listening| speaking)?|cancel|सुनना बंद करो|sunna band karo)[.!?।]*$/i.test(text.trim());
 }

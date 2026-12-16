@@ -17,6 +17,7 @@ from app.automation.templates import chat_proposal
 from app.conversations import Conversation, ConversationNotFoundError
 from app.core.prompts import build_system_prompt
 from app.models.metrics import InferenceMetrics
+from app.models.repetition import repeats_sentence
 from app.models.scheduling import PriorityInferenceLock
 from app.models.ollama_client import (
     OllamaClient,
@@ -105,10 +106,14 @@ def _model_name(item: dict[str, Any]) -> str | None:
     return name if isinstance(name, str) else None
 
 
-async def _validate_model(request: Request, model: str) -> None:
+def _validate_model_selection(request: Request, model: str) -> None:
     settings = request.app.state.settings
     if model not in settings.allowed_models:
         raise HTTPException(status_code=422, detail="Model is not allowed by MOSAIC configuration")
+
+
+async def _validate_model(request: Request, model: str) -> None:
+    _validate_model_selection(request, model)
     try:
         installed = await request.app.state.ollama.list_models()
     except OllamaError as exc:
@@ -195,7 +200,7 @@ def _messages(
 @router.post("/conversations", status_code=201, dependencies=[Depends(require_local_token)])
 async def create_conversation(body: ConversationCreate, request: Request) -> dict[str, Any]:
     model = body.model or request.app.state.settings.primary_model
-    await _validate_model(request, model)
+    _validate_model_selection(request, model)
     return _conversation_data(request.app.state.conversations.create(model))
 
 
@@ -220,7 +225,7 @@ async def reset_conversation(conversation_id: str, request: Request) -> dict[str
 async def set_conversation_model(
     conversation_id: str, body: ConversationModelRequest, request: Request
 ) -> dict[str, Any]:
-    await _validate_model(request, body.model)
+    _validate_model_selection(request, body.model)
     try:
         async with request.app.state.inference_lock:
             return _conversation_data(request.app.state.conversations.set_model(conversation_id, body.model))
@@ -514,6 +519,7 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                     iteration_chars = 0
                     hold_for_tools = tools_allowed
                     release = OutputBuffer(policy,body.message)
+                    repetition_tail = ""
                     calls = None
                     assistant_message = None
                     try:
@@ -528,6 +534,10 @@ async def stream_chat(body: ChatRequest, request: Request) -> StreamingResponse:
                                     chunk.content = ''.join(release.feed(chunk.content))
                                     if evidence:chunk.content=evidence.validate(chunk.content)
                                 if chunk.content:
+                                    if body.text_only:
+                                        repetition_tail = (repetition_tail + chunk.content)[-2048:]
+                                        if repeats_sentence(repetition_tail):
+                                            raise KnowledgeError('model_repetitive_response', 422)
                                     iteration_chars += len(chunk.content)
                                     if iteration_chars > 50_000:
                                         raise ValueError('Response limit reached')
@@ -842,6 +852,8 @@ async def model_availability(model_name: str, request: Request) -> dict[str, Any
 async def unload_model(model_name: str, request: Request) -> dict[str, str]:
     if model_name not in request.app.state.settings.allowed_models:
         raise HTTPException(status_code=422, detail="Model is not allowed by MOSAIC configuration")
+    if request.app.state.settings.desktop_actions_enabled and not request.app.state.resources.budgets.exclusive_ollama:
+        raise HTTPException(409, 'resource_shared_runtime')
     await _validate_model(request, model_name)
     try:
         async with request.app.state.inference_lock:

@@ -1053,3 +1053,12 @@ html[data-mosaic-presentation="orb"],html[data-mosaic-presentation="orb"] body {
 .shortcut-capture { margin: 12px 0; padding: 10px; border-radius: 10px; }
 .shortcut-capture kbd { padding: 3px 7px; border: 1px solid #ffffff44; border-radius: 5px; }
 .shortcut-history { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ffffff16; }
+
+.compact-model-choice select {
+  max-width: 150px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(24, 21, 24, .86);
+  color: #eee6ed;
+  font-size: 11px;
+}
