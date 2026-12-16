@@ -2280,7 +2280,7 @@
     "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
     "backend/app/personal/capture_recovery.py": "b2a831a5406dae8365b8ccedc80856713ba8d9bc496c026c10f569b2794d9745",
-    "backend/app/personal/command_aliases.py": "367e8f6c03882b2f9bfac7bf3bb90e207799584acec8f970da0047d5a475445d",
+    "backend/app/personal/command_aliases.py": "635e15fee3c628c8c253e86926c233622a90ff41b4f1992c7cdeeb332c8c066d",
     "backend/app/personal/commands.py": "9335918c072cbd37805f9193d9fde4844b7b8b494f2e7b938523bd1b31548c2d",
     "backend/app/personal/contracts.py": "cbb7843268aa245a24ae6800560e21f4e01c3fdd365e31e39fba7b24ced8c21f",
     "backend/app/personal/library.py": "3ce8be1ef5a2ad5d1eda539813248682b4939648eb06d936b3d55241dfb552d1",
