@@ -186,10 +186,14 @@ function useController() {
             if (epoch !== generation.current) return;
             if (result.status === 'approval_required') { setPendingAction(result); setPhase('approval'); return; }
             if (result.status !== 'completed') throw Error('desktop_action_protocol');
+            setPendingAction(null);
+            setMessages(previous=>[...previous,{role:'assistant',content:result.reply}]);
+            setDraft(null);
             const canonical = await real.get(result.conversation_id);
             if (epoch !== generation.current) return;
             setPendingAction(null); setCurrent(canonical); setMessages(canonical.messages);
-            setHistory(await real.list()); setDraft(null); setPhase('idle');
+            refreshHistoryInBackground(epoch,real); setDraft(null); setPhase('idle');
+            window.dispatchEvent(new Event('mosaic-tasks-changed'));
         } catch (e) {
             if (epoch !== generation.current && !controller.signal.aborted) return;
             const code = e instanceof Error ? e.message : 'desktop_action_failed';

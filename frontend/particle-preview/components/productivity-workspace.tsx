@@ -3,7 +3,7 @@ import {TextNotesPanel} from '@/components/text-notes';
 import {CaptureRecoveryPanel} from '@/components/capture-recovery';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { PrivateProductivityClient, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
+import { PrivateProductivityClient, type Subject, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
 import { ProductivityFixture } from '@/lib/productivity/fixture';
 import { useConnection } from '@/components/integration/connection';
 import { useExperience } from '@/components/experience';
@@ -61,6 +61,9 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   const [noteDraft,setNoteDraft]=useState<NoteInput>(EMPTY_NOTE);
   const [tagsText,setTagsText]=useState('');
   const [taskDraft,setTaskDraft]=useState<TaskInput>(EMPTY_TASK);
+  const [subjects,setSubjects]=useState<Subject[]>([]);
+  const [remind,setRemind]=useState(false),[taskSearch,setTaskSearch]=useState(''),[taskView,setTaskView]=useState('all');
+  const filteredTasks=tasks.filter(t=>(taskView==='all'||t.state===taskView)&&[t.title,t.description].join(' ').toLowerCase().includes(taskSearch.trim().toLowerCase()));
   const [dueDraft,setDueDraft]=useState('');
   const [editingTask,setEditingTask]=useState<Task|null>(null);
   const [memoryDraft,setMemoryDraft]=useState('');
@@ -93,6 +96,18 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
   useEffect(()=>{
+    if(section==='tasks'&&mode==='private'&&unlocked){
+      const changed=()=>void refresh();
+      window.addEventListener('mosaic-tasks-changed',changed);
+      return()=>window.removeEventListener('mosaic-tasks-changed',changed);
+    }
+  },[section,mode,unlocked,refresh]);
+  useEffect(()=>{
+    if(!editing||mode!=='private'||!unlocked)return;
+    let active=true;void privateClient.subjects().then(rows=>{if(active)setSubjects(rows)}).catch(()=>{if(active)setError('Could not load subjects.')});
+    return()=>{active=false;};
+  },[editing,privateClient,mode,unlocked]);
+  useEffect(()=>{
     const changed=()=>{if(section==='notes'&&mode==='private'&&unlocked){setQuery('');setSearchTerm('');setShowArchived(false);void refresh();}};
     window.addEventListener('mosaic-notes-changed',changed);
     return()=>window.removeEventListener('mosaic-notes-changed',changed);
@@ -119,7 +134,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     if(mode==='private'){void privateClient.lock();setUnlocked(false);}
     setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
     setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
-    setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
+    setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
     if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}).catch(()=>setEnabled(false));
   }
@@ -146,15 +161,17 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     if(tags.length>20||tags.some(t=>t.length>40)){setError('Use at most 20 tags, each up to 40 characters.');return;}
     const input={...noteDraft,tags};
     const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input,draftNoteRequest.current),'Note saved.');
-    if(okay){setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
+    if(okay){setSearchTerm('');setQuery('');setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
   }
   async function saveTask(){
     if(!taskDraft.title.trim()){setError('A task title is required.');return;}
     let due_at:string|null;
     try {due_at=dueAtUtc(dueDraft);}catch{setError('Choose a valid due date and time.');return;}
     const input={...taskDraft,due_at};
-    const okay=await run(()=>editingTask?port.updateTask(editingTask.id,input,editingTask.revision):port.createTask(input),'Task saved.');
-    if(okay){setTaskDraft(EMPTY_TASK);setDueDraft('');setEditingTask(null);}
+    if(remind&&mode==='private'&&(!due_at||Date.parse(due_at)<=Date.now())){setError('Choose a future reminder time.');return;}
+    const reminder=remind&&mode==='private';
+    const okay=await run(()=>reminder?privateClient.reminder(input,editingTask):editingTask?port.updateTask(editingTask.id,input,editingTask.revision):port.createTask(input),reminder?'Task saved. Approve the reminder below to schedule it.':'Task saved.');
+    if(okay){setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setEditingTask(null);}
   }
   async function exportNote(row:Note){
     if(desktop){await run(async()=>setMarkdown(await port.exportNote(row.id)),'Markdown ready to copy.');return;}
@@ -168,7 +185,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>
-      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
+      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
     </div>
     {mode==='private'&&enabled===null&&<p role="status">Connecting your collection…</p>}
     {mode==='fixture'&&<p role="status">Demo records are temporary and disappear when you leave this screen.</p>}
@@ -195,6 +212,8 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
         {editing&&<div style={glass}><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Your changes stay here if saving fails.':''}</p>
           <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>
           <textarea style={{...field,marginTop:10,minHeight:130}} aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={e=>setNoteDraft({...noteDraft,content:e.target.value})} placeholder="Write your note"/>
+          <label>Category<input style={field} value={noteDraft.category??''} maxLength={80} onChange={e=>setNoteDraft({...noteDraft,category:e.target.value||null})}/></label>
+          {mode==='private'&&<label>Subject<select style={field} value={noteDraft.subject_id??''} onChange={e=>setNoteDraft({...noteDraft,subject_id:e.target.value||null})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
           <input style={{...field,marginTop:10}} aria-label="Note tags" value={tagsText} onChange={e=>setTagsText(e.target.value)} placeholder="Tags, separated by commas"/>
           <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
         </div>}
@@ -206,8 +225,12 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
         {markdown&&<div style={glass}><textarea style={field} rows={8} aria-label="Exported Markdown" readOnly value={markdown} onFocus={event=>event.target.select()}/><button style={action} onClick={()=>setMarkdown('')}>Close Markdown</button></div>}
         {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}<span style={{display:'block',whiteSpace:'pre-wrap'}}>{row.content}</span></p>)}</div>}
       </>}
-      {section==='tasks'&&<><div style={glass}><h2>{editingTask?'Edit task':'New task'}</h2><p className="feature-muted">A due date organizes the task; it does not schedule a reminder.</p><input style={field} aria-label="Task title" maxLength={200} value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="Task title"/><textarea style={{...field,marginTop:10}} aria-label="Task description" maxLength={4000} value={taskDraft.description} onChange={e=>setTaskDraft({...taskDraft,description:e.target.value})} placeholder="Details (optional)"/><label className="feature-muted" style={{display:'block',marginTop:10}}>Due date and time (optional)<input style={{...field,marginTop:6}} type="datetime-local" aria-label="Task due date" value={dueDraft} onChange={e=>setDueDraft(e.target.value)}/></label><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{void saveTask();}}>{editingTask?'Save task':'Create task'}</button>{editingTask&&<button style={action} type="button" onClick={()=>{setEditingTask(null);setTaskDraft(EMPTY_TASK);setDueDraft('');}}>Cancel edit</button>}</div></div>
-        {!loading&&tasks.length===0&&<p role="status">No tasks yet.</p>}{tasks.map(row=><div className="task-row" key={row.id}><span className="task-copy"><strong>{row.title}</strong><small>{row.description||row.priority} · {row.state}{row.due_at?` · Due ${new Date(row.due_at).toLocaleString()}`:''} · {row.reminder_state}{row.reminder_state!=='inactive'?' · reminder-linked editing requires separate review':''}</small></span><div style={{display:'flex',gap:6}}>{row.state==='open'&&<>{row.origin==='manual'&&row.reminder_state==='inactive'&&<button style={action} type="button" onClick={()=>{setEditingTask(row);setTaskDraft({title:row.title,description:row.description,note_id:row.note_id,priority:row.priority,due_at:row.due_at});setDueDraft(dueDateInput(row.due_at));}}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(()=>port.completeTask(row.id,row.revision),'Task completed.');}}>Complete</button><button style={action} type="button" onClick={()=>{void run(()=>port.cancelTask(row.id,row.revision),'Task cancelled.');}}>Cancel</button></>}</div></div>)}</>}
+      {section==='tasks'&&<><div style={glass}><h2>{editingTask?'Edit task':'New task'}</h2><p className="feature-muted">Reminders appear in the local inbox while MOSAIC is running. Editing a task cancels its old reminder.</p><input style={field} aria-label="Task title" maxLength={200} value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="Task title"/><textarea style={{...field,marginTop:10}} aria-label="Task description" maxLength={4000} value={taskDraft.description} onChange={e=>setTaskDraft({...taskDraft,description:e.target.value})} placeholder="Details (optional)"/><label className="feature-muted" style={{display:'block',marginTop:10}}>Due date and time (optional)<input style={{...field,marginTop:6}} type="datetime-local" aria-label="Task due date" value={dueDraft} onChange={e=>setDueDraft(e.target.value)}/></label>
+        <label>Priority <select value={taskDraft.priority} onChange={e=>setTaskDraft({...taskDraft,priority:e.target.value as TaskInput['priority']})}>{['low','normal','high'].map(p=><option key={p}>{p}</option>)}</select></label>
+        {mode==='private'&&storage==='persistent'&&<label><input type="checkbox" checked={remind} onChange={e=>setRemind(e.target.checked)}/> Request a reminder at the due time</label>}<div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{void saveTask();}}>{editingTask?'Save task':'Create task'}</button>{editingTask&&<button style={action} type="button" onClick={()=>{setEditingTask(null);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);}}>Cancel edit</button>}</div></div>
+        <input style={field} aria-label="Search tasks" placeholder="Search tasks" value={taskSearch} onChange={e=>setTaskSearch(e.target.value)}/>
+        <select aria-label="Task status" value={taskView} onChange={e=>setTaskView(e.target.value)}>{['all','open','completed','cancelled','proposed'].map(v=><option key={v}>{v}</option>)}</select>
+        {!loading&&filteredTasks.length===0&&<p role="status">No matching tasks.</p>}{filteredTasks.map(row=><div className="task-row" key={row.id}><span className="task-copy"><strong>{row.title}</strong><small>{row.description||row.priority} · {row.state}{row.due_at?` · Due ${new Date(row.due_at).toLocaleString()}`:''} · {row.reminder_state}{row.remind_at?' · '+new Date(row.remind_at).toLocaleString():''}</small></span><div style={{display:'flex',gap:6}}>{row.state==='open'&&<>{row.origin==='manual'&&mode==='private'&&row.reminder_state==='needs_approval'&&<button style={action} disabled={loading} onClick={()=>void run(()=>privateClient.approveReminder(row),'Reminder scheduled in the local inbox.')}>Approve reminder</button>}{row.origin==='manual'&&<button style={action} type="button" onClick={()=>{setEditingTask(row);setRemind(!!row.remind_at);setTaskDraft({title:row.title,description:row.description,note_id:row.note_id,priority:row.priority,due_at:row.due_at});setDueDraft(dueDateInput(row.due_at));}}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(()=>port.completeTask(row.id,row.revision),'Task completed.');}}>Complete</button><button style={action} type="button" onClick={()=>{void run(()=>port.cancelTask(row.id,row.revision),'Task cancelled.');}}>Cancel</button></>}</div></div>)}</>}
       {section==='memory'&&<><div style={glass}><h2>{editingMemory?'Edit manual memory':'Memory'}</h2><p className="feature-muted">Save only what you want MOSAIC to remember.</p><textarea style={field} aria-label="Memory text" maxLength={4000} value={memoryDraft} onChange={e=>setMemoryDraft(e.target.value)} placeholder="A fact you choose to retain"/><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{if(!memoryDraft.trim()){setError('Memory text is required.');return;}void run(()=>editingMemory?port.updateMemory(editingMemory.id,{text:memoryDraft,category:editingMemory.category,source:editingMemory.source,enabled:editingMemory.enabled,importance:editingMemory.importance}):port.createMemory({text:memoryDraft,category:null,source:'manual',enabled:true,importance:null}),'Memory saved.').then(ok=>{if(ok){setMemoryDraft('');setEditingMemory(null);}});}}>{editingMemory?'Save edit':'Save memory'}</button>{editingMemory&&<button style={action} type="button" onClick={()=>{setEditingMemory(null);setMemoryDraft('');}}>Cancel edit</button>}</div></div>
         {!loading&&memories.length===0&&<p role="status">No memories found.</p>}{memories.map(row=><div style={{...glass,marginTop:10}} key={row.id}><p>{row.text}</p><small>{row.enabled?'Active':'Disabled'} · {row.category||'Uncategorized'}</small><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{setEditingMemory(row);setMemoryDraft(row.text);}}>Edit</button><button style={action} type="button" onClick={()=>{void run(()=>port.updateMemory(row.id,{text:row.text,category:row.category,source:row.source,enabled:!row.enabled,importance:row.importance}),'Memory updated.');}}>{row.enabled?'Disable':'Enable'}</button><button style={action} type="button" onClick={()=>setPendingDelete(row.id)}>Delete</button></div>{pendingDelete===row.id&&<div role="alert" style={{marginTop:10}}>Delete this memory permanently? <button style={action} type="button" onClick={()=>{void run(()=>port.deleteMemory(row.id,true),'Memory deleted.');setPendingDelete(null);}}>Confirm delete</button> <button style={action} type="button" onClick={()=>setPendingDelete(null)}>Keep memory</button></div>}</div>)}</>}
       {section==='knowledge'&&<><p className="feature-muted">Search your local documents by keyword. Document import is not connected yet.</p>{!loading&&documents.length===0&&<p role="status">No knowledge documents found.</p>}{documents.map(row=><div style={{...glass,marginTop:10}} key={row.id}><strong>{row.title}</strong><small> · {row.status}</small></div>)}{hits.length>0&&<><p role="status">{hits.length} results</p>{hits.map((value,index)=>{const hit=value as {title?:string;text?:string;page?:number;filename?:string};return <article className="feature-list-row" key={index}><div><strong>{hit.title||hit.filename||'Source document'}</strong><p>{hit.text}</p>{hit.page!=null&&<small>Page {hit.page}</small>}</div></article>;})}</>}</>}

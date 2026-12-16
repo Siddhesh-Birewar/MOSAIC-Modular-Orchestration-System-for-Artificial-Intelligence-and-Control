@@ -76,6 +76,7 @@ class Settings:
     embedding_model: str = 'nomic-embed-text:latest'
     ocr_model: str = 'glm-ocr:latest'
     automation_enabled: bool = True
+    reminders_only: bool = False
     automation_timezone: str = 'Asia/Kolkata'
     mcp_config_path: str = ''
     github_enabled: bool = False

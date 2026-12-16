@@ -142,3 +142,28 @@ def test_fixed_music_process_receipt_and_argv_are_bounded_without_running_music(
     assert calls[0][5] == args.title
     with pytest.raises(ToolExecutionError, match='receipt invalid'):
         asyncio.run(invoke({**valid, 'track': 0}))
+
+
+def test_desktop_task_approval_and_reminders_use_existing_personal_services(tmp_path):
+    config=Settings(api_token=TOKEN,desktop_actions_enabled=True,database_path=str(tmp_path/'tasks.sqlite3'),
+                    automation_enabled=True,reminders_only=True,neural_warmup=False)
+    with TestClient(create_app(config)) as client:
+        def ask(text):
+            return client.post('/desktop/actions',headers=AUTH,json={'text':text}).json()
+        def approve(pending):
+            return client.post('/desktop/actions/decision',headers=AUTH,json={'ticket':pending['ticket'],'approved':True}).json()
+        pending=ask('Add synthetic review to my tasks.')
+        assert pending['status']=='approval_required'
+        assert client.app.state.tasks.listing()==[]
+        assert approve(pending)['reply']=='Task created.'
+        assert 'synthetic review' in ask('Show my pending tasks.')['reply']
+        assert approve(ask('Mark synthetic review complete.'))['reply']=='Task completed.'
+        assert 'time' in ask('Remind me tomorrow.')['reply']
+        assert 'scheduled' in approve(ask('Remind me to study tomorrow at 9 AM.'))['reply']
+        row=client.app.state.tasks.listing(state='open')[0]
+        assert row['reminder_state']=='scheduled'
+        service=client.app.state.automation
+        schedule=service.store.get(row['automation_id'])
+        assert service.permitted_schedule(schedule,service.store.definition(schedule))
+        assert not service.permitted_schedule({**schedule,'id':'unrelated'},service.store.definition(schedule))
+        assert client.app.state.resources.last_model_admission is None

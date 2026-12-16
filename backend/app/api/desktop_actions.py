@@ -44,7 +44,7 @@ class Pending:
     conversation_id: str
     text: str
     intent: DesktopIntent
-    stage: Literal['enable_music', 'tool']
+    stage: Literal['enable_music', 'tool', 'task']
     approval_id: str | None
     expires_at: float
     shortcut_id: str | None=None
@@ -201,12 +201,20 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
             label=f"Keep display awake for {row['arguments']['minutes']} minutes"
         intent=DesktopIntent(row['tool_id'],row['arguments'],row['name']+': '+label)
     else:
-        intent = route_intent(body.text)
+        from app.personal.commands import task_command
+        intent = task_command(request.app.state, command) or route_intent(body.text)
     if intent is None:
         return {'handled': False, 'status': 'not_handled'}
     conversation = _conversation(request, body.conversation_id, body.model)
     if intent.tool_id is None:
         return _persist(request, conversation.id, body.text, intent.label)
+    if intent.tool_id in {'task_add','task_complete','task_remind'}:
+        if request.app.state.policy.secret_data(body.text):
+            raise HTTPException(422,'personal_secret_input')
+        item=Pending(scope,conversation.id,body.text,intent,'task',None,time.monotonic()+90)
+        return {'handled':True,'status':'approval_required','conversation_id':conversation.id,
+                'ticket':await request.app.state.desktop_action_state.put(item),
+                'prompt':f'Allow once: {intent.label}?','expires_in_seconds':90}
     if intent.tool_id == 'music_control' and not request.app.state.plugins.row('music')['enabled']:
         item = Pending(scope, conversation.id, body.text, intent, 'enable_music', None, time.monotonic()+90)
         ticket = await request.app.state.desktop_action_state.put(item)
@@ -232,6 +240,13 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
         if item.approval_id:
             request.app.state.approvals.revoke(item.approval_id)
         return _persist(request, item.conversation_id, item.text, 'I did not perform that action because you declined approval.')
+    if item.stage == 'task':
+        from app.personal.commands import apply_task
+        try:
+            result=await apply_task(request.app.state,item.intent)
+        except KnowledgeError:
+            result='Could not confirm the task change. Check Tasks and reminder availability.'
+        return _persist(request,item.conversation_id,item.text,result)
     if item.stage == 'enable_music':
         await request.app.state.plugins.enable('music', True)
         return await _invoke(request, scope, item.conversation_id, item.text, item.intent)

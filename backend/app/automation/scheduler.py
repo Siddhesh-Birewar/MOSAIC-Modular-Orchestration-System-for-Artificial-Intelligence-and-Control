@@ -84,7 +84,8 @@ class Ownership:
 
 class Scheduler:
     def __init__(self, actions: Actions, approvals: ApprovalManager, timezone: str,
-                 *, clock: Callable[[], float] = time.time, enabled: bool = True, resources: 'ResourceManager | None' = None) -> None:
+                 *, reminders_only: bool=False, clock: Callable[[], float] = time.time, enabled: bool = True, resources: 'ResourceManager | None' = None) -> None:
+        self.reminders_only = reminders_only
         self.resources = resources
         self.actions, self.db, self.approvals = actions, actions.db, approvals
         self.clock, self.enabled = clock, enabled
@@ -147,6 +148,14 @@ class Scheduler:
             except TimeoutError:
                 pass
 
+    def permitted_schedule(self, row: dict, definition: Definition) -> bool:
+        if not self.reminders_only:return True
+        if definition.trigger.kind!='once' or len(definition.workflow)!=1 or not isinstance(definition.workflow[0],Notify):
+            return False
+        with self.db.transaction() as conn:
+            return conn.execute("""SELECT 1 FROM personal_tasks WHERE automation_id=?
+                AND state='open' AND approved_at IS NOT NULL AND remind_at IS NOT NULL""",(row['id'],)).fetchone() is not None
+
     def tick(self) -> float:
         self.require_owner()
         now = self.last_tick = self.clock()
@@ -155,6 +164,7 @@ class Scheduler:
                 WHERE enabled=1 AND next_due<=? ORDER BY next_due,id""", (now,))]
         for row in rows:
             definition = self.store.definition(row)
+            if not self.permitted_schedule(row,definition): continue
             if isinstance(definition.trigger, Condition):
                 identity = row['id']
                 if identity not in self.polls and len(self.polls) < POLL_LIMIT:
@@ -189,6 +199,8 @@ class Scheduler:
         task.add_done_callback(done)
 
     def validated(self, row: dict, definition: Definition) -> None:
+        if not self.permitted_schedule(row,definition):
+            raise KnowledgeError('automation_authorization_changed',403)
         current = self.store.get(row['id'])
         if not current['enabled'] or current['revision'] != row['revision'] or current['grant'] != row['grant']:
             raise KnowledgeError('automation_authorization_changed', 403)
@@ -237,6 +249,8 @@ class Scheduler:
         except Exception:
             value, error = None, 'observation_failed'
             log.error('Automation observation error')
+        if not self.permitted_schedule(row,definition):
+            raise KnowledgeError('automation_authorization_changed',403)
         current = self.store.get(row['id'])
         if current['revision'] != row['revision'] or not current['enabled']:
             return

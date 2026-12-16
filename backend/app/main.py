@@ -155,7 +155,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.automation = Scheduler(
                 Actions(app.state.database, app.state.policy, app.state.tool_executor, app.state.tool_services),
                 app.state.approvals, config.automation_timezone,
-                enabled=config.automation_enabled and bool(config.api_token),
+                enabled=config.automation_enabled and bool(config.api_token),reminders_only=config.reminders_only,
                 resources=app.state.resources,
             )
             app.state.library=Library(app.state.database,app.state.knowledge,app.state.policy)

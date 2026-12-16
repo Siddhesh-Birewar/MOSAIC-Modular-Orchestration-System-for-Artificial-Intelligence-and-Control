@@ -20,7 +20,15 @@ const NOTES=['id','note_id','title','content','category','subject_id','subject',
 const TASKS=['id','title','description','note_id','note_revision','origin','state','priority','due_at','remind_at','approved_at','revision','reminder_enabled','reminder_next_run','reminder_state','created_at','updated_at'];
 const MEMORIES=['id','text','category','source','enabled','importance','created_at','updated_at'];
 function project(op:string,v:unknown):Record<string,unknown> {
-  if(op==='applications'||op==='allowApplication'){
+  if(op==='notifications'||op==='subjects'||op==='topics'||op==='subjectNotes'){
+    const key=op==='subjectNotes'?'notes':op;
+    const rows=object(v)[key];if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');
+    const fields=key==='notes'?NOTES:key==='notifications'?['id','title','message','read','created']:['id','name','description','subject_id','progress','status','revision_date'];
+    return {[key]:rows.map(r=>pick(r,fields))};
+  }
+  if(['createSubject','createTopic','topicProgress'].includes(op))return pick(v,['id','name','progress','revision_date']);
+  if(op.endsWith('Reminder'))return pick(v,TASKS);
+  if(op==='applications' ||op==='allowApplication'){
     const rows=object(v).applications;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');
     return {applications:rows.map(r=>pick(r,['name','installed','allowed','saved']))};
   }
@@ -77,6 +85,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
       }catch{/* Do not echo arbitrary backend text. */}
       return fail(response.status===401?'unauthorized':response.status===403?'forbidden':code,response.status);
     }
+    if(response.status===204&&body.op==='readNotice')return Response.json({read:true},{headers:privateHeaders});
     if(response.status===204&&body.op==='deleteMemory')return Response.json({deleted:true},{headers:privateHeaders});
     const raw=await boundedText(response,operation.markdown?128*1024:2*1024*1024);
     if(operation.markdown) {

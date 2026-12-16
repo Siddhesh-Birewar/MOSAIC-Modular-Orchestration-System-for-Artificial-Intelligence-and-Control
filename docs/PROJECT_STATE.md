@@ -1035,3 +1035,6 @@ Owner reported an invisible window and denied navigation. The bundled page previ
 
 ### Desktop actions after 2827a99
 Personal Settings now manages reviewed application eligibility. Launch approval is still per request. Schema 8 adds optional shortcut phrases to the same backed-up database. The shared desktop productivity grant survives component unmount. Native Notes exposes Markdown text because the WebView denies downloads. No physical launch of a target app or timed display assertion was tested.
+
+### Agenda and study workflow after 35d4149
+The personal profile enables only approved, one-time task inbox reminders. Generic automations remain gated. Tasks, the bell and Agenda use the same database. Learning uses existing subjects, topics and note links. No background delivery while the app is closed, external calendar sync or native notification claim.

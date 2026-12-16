@@ -2,7 +2,7 @@
 import type { Operation } from './operations';
 
 export interface Note { id:string;title:string;content:string;category:string|null;tags:string[];subject_id:string|null;archived:boolean;revision:number;capture:unknown;updated_at:string }
-export interface Task { id:string;title:string;description:string;state:'open'|'proposed'|'completed'|'cancelled'|'rejected';origin:'manual'|'ai_proposal';priority:'low'|'normal'|'high';revision:number;note_id:string|null;due_at:string|null;reminder_state:string }
+export interface Task { id:string;title:string;description:string;state:'open'|'proposed'|'completed'|'cancelled'|'rejected';origin:'manual'|'ai_proposal';priority:'low'|'normal'|'high';revision:number;note_id:string|null;due_at:string|null;remind_at?:string|null;reminder_state:string }
 export interface Memory { id:string;text:string;category:string|null;source:string|null;enabled:boolean;importance:number|null }
 export interface KnowledgeDocument { id:string;title:string;status:string;collection_id:string }
 export interface NoteInput { title:string;content:string;category:string|null;subject_id:string|null;tags:string[];archived:boolean }
@@ -13,7 +13,7 @@ const string=(v:unknown)=>{if(typeof v!=='string')throw Error('protocol');return
 const integer=(v:unknown)=>{if(!Number.isSafeInteger(v)||Number(v)<0)throw Error('protocol');return Number(v);};
 const list=(v:unknown,key:string)=>{const rows=object(v)[key];if(!Array.isArray(rows)||rows.length>1000)throw Error('protocol');return rows;};
 export function note(v:unknown):Note {const r=object(v);if(!Array.isArray(r.tags)||r.tags.some(t=>typeof t!=='string')||typeof r.archived!=='boolean')throw Error('protocol');return {id:string(r.id),title:string(r.title),content:string(r.content),category:r.category==null?null:string(r.category),tags:r.tags,subject_id:r.subject_id==null?null:string(r.subject_id),archived:r.archived,revision:integer(r.revision),capture:r.capture??null,updated_at:string(r.updated_at)};}
-export function task(v:unknown):Task {const r=object(v);if(!['open','proposed','completed','cancelled','rejected'].includes(String(r.state))||!['manual','ai_proposal'].includes(String(r.origin))||!['low','normal','high'].includes(String(r.priority)))throw Error('protocol');return {id:string(r.id),title:string(r.title),description:string(r.description),state:r.state as Task['state'],origin:r.origin as Task['origin'],priority:r.priority as Task['priority'],revision:integer(r.revision),note_id:r.note_id==null?null:string(r.note_id),due_at:r.due_at==null?null:string(r.due_at),reminder_state:string(r.reminder_state)};}
+export function task(v:unknown):Task {const r=object(v);if(!['open','proposed','completed','cancelled','rejected'].includes(String(r.state))||!['manual','ai_proposal'].includes(String(r.origin))||!['low','normal','high'].includes(String(r.priority)))throw Error('protocol');return {id:string(r.id),title:string(r.title),description:string(r.description),state:r.state as Task['state'],origin:r.origin as Task['origin'],priority:r.priority as Task['priority'],revision:integer(r.revision),note_id:r.note_id==null?null:string(r.note_id),due_at:r.due_at==null?null:string(r.due_at),remind_at:r.remind_at==null?null:string(r.remind_at),reminder_state:string(r.reminder_state)};}
 export function memory(v:unknown):Memory {const r=object(v);if(typeof r.enabled!=='boolean')throw Error('protocol');return {id:string(r.id),text:string(r.text),category:r.category==null?null:string(r.category),source:r.source==null?null:string(r.source),enabled:r.enabled,importance:r.importance==null?null:integer(r.importance)};}
 export function document(v:unknown):KnowledgeDocument {const r=object(v);return {id:string(r.id),title:string(r.title),status:string(r.status),collection_id:string(r.collection_id)};}
 
@@ -81,6 +81,20 @@ export class PrivateProductivityClient implements ProductivityPort {
   async revisions(id:string){return list(await this.call('noteRevisions',{id}),'revisions').map(row=>({ ...note({...row,id:object(row).note_id,updated_at:object(row).created_at}),updated_at:string(object(row).created_at) }));}
   async archiveNote(id:string,revision:number,archived:boolean){return note(await this.call('archiveNote',{id,data:{revision,archived}}));}
   async exportNote(id:string){return string((await this.call('exportNote',{id})).markdown);}
+  async subjects(){return list(await this.call('subjects'),'subjects') as Subject[];}
+  async topics(id:string){return list(await this.call('topics',{id}),'topics') as Topic[];}
+  async subjectNotes(id:string){return list(await this.call('subjectNotes',{id}),'notes').map(note);}
+  async createSubject(name:string){return string((await this.call('createSubject',{data:{name}})).id);}
+  async createTopic(id:string,name:string){await this.call('createTopic',{id,data:{name}});}
+  async topicProgress(id:string,progress:number,date:string){await this.call('topicProgress',{id,data:{progress,revision_date:date||null}});}
+  async notifications(){return list(await this.call('notifications'),'notifications') as InboxEntry[];}
+  async readNotice(id:string){await this.call('readNotice',{id});}
+  async reminder(input:TaskInput,row:Task|null){return task(await this.call(row?'editReminder':'createReminder',{id:row?.id,data:{...input,...(row?{revision:row.revision}:{})}}));}
+  async approveReminder(row:Task){
+    const saved=task(await this.call('approveReminder',{id:row.id,data:{revision:row.revision},confirmed:true}));
+    if(saved.id!==row.id||saved.reminder_state!=='scheduled')throw Error('reminder_not_confirmed');
+    return saved;
+  }
   async tasks(){return list(await this.call('tasks'),'tasks').map(task);}
   async createTask(input:TaskInput){return task(await this.call('createTask',{data:input}));}
   async updateTask(id:string,input:TaskInput,revision:number){return task(await this.call('updateTask',{id,data:{...input,revision}}));}
@@ -101,5 +115,8 @@ export type CaptureReview=CaptureSummary & {raw:Record<string,unknown>[];cleaned
 export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocked:boolean};session:null|{id:string;state:string;category:string|null;last_event_sequence:number;control_revision:number;elapsed_seconds:number;review_ready:boolean;worker_reaped:boolean;checkpoints:Record<string,unknown>[]}};
 
 export type TextReview={id:string;digest:string;source_kind:'desktop_text';raw:string;cleaned:Record<string,unknown>;notes:Record<string,unknown>;timing_evidence:null;provider_verified:false};
+export type Subject={id:string;name:string};
+export type Topic=Subject&{progress:number|null;revision_date:string|null;description?:string};
+export type InboxEntry={id:string;title:string;message:string;read:boolean;created:string};
 export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean};
 export type Shortcut={triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};

@@ -83,7 +83,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         kokoro_model=owner_kokoro_model() if voice else '',
         neural_lock_dir=str(Path(pwd.getpwuid(os.getuid()).pw_dir) / '.cache/mosaic-voice') if voice else '',
         tts_fallback=False,
-        automation_enabled=False,
+        automation_enabled=personal, reminders_only=True,
         allowed_roots=(),
         allowed_applications=allowed_apps,
         request_timeout=180,
