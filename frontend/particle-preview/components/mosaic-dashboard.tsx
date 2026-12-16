@@ -1,6 +1,7 @@
 'use client'
 
 import { useNativeAssistant, nativeControl, nativeDragControl } from '@/lib/native-assistant'
+import {useSavedShortcuts} from '@/lib/shortcuts';
 import { useChat } from '@/components/chat/state'
 import { RealChatScreen } from '@/components/chat/view'
 import { FocusConversation } from '@/components/chat/focus-conversation'
@@ -192,6 +193,7 @@ const MemoPresence = memo(PinkParticlePresence)
 const MemoHalo = memo(SilverParticleHalo)
 export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) {
   const chat = useChat()
+  useSavedShortcuts()
   const native=useNativeAssistant()
   const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])

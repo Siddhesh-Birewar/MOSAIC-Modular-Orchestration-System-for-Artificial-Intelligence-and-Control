@@ -607,3 +607,10 @@ From the permanent native worktree, backend/.venv/bin/python -m pytest backend/t
 The exact separately approved native launch is in the N01B procedure: permanent worktree, backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data. Do not print per-launch environment or manually remove ownership markers. No physical command was executed during development.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data from the permanent worktree, after fresh approval. Run shortcut NAME, Keep display awake, Keep awake status and Stop keeping display awake route deterministic actions. Application/power Start still need explicit runtime approval.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

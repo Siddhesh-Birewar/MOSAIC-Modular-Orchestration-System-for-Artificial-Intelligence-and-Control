@@ -419,3 +419,10 @@ Demonstrate a synthetic interrupted journal recovering its complete checkpoint w
 Use fake input to demonstrate Bella-versus-Notes contention, pause retaining ownership and durable save readback. Explain why a timer must not free a microphone lease. Clearly label physical tests pending and never publish private audio or capability values.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Use synthetic text to show raw source → deterministic review → approved verified Note, then a typed memory shortcut and fake keep-awake approval/Stop. Label physical behavior pending; do not publish private notes, capabilities or credentials.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

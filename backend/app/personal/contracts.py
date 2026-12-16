@@ -49,9 +49,19 @@ class CaptureSource(Input):
         if len({c.source_id for c in self.checkpoints})!=len(self.checkpoints):raise ValueError('Duplicate source')
         return self
 
+class TextCaptureSource(Input):
+    source_kind: Literal['desktop_text']
+    session_id: UUID
+    raw_sha256: str=Field(pattern=r'^[a-f0-9]{64}$')
+    raw_reference: str=Field(min_length=1,max_length=500)
+    notes_revision: int=Field(ge=1,strict=True)
+    cleaned_revision: int=Field(ge=1,strict=True)
+    notes_sha256: str=Field(pattern=r'^[a-f0-9]{64}$')
+    linguistic_completeness: Literal['unverified']='unverified'
+
 class CaptureImport(Note):
     approved: bool=Field(strict=True)
-    capture: CaptureSource
+    capture: CaptureSource | TextCaptureSource
 
 class Revision(Input):
     revision: int=Field(ge=1,strict=True)

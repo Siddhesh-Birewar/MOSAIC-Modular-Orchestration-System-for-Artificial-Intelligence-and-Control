@@ -22,6 +22,8 @@ def route_intent(message: str) -> DesktopIntent | None:
     if not text or len(text) > 400:
         return None
     lowered = text.casefold()
+    power={'keep display awake':'display_awake_start','stop keeping display awake':'display_awake_stop','keep awake status':'display_awake_status'}
+    if lowered in power:return DesktopIntent(power[lowered],{},lowered)
     system = {
         'battery': 'system_battery', 'battery status': 'system_battery',
         'what is my battery level': 'system_battery', 'how much battery do i have': 'system_battery',

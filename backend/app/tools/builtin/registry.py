@@ -1,6 +1,7 @@
 """Construction of MOSAIC's explicit built-in tool registry."""
 
 from app.tools.builtin.applications import LaunchApplicationTool
+from app.tools.builtin.display_awake import DisplayAwakeStart,DisplayAwakeStop,DisplayAwakeStatus
 from app.tools.builtin.files import (
     FileAccess,
     FileMetadataTool,
@@ -26,7 +27,7 @@ from app.projects.tool import ProjectReadTool,ProjectRegisterTool
 def build_registry() -> ToolRegistry:
     registry = ToolRegistry()
     for tool in (
-        ResourceStatusTool(), CpuUsageTool(), MemoryTool(), BatteryTool(), DiskTool(), OperatingSystemTool(),
+        DisplayAwakeStart(),DisplayAwakeStop(),DisplayAwakeStatus(),ResourceStatusTool(), CpuUsageTool(), MemoryTool(), BatteryTool(), DiskTool(), OperatingSystemTool(),
         UptimeTool(), RunningOllamaModelsTool(), ListDirectoryTool(), SearchFilesTool(),
         ReadTextFileTool(), FileMetadataTool(), LaunchApplicationTool(), IngestDocumentTool(),ProjectReadTool(),ProjectRegisterTool(),
     ):

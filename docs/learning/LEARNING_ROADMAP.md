@@ -368,3 +368,10 @@ N01 delivers the authorized recovery-first slice. Study immutable Capture snapsh
 Study durable device arbitration before the live Capture bridge: flock, persistent capability, browser track cleanup, Python process identities, then Notes handoff. N01 remains physically gated; N02 is not started.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Independent work after 1c7d73b adds desktop text input, typed saved actions and managed display control. N01 physical acceptance stays open; no wake development or N02 acceptance is implied.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

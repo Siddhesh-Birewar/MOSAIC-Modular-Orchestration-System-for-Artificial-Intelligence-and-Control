@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 import secrets
+import re
 import time
 from typing import Literal
 
@@ -15,6 +16,7 @@ from app.api.tools import require_local_token
 from app.conversations import ConversationNotFoundError
 from app.desktop_actions import DesktopIntent, route_intent
 from app.security.approvals import ApprovalError
+from app.knowledge.types import KnowledgeError
 from app.tools.base import ToolContext
 from app.tools.executor import ToolExecutionError
 
@@ -25,6 +27,8 @@ class Submit(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     text: str = Field(min_length=1, max_length=400)
     conversation_id: str | None = Field(default=None, pattern=r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+    shortcut_id: str | None=Field(default=None,pattern=r'^[0-9a-f-]{36}$')
+    shortcut_revision: int | None=Field(default=None,ge=1,strict=True)
     model: str | None = Field(default=None, max_length=200, pattern=r'^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$')
 
 
@@ -43,6 +47,8 @@ class Pending:
     stage: Literal['enable_music', 'tool']
     approval_id: str | None
     expires_at: float
+    shortcut_id: str | None=None
+    shortcut_revision: int | None=None
 
 
 class DesktopActionState:
@@ -94,6 +100,8 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
     value = result.get('result')
     if not isinstance(value, dict):
         return 'The action returned no verifiable result.'
+    if intent.tool_id in {'display_awake_start','display_awake_stop','display_awake_status'}:
+        return 'MOSAIC’s display keep-awake process is running.' if value.get('active') else 'MOSAIC is not keeping the display awake.'
     if intent.tool_id == 'system_battery':
         if value.get('available') is not True:
             return 'Battery information is unavailable on this device.'
@@ -148,7 +156,7 @@ def _persist(request: Request, conversation_id: str, text: str, reply: str) -> d
 
 
 async def _invoke(request: Request, scope: str, conversation_id: str, text: str, intent: DesktopIntent,
-                  approval_id: str | None = None) -> dict:
+                  approval_id: str | None = None, shortcut_id: str | None=None, shortcut_revision: int | None=None) -> dict:
     try:
         call = await request.app.state.tool_executor.invoke(
             intent.tool_id, intent.arguments,
@@ -161,7 +169,7 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
                    'The action did not complete. No success was confirmed.')
         return _persist(request, conversation_id, text, message)
     if call.state == 'approval_required':
-        item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90)
+        item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision)
         ticket = await request.app.state.desktop_action_state.put(item)
         return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation_id,
                 'ticket': ticket, 'prompt': f'Allow once: {intent.label}?', 'expires_in_seconds': 90}
@@ -172,7 +180,21 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
 async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | None = Header(default=None)) -> dict:
     _enabled(request)
     scope = _scope(x_mosaic_action_scope)
-    intent = route_intent(body.text)
+    named=re.fullmatch(r'run shortcut (.{1,80})',body.text.strip(),re.IGNORECASE)
+    if named and not body.shortcut_id:
+        from app.api.shortcuts import service
+        matches=[r for r in service(request).listing() if r['enabled'] and r['name'].casefold()==named.group(1).casefold()]
+        if len(matches)>1:raise HTTPException(409,'shortcut_changed')
+        row=matches[0] if matches else None
+        if row is not None:body.shortcut_id=row['id'];body.shortcut_revision=row['revision']
+    if body.shortcut_id:
+        from app.api.shortcuts import service
+        row=service(request).get(body.shortcut_id,body.shortcut_revision)
+        if not row['enabled'] or body.shortcut_revision is None:raise HTTPException(409,'shortcut_changed')
+        label=('Open '+row['arguments']['application']) if row['tool_id']=='applications_launch' else 'Keep display awake until stopped or MOSAIC exits' if row['tool_id']=='display_awake_start' else row['tool_id'].replace('_',' ')
+        intent=DesktopIntent(row['tool_id'],row['arguments'],row['name']+': '+label)
+    else:
+        intent = route_intent(body.text)
     if intent is None:
         return {'handled': False, 'status': 'not_handled'}
     conversation = _conversation(request, body.conversation_id, body.model)
@@ -183,7 +205,7 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
         ticket = await request.app.state.desktop_action_state.put(item)
         return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation.id,
                 'ticket': ticket, 'prompt': 'Enable local Apple Music controls for this disposable session? Each command still needs separate approval.', 'expires_in_seconds': 90}
-    return await _invoke(request, scope, conversation.id, body.text, intent)
+    return await _invoke(request, scope, conversation.id, body.text, intent,shortcut_id=body.shortcut_id,shortcut_revision=body.shortcut_revision)
 
 
 @router.post('/decision')
@@ -191,6 +213,14 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
     _enabled(request)
     scope = _scope(x_mosaic_action_scope)
     item = await request.app.state.desktop_action_state.take(body.ticket, scope)
+    if item.shortcut_id:
+        from app.api.shortcuts import service
+        try:
+            row=service(request).get(item.shortcut_id,item.shortcut_revision)
+            if not row['enabled']:raise KnowledgeError('shortcut_changed',409)
+        except KnowledgeError:
+            if item.approval_id:request.app.state.approvals.revoke(item.approval_id)
+            raise HTTPException(409,'shortcut_changed') from None
     if not body.approved:
         if item.approval_id:
             request.app.state.approvals.revoke(item.approval_id)
@@ -202,4 +232,4 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
         request.app.state.approvals.decide(item.approval_id, True)
     except ApprovalError as exc:
         raise HTTPException(409, 'desktop_action_approval_expired') from exc
-    return await _invoke(request, scope, item.conversation_id, item.text, item.intent, item.approval_id)
+    return await _invoke(request, scope, item.conversation_id, item.text, item.intent, item.approval_id,item.shortcut_id,item.shortcut_revision)

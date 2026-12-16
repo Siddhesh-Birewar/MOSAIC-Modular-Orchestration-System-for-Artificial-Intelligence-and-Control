@@ -668,3 +668,10 @@ Regenerating the contract uncovered an older test omitting the existing queue SS
 A terminal Cancelled state can precede finished worker/journal cleanup. The lease remains held until confirmed handoff. New tests initially asserted too early; they now wait for review_ready. Browser cleanup loss has no automatic reset and remains an explicit availability limit.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. The schema-5 synthetic downgrade fixture initially retained new schema-7 tables; it now constructs a real older shape. A changed/deleted shortcut invalidates pending approvals and clears the frontend pending state rather than trapping the UI.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

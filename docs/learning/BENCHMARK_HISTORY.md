@@ -871,3 +871,10 @@ N01 has no physical timing, RAM savings or WER result. Baseline:81 backend/135 f
 No new audio, WER, host-memory savings, physical latency or native minimized CPU measurements. Tests use synthetic journals/fake input. Baseline counts are not physical acceptance. Final deterministic/build counts are in PROJECT_STATE and the N01B acceptance record.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+No physical dictation, keyboard, screen assertion, microphone, inference latency or memory savings measured. Tests exercise critical-pressure text saves and fake power process lifecycle. See PROJECT_STATE for exact automated counts; no synthetic pass closes N01.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

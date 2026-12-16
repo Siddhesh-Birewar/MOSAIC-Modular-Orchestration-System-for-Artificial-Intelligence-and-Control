@@ -99,8 +99,8 @@ def verify_source(source: Source) -> None:
     if not unchanged:raise CaptureError('capture_source_changed')
 
 
-def review_flags(unit: dict, previous: dict | None) -> list[dict]:
-    flags=[{'category':'stt_accuracy_unverified'}]
+def review_flags(unit: dict, previous: dict | None, *, source_type: str='audio') -> list[dict]:
+    flags=[{'category':'external_text_provider_unverified' if source_type=='text' else 'stt_accuracy_unverified'}]
     flags.extend({'category':warning} for warning in unit['warnings'] if warning in {'sparse_transcript','overlap_uncertain'})
     for match in TOKENS.finditer(unit['text']):
         value=match.group()
@@ -172,7 +172,10 @@ class NotesBundle:
 
     @classmethod
     def create(cls,session: Path,directory: Path,policy: ApplicationPolicy) -> 'NotesBundle':
-        source=read_source(session,policy)
+        return cls.from_source(read_source(session,policy),directory,policy)
+
+    @classmethod
+    def from_source(cls,source: Source,directory: Path,policy: ApplicationPolicy) -> 'NotesBundle':
         try:directory.mkdir(mode=0o700)
         except OSError:raise CaptureError('capture_derivative_directory_unavailable') from None
         bundle=cls(directory,source,policy)
@@ -184,7 +187,7 @@ class NotesBundle:
                 annotations.append({'source_id':unit['id'],'category':'non_speech_annotation','retained_in_raw':True})
             else:
                 blocks.append({'id':unit['id'],'source_ids':[unit['id']],'heading':topic(unit['text']),
-                    'text':surface(unit['text']),'origin':'deterministic_surface','review_flags':review_flags(unit,previous)})
+                    'text':surface(unit['text']),'origin':'deterministic_surface','review_flags':review_flags(unit,previous,source_type='text' if source.status=='provided_text' else 'audio')})
             previous=unit
         cleaned={'version':1,'revision':1,'blocks':blocks,'annotations':annotations,
             'coverage':coverage(source,blocks,annotations),'intelligent_processing':'not_requested'}

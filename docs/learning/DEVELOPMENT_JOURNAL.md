@@ -979,3 +979,10 @@ Starting from clean, remotely matched b682cc7, baseline checks passed 81 backend
 N01B baseline a862b90 was clean and remote-matched. Baseline 69 backend/137 frontend checks passed. Added ownership and live Capture with fake-device verification. Initial browser fixtures lacked authority and were updated explicitly; a cancellation assertion was corrected to wait for verified teardown rather than only a state label.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exact source storage/review, revision-bound shortcuts, focused-app key bindings and fixed caffeinate control. All device/process tests use fakes; no owner data or native application was opened.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

@@ -111,6 +111,7 @@ class MicrophoneOwnership:
 
     def release(self, session: str, identity: str, secret: str, *, cleanup_verified: bool) -> None:
         with self.locked():
-            self.validate(session,identity,secret)
             if not cleanup_verified:raise KnowledgeError('microphone_cleanup_unverified',409)
+            if self._read() is None:return  # lost acknowledgment: no active recorder to release
+            self.validate(session,identity,secret)
             (self.directory/'microphone.json').unlink()

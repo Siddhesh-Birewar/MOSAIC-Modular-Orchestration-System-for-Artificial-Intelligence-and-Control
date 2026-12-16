@@ -542,3 +542,10 @@ Use recovery-first scope because CaptureSession and WebView VoiceSession have no
 Use a persistent capability plus kernel lock across updated browser/Python paths; no TTL takeover. Browser cleanup is trusted ended-track evidence, not Python hardware attestation. Lost acknowledgments stay blocked. Python recovery needs holder and device PID/birth-time death proof.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted text; omit audio frame/timestamp claims. Store source rows and shortcut definitions in canonical schema-7 SQLite. Execution remains ToolExecutor-mediated with fresh approval, not saved authority.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

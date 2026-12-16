@@ -30,3 +30,13 @@ test('unknown track cleanup never releases another recorder and missing authorit
   configureMicrophoneTransport(null);await assert.rejects(ownedMicrophone('wake',{}),/microphone_authorization_unavailable/);
  }finally{Object.defineProperty(globalThis,'navigator',previous);configureMicrophoneTransport(null);}
 });
+
+test('ended-track release acknowledgment can be retried without a new acquisition',async()=>{
+ const {retryVerifiedMicrophoneCleanup}=await import('../lib/voice/microphone.ts');
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');let acquires=0,releases=0,fail=true;
+ const track={readyState:'live',stop(){this.readyState='ended';}};
+ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track]})}}});
+ configureMicrophoneTransport(async(op,body)=>{if(op==='microphoneAcquire'){acquires++;return {id:crypto.randomUUID(),secret:'a'.repeat(64),session:body.session};}releases++;if(fail)throw Error('lost acknowledgment');return {released:true};});
+ try{const stream=await ownedMicrophone('conversation',{});stopOwnedMicrophone(stream);await new Promise(resolve=>setTimeout(resolve,0));configureMicrophoneTransport(async(op)=>{assert.equal(op,'microphoneRelease');releases++;return {released:true};});assert.equal(await retryVerifiedMicrophoneCleanup(),true);assert.equal(acquires,1);assert.equal(releases,2);}
+ finally{Object.defineProperty(globalThis,'navigator',previous);configureMicrophoneTransport(null);}
+});

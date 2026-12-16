@@ -1,0 +1,71 @@
+# Independent product controls — text Notes, saved shortcuts and display keep-awake
+
+Base: 1c7d73b, preserved on feature/personal-alpha-native-shell. This is independent authorized implementation, not N02 and not completion of N01. N01 recording/transcription/review/save/restart physical acceptance stays open. Hey MOSAIC stays deferred. No native application, Wispr application, microphone, inference, real caffeinate process or owner database was opened by the agent.
+
+## Desktop text input to durable Notes
+
+Notes now has **Desktop dictation or pasted text**, an ordinary accessible multiline textarea. Focus it before using an already-configured Wispr Flow desktop shortcut, or paste/type normally. MOSAIC receives the resulting text; it does not call a Wispr API, install/invoke Wispr, request its credentials, manage its audio or add a recorder. This does not make Wispr offline: its own processing, permissions and privacy policy remain external. Stop MOSAIC recording before external dictation; unrelated apps do not participate in MOSAIC's microphone lease.
+
+Official compatibility references: [Wispr text-insertion troubleshooting](https://docs.wisprflow.ai/articles/7971211038-Fix-text-not-pasting-after-dictation) and [field focus/keyboard-layout guidance](https://docs.wisprflow.ai/articles/1621472516-flow-fails-to-detect-text-fields-or-inserts-incorrectly-on-non-qwerty-keyboard-layouts), checked 2026-12-16. These describe focusing a receiving field and ordinary paste recovery; actual WKWebView insertion remains owner verification. No private text/audio was submitted for this research.
+
+Explicit **Preserve source and review** writes exact received text with a request identity and SHA-256 into the existing SQLite database. It is not a claim that speech was transcribed verbatim: text may already have been edited by the external provider. No audio frames/timestamps/provider verification are invented. A source limit of 20,000 characters is explicit; oversize text is not silently truncated. The immutable source remains recoverable from the source list after frontend/backend restart, even if not imported as a Note. Request reuse with changed text is a conflict; unchanged retry returns the same source.
+
+[TextNotes](../../backend/app/personal/text_notes.py) passes a bounded provided-text Source into [NotesBundle.from_source](../../backend/app/capture_processing.py), reusing deterministic cleaned/structured processing. There is no LLM, embedding or tool execution from source contents. Raw text, cleaned text and structured review are separate. User approval is required to import through existing CaptureImport/Library. The text provenance variant deliberately has no audio checkpoint/frame fields. Existing Note revisions preserve later corrections; raw source stays unchanged. Canonical ID/revision/source readback precedes the Notes-change event and saved receipt. Export labels desktop text provenance accurately. No previous Note is overwritten or merged.
+
+## Persistent named actions and keyboard combinations
+
+[Shortcuts](../../backend/app/personal/shortcuts.py) stores at most 64 typed definitions in the canonical SQLite database: name, allowlisted tool ID, validated arguments, optional binding, enabled flag and revision. Names and bindings cannot conflict; edits/deletion use revision checks. Definitions contain no authorization grants, executable strings, shell flags, scripts or arbitrary paths. No saved shortcut runs automatically at startup.
+
+Settings → **Personal shortcuts & display keep-awake** supports create/edit/enable/disable/delete with confirmation, an explicit Run button, and editable Control+Option+letter bindings. Bindings work **only while MOSAIC is focused**, not as background/global hotkeys. Text inputs, textareas, editable content, IME composition, repeated and already-handled key events are excluded. The existing native global Listen shortcut is unchanged. OS-wide shortcut conflict discovery and arbitrary global remapping are not implemented.
+
+Allowed targets are current battery/memory/CPU/disk/uptime/macOS reads, allowlisted application opening and three fixed display controls. **Run shortcut NAME** in Chat/orb resolves the same stored definition without inference. Keyboard/button invocation carries ID/revision. Existing private Chat scope, desktop action tickets, ToolExecutor schema validation and permissions apply. An application must still be explicitly allowed for the session and every launch needs a fresh approval. Saving a shortcut grants no authority. Approval prompts identify the actual operation/application, not merely the custom nickname. Editing/disabling/deleting its definition invalidates a pending approval before execution; stale callbacks cannot execute the revised definition using an old ticket. Current readbacks/results remain authoritative rather than generated success claims.
+
+Keyboard bindings refresh on saved-definition changes and after reopening the app; a stale client revision is rejected. A conflict with another application's global shortcut is outside this in-app binding manager; choose another letter. New keyboard/launch physical behavior is unverified.
+
+## Managed display keep-awake
+
+[DisplayAwake](../../backend/app/display_awake.py) launches exactly `/usr/bin/caffeinate -d -w <owned-backend-pid>` after fresh ToolExecutor approval. The requested `-d` assertion affects display idle sleep. The fixed `-w` lifetime binding ends the assertion when the owned backend exits. The installed macOS manual was read to verify these meanings; no caffeinate process was started during development.
+
+Start, Stop and Status are registered tools with typed empty arguments. No caller can supply a PID, flags, shell or executable. These controls are excluded from model exposure in their declarations and the native text-only profile remains unchanged. Settings also offers Status and Stop through ToolExecutor; Start routes through the existing Chat approval flow. Explicit Chat/orb commands: **Keep display awake**, **Keep awake status**, **Stop keeping display awake**.
+
+An asynchronous lock prevents duplicate starts in the one app-owned backend. A second Start returns the already-owned process status. This is not a claim that MOSAIC adopts or excludes unrelated caffeinate processes or independent configured backends. Stop terminates/kills/reaps only the owned process with existing bounded waits; failure does not claim stopped. Spawn cancellation retains and reaps its child rather than losing the handle. App cleanup stops its child, and the fixed parent-lifetime argument provides an exit safeguard. No keep-awake assertion is automatically restored on restart. A running-process receipt is not physical verification of every power condition; lid closure, battery/system sleep and native minimize behavior remain separate.
+
+## Safe uncertain-microphone recovery
+
+N01B ownership is preserved. The browser now retains failed release acknowledgments only **after every owned track reported ended**. **Retry verified microphone cleanup** resends that same lease/session capability; it never opens a microphone or clears an active/unknown track. An absent backend lease accepts an idempotent no-op acknowledgment; a different active lease still fails exact validation and remains untouched. No timer, PID guess or forced reset is added.
+
+Fresh authorization can retry a retained ended-track receipt using the current authenticated channel and the same lease proof. After a reload that loses that receipt, the retry cannot establish missing proof. Recording remains blocked as appropriate; there is still no unsafe reset/takeover endpoint. Python holder/worker reconciliation remains as in N01B. Do not delete ownership files to make acceptance pass.
+
+## Storage and contracts
+
+Schema **7** adds only `personal_text_sources` and `personal_shortcuts` to the existing SQLite database. No second database. Schema 6→7 and schema 5→current migrations are exercised with synthetic legacy records. Existing native launch snapshots remain before migration; recovery tooling accepts reviewed schema 6/7 snapshots without silently importing data. No owner migration/import was executed. Older schema-6 builds (including checkpoint 1c7d73b) cannot open a migrated schema-7 database; preserve the pre-launch backup and use a reviewed restore rather than downgrading in place. Local database encryption limitations and private backup requirements remain unchanged.
+
+Additive contract family 1.0.3 exports 117 paths/154 operations:
+
+- GET/POST `/capture/text`; GET `/capture/text/{identity}`; POST `/capture/text/{identity}/import`.
+- GET/POST `/desktop/shortcuts`; PUT `/desktop/shortcuts/{identity}`; POST `/desktop/shortcuts/{identity}/delete`.
+- GET `/desktop/power`; POST `/desktop/power/stop`.
+- Existing POST `/desktop/actions` accepts optional shortcut ID/revision, while its existing scoped decision endpoint performs fresh approvals.
+
+All require existing owner authentication; native text/definition/status transports use the separate same-origin productivity grant, and execution uses the private Chat/action scope. Frontend operation plans remain enumerated and bounded. No CORS relaxation, token exposure, allowed-root expansion or generic forwarding. Existing model budgets, host headroom and resource admission are unchanged. Manual Notes and deterministic actions remain independent of LLM availability.
+
+## Verification and owner gates
+
+The baseline selected tests passed before changes. New synthetic checks cover exact raw preservation, Unicode, duplicate/conflicting source requests, explicit import approval, source-associated readback, search/export/restart, critical-pressure independence, schema upgrade preservation, persistent shortcut definitions, key/name conflicts, typed-target denial, stale definitions/approvals, cancellation of a fake power spawn, duplicate power starts/owned Stop, in-app key filtering and ended-track acknowledgment retry. Existing Capture, voice, Chat, permissions/security, resource and native-service tests are retained. Final verification: 229 backend/native-service tests, 146 frontend tests and seven Rust tests passed; TypeScript, Next production build, offline native build and contract reproducibility passed. Subsequent required-text-provenance and approval-label checks passed the affected selection; one existing Starlette/httpx deprecation warning remains. No synthetic result proves physical dictation, keyboard delivery, application launch, display assertions, microphone closure or restart acceptance.
+
+Two test failures during development were corrected: a duplicate-shortcut error branch shadowed its imported exception, and the historical schema-5 fixture incorrectly retained the newly added schema-7 tables when simulating an old database. The exception handling and fixture construction were fixed; no production records were reset.
+
+A separate consolidated owner approval is needed before a fresh native launch or physical tests. Prepared command from the permanent worktree:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data
+```
+
+Use only synthetic content/records. Finish an existing owner session before any approved replacement. In Notes, insert a synthetic sentence through Wispr or manual paste; preserve/recover raw text, review, approve save, confirm immediate visibility, keyword search and export. A failed Wispr insertion can use its own Copy/Paste recovery; MOSAIC cannot verify words it never received.
+
+Create **Available RAM** with Control+Option+M; verify the Run button, exact spoken/typed command and focused-app binding yield a real system receipt without inference. Verify the key does nothing in text fields. Edit/disable/delete the definition; confirm stale revisions/approvals reject. An application shortcut requires its existing allowlist selection and an additional fresh approval; do not launch a different app silently.
+
+Approve display keep-awake once, verify status, repeat Start to check duplicate prevention, Stop, and Quit cleanup. Physical screen-idle behavior needs observation; do not claim success from the fake process test alone. Stop on unexpected process ownership, cleanup uncertainty, device denial or owner cancellation. Do not kill shared processes or remove microphone lease records. No inference is needed for these tests. A restart/persistence check requires separate approval; N01's five-minute microphone acceptance remains its own open gate.
+
+Main, milestone tags and existing draft PRs remain unchanged. Next work should be owner verification and narrowly observed fixes; Hey MOSAIC and N01 completion remain deferred/open respectively.

@@ -27,7 +27,11 @@ from app.api.capture_notes import router as capture_notes_router
 from app.api.capture_recovery import router as capture_recovery_router
 from app.api.microphone import router as microphone_router
 from app.api.live_capture import router as live_capture_router
+from app.api.text_notes import router as text_notes_router
+from app.api.shortcuts import router as shortcuts_router
+from app.api.power import router as power_router
 from app.personal.live_capture import LiveCapture
+from app.display_awake import DisplayAwake
 from app.api.knowledge import router as knowledge_router
 from app.api.projects import router as projects_router
 from app.api.plugins import router as plugins_router
@@ -121,6 +125,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             )
             app.state.approvals = ApprovalManager()
             app.state.desktop_action_state = DesktopActionState()
+            app.state.display_awake=DisplayAwake(config.desktop_actions_enabled)
+            cleanup.push_async_callback(app.state.display_awake.stop)
             app.state.audit = AuditLog(config.audit_capacity)
             app.state.tool_registry = build_registry()
             for action in MUSIC:
@@ -133,6 +139,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
                 "resources": app.state.resources,
                 "plugins": app.state.plugins,
                 "policy": app.state.policy,
+                "display_awake":app.state.display_awake,
                 "file_access": app.state.file_access,
                 "ollama": app.state.ollama,
                 "allowed_applications": config.allowed_applications,
@@ -195,6 +202,9 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(capture_recovery_router)
     app.include_router(microphone_router)
     app.include_router(live_capture_router)
+    app.include_router(text_notes_router)
+    app.include_router(shortcuts_router)
+    app.include_router(power_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)

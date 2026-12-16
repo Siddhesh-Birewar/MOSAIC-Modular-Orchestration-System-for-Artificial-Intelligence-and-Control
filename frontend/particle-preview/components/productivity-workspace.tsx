@@ -1,4 +1,5 @@
 'use client';
+import {TextNotesPanel} from '@/components/text-notes';
 import {CaptureRecoveryPanel} from '@/components/capture-recovery';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -24,6 +25,7 @@ const EMPTY_NOTE:NoteInput={title:'',content:'',category:null,subject_id:null,ta
 const EMPTY_TASK:TaskInput={title:'',description:'',note_id:null,priority:'normal'};
 function provenance(value:unknown):string|null {
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  if((value as {source_kind?:unknown}).source_kind==='desktop_text')return 'Desktop text source · audio/provider unverified';
   const checkpoints=(value as {checkpoints?:unknown}).checkpoints;
   if(!Array.isArray(checkpoints))return 'Capture provenance attached · review required';
   const ids=checkpoints.map(row=>row&&typeof row==='object'?(row as {source_id?:unknown}).source_id:null)
@@ -186,7 +188,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
       </div>
       {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
       {section==='notes'&&<>
-        {mode==='private'&&unlocked&&<CaptureRecoveryPanel client={privateClient}/>}
+        {mode==='private'&&unlocked&&<><TextNotesPanel client={privateClient}/><CaptureRecoveryPanel client={privateClient}/></>}
         {mode==='private'&&unlocked&&<div style={{...glass,marginBottom:16}}><h2>Temporary dictation draft</h2><p className="feature-muted">Unsaved text is temporary until you save a Note. Record up to 5 minutes. MOSAIC transcribes short chunks locally; review the text before saving. This is separate from the Chat microphone.</p><div className="feature-actions"><button style={action} type="button" disabled={!voice?.canDictate||['starting','recording','paused','finishing'].includes(dictation.phase)} onClick={()=>{void startDictation();}}>Start dictation</button>{dictation.phase==='recording'&&<button style={action} type="button" onClick={()=>dictationRef.current?.pause()}>Pause</button>}{dictation.phase==='paused'&&<button style={action} type="button" onClick={()=>dictationRef.current?.resume()}>Resume</button>}{['recording','paused'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>{void dictationRef.current?.finish();}}>Stop and review</button>}{['starting','recording','paused','finishing'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>dictationRef.current?.cancel()}>Cancel</button>}</div><p role="status">{dictation.phase==='recording'||dictation.phase==='paused'?`${dictation.phase==='paused'?'Paused':'Recording'} · ${Math.floor(dictation.seconds/60)}:${String(dictation.seconds%60).padStart(2,'0')}`:dictation.phase==='finishing'?'Finishing local transcription…':dictation.phase==='completed'?'Transcript ready for review.':dictation.phase==='error'?'Dictation stopped. Review the error below.':'Microphone is off.'}</p>{dictation.transcript&&<p className="feature-muted">Transcript so far: {dictation.transcript.slice(-350)}</p>}{dictation.phase==='error'&&<p role="alert">{dictation.reason==='resource_deferred'?'Local speech recognition was deferred by memory protection. Your completed text is still available below.':dictation.reason==='dictation_audio_inactive'?'Microphone opened but delivered no audio samples. Try again while this window is visible.':dictation.reason==='dictation_backpressure'?'Transcription fell behind recording. The microphone stopped to protect memory.':dictation.reason==='dictation_no_speech'?'No speech was transcribed.':'Dictation could not complete. Your completed text is preserved below.'}</p>}{dictation.phase==='error'&&dictation.transcript&&<button style={action} type="button" onClick={()=>reviewDictation(dictation.transcript)}>Review partial transcript</button>}</div>}
         {editing&&<div style={glass}><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Your changes stay here if saving fails.':''}</p>
           <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>

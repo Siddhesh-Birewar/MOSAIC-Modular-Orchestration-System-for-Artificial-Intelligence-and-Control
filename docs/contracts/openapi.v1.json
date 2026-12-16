@@ -47,7 +47,15 @@
             "type": "boolean"
           },
           "capture": {
-            "$ref": "#/components/schemas/CaptureSource"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureSource"
+              },
+              {
+                "$ref": "#/components/schemas/TextCaptureSource"
+              }
+            ],
+            "title": "Capture"
           },
           "category": {
             "anyOf": [
@@ -822,6 +830,26 @@
           "permissions"
         ],
         "title": "Definition",
+        "type": "object"
+      },
+      "Delete": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "confirmed"
+        ],
+        "title": "Delete",
         "type": "object"
       },
       "FormatRequest": {
@@ -1815,6 +1843,63 @@
         "title": "Search",
         "type": "object"
       },
+      "ShortcutInput": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "binding": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "tool_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "tool_id"
+        ],
+        "title": "ShortcutInput",
+        "type": "object"
+      },
       "SpeechRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1952,6 +2037,30 @@
               }
             ],
             "title": "Model"
+          },
+          "shortcut_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f-]{36}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortcut Id"
+          },
+          "shortcut_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortcut Revision"
           },
           "text": {
             "maxLength": 400,
@@ -2172,6 +2281,86 @@
           "name"
         ],
         "title": "Template",
+        "type": "object"
+      },
+      "TextCaptureSource": {
+        "additionalProperties": false,
+        "properties": {
+          "cleaned_revision": {
+            "minimum": 1.0,
+            "title": "Cleaned Revision",
+            "type": "integer"
+          },
+          "linguistic_completeness": {
+            "const": "unverified",
+            "default": "unverified",
+            "title": "Linguistic Completeness",
+            "type": "string"
+          },
+          "notes_revision": {
+            "minimum": 1.0,
+            "title": "Notes Revision",
+            "type": "integer"
+          },
+          "notes_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Notes Sha256",
+            "type": "string"
+          },
+          "raw_reference": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Raw Reference",
+            "type": "string"
+          },
+          "raw_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Sha256",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "const": "desktop_text",
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "session_id",
+          "raw_sha256",
+          "raw_reference",
+          "notes_revision",
+          "cleaned_revision",
+          "notes_sha256"
+        ],
+        "title": "TextCaptureSource",
+        "type": "object"
+      },
+      "TextRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "text"
+        ],
+        "title": "TextRequest",
         "type": "object"
       },
       "TitleInput": {
@@ -4212,6 +4401,228 @@
         "x-mosaic-source": "backend/app/api/capture_recovery.py:import_note"
       }
     },
+    "/capture/text": {
+      "get": {
+        "operationId": "listing_capture_text_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listing",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/text_notes.py:listing"
+      },
+      "post": {
+        "operationId": "create_capture_text_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/text_notes.py:create"
+      }
+    },
+    "/capture/text/{identity}": {
+      "get": {
+        "operationId": "review_capture_text__identity__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/text_notes.py:review"
+      }
+    },
+    "/capture/text/{identity}/import": {
+      "post": {
+        "operationId": "save_capture_text__identity__import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/text_notes.py:save"
+      }
+    },
     "/chat": {
       "post": {
         "operationId": "chat_chat_post",
@@ -4837,6 +5248,330 @@
         "summary": "Decide",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/desktop_actions.py:decide"
+      }
+    },
+    "/desktop/power": {
+      "get": {
+        "operationId": "status_desktop_power_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Status",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/power.py:status"
+      }
+    },
+    "/desktop/power/stop": {
+      "post": {
+        "operationId": "stop_desktop_power_stop_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/power.py:stop"
+      }
+    },
+    "/desktop/shortcuts": {
+      "get": {
+        "operationId": "listing_desktop_shortcuts_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listing",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/shortcuts.py:listing"
+      },
+      "post": {
+        "operationId": "create_desktop_shortcuts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortcutInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/shortcuts.py:create"
+      }
+    },
+    "/desktop/shortcuts/{identity}": {
+      "put": {
+        "operationId": "update_desktop_shortcuts__identity__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortcutInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/shortcuts.py:update"
+      }
+    },
+    "/desktop/shortcuts/{identity}/delete": {
+      "post": {
+        "operationId": "delete_desktop_shortcuts__identity__delete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Delete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/shortcuts.py:delete"
       }
     },
     "/guest/chat": {

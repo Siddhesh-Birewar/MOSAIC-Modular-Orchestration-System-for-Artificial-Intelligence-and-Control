@@ -81,3 +81,8 @@ Stop on competing input, missing/uncertain cleanup, permission denial, admission
 ## Remaining limitations and stop gate
 
 Physical mutual exclusion, Python-runtime permission/routing, five-minute recognition, actual native shutdown/reload behavior and source-to-Note restart acceptance are pending. Browser ended-track assertion is trusted-client evidence; lost acknowledgments fail closed and have no unsafe automated reset. Abrupt failure before worker identity publication can also retain an uncertain lease. These are explicit recovery/availability limits. Tests do not establish sound-device or OS-wide guarantees. Keep N01 open and stop before N02 until owner physical checks pass.
+
+
+## Independent follow-up — 2026-12-16
+
+Ended-track release receipts now remain in the browser for an explicit acknowledgment retry. The backend acknowledges an already-absent lease as a no-op; a different active lease is never released. Unknown active tracks, lost receipts after reload and expired authority remain blocked. [Boundaries](INDEPENDENT_PRODUCT_CONTROLS.md). N01 physical acceptance remains open.

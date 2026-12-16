@@ -162,6 +162,20 @@ function useController() {
     } }
     function fresh() { if (lock.current || pendingAction)
         return; generation.current++; setCurrent(null); setMessages([]); setPhase('idle'); setError(''); }
+    async function runShortcut(id:string,revision:number,name:string){
+        if(demo||!desktop||!unlocked||lock.current||pendingAction)return;
+        const epoch=++generation.current;lock.current=true;setBusy(true);setError('');setPhase('thinking');
+        const controller=new AbortController();actionController.current=controller;
+        try{
+            const result=await desktopAction(capability.current,{op:'submit',text:'Run shortcut: '+name,conversation:current,model,shortcutId:id,shortcutRevision:revision},controller.signal);
+            if(epoch!==generation.current)return;
+            if(result.status==='approval_required'){setPendingAction(result);setPhase('approval');return;}
+            if(result.status!=='completed')throw Error('desktop_action_protocol');
+            const canonical=await real.get(result.conversation_id);if(epoch!==generation.current)return;
+            setCurrent(canonical);setMessages(canonical.messages);refreshHistoryInBackground(epoch,real);setPhase('idle');
+        }catch(e){if(epoch===generation.current){setError(e instanceof Error&&e.message==='shortcut_changed'?'Shortcut changed or was disabled. Refresh the saved actions.':'Shortcut could not be verified. Review Chat and current permissions.');setPhase('error');}}
+        finally{if(epoch===generation.current){lock.current=false;setBusy(false);}if(actionController.current===controller)actionController.current=null;}
+    }
     async function decideAction(approved: boolean) {
         if (!pendingAction || lock.current || !capability.current) return;
         const item = pendingAction, epoch = ++generation.current;
@@ -179,8 +193,8 @@ function useController() {
         } catch (e) {
             if (epoch !== generation.current && !controller.signal.aborted) return;
             const code = e instanceof Error ? e.message : 'desktop_action_failed';
-            if (code === 'action_expired') setPendingAction(null);
-            if (!handleAuthorizationFailure(code)) { setError(code === 'action_expired' ? 'That approval expired. No action was performed. Your input is retained.' : 'The action could not be verified. Refresh history before trying again.'); setPhase('error'); }
+            if (code === 'action_expired'||code==='shortcut_changed') setPendingAction(null);
+            if (!handleAuthorizationFailure(code)) { setError(code==='shortcut_changed'?'The shortcut changed. No action was performed; review the saved definition.':code === 'action_expired' ? 'That approval expired. No action was performed. Your input is retained.' : 'The action could not be verified. Refresh history before trying again.'); setPhase('error'); }
         } finally { if (actionController.current === controller) actionController.current = null; if (epoch === generation.current) { lock.current = false; setBusy(false); } }
     }
     async function mutate(op: 'reset' | 'delete' | 'model', next?: string) {
@@ -408,7 +422,7 @@ function useController() {
     }
     function voiceGrant(): string { return !demo && unlocked ? capability.current : ''; }
     function clearDraft() { setDraft(null); }
-    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
+    return { demo, desktop, assessed, enabled, unlocked, history: dataMode === demo ? history : [], current: dataMode === demo ? current : null, messages: dataMode === demo ? messages : [], phase: dataMode === demo ? phase : 'idle' as Phase, error: dataMode === demo ? error : '', draft: dataMode === demo ? draft : null, model: dataMode === demo ? model : '', busy: dataMode === demo && busy, pendingAction: dataMode === demo ? pendingAction : null, decideAction,runShortcut, generating: dataMode === demo && busy && (phase === 'queued' || phase === 'thinking' || phase === 'responding'), setModel, clearDraft, stop, refresh, unlock, relock, select, fresh, mutate, send, sendForVoice, voiceGrant, completedTurnId:()=>completedVoiceTurn.current };
 }
 export type ChatState = ReturnType<typeof useController>;
 const Context = createContext<ChatState | null>(null);

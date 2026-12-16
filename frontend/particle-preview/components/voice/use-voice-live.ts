@@ -5,7 +5,7 @@ import { useChat } from '@/components/chat/state';
 import { browserAudio } from '@/lib/voice/live-audio';
 import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePorts, type VoiceState } from '@/lib/voice/session';
 import { PlaybackFailure, summarizeAudio, joinAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
-import {configureMicrophoneTransport,microphoneCleanupIssue} from '@/lib/voice/microphone';
+import {configureMicrophoneTransport,microphoneCleanupIssue,retryVerifiedMicrophoneCleanup} from '@/lib/voice/microphone';
 import { BrowserWakeCapture } from '@/lib/voice/wake-audio';
 import { WakeSession, type WakeStatus } from '@/lib/voice/wake';
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle';
@@ -332,7 +332,7 @@ export function useVoiceLive(enabled: boolean) {
     return()=>window.clearTimeout(timer);
   },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,chat.pendingAction,armWake]);
 
-  return {microphoneIssue, state, active, busy:busy||speakerPreparing||dictating, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
+  return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
     canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,

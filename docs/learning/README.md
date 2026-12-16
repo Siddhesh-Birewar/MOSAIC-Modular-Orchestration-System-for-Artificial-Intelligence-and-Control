@@ -235,3 +235,6 @@ The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence e
 
 
 [N01B guide](phases/N01B_LIVE_CAPTURE.md) traces shared microphone ownership and live durable Notes, with fake-device evidence and physical gates open.
+
+
+[Independent product-controls guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md) covers desktop text Notes, persisted typed shortcuts, owned keep-awake control and safe acknowledgment retry, with physical gates open.

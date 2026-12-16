@@ -6,7 +6,7 @@ export function mayRouteDesktopAction(text:string):boolean {
   return /^(?:open|play|pause|resume|skip|next|previous|launch|run|delete|change settings|search|find)\b/.test(value)
     || ['battery','battery status','what is my battery level','how much battery do i have','am i charging',
       'system information','macos version','cpu usage','memory usage','available memory','disk space',
-      'system uptime',"what's playing",'what is playing'].includes(value);
+      'keep display awake','stop keeping display awake','keep awake status','system uptime',"what's playing",'what is playing'].includes(value);
 }
 
 export type DesktopActionReply =
@@ -16,9 +16,9 @@ export type DesktopActionReply =
 
 export type PendingDesktopAction = Extract<DesktopActionReply, { status: 'approval_required' }>;
 
-export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
+export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string;shortcutId?:string;shortcutRevision?:number } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
   const body = payload.op === 'submit'
-    ? { op: 'submit', requestId: crypto.randomUUID(), text: payload.text, conversationId: payload.conversation?.id || null, model: payload.model || null }
+    ? { op: 'submit', requestId: crypto.randomUUID(), text: payload.text, conversationId: payload.conversation?.id || null, model: payload.model || null,...(payload.shortcutId?{shortcutId:payload.shortcutId,shortcutRevision:payload.shortcutRevision}:{}) }
     : { op: 'decision', requestId: crypto.randomUUID(), ticket: payload.ticket, approved: payload.approved };
   const response = await fetch('/api/desktop/action', {
     method: 'POST', credentials: 'same-origin', signal,

@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -43,6 +43,15 @@ export function plan(v:unknown):Plan {
   const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
   const write=(path:string,method:'POST'|'PUT'|'DELETE',payload?:Record<string,unknown>):Plan=>({path,method,payload,mutation:true});
   switch(d.op as Operation) {
+    case 'powerStatus':return get('/desktop/power');
+    case 'powerStop':return write('/desktop/power/stop','POST',{});
+    case 'textSources':return get('/capture/text');
+    case 'textSource':return get(`/capture/text/${id()}`);
+    case 'createTextSource':{const data=record(d.data);keys(data,['text']);return write('/capture/text','POST',{text:str(data.text,20000),request_id:d.requestId});}
+    case 'importTextSource':{const data=record(d.data);keys(data,['title','digest']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/text/${id()}/import`,'POST',{title:str(data.title,200),digest:data.digest,approved:true});}
+    case 'shortcuts':return get('/desktop/shortcuts');
+    case 'createShortcut':case 'updateShortcut':{const data=record(d.data);keys(data,['name','tool_id','arguments','binding','enabled','revision']);return write('/desktop/shortcuts'+(d.op==='updateShortcut'?`/${id()}`:''),d.op==='updateShortcut'?'PUT':'POST',data);}
+    case 'deleteShortcut':if(d.confirmed!==true)throw Error('confirmation_required');return write(`/desktop/shortcuts/${id()}/delete`,'POST',{revision:revision(record(d.data).revision),confirmed:true});
     case 'captureLiveStatus':return get('/capture/live');
     case 'captureLiveStart':if(d.confirmed!==true)throw Error('confirmation_required');return write('/capture/live','POST',{});
     case 'captureLiveControl':{const data=record(d.data);keys(data,['action','revision']);if(!Number.isSafeInteger(data.revision)||Number(data.revision)<0)throw Error('invalid_data');if(!['pause','resume','stop','cancel'].includes(String(data.action)))throw Error('invalid_data');return write('/capture/live/control','POST',{id:id(),action:data.action,revision:data.revision});}

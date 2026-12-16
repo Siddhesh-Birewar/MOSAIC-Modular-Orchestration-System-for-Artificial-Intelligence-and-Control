@@ -34,6 +34,8 @@ class PermissionManager:
             return Decision.DENY
         decision = Decision.ALLOW
         for requirement in requirements:
+            if requirement.resource_type == 'power' and requirement.action in {'read','stop'}:continue
+            if requirement.resource_type == 'power' and requirement.action=='start':return Decision.REQUIRE_APPROVAL
             if requirement.resource_type == "system" and requirement.action == "read":
                 continue
             if requirement.resource_type == "filesystem" and requirement.action == "read":

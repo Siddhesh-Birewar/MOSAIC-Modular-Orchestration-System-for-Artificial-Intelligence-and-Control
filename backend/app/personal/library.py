@@ -165,5 +165,6 @@ class Library:
             cap=note['capture'];lines+=['','Capture source digest: '+cap['raw_sha256'],
                 f"Approved Capture notes revision {cap['notes_revision']}; cleaned revision {cap['cleaned_revision']}.",
                 'Linguistic completeness: unverified.']
-            lines.extend(f"- {c['source_id']}: raw record {c['record_sequence']}, frames {c['start_frame']}–{c['end_frame']}." for c in cap['checkpoints'])
+            lines.extend(f"- {c['source_id']}: raw record {c['record_sequence']}, frames {c['start_frame']}–{c['end_frame']}." for c in cap.get('checkpoints',[]))
+            if cap.get('source_kind')=='desktop_text':lines.append('Desktop text source; provider/audio/timestamps unverified.')
         return '\n'.join(lines)+'\n'

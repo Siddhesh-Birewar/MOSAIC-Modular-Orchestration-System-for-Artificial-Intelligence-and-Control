@@ -420,3 +420,10 @@ Only existing stdlib tempfile/pathlib/os/hashlib, FastAPI/Pydantic, SQLite and R
 Reuse fcntl, existing psutil, CaptureSession/ContinuousSupervisor, current WhisperCpp, NotesBundle and Library. The backend venv lacks sounddevice; the existing approved voice Python runtime has it and is reused for the existing worker. No installation or model change.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+No dependency/model/provider installed. Existing SQLite/Pydantic/React and asyncio subprocess control are reused. /usr/bin/caffeinate -d has a fixed -w owned-backend lifetime; manual semantics were read without executing it. Wispr desktop insertion is external text input, not an API integration.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).

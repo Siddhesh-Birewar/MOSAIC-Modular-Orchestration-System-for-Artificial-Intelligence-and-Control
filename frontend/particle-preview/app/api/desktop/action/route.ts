@@ -31,9 +31,10 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   try { body = await jsonBody(request, 2048); } catch { return fail('invalid_body'); }
   const op = body.op;
   if (op !== 'submit' && op !== 'decision') return fail('invalid_request');
-  if (!uuid(body.requestId) || Object.keys(body).some(key => !['op', 'requestId', 'text', 'conversationId', 'model', 'ticket', 'approved'].includes(key))) return fail('invalid_request');
+  if (!uuid(body.requestId) || Object.keys(body).some(key => !['op', 'requestId', 'text', 'conversationId', 'model', 'ticket', 'approved','shortcutId','shortcutRevision'].includes(key))) return fail('invalid_request');
   if (op === 'submit' && ('ticket' in body || 'approved' in body)) return fail('invalid_request');
-  if (op === 'decision' && ('text' in body || 'conversationId' in body || 'model' in body)) return fail('invalid_request');
+  if(op==='submit'&&body.shortcutId!==undefined&&(!uuid(body.shortcutId)||!Number.isSafeInteger(body.shortcutRevision)||Number(body.shortcutRevision)<1))return fail('invalid_request');
+  if (op === 'decision' && ('shortcutId' in body||'shortcutRevision' in body||'text' in body || 'conversationId' in body || 'model' in body)) return fail('invalid_request');
   if (op === 'submit' && (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 400 || (body.conversationId != null && !uuid(body.conversationId)) || (body.model != null && (typeof body.model !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,199}$/.test(body.model))))) return fail('invalid_request');
   if (op === 'decision' && (typeof body.ticket !== 'string' || !/^[A-Za-z0-9_-]{20,40}$/.test(body.ticket) || typeof body.approved !== 'boolean')) return fail('invalid_request');
   if (op === 'submit' && [config.token, process.env.MOSAIC_CHAT_UNLOCK, session.id].some(secret => secret && (body.text as string).includes(secret))) return fail('secret_in_chat');
@@ -43,13 +44,14 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   const controller = new AbortController();
   state.active.set(session.id, { id: body.requestId, abort: controller });
   const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(Math.max(1, Math.min(15000, session.value.expires - Date.now())))]);
-  const payload = op === 'submit' ? { text: body.text, conversation_id: body.conversationId || null, model: body.model || null } : { ticket: body.ticket, approved: body.approved };
+  const payload = op === 'submit' ? { text: body.text, conversation_id: body.conversationId || null, model: body.model || null,...(body.shortcutId?{shortcut_id:body.shortcutId,shortcut_revision:body.shortcutRevision}:{}) } : { ticket: body.ticket, approved: body.approved };
   try {
     const upstream = await fetcher(config.backend + (op === 'submit' ? '/desktop/actions' : '/desktop/actions/decision'), {
       method: 'POST', cache: 'no-store', redirect: 'error', signal,
       headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json', 'X-Mosaic-Action-Scope': createHash('sha256').update(session.id).digest('hex') },
       body: JSON.stringify(payload),
     });
+    if(!upstream.ok&&upstream.status===409){try{const raw=await upstream.text();if(raw.length<=4096&&JSON.parse(raw).detail==='shortcut_changed')return fail('shortcut_changed',409);}catch{}return fail('action_expired',409);}
     if (!upstream.ok) return fail(upstream.status === 404 ? 'desktop_actions_unavailable' : upstream.status === 409 ? 'action_expired' : 'desktop_action_failed', upstream.status);
     if (!upstream.body) return fail('protocol', 502);
     const reader = upstream.body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });

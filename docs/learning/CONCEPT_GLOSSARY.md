@@ -541,3 +541,10 @@ Recovery snapshot: immutable copy of completed journal bytes. Approval: explicit
 Device lease: unique session capability preventing cooperating recorders from opening input together. Reaping: confirmation that an owned process exited. Birth time distinguishes PID reuse. A terminal phase is distinct from verified cleanup. Browser track-end evidence is trusted client evidence, not hardware attestation.
 
 [Implementation and boundaries](../integration/N01B_LIVE_CAPTURE.md) · [learning guide](phases/N01B_LIVE_CAPTURE.md).
+
+
+## Independent product controls — 2026-12-16
+
+Inserted source text is the exact text received from an external app, not proof of raw speech. A saved action is typed data, not a permission grant. Focused-app keys differ from global shortcuts. An idempotent ended-track acknowledgment cannot override another active lease.
+
+[Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
