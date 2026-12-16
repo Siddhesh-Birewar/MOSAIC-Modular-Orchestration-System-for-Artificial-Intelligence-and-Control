@@ -680,3 +680,6 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 
 
 - PA-REPAIR-01 · The orb Stop button was disabled by the Chat busy flag. Transcription transport also hardcoded English. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · Read composition state from the native event and preserve physical key codes when Option changes characters. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

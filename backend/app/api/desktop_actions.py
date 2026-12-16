@@ -29,6 +29,7 @@ class Submit(BaseModel):
     conversation_id: str | None = Field(default=None, pattern=r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
     shortcut_id: str | None=Field(default=None,pattern=r'^[0-9a-f-]{36}$')
     shortcut_revision: int | None=Field(default=None,ge=1,strict=True)
+    source: Literal["run", "keyboard", "chat", "voice"] = "chat"
     model: str | None = Field(default=None, max_length=200, pattern=r'^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$')
 
 
@@ -49,6 +50,7 @@ class Pending:
     expires_at: float
     shortcut_id: str | None=None
     shortcut_revision: int | None=None
+    source: str = "chat"
 
 
 class DesktopActionState:
@@ -170,8 +172,23 @@ def _persist(request: Request, conversation_id: str, text: str, reply: str) -> d
     return {'handled': True, 'status': 'completed', 'conversation_id': conversation_id, 'reply': reply}
 
 
+def _shortcut_receipt(request: Request, reply: dict, shortcut_id: str | None, revision: int | None,
+                      source: str, status: str) -> dict:
+    if shortcut_id is None:
+        return reply
+    from app.api.shortcuts import service
+    shortcuts = service(request)
+    try:
+        row = shortcuts.get(shortcut_id, revision)
+        shortcuts.record(row, source, status, reply['reply'])
+    except KnowledgeError:
+        # The action receipt remains valid if its definition was subsequently edited.
+        pass
+    return {**reply, 'shortcut_outcome': status}
+
+
 async def _invoke(request: Request, scope: str, conversation_id: str, text: str, intent: DesktopIntent,
-                  approval_id: str | None = None, shortcut_id: str | None=None, shortcut_revision: int | None=None) -> dict:
+                  approval_id: str | None = None, shortcut_id: str | None=None, shortcut_revision: int | None=None, source: str="chat") -> dict:
     try:
         call = await request.app.state.tool_executor.invoke(
             intent.tool_id, intent.arguments,
@@ -184,13 +201,29 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
                    'The action did not complete. No success was confirmed.')
         if exc.category=='permission_denied' and intent.tool_id=='applications_launch':
             message='Check that the app is installed and allow it under Settings → Applications. Each launch needs your approval.'
-        return _persist(request, conversation_id, text, message)
+        return _shortcut_receipt(request, _persist(request, conversation_id, text, message), shortcut_id, shortcut_revision,
+                                 source, "permission_denied" if exc.category == "permission_denied" else "failed")
     if call.state == 'approval_required':
-        item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision)
+        item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision,source)
         ticket = await request.app.state.desktop_action_state.put(item)
         return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation_id,
                 'ticket': ticket, 'prompt': f'Allow once: {intent.label}?', 'expires_in_seconds': 90}
-    return _persist(request, conversation_id, text, _reply(intent, call.result or {}))
+    result = call.result or {}
+    receipt = _persist(request, conversation_id, text, _reply(intent, result))
+    outcome = "verified"
+    if shortcut_id is not None:
+        value = result.get('result', {})
+        if intent.tool_id == 'applications_launch':
+            outcome = "submitted" if value.get('status') == 'launch_requested' else "failed"
+        elif intent.tool_id.startswith('display_awake_') and value.get('supported') is False:
+            outcome = "failed"
+        elif intent.tool_id == 'display_awake_start' and not value.get('active'):
+            outcome = "failed"
+        elif intent.tool_id == 'display_awake_stop' and value.get('active') is not False:
+            outcome = "failed"
+        elif value.get('available') is False or not value:
+            outcome = "failed"
+    return _shortcut_receipt(request, receipt, shortcut_id, shortcut_revision, source, outcome)
 
 
 @router.post('')
@@ -198,13 +231,17 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
     _enabled(request)
     scope = _scope(x_mosaic_action_scope)
     command=normalize_command(body.text)
-    named=re.fullmatch(r'run shortcut (.{1,80})',command,re.IGNORECASE)
+    named=re.fullmatch(r'run shortcut:? (.{1,80})',command,re.IGNORECASE)
     if not body.shortcut_id:
         from app.api.shortcuts import service
-        matches=[r for r in service(request).listing() if r['enabled'] and (r['name'].casefold()==named.group(1).casefold() if named else command.casefold() in r['triggers'])]
+        matches=[r for r in service(request).listing() if (r['name'].casefold()==named.group(1).casefold() if named else command.casefold() in r['triggers'])]
         if len(matches)>1:raise HTTPException(409,'shortcut_changed')
         row=matches[0] if matches else None
-        if row is not None:body.shortcut_id=row['id'];body.shortcut_revision=row['revision']
+        if row is not None:
+            if not row['enabled']:
+                conversation = _conversation(request, body.conversation_id, body.model)
+                return _persist(request, conversation.id, body.text, 'That saved shortcut is disabled. Enable it in Shortcuts.')
+            body.shortcut_id=row['id'];body.shortcut_revision=row['revision']
     if body.shortcut_id:
         from app.api.shortcuts import service
         row=service(request).get(body.shortcut_id,body.shortcut_revision)
@@ -214,8 +251,10 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
             label=f"Keep display awake for {row['arguments']['minutes']} minutes"
         intent=DesktopIntent(row['tool_id'],row['arguments'],row['name']+': '+label)
     else:
+        if named:
+            raise HTTPException(404, 'shortcut_not_found')
         from app.personal.commands import task_command
-        intent = task_command(request.app.state, command) or route_intent(body.text)
+        intent = route_intent(body.text) or task_command(request.app.state, command)
     if intent is None:
         return {'handled': False, 'status': 'not_handled'}
     conversation = _conversation(request, body.conversation_id, body.model)
@@ -233,7 +272,7 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
         ticket = await request.app.state.desktop_action_state.put(item)
         return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation.id,
                 'ticket': ticket, 'prompt': 'Enable local Apple Music controls for this collection? Each command still needs separate approval.', 'expires_in_seconds': 90}
-    return await _invoke(request, scope, conversation.id, body.text, intent,shortcut_id=body.shortcut_id,shortcut_revision=body.shortcut_revision)
+    return await _invoke(request, scope, conversation.id, body.text, intent,shortcut_id=body.shortcut_id,shortcut_revision=body.shortcut_revision,source=body.source)
 
 
 @router.post('/decision')
@@ -252,7 +291,8 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
     if not body.approved:
         if item.approval_id:
             request.app.state.approvals.revoke(item.approval_id)
-        return _persist(request, item.conversation_id, item.text, 'I did not perform that action because you declined approval.')
+        receipt = _persist(request, item.conversation_id, item.text, 'I did not perform that action because you declined approval.')
+        return _shortcut_receipt(request, receipt, item.shortcut_id, item.shortcut_revision, item.source, 'declined')
     if item.stage == 'task':
         from app.personal.commands import apply_task
         try:
@@ -267,7 +307,7 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
         request.app.state.approvals.decide(item.approval_id, True)
     except ApprovalError as exc:
         raise HTTPException(409, 'desktop_action_approval_expired') from exc
-    return await _invoke(request, scope, item.conversation_id, item.text, item.intent, item.approval_id,item.shortcut_id,item.shortcut_revision)
+    return await _invoke(request, scope, item.conversation_id, item.text, item.intent, item.approval_id,item.shortcut_id,item.shortcut_revision,item.source)
 
 
 class ApplicationSelection(BaseModel):

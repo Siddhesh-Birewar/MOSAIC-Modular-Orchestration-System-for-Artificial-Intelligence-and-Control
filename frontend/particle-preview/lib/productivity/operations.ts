@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'shortcutHistory'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'createCollection'|'searchLibrary'|'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -56,8 +56,9 @@ export function plan(v:unknown):Plan {
     case 'textSource':return get(`/capture/text/${id()}`);
     case 'createTextSource':{const data=record(d.data);keys(data,['text']);return write('/capture/text','POST',{text:str(data.text,20000),request_id:d.requestId});}
     case 'importTextSource':{const data=record(d.data);keys(data,['title','digest']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/text/${id()}/import`,'POST',{title:str(data.title,200),digest:data.digest,approved:true});}
+    case 'shortcutHistory':return get('/desktop/shortcuts/history');
     case 'shortcuts':return get('/desktop/shortcuts');
-    case 'createShortcut':case 'updateShortcut':{const data=record(d.data);keys(data,['name','tool_id','arguments','binding','enabled','revision','triggers']);return write('/desktop/shortcuts'+(d.op==='updateShortcut'?`/${id()}`:''),d.op==='updateShortcut'?'PUT':'POST',data);}
+    case 'createShortcut':case 'updateShortcut':{const data=record(d.data);keys(data,['name','description','tool_id','arguments','binding','enabled','revision','triggers']);return write('/desktop/shortcuts'+(d.op==='updateShortcut'?`/${id()}`:''),d.op==='updateShortcut'?'PUT':'POST',data);}
     case 'deleteShortcut':if(d.confirmed!==true)throw Error('confirmation_required');return write(`/desktop/shortcuts/${id()}/delete`,'POST',{revision:revision(record(d.data).revision),confirmed:true});
     case 'captureLiveStatus':return get('/capture/live');
     case 'captureLiveStart':{

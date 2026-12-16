@@ -225,6 +225,12 @@ fn present(app: &AppHandle, action: &str) -> tauri::Result<()> {
             host.show()?;
             host.unminimize()?;
             host.set_focus()?;
+            if old.label()!=label {
+                // Move keyboard focus with the reparented WKWebView.
+                if view.set_focus().is_err() {
+                    eprintln!("native_webview_focus_unavailable");
+                }
+            }
             if old.label()!=label {old.hide()?;}
             let _ = view.eval("window.__mosaicSetNativeMinimized?.(false)");
             if action == "listen" {

@@ -883,3 +883,6 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 
 
 - PA-REPAIR-01 · No physical timing or speech accuracy measurement was made. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · No physical keyboard latency or speech accuracy metrics were measured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

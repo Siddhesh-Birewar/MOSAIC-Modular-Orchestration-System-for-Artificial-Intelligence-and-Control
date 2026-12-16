@@ -1,5 +1,9 @@
 # Project state
 
+## Dedicated Shortcuts · physical acceptance open
+
+Shortcuts now has its own sidebar workspace. Schema 9 preserves saved bindings and adds descriptions and bounded execution history. Record and Test Shortcut use physical key codes and keep ordinary text editing separate. The local action path records trigger source and actual tool outcome. App launch requests are shown as submitted. The frontend and native builds and focused tests passed. Physical key delivery after dashboard and orb reparenting, operating-system shortcut conflicts and recognition quality remain open.
+
 ## PA-REPAIR-01 · owner verification open
 
 Repaired desktop command routing, model discovery feedback and personal model selection, shortcut readback, timed keep-awake controls, voice cancellation and transcription language selection. The native debug launcher supports screenshot inspection only with disposable data. Focused automated checks and builds passed. The live session was left running. Physical inspection, typing, application launch, language quality, wake and five-minute Capture through restart remain open. Review the [owner procedure](integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01-owner-verification).

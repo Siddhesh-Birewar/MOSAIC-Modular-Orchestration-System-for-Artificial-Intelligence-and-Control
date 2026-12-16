@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Shortcuts
+
+Open **Shortcuts** above Automations. Assign Control + Option + a letter, then use **Test Shortcut** to check detection without performing an action. Custom shortcuts work while the MOSAIC window is focused. [Native acceptance steps](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts-owner-check).
+
 ## Native inspection
 
 Use the [disposable inspection profile](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01-owner-verification) to test the native dashboard and orb with screenshots. The normal personal launcher protects window contents.

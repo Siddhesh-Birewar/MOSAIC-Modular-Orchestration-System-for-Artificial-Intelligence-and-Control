@@ -380,3 +380,6 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 
 
 - PA-REPAIR-01 · Trace a local command from a shared composer to its result. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · Trace a physical key code through the saved binding and tool receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

@@ -1037,3 +1037,19 @@ html[data-mosaic-presentation="orb"],html[data-mosaic-presentation="orb"] body {
 .floating-assistant-controls .feature-button { padding:8px 11px;background:rgba(20,15,19,.65);backdrop-filter:blur(14px); }
 .floating-result { max-height:65px;overflow:auto;font-size:12px;line-height:1.4; }
 .native-orb-button { position:fixed;left:95px;bottom:20px;z-index:40; }
+
+.shortcuts-workspace { display: grid; gap: 18px; }
+.shortcut-list, .shortcut-editor { display: grid; gap: 14px; }
+.shortcut-surface { padding: 18px 22px; border-radius: 20px; background: rgba(31, 26, 30, .68); box-shadow: 0 14px 38px #0004; backdrop-filter: blur(14px); }
+.shortcut-surface h2 { font-size: 17px; margin: 0 0 8px; color: #f3eaf0; }
+.shortcut-surface p { margin: 7px 0; color: #d2c6cf; overflow-wrap: anywhere; }
+.shortcut-row, .shortcut-actions { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.shortcut-row { justify-content: space-between; }
+.shortcut-check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.shortcuts-workspace .feature-field input,
+.shortcuts-workspace .feature-field select,
+.shortcuts-workspace .feature-field textarea { min-height: 38px; padding: 9px 11px; border: 1px solid #ffffff29; border-radius: 10px; background: #100d10b0; color: #f3eaf0; font: inherit; }
+.shortcuts-workspace :focus-visible { outline: 2px solid #e59cbd; outline-offset: 3px; }
+.shortcut-capture { margin: 12px 0; padding: 10px; border-radius: 10px; }
+.shortcut-capture kbd { padding: 3px 7px; border: 1px solid #ffffff44; border-radius: 5px; }
+.shortcut-history { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ffffff16; }

@@ -51,6 +51,7 @@ export class PrivateProductivityClient implements ProductivityPort {
   async textSource(id:string){return await this.call('textSource',{id}) as unknown as TextReview;}
   async createTextSource(text:string,requestId:string){return await this.call('createTextSource',{data:{text}},requestId) as unknown as TextReview;}
   async importTextSource(id:string,digest:string,title:string){const receipt=note(await this.call('importTextSource',{id,data:{digest,title},confirmed:true}));const saved=note(await this.call('note',{id:receipt.id}));if(saved.id!==receipt.id||saved.revision!==receipt.revision||object(saved.capture).session_id!==id||object(saved.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return saved;}
+  async shortcutHistory(){return list(await this.call("shortcutHistory"),"runs") as ShortcutRun[];}
   async shortcuts(){return list(await this.call('shortcuts'),'shortcuts') as Shortcut[];}
   async saveShortcut(data:Omit<Shortcut,'id'|'revision'>,row?:Shortcut){return await this.call(row?'updateShortcut':'createShortcut',{id:row?.id,data:{...data,...(row?{revision:row.revision}:{})}}) as unknown as Shortcut;}
   async deleteShortcut(row:Shortcut){await this.call('deleteShortcut',{id:row.id,data:{revision:row.revision},confirmed:true});}
@@ -141,4 +142,5 @@ export type Subject={id:string;name:string};
 export type Topic=Subject&{progress:number|null;revision_date:string|null;description?:string};
 export type InboxEntry={id:string;title:string;message:string;read:boolean;created:string};
 export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean};
-export type Shortcut={triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};
+export type ShortcutRun={id:number;shortcut_id:string;name:string;source:'keyboard'|'run'|'chat'|'voice';tool_id:string;status:string;result:string;created_at:number};
+export type Shortcut={description?:string;triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};

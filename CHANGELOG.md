@@ -1,5 +1,10 @@
 # Changelog
 
+## Dedicated Shortcuts
+
+- Add a saved action workspace with search, a recorder, a detection-only test, explicit approval, recent execution results and timed display keep-awake.
+- Preserve shortcuts in schema 9 and prompt local Whisper with bounded vocabulary from enabled shortcuts.
+
 ## PA-REPAIR-01 · in progress
 
 - Add opt-in screenshots in a disposable debug profile.

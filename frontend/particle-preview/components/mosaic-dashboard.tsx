@@ -1,6 +1,8 @@
 'use client'
 
 import { useNativeAssistant, nativeControl, nativeDragControl } from '@/lib/native-assistant'
+import {ShortcutsWorkspace} from '@/components/shortcuts-workspace';
+import {shortcutFeedbackEvent} from '@/lib/shortcut-binding';
 import {useSavedShortcuts} from '@/lib/shortcuts';
 import { useChat } from '@/components/chat/state'
 import { RealChatScreen } from '@/components/chat/view'
@@ -74,6 +76,7 @@ type SectionId =
   | 'tasks'
   | 'calendar'
   | 'documents'
+  | 'shortcuts'
   | 'automations'
   | 'plugins'
   | 'models'
@@ -164,7 +167,7 @@ const navGroups: { title: string; items: { id: SectionId; label: string; icon: L
  {id:'learning',label:'Learning',icon:GraduationCap},{id:'calendar',label:'Agenda',icon:CalendarDays},
  {id:'tasks',label:'Tasks',icon:Check},{id:'capture',label:'Capture',icon:Mic},{id:'knowledge',label:'Library',icon:Library},
  {id:'memory',label:'Memory',icon:BrainCircuit},{id:'projects',label:'Projects',icon:FolderKanban},
- {id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'settings',label:'Settings',icon:Settings2},
+ {id:'shortcuts',label:'Shortcuts',icon:Zap},{id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'settings',label:'Settings',icon:Settings2},
 ]}]
 
 const stateOrder: AssistantState[] = ['idle', 'listening', 'thinking', 'speaking', 'executing', 'approval', 'sleeping']
@@ -238,6 +241,17 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   }, [connection.mode])
 
   const [notice, setNotice] = useState('')
+  const [shortcutNotice, setShortcutNotice] = useState('')
+  useEffect(()=>{
+    let timeout: ReturnType<typeof setTimeout>;
+    const handler=(event:Event)=>{
+      clearTimeout(timeout);
+      setShortcutNotice(String((event as CustomEvent).detail));
+      timeout=setTimeout(()=>setShortcutNotice(''),6000);
+    };
+    window.addEventListener(shortcutFeedbackEvent,handler);
+    return()=>{clearTimeout(timeout);window.removeEventListener(shortcutFeedbackEvent,handler);};
+  },[])
   const microphoneLevelRef = useRef(0)
   const microphoneSessionRef = useRef<MicrophoneSession | null>(null)
   const microphoneFrameRef = useRef<number | null>(null)
@@ -460,13 +474,13 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
         )}
         {mode === 'chat' && <RealChatScreen voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('settings')} onOpenNotes={()=>selectSection('notes')} />}
-        {mode === 'work' && (activeSection==='capture'&&!developer?<CaptureWorkspace onNotes={()=>selectSection('notes')}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:(activeSection === 'settings' || (activeSection === 'voice' && liveVoice)) ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
+        {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='capture'&&!developer?<CaptureWorkspace onNotes={()=>selectSection('notes')}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:(activeSection === 'settings' || (activeSection === 'voice' && liveVoice)) ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
           ? <ProductivityWorkspace section={activeSection} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (!message.trim()) { setMessage(draft); chat.clearDraft() } }} />}
 
-        {mode !== 'focus' && mode !== 'chat' && !native.floating && chat.pendingAction &&
+        {mode !== 'focus' && mode !== 'chat' && activeSection !== 'shortcuts' && !native.floating && chat.pendingAction &&
           <div className="toast-notice" role="status">{chat.pendingAction.prompt}
             <button className="feature-button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button>
             <button className="feature-button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button>
@@ -498,6 +512,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
       </div>}
       {native.available && !native.floating && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
+      {shortcutNotice && !(mode === 'work' && activeSection === 'shortcuts') && !chat.pendingAction && <div className="toast-notice" role="status">{shortcutNotice}</div>}
       {notice && <div className="toast-notice" role="status"><Check />{notice}</div>}
     </main>
   )
@@ -568,6 +583,7 @@ function WorkScreen({ section, label, onNotice, graphicsMode, setGraphicsMode, a
     plugins: 'Extend MOSAIC with the tools you already use.',
     voice: 'A more natural way to think out loud.',
     activity: 'A calm record of what MOSAIC has been doing.',
+    shortcuts: 'Your words. Your actions.',
     settings: 'Make this space feel like yours.',
   }
   return (

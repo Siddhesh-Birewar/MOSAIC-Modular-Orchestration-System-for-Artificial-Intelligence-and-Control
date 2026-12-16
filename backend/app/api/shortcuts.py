@@ -10,6 +10,7 @@ router=APIRouter(prefix='/desktop/shortcuts',dependencies=[Depends(require_local
 class ShortcutInput(BaseModel):
     model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
     name: str=Field(min_length=1,max_length=80)
+    description: str=Field(default="",max_length=240)
     tool_id: str=Field(min_length=1,max_length=80)
     arguments: dict=Field(default_factory=dict)
     triggers: list[str]=Field(default_factory=list,max_length=8)
@@ -26,6 +27,10 @@ def service(request):
     return Shortcuts(state.database,state.tool_registry,state.policy)
 @router.get('')
 async def listing(request: Request):return {'shortcuts':service(request).listing()}
+@router.get('/history')
+async def history(request: Request):
+    return {'runs':service(request).history()}
+
 @router.post('')
 async def create(body: ShortcutInput,request: Request):
     if body.revision is not None:

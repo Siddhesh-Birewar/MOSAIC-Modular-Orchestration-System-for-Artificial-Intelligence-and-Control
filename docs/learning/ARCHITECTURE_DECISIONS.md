@@ -554,3 +554,6 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 
 
 - PA-REPAIR-01 · Inspect native screenshots using a disposable debug session. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · Use scoped keyboard recording and the same registered execution path for all sources. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

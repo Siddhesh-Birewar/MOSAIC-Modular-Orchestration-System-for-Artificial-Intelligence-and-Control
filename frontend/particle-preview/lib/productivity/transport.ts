@@ -35,8 +35,9 @@ function project(op:string,v:unknown):Record<string,unknown> {
   if(op==='powerStatus' ||op==='powerStop')return pick(v,['active','expires_at','scope','supported','physical_effect_verified']);
   if(op==='textSources'){const rows=object(v).sources;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sources:rows.map(row=>pick(row,['id','digest','created_at']))};}
   if(op==='createTextSource'||op==='textSource')return pick(v,['id','digest','source_kind','raw','cleaned','notes','timing_evidence','provider_verified']);
-  if(op==='shortcuts'){const rows=object(v).shortcuts;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');return {shortcuts:rows.map(row=>pick(row,['id','name','tool_id','arguments','binding','revision','enabled','triggers']))};}
-  if(op==='createShortcut'||op==='updateShortcut')return pick(v,['id','name','tool_id','arguments','binding','revision','enabled','triggers']);
+  if(op==='shortcutHistory'){const rows=object(v).runs;if(!Array.isArray(rows)||rows.length>25)throw Error('protocol');return {runs:rows.map(row=>pick(row,['id','shortcut_id','name','source','tool_id','status','result','created_at']))};}
+  if(op==='shortcuts'){const rows=object(v).shortcuts;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');return {shortcuts:rows.map(row=>pick(row,['id','name','description','tool_id','arguments','binding','revision','enabled','triggers']))};}
+  if(op==='createShortcut'||op==='updateShortcut')return pick(v,['id','name','description','tool_id','arguments','binding','revision','enabled','triggers']);
   if(op==='deleteShortcut')return {deleted:object(v).deleted===true};
   if(['captureLiveStatus','captureLiveStart','captureLiveControl'].includes(op))return pick(v,['session','ownership','ready']);
   if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,['id','digest','status','partial_last_record','checkpoint_count']))};}

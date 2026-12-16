@@ -431,3 +431,6 @@ Use synthetic text to show raw source → deterministic review → approved veri
 
 
 - PA-REPAIR-01 · Show a deterministic battery query and an approved volume change using synthetic data. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · Show one press captured in Test Shortcut and compare it with a verified tool receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

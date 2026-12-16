@@ -1,6 +1,7 @@
 """Saved typed action definitions; never save authorization grants or executable text."""
 import json
 import re
+import time
 from pydantic import ValidationError
 from uuid import uuid4
 from app.knowledge.types import KnowledgeError
@@ -35,7 +36,7 @@ class Shortcuts:
         triggers=[normalize_command(t).casefold() for t in body.triggers]
         if len(set(triggers))!=len(triggers) or any(not 3<=len(t)<=100 or t.startswith('run shortcut ') for t in triggers):
             raise KnowledgeError('shortcut_trigger_invalid',422)
-        data=[body.name,args,body.binding,triggers]
+        data=[body.name,body.description,args,body.binding,triggers]
         if self.policy.secret_data(data):raise KnowledgeError('shortcut_secret_input',422)
         key=binding(body.binding);identity=identity or str(uuid4())
         with self.db.transaction() as conn:
@@ -50,8 +51,36 @@ class Shortcuts:
                 changed=conn.execute('UPDATE personal_shortcuts SET name=?,tool_id=?,arguments=?,binding=?,revision=revision+1,enabled=? WHERE id=? AND revision=?',
                     (body.name,body.tool_id,json.dumps(args,sort_keys=True),key,int(body.enabled),identity,body.revision)).rowcount
                 if not changed:raise KnowledgeError('shortcut_changed',409)
-            conn.execute('UPDATE personal_shortcuts SET triggers=? WHERE id=?',(json.dumps(triggers),identity))
+            conn.execute('UPDATE personal_shortcuts SET triggers=?,description=? WHERE id=?',(json.dumps(triggers),body.description,identity))
         return self.get(identity)
     def delete(self,identity: str,revision: int) -> None:
         with self.db.transaction() as conn:
             if not conn.execute('DELETE FROM personal_shortcuts WHERE id=? AND revision=?',(identity,revision)).rowcount:raise KnowledgeError('shortcut_changed',409)
+
+    def record(self, row: dict, source: str, status: str, result: str) -> None:
+        if self.policy.secret_data(result):
+            result = 'Result withheld by local policy.'
+        with self.db.transaction() as conn:
+            conn.execute(
+                'INSERT INTO personal_shortcut_runs(shortcut_id,name,source,tool_id,status,result,created_at) VALUES(?,?,?,?,?,?,?)',
+                (row['id'], row['name'], source, row['tool_id'], status, result[:1000], time.time()),
+            )
+            conn.execute('DELETE FROM personal_shortcut_runs WHERE id NOT IN (SELECT id FROM personal_shortcut_runs ORDER BY id DESC LIMIT 100)')
+
+    def history(self) -> list[dict]:
+        with self.db.transaction() as conn:
+            return [dict(row) for row in conn.execute('SELECT * FROM personal_shortcut_runs ORDER BY id DESC LIMIT 25')]
+
+    def vocabulary(self) -> tuple[str, ...]:
+        """Bounded suggestions for local recognition. These never trigger action matching."""
+        terms: list[str] = []
+        for row in self.listing():
+            if not row['enabled']:
+                continue
+            for phrase in (row['name'], *row['triggers']):
+                for word in re.findall(r"[A-Za-z][A-Za-z0-9]{3,23}", phrase):
+                    if word.casefold() not in {term.casefold() for term in terms} and not self.policy.secret_data(word):
+                        terms.append(word)
+                    if len(terms) == 10:
+                        return tuple(terms)
+        return tuple(terms)

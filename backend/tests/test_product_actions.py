@@ -43,7 +43,7 @@ def test_desktop_text_is_durable_exact_and_review_import_needs_no_model(tmp_path
 def test_shortcuts_persist_conflicts_revision_and_never_store_authorization(tmp_path):
     path=tmp_path/'db.sqlite3'
     with TestClient(app(path)) as client:
-        body={'name':'Available RAM','tool_id':'system_memory','arguments':{},'binding':'Control+Alt+KeyM'}
+        body={'name':'Available RAM','description':'Check available memory','tool_id':'system_memory','arguments':{},'binding':'Control+Alt+KeyM'}
         created=client.post('/desktop/shortcuts',headers=AUTH,json=body);assert created.status_code==200,created.text
         row=created.json()
         assert client.post('/desktop/shortcuts',headers=AUTH,json={**body,'name':'Other'}).status_code==409
@@ -52,14 +52,18 @@ def test_shortcuts_persist_conflicts_revision_and_never_store_authorization(tmp_
         assert client.post('/desktop/shortcuts',headers=AUTH,json={**body,'tool_id':'shell','binding':None}).status_code==422
         assert client.post('/desktop/shortcuts',headers=AUTH,json={**body,'binding':'Meta+KeyQ'}).status_code==422
         assert client.put('/desktop/shortcuts/'+row['id'],headers=AUTH,json={**body,'revision':99}).status_code==409
-        result=client.post('/desktop/actions',headers=AUTH,json={'text':'Run shortcut: Available RAM','shortcut_id':row['id'],'shortcut_revision':1}).json()
-        assert result['status']=='completed' and 'memory' in result['reply']
+        result=client.post('/desktop/actions',headers=AUTH,json={'text':'Run shortcut: Available RAM','shortcut_id':row['id'],'shortcut_revision':1,'source':'keyboard'}).json()
+        assert result['status']=='completed' and 'memory' in result['reply'] and result['shortcut_outcome']=='verified'
         named=client.post('/desktop/actions',headers=AUTH,json={'text':'Run shortcut Available RAM'}).json()
         assert named['status']=='completed' and 'memory' in named['reply']
         assert client.app.state.resources.last_model_admission is None
     with TestClient(app(path)) as client:
         rows=client.get('/desktop/shortcuts',headers=AUTH).json()['shortcuts'];assert rows[0]['id']==row['id']
-        assert set(rows[0])=={'id','name','tool_id','arguments','binding','revision','enabled','triggers'}
+        assert rows[0]['description']=='Check available memory'
+        assert set(rows[0])=={'id','name','description','tool_id','arguments','binding','revision','enabled','triggers'}
+        runs=client.get('/desktop/shortcuts/history',headers=AUTH).json()['runs']
+        assert [run['source'] for run in runs]==['chat','keyboard']
+        assert all(run['shortcut_id']==row['id'] and run['status']=='verified' and 'memory' in run['result'] for run in runs)
         assert client.post('/desktop/shortcuts/'+row['id']+'/delete',headers=AUTH,json={'revision':1,'confirmed':False}).status_code==403
 
 
@@ -114,11 +118,11 @@ def test_schema6_upgrade_preserves_existing_notes(tmp_path):
     path=tmp_path/'legacy.sqlite3';db=Database(path)
     with db.transaction() as conn:
         conn.execute("INSERT INTO notes VALUES('legacy','Existing','Synthetic retained data',NULL,'before','before')")
-        conn.execute('DROP TABLE personal_text_sources');conn.execute('DROP TABLE personal_shortcuts')
+        conn.execute('DROP TABLE personal_shortcut_runs');conn.execute('DROP TABLE personal_text_sources');conn.execute('DROP TABLE personal_shortcuts')
         conn.execute('PRAGMA user_version=6')
     db.close();restored=Database(path)
     with restored.transaction() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0]==8
+        assert conn.execute('PRAGMA user_version').fetchone()[0]==9
         assert conn.execute("SELECT content FROM notes WHERE id='legacy'").fetchone()[0]=='Synthetic retained data'
         assert conn.execute("SELECT count(*) FROM personal_note_revisions WHERE note_id='legacy'").fetchone()[0]==1
     restored.close()
@@ -168,3 +172,23 @@ def test_settings_and_spoken_shortcuts_do_not_grant_execution(tmp_path):
         for phrase,tool in [('What’s my battery percentage?','system_battery'),('How much RAM is available?','system_memory'),
                             ('What time is it?','system_clock'),('Open VS Code','applications_launch'),('Pause the music','music_control')]:
             assert route_intent(phrase).tool_id==tool
+
+
+def test_schema8_shortcut_preserves_binding_and_disabled_trigger_stays_local(tmp_path):
+    from app.database import Database
+    path = tmp_path / 'shortcut-upgrade.sqlite3'
+    db = Database(path)
+    with db.transaction() as conn:
+        conn.execute('DROP TABLE personal_shortcut_runs')
+        conn.execute('ALTER TABLE personal_shortcuts DROP COLUMN description')
+        conn.execute('PRAGMA user_version=8')
+        conn.execute("""INSERT INTO personal_shortcuts(id,name,tool_id,arguments,binding,enabled,revision,triggers)
+            VALUES('0f111111-2222-4333-8444-555555555555','Read memory','system_memory','{}','Control+Alt+KeyC',0,2,'["read memory"]')""")
+    db.close()
+    with TestClient(app(path)) as client:
+        row = client.get('/desktop/shortcuts', headers=AUTH).json()['shortcuts'][0]
+        assert row['binding'] == 'Control+Alt+KeyC' and row['description'] == '' and row['revision'] == 2
+        answer = client.post('/desktop/actions', headers=AUTH, json={'text':'Read memory'}).json()
+        assert answer['handled'] and 'disabled' in answer['reply']
+        assert client.get('/desktop/shortcuts/history', headers=AUTH).json()['runs'] == []
+        assert client.app.state.resources.last_model_admission is None

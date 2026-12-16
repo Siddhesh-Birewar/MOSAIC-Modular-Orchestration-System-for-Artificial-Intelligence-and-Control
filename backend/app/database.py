@@ -122,7 +122,7 @@ class Database:
             self.connection.execute("BEGIN IMMEDIATE")
             try:
                 version = self.connection.execute("PRAGMA user_version").fetchone()[0]
-                if version > 8:
+                if version > 9:
                     raise ValueError("Database schema is newer than this MOSAIC version")
                 if version < 1:
                     script = """
@@ -198,6 +198,14 @@ class Database:
                 if version < 8:
                     self.connection.execute("ALTER TABLE personal_shortcuts ADD COLUMN triggers TEXT NOT NULL DEFAULT '[]'")
                     self.connection.execute('PRAGMA user_version = 8')
+                if version < 9:
+                    self.connection.execute("ALTER TABLE personal_shortcuts ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+                    self.connection.execute('''CREATE TABLE personal_shortcut_runs (
+                        id INTEGER PRIMARY KEY, shortcut_id TEXT NOT NULL, name TEXT NOT NULL,
+                        source TEXT NOT NULL, tool_id TEXT NOT NULL, status TEXT NOT NULL,
+                        result TEXT NOT NULL, created_at REAL NOT NULL
+                    )''')
+                    self.connection.execute('PRAGMA user_version = 9')
                 self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")

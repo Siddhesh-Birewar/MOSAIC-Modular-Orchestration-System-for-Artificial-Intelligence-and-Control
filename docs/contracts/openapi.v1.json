@@ -1890,6 +1890,12 @@
             ],
             "title": "Binding"
           },
+          "description": {
+            "default": "",
+            "maxLength": 240,
+            "title": "Description",
+            "type": "string"
+          },
           "enabled": {
             "default": true,
             "title": "Enabled",
@@ -2104,6 +2110,17 @@
               }
             ],
             "title": "Shortcut Revision"
+          },
+          "source": {
+            "default": "chat",
+            "enum": [
+              "run",
+              "keyboard",
+              "chat",
+              "voice"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "text": {
             "maxLength": 400,
@@ -5583,6 +5600,52 @@
         "summary": "Create",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/shortcuts.py:create"
+      }
+    },
+    "/desktop/shortcuts/history": {
+      "get": {
+        "operationId": "history_desktop_shortcuts_history_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "History",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/shortcuts.py:history"
       }
     },
     "/desktop/shortcuts/{identity}": {

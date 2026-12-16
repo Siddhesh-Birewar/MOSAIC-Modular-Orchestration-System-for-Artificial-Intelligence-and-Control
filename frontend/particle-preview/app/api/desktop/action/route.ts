@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status, headers });
-type ActionReply = { handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string };
+type ActionReply = { handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string; shortcut_outcome?: string };
 
 function decode(value: unknown): ActionReply {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('protocol');
@@ -15,7 +15,8 @@ function decode(value: unknown): ActionReply {
   if (data.handled === false && data.status === 'not_handled') return { handled: false, status: 'not_handled' };
   if (data.handled !== true || !uuid(data.conversation_id)) throw Error('protocol');
   if (data.status === 'completed' && typeof data.reply === 'string' && data.reply.length <= 1000 && data.reply.trim())
-    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply };
+    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply,
+      ...(['verified','submitted','failed','permission_denied','declined'].includes(String(data.shortcut_outcome)) ? {shortcut_outcome:String(data.shortcut_outcome)} : {}) };
   if (data.status === 'approval_required' && typeof data.ticket === 'string' && /^[A-Za-z0-9_-]{20,40}$/.test(data.ticket) && typeof data.prompt === 'string' && data.prompt.length <= 240)
     return { handled: true, status: 'approval_required', conversation_id: data.conversation_id, ticket: data.ticket, prompt: data.prompt };
   throw Error('protocol');
@@ -31,7 +32,8 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   try { body = await jsonBody(request, 2048); } catch { return fail('invalid_body'); }
   const op = body.op;
   if (op !== 'submit' && op !== 'decision') return fail('invalid_request');
-  if (!uuid(body.requestId) || Object.keys(body).some(key => !['op', 'requestId', 'text', 'conversationId', 'model', 'ticket', 'approved','shortcutId','shortcutRevision'].includes(key))) return fail('invalid_request');
+  if (!uuid(body.requestId) || Object.keys(body).some(key => !['op', 'requestId', 'text', 'conversationId', 'model', 'ticket', 'approved','shortcutId','shortcutRevision','source'].includes(key))) return fail('invalid_request');
+  if (body.source !== undefined && (op !== 'submit' || !['run','keyboard','chat','voice'].includes(String(body.source)))) return fail('invalid_request');
   if (op === 'submit' && ('ticket' in body || 'approved' in body)) return fail('invalid_request');
   if(op==='submit'&&body.shortcutId!==undefined&&(!uuid(body.shortcutId)||!Number.isSafeInteger(body.shortcutRevision)||Number(body.shortcutRevision)<1))return fail('invalid_request');
   if (op === 'decision' && ('shortcutId' in body||'shortcutRevision' in body||'text' in body || 'conversationId' in body || 'model' in body)) return fail('invalid_request');
@@ -44,7 +46,7 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   const controller = new AbortController();
   state.active.set(session.id, { id: body.requestId, abort: controller });
   const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(Math.max(1, Math.min(15000, session.value.expires - Date.now())))]);
-  const payload = op === 'submit' ? { text: body.text, conversation_id: body.conversationId || null, model: body.model || null,...(body.shortcutId?{shortcut_id:body.shortcutId,shortcut_revision:body.shortcutRevision}:{}) } : { ticket: body.ticket, approved: body.approved };
+  const payload = op === 'submit' ? { text: body.text, conversation_id: body.conversationId || null, model: body.model || null,...(body.source?{source:body.source}:{}),...(body.shortcutId?{shortcut_id:body.shortcutId,shortcut_revision:body.shortcutRevision}:{}) } : { ticket: body.ticket, approved: body.approved };
   try {
     const upstream = await fetcher(config.backend + (op === 'submit' ? '/desktop/actions' : '/desktop/actions/decision'), {
       method: 'POST', cache: 'no-store', redirect: 'error', signal,
@@ -52,7 +54,7 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
       body: JSON.stringify(payload),
     });
     if(!upstream.ok&&upstream.status===409){try{const raw=await upstream.text();if(raw.length<=4096&&JSON.parse(raw).detail==='shortcut_changed')return fail('shortcut_changed',409);}catch{}return fail('action_expired',409);}
-    if (!upstream.ok) return fail(upstream.status === 404 ? 'desktop_actions_unavailable' : upstream.status === 409 ? 'action_expired' : 'desktop_action_failed', upstream.status);
+    if (!upstream.ok) return fail(upstream.status === 404 ? 'shortcut_not_found' : upstream.status === 409 ? 'action_expired' : 'desktop_action_failed', upstream.status);
     if (!upstream.body) return fail('protocol', 502);
     const reader = upstream.body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });
     let bytes = 0, raw = '';

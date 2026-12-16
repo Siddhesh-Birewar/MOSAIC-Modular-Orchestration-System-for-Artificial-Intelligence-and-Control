@@ -3,6 +3,7 @@ import type {TimingSink} from '@/lib/voice/timing';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback, type ReactNode } from 'react';
 import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
+import {shortcutFeedback} from '@/lib/shortcut-binding';
 import {LatestRead} from '@/lib/chat/latest-read';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
 import { desktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
@@ -162,18 +163,22 @@ function useController() {
     } }
     function fresh() { if (lock.current || pendingAction)
         return; generation.current++; setCurrent(null); setMessages([]); setPhase('idle'); setError(''); }
-    async function runShortcut(id:string,revision:number,name:string){
-        if(demo||!desktop||!unlocked||lock.current||pendingAction)return;
+    async function runShortcut(id:string,revision:number,name:string,source:'run'|'keyboard'='run'){
+        if(demo||!desktop||!unlocked){shortcutFeedback('Unlock the native session to run a shortcut.');return;}
+        if(lock.current||pendingAction){shortcutFeedback('Finish the active request or approval before running another shortcut.');return;}
+        shortcutFeedback((source==='keyboard'?'Keyboard shortcut detected. Running ':'Running ')+name+'…');
         const epoch=++generation.current;lock.current=true;setBusy(true);setError('');setPhase('thinking');
         const controller=new AbortController();actionController.current=controller;
         try{
-            const result=await desktopAction(capability.current,{op:'submit',text:'Run shortcut: '+name,conversation:current,model,shortcutId:id,shortcutRevision:revision},controller.signal);
+            const result=await desktopAction(capability.current,{op:'submit',text:'Run shortcut: '+name,conversation:current,model,shortcutId:id,shortcutRevision:revision,source},controller.signal);
             if(epoch!==generation.current)return;
-            if(result.status==='approval_required'){setPendingAction(result);setPhase('approval');return;}
+            if(result.status==='approval_required'){shortcutFeedback('Approval needed for '+name+'.');setPendingAction(result);setPhase('approval');return;}
             if(result.status!=='completed')throw Error('desktop_action_protocol');
+            shortcutFeedback(result.reply);
+            window.dispatchEvent(new Event('mosaic-shortcut-run'));
             const canonical=await real.get(result.conversation_id);if(epoch!==generation.current)return;
             setCurrent(canonical);setMessages(canonical.messages);refreshHistoryInBackground(epoch,real);setPhase('idle');
-        }catch(e){if(epoch===generation.current){setError(e instanceof Error&&e.message==='shortcut_changed'?'Shortcut changed or was disabled. Refresh the saved actions.':'Shortcut could not be verified. Review Chat and current permissions.');setPhase('error');}}
+        }catch(e){if(epoch===generation.current){setError(e instanceof Error&&e.message==='shortcut_changed'?'Shortcut changed or was disabled. Refresh the saved actions.':'Shortcut could not be verified. Review Chat and current permissions.');shortcutFeedback('Could not confirm '+name+'. Check current permissions and refresh shortcuts.');setPhase('error');}}
         finally{if(epoch===generation.current){lock.current=false;setBusy(false);}if(actionController.current===controller)actionController.current=null;}
     }
     async function decideAction(approved: boolean) {
@@ -187,6 +192,10 @@ function useController() {
             if (result.status === 'approval_required') { setPendingAction(result); setPhase('approval'); return; }
             if (result.status !== 'completed') throw Error('desktop_action_protocol');
             setPendingAction(null);
+            if(result.shortcut_outcome){
+                shortcutFeedback(result.reply);
+                window.dispatchEvent(new Event('mosaic-shortcut-run'));
+            }
             setMessages(previous=>[...previous,{role:'assistant',content:result.reply}]);
             setDraft(null);
             const canonical = await real.get(result.conversation_id);
@@ -198,6 +207,7 @@ function useController() {
             if (epoch !== generation.current && !controller.signal.aborted) return;
             const code = e instanceof Error ? e.message : 'desktop_action_failed';
             if (code === 'action_expired'||code==='shortcut_changed') setPendingAction(null);
+            shortcutFeedback(code==='action_expired'?'Approval expired. Request the action again.':code==='shortcut_changed'?'Shortcut changed before approval. Refresh its definition.':'Could not confirm the action. Check recent activity before retrying.');
             if (!handleAuthorizationFailure(code)) { setError(code==='shortcut_changed'?'The shortcut changed. No action was performed; review the saved definition.':code === 'action_expired' ? 'That approval expired. No action was performed. Your input is retained.' : 'The action could not be verified. Refresh history before trying again.'); setPhase('error'); }
         } finally { if (actionController.current === controller) actionController.current = null; if (epoch === generation.current) { lock.current = false; setBusy(false); } }
     }
@@ -273,7 +283,7 @@ function useController() {
             if (voice) { if (voice.signal.aborted) controller.abort(); else voice.signal.addEventListener('abort', abortVoiceAction, { once: true }); }
             try {
                 const routingAt=performance.now();
-                const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model }, controller.signal);
+                const action = await desktopAction(capability.current, { op: 'submit', text, conversation: current, model, source:voice?'voice':'chat' }, controller.signal);
                 voice?.onTiming?.('routing',performance.now()-routingAt);
                 if (controller.signal.aborted || epoch !== generation.current) return false;
                 if (action.handled) {
@@ -283,6 +293,10 @@ function useController() {
                         return false;
                     }
                     // The action reply is already persisted. Let speech begin before the history read.
+                    if(action.shortcut_outcome){
+                        shortcutFeedback(action.reply);
+                        window.dispatchEvent(new Event('mosaic-shortcut-run'));
+                    }
                     voice?.onReceipt?.(action.reply);
                     setDraft(null);
                     setMessages([...(current?.messages || []), {role:'user',content:text}, {role:'assistant',content:action.reply}]);

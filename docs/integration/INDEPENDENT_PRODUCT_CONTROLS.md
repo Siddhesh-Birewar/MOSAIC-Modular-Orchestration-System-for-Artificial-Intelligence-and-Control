@@ -87,3 +87,10 @@ Quit inspection and run `scripts/native/MOSAIC.command` from the same worktree t
 3. When Ollama is stopped, check Chat availability. Allow Ollama under Applications, request Start Ollama and approve the launch. Check model rediscovery and reopen a conversation after selecting a different installed conversational model.
 4. Stop Bella mid-response. Try Hindi input and auto detection for Hinglish. Enable continuous listening and say “Stop listening” to exit. Enroll two wake examples and say “Hey MOSAIC, available memory.” Disable wake before Capture.
 5. Record four to five minutes of synthetic speech in personal Capture, review the finalized transcript and explicitly save “MOSAIC lecture persistence test”. Open the new note immediately and reopen the same title and source after an approved restart.
+
+
+## Dedicated Shortcuts owner check
+
+1. Launch the disposable inspection profile for a synthetic **Show available memory** shortcut. Set a description, record Control + Option + C, and save. Search for it and edit the description. Use **Test Shortcut** and enable received modifier diagnostics. Press the chord and verify KeyC and both modifiers. Check a conflicting binding and an unsupported combination. Test feedback should say no action ran and history should stay empty.
+2. Exit the test control, click a non-editing part of the dashboard, then press the registered chord. Verify immediate detection, the actual available memory result, and a Keyboard row in Recent shortcut activity. A binding must leave typing and paste alone. Repeat with the orb focused, then with a different app focused. Use Run, Chat, and Voice to check their source labels. Disable the shortcut and confirm no new action runs.
+3. Request timed keep-awake and decline once. Verify an approved start and Stop separately. Verify the description, binding and history after an approved personal restart if using persistent test records. Voice hints do not turn a similar sounding word into an action. Check “Caffeinate” and “Docker” with real speech before marking recognition quality accepted.

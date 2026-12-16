@@ -432,3 +432,6 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 
 
 - PA-REPAIR-01 · The installed whisper-cli supports explicit input language and initial prompting. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · React keyboard events expose modifier flags and physical codes in WKWebView. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

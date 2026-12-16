@@ -21,14 +21,14 @@ export function mayRouteDesktopAction(text:string):boolean {
 
 export type DesktopActionReply =
   | { handled: false; status: 'not_handled' }
-  | { handled: true; status: 'completed'; conversation_id: string; reply: string }
+  | { handled: true; status: 'completed'; conversation_id: string; reply: string; shortcut_outcome?: string }
   | { handled: true; status: 'approval_required'; conversation_id: string; ticket: string; prompt: string };
 
 export type PendingDesktopAction = Extract<DesktopActionReply, { status: 'approval_required' }>;
 
-export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string;shortcutId?:string;shortcutRevision?:number } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
+export async function desktopAction(session: string, payload: { op: 'submit'; text: string; conversation?: Conversation | null; model?: string;shortcutId?:string;shortcutRevision?:number;source?:'keyboard'|'run'|'chat'|'voice' } | { op: 'decision'; ticket: string; approved: boolean }, signal?: AbortSignal): Promise<DesktopActionReply> {
   const body = payload.op === 'submit'
-    ? { op: 'submit', requestId: crypto.randomUUID(), text: payload.text, conversationId: payload.conversation?.id || null, model: payload.model || null,...(payload.shortcutId?{shortcutId:payload.shortcutId,shortcutRevision:payload.shortcutRevision}:{}) }
+    ? { op: 'submit', requestId: crypto.randomUUID(), text: payload.text, conversationId: payload.conversation?.id || null, model: payload.model || null,...(payload.source ? {source:payload.source} : {}),...(payload.shortcutId?{shortcutId:payload.shortcutId,shortcutRevision:payload.shortcutRevision}:{}) }
     : { op: 'decision', requestId: crypto.randomUUID(), ticket: payload.ticket, approved: payload.approved };
   const response = await fetch('/api/desktop/action', {
     method: 'POST', credentials: 'same-origin', signal,

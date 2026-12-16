@@ -56,3 +56,22 @@ test('approval decisions are fixed, and malformed responses do not become succes
   assert.deepEqual(await malformed.json(), { error: 'protocol' });
   Object.assign(process.env, saved);
 });
+
+test('keyboard shortcut matching uses physical code even when macOS Option changes the character',async()=>{
+  const {keyboardBinding,shortcutMatches}=await import('../lib/shortcut-binding.ts');
+  const chord={code:'KeyC',key:'ç',ctrlKey:true,altKey:true,metaKey:false,shiftKey:false};
+  assert.equal(keyboardBinding(chord),'Control+Alt+KeyC');
+  assert.equal(shortcutMatches(chord,'Control+Alt+KeyC'),true);
+  for(const change of [{shiftKey:true},{metaKey:true},{isComposing:true},{repeat:true},{defaultPrevented:true},{code:'Digit3'}])
+    assert.equal(shortcutMatches({...chord,...change},'Control+Alt+KeyC'),false);
+});
+
+test('native action transport preserves keyboard source and the terminal execution outcome',async()=>{
+  const session=setup();
+  const response=await handle(request(session,{...submit,shortcutId:id,shortcutRevision:2,source:'keyboard'}),async(_url,options)=>{
+    assert.equal(JSON.parse(options.body).source,'keyboard');
+    return Response.json({handled:true,status:'completed',conversation_id:id,reply:'Launch permission required.',shortcut_outcome:'permission_denied'});
+  });
+  assert.equal((await response.json()).shortcut_outcome,'permission_denied');
+  Object.assign(process.env,saved);
+});

@@ -138,7 +138,13 @@ async def transcribe(request: Request, response: Response, language: Literal["au
             # request must never outlive its client and start a provider later.
             async with request.app.state.voice_lock:
                 async with request.app.state.resources.transcription():
-                    return await request.app.state.stt.transcribe(bytes(data), language)
+                    state = request.app.state
+                    from app.voice.providers import WhisperCpp
+                    if isinstance(state.stt, WhisperCpp) and state.settings.desktop_actions_enabled:
+                        from app.personal.shortcuts import Shortcuts
+                        shortcuts = Shortcuts(state.database, state.tool_registry, state.policy)
+                        return await state.stt.transcribe(bytes(data), language, vocabulary=shortcuts.vocabulary())
+                    return await state.stt.transcribe(bytes(data), language)
         result = await _connected(request, operation())
         if request.app.state.policy.contains_secret(result.text) or any(request.app.state.policy.contains_secret(span.text) for span in getattr(result,'segments',())):
             raise HTTPException(status_code=422,detail='Secret transcript withheld')

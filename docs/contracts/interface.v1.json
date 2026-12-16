@@ -791,7 +791,7 @@
       "path": "/desktop/actions",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 196
+      "source_line": 229
     },
     {
       "access": "owner_bearer",
@@ -801,7 +801,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 321
+      "source_line": 361
     },
     {
       "access": "owner_bearer",
@@ -811,7 +811,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 326
+      "source_line": 366
     },
     {
       "access": "owner_bearer",
@@ -821,7 +821,7 @@
       "path": "/desktop/actions/decision",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 239
+      "source_line": 278
     },
     {
       "access": "owner_bearer",
@@ -858,7 +858,7 @@
       "path": "/desktop/shortcuts",
       "response_model": false,
       "source": "backend/app/api/shortcuts.py",
-      "source_line": 27
+      "source_line": 28
     },
     {
       "access": "owner_bearer",
@@ -868,7 +868,24 @@
       "path": "/desktop/shortcuts",
       "response_model": false,
       "source": "backend/app/api/shortcuts.py",
-      "source_line": 29
+      "source_line": 34
+    },
+    {
+      "access": "owner_bearer",
+      "function": "history",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "runs"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/desktop/shortcuts/history",
+      "response_model": false,
+      "source": "backend/app/api/shortcuts.py",
+      "source_line": 30
     },
     {
       "access": "owner_bearer",
@@ -878,7 +895,7 @@
       "path": "/desktop/shortcuts/{identity}",
       "response_model": false,
       "source": "backend/app/api/shortcuts.py",
-      "source_line": 35
+      "source_line": 40
     },
     {
       "access": "owner_bearer",
@@ -895,7 +912,7 @@
       "path": "/desktop/shortcuts/{identity}/delete",
       "response_model": false,
       "source": "backend/app/api/shortcuts.py",
-      "source_line": 41
+      "source_line": 46
     },
     {
       "access": "guest_bearer",
@@ -2171,7 +2188,7 @@
       "path": "/voice/synthesize",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 173
+      "source_line": 179
     },
     {
       "access": "owner_bearer",
@@ -2221,7 +2238,7 @@
       "path": "/voice/warmup",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 158
+      "source_line": 164
     }
   ],
   "source_sha256": {
@@ -2229,7 +2246,7 @@
     "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
     "backend/app/api/capture_recovery.py": "d211cd34469c9c5a3cf48538808de8031050e8a3313272cf98b8c891e50656d3",
-    "backend/app/api/desktop_actions.py": "a2312c668aacb74f595e9520100f51ac1ea6e2dd23aa2425a86700f7adcfa962",
+    "backend/app/api/desktop_actions.py": "1bdbea4d92f0fef61c528d24ae4a5d758734487de63cd9039c2b596ec9b3a251",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
     "backend/app/api/intelligence.py": "cb81ec269673a9f8b869e88bdcc16c85efbad506c9efd04fa6f8a844fcb51bcc",
@@ -2241,10 +2258,10 @@
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
     "backend/app/api/power.py": "dfdc6132a36a9c6ba36a51113f9d4b03bf856f41ca144e1efe74e3fdb738358a",
     "backend/app/api/projects.py": "fc3e6aaeafb55be868686f23e725e655f61e39f4feeab277d5ad250dab979712",
-    "backend/app/api/shortcuts.py": "0c7b825cd0b266fcde7165b34de735d29a481812732d44b22384babef113d2bb",
+    "backend/app/api/shortcuts.py": "c32bc7911d1c234734d4b6f25c187c3f002b412bb3b11f72463e9277b9ef4c37",
     "backend/app/api/text_notes.py": "b24a1e543415e152c3c9977be03567b9d3bc4e6143ce189c7e8b1737fc93c5dc",
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
-    "backend/app/api/voice.py": "790fb712e84c69c60dfd5dbf893b7e760797f913c5e6c0a6fa7615c142f86b60",
+    "backend/app/api/voice.py": "fe150e8fbf0c10b78e7f2262be6a57a5215ddd8e18d8f784e24fc66259ff3f4f",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
@@ -2255,7 +2272,7 @@
     "backend/app/personal/live_capture.py": "1eb59a7a638d8ad8e055e1d5eb631112657453ca896b12d0949ecb4812cabf9d",
     "backend/app/personal/product_schema.py": "491f08e86a3c94d69ebcdeb88a8bf2f77d2e6af68907a7355db1484bb6e1d550",
     "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
-    "backend/app/personal/shortcuts.py": "cfd269ea4ce55a21d87e92dad47da24462b0a9a17a163b5f57d81386a057a39a",
+    "backend/app/personal/shortcuts.py": "db730682ce5475316078036fb699d14261790fc5bb98c156d3095abadbf7af1e",
     "backend/app/personal/tasks.py": "55d821a9a1c7965f51a78132b73c0514b8f10f154f2931a04c4f4b628220dd6b",
     "backend/app/personal/text_notes.py": "6ec0e3dd8703d1307a7632f2b52a7652ee9da221c010d6d326318c3b243c7ab2",
     "backend/app/resources.py": "ebe4806ed0aae9e3e2259738a7ce8cb4695cf674d45072e06d87e7fd130705f5",

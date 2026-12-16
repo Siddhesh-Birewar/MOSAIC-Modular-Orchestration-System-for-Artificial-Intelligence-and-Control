@@ -991,3 +991,6 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 
 
 - PA-REPAIR-01 · Repaired native inputs and command paths after 633f810. Physical acceptance remains open. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).
+
+
+- Dedicated Shortcuts · Added the dedicated workspace and schema 9 after dce74d8. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#dedicated-shortcuts).

@@ -103,7 +103,10 @@ class WhisperCpp:
         return (Path(self.executable).is_absolute() and Path(self.executable).is_file() and os.access(self.executable, os.X_OK)
                 and Path(self.model).is_absolute() and Path(self.model).is_file())
 
-    async def transcribe(self, audio: bytes, language: str) -> Transcript:
+    async def transcribe(self, audio: bytes, language: str, *, vocabulary: tuple[str, ...] = ()) -> Transcript:
+        prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama."
+        if vocabulary:
+            prompt += " Shortcut vocabulary: " + ", ".join(vocabulary) + "."
         decoded = decode_wav(audio, microphone=True)
         if language not in {"auto", "en", "hi"}:
             raise VoiceError("Language must be auto, en, or hi")
@@ -116,7 +119,7 @@ class WhisperCpp:
             try:
                 await run_local(self.executable, "-m", self.model, "-f", str(source),
                                 "-l", language, "-oj", "-of", str(output), "-nt",
-                                "--prompt", "Technical terms: Docker, Kubernetes, GitHub, Python, Ollama.")
+                                "--prompt", prompt)
                 result = Path(str(output) + ".json")
                 if result.stat().st_size > MAX_AUDIO_BYTES:
                     raise VoiceError("Transcription exceeds output limit")
