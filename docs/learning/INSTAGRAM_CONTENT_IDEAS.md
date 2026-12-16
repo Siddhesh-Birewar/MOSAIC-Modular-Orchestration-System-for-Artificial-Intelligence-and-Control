@@ -443,3 +443,8 @@ Use synthetic text to show raw source → deterministic review → approved veri
 
 
 - Wake routing and idle capture · Demonstrate how the words RAM status can route to the same local tool as Available memory. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+Show how one microphone-off command cancels browser and native capture. Explain the two release checks using a synthetic timeline instead of private speech or device recordings.

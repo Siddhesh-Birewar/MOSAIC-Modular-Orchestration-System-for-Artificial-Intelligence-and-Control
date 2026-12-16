@@ -444,3 +444,8 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 
 
 - Wake routing and idle capture · Use macOS App Intents for supported shortcut discovery in a packaged app. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+[MediaStreamTrack.stop](../../frontend/particle-preview/lib/voice/microphone.ts) ends WebView capture. The [native wake supervisor](../../backend/app/voice/native_wake.py) waits for the supervised worker and checks shared ownership.

@@ -147,6 +147,11 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     setSelected(null);setNoteDraft({...EMPTY_NOTE,title:'Voice note',content:text});setTagsText('voice');setEditing(true);
     setNotice('Transcript ready for review. Edit and save it to Notes.');
   }
+  useEffect(()=>{
+    const off=()=>dictationRef.current?.cancel();
+    window.addEventListener('mosaic-microphone-master-off',off);
+    return()=>window.removeEventListener('mosaic-microphone-master-off',off);
+  },[]);
   async function startDictation(){
     if(mode!=='private'||!unlocked||!voice?.prepareDictation()){setError('Unlock private Notes and check local voice readiness before dictating.');return;}
     dictationRef.current?.cancel();setError('');setNotice('');

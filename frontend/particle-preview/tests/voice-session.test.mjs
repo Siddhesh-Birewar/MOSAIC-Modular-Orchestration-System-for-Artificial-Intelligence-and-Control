@@ -154,3 +154,23 @@ test('a spoken stop request cancels the live turn before response generation', a
   assert.equal(calls.generated,0);
   assert.equal(calls.played,0);
 });
+
+test('master microphone commands release capture and bypass generation and playback', async () => {
+  for (const command of [
+    'Stop listening completely.', 'Turn off your microphone!',
+    'Disable Hey MOSAIC', 'Stop wake detection.', 'Turn off voice detection?',
+  ]) {
+    const f=fixture({transcription:{transcribe:async()=>command}});
+    let shutdowns=0;
+    const session=new VoiceSession(f.ports,()=>{},{
+      onMicrophoneOff:()=>{
+        assert.equal(f.calls.release,1);
+        shutdowns++;
+      },
+    });
+    assert.equal((await session.run()).phase,'cancelled');
+    assert.equal(shutdowns,1);
+    assert.equal(f.calls.generated,0);
+    assert.equal(f.calls.played,0);
+  }
+});

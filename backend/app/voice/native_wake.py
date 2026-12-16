@@ -20,6 +20,10 @@ from app.voice.wake_profile import (
     accepts, distance, features, read_profile, write_profile,
 )
 
+MICROPHONE_OFF_COMMANDS = frozenset({
+    'stop listening completely', 'turn off your microphone', 'disable hey mosaic',
+    'stop wake detection', 'turn off voice detection',
+})
 PHRASE = re.compile(r'^hey[\s,.:!?–—-]+(?:mosaic|mozaic)(?:[\s,.:!?–—-]+(.*))?$', re.I)
 
 
@@ -28,6 +32,11 @@ def wake_instruction(transcript: str) -> str | None:
     normalized = ' '.join(unicodedata.normalize('NFKC', transcript).split()).strip(' "“”')
     match = PHRASE.fullmatch(normalized)
     return (match[1] or '').strip() if match else None
+
+
+def is_microphone_off_command(text: str) -> bool:
+    normalized = ' '.join(unicodedata.normalize('NFKC', text).lower().split()).rstrip('.!?।')
+    return normalized in MICROPHONE_OFF_COMMANDS
 
 
 class WakeCapture(ContinuousSupervisor):
@@ -69,6 +78,7 @@ class NativeWake:
     def __init__(self, state, path: Path, expiry: float) -> None:
         self.state,self.path,self.expiry = state,path,expiry
         self.profile=WakeProfile()
+        self.shutdown_id=str(uuid4())
         self.phase='disabled'
         self.error: str | None = None
         self.activation=0
@@ -91,14 +101,18 @@ class NativeWake:
     def status(self) -> dict:
         return {
             'preferences': {key:getattr(self.profile,key) for key in WakePreferences.model_fields},
+            'master_off':self.profile.microphone_off,
+            'shutdown_id':self.shutdown_id if self.profile.microphone_off else None,
             'examples': len(self.profile.examples), 'phase':self.phase, 'error':self.error,
             'activation':self.activation, 'last_detected':self.last_detected,
             'command_ready':bool(self.pending and self.pending[1]>time.monotonic()),
+            'shutdown_ready':bool(self.pending and self.pending[1]>time.monotonic()
+                                  and is_microphone_off_command(self.pending[0])),
             'microphone_active':self.phase in {'armed','checking','listening','training','testing'},
         }
 
     def armed_requested(self) -> bool:
-        return (self.restored and self.requested and self.profile.enabled and len(self.profile.examples)==2
+        return (self.restored and not self.profile.microphone_off and self.requested and self.profile.enabled and len(self.profile.examples)==2
                 and self.expiry>time.time() and (self.visible or self.profile.background))
 
     async def _interrupt(self, *, clear: bool = True) -> None:
@@ -114,6 +128,9 @@ class NativeWake:
     @asynccontextmanager
     async def borrow(self):
         async with self.mutex:
+            if (self.profile.microphone_off or
+                (not self.restored and read_profile(self.path).microphone_off)):
+                raise KnowledgeError('microphone_master_off',409)
             self.borrowers+=1
             try:
                 await self._interrupt()
@@ -139,7 +156,10 @@ class NativeWake:
                     self.monitor=asyncio.create_task(self._monitor())
             elif action=='preferences' and preferences:
                 previous=self.profile
-                updated=WakeProfile(**preferences.model_dump(), examples=previous.examples)
+                if previous.microphone_off and (preferences.enabled or preferences.continuous):
+                    raise KnowledgeError('microphone_master_off',409)
+                updated=WakeProfile(**preferences.model_dump(), examples=previous.examples,
+                                    microphone_off=previous.microphone_off)
                 write_profile(self.path,updated)
                 self.profile=updated
                 if not updated.enabled or not previous.enabled:
@@ -147,6 +167,40 @@ class NativeWake:
                     if not updated.enabled:
                         await self._interrupt()
                         self.phase='disabled'
+            elif action=='master_off':
+                self.requested=False
+                if not self.restored:
+                    self.profile=read_profile(self.path)
+                    self.restored=True
+                    self.monitor=asyncio.create_task(self._monitor())
+                self.phase='stopping'
+                self.shutdown_id=str(uuid4())
+                self.profile=self.profile.model_copy(update={'enabled':False,'continuous':False,'microphone_off':True})
+                persisted=False
+                try:
+                    write_profile(self.path,self.profile)
+                    persisted=True
+                finally:
+                    await self._interrupt()
+                    voice_tasks={task for tasks in getattr(self.state,'voice_requests',{}).values() for task in tasks}
+                    for task in voice_tasks:
+                        task.cancel()
+                    capture=getattr(self.state,'live_capture',None)
+                    if capture is not None:
+                        await capture.close()
+                    if voice_tasks:
+                        await asyncio.gather(*voice_tasks,return_exceptions=True)
+                    self.phase='disabled'
+                return {**self.status(),'master_off_saved':persisted,'microphone_released':not self.owner.status()['blocked']}
+            elif action=='reactivate':
+                if not self.profile.microphone_off or response!=self.shutdown_id or self.owner.status()['blocked']:
+                    raise KnowledgeError('microphone_reactivation_unavailable',409)
+                updated=self.profile.model_copy(update={'microphone_off':False})
+                write_profile(self.path,updated)
+                self.profile=updated
+                self.error=None
+            elif action=='cleanup_status':
+                return {**self.status(),'microphone_released':not self.owner.status()['blocked']}
             elif action=='visibility':
                 self.visible=visible
                 if not visible and not self.profile.background:
@@ -161,11 +215,15 @@ class NativeWake:
                 await self._interrupt()
                 self.phase='disabled'
             elif action=='arm':
+                if self.profile.microphone_off:
+                    raise KnowledgeError('microphone_master_off',409)
                 if not self.profile.enabled or len(self.profile.examples)!=2:
                     raise KnowledgeError('wake_setup_required',409)
                 self.requested=True
                 self.error=None
             elif action in {'train','test'}:
+                if self.profile.microphone_off:
+                    raise KnowledgeError('microphone_master_off',409)
                 if action=='train' and (not consent or len(self.profile.examples)>=2):
                     raise KnowledgeError('wake_enrollment_consent_required',409)
                 if action=='test' and len(self.profile.examples)!=2:
@@ -177,7 +235,7 @@ class NativeWake:
                 self.error=None
                 self.phase='starting'
                 self.attempt=asyncio.create_task(self._listen(action,self.generation))
-            elif action=='hold':
+            elif action=='hold' and not self.profile.microphone_off:
                 self.holds.add('playback')
                 self.hold_deadline=time.monotonic()+180
                 await self._interrupt(clear=False)
@@ -186,10 +244,12 @@ class NativeWake:
                 self.holds.discard('playback')
             elif action=='done' and response and self.response==response:
                 self.response=None
-            elif action=='take':
+            elif action in {'take','take_shutdown'}:
                 if not self.armed_requested() or not self.pending or self.pending[1]<=time.monotonic():
                     return self.status()
                 command,_=self.pending
+                if action=='take_shutdown' and not is_microphone_off_command(command):
+                    return self.status()
                 self.pending=None
                 self.response=str(uuid4())
                 self.response_deadline=time.monotonic()+240
@@ -215,7 +275,7 @@ class NativeWake:
                     await self._interrupt()
             if self.attempt is None and not self.pending and not self.response:
                 if not self.armed_requested():
-                    if self.phase not in {'error','tested','enrolled'}:
+                    if self.phase not in {'error','tested','enrolled','stopping'}:
                         self.phase='disabled'
                 elif self.holds or self.borrowers:
                     self.phase='paused'

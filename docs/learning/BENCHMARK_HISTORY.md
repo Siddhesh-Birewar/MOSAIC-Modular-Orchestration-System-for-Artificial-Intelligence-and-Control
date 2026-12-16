@@ -895,3 +895,8 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 
 
 - Wake routing and idle capture · Armed capture used 0.77% of one core and 50.1 MiB RSS across 12 seconds. The separate disabled sample had no capture worker. Energy remains unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+Master shutdown verification uses synthetic track and worker lifecycle evidence. Actual indicator-clear time, idle energy and physical restart behavior were not measured.

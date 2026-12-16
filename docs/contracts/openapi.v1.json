@@ -2714,7 +2714,11 @@
               "hold",
               "release",
               "take",
-              "done"
+              "take_shutdown",
+              "done",
+              "master_off",
+              "reactivate",
+              "cleanup_status"
             ],
             "title": "Action",
             "type": "string"

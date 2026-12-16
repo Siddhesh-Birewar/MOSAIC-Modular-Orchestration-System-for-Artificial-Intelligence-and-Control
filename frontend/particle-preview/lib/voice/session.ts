@@ -14,7 +14,7 @@ export type VoiceFailure = 'microphone_busy'|'microphone_cleanup_unverified'|'mi
   'playback_not_started' | 'playback_not_allowed' | 'playback_not_supported' |
   'playback_decode_error' | 'playback_cancelled' | 'playback_output_error' | 'disconnected' | 'adapter_error';
 export type VoiceState = { phase: VoicePhase; reason: VoiceFailure | null };
-export interface VoiceEvents { requestId?:string;onTiming?(event:TimingEvent):void;onTranscript?(text: string): void; onAnswer?(text: string): void }
+export interface VoiceEvents { requestId?:string;onTiming?(event:TimingEvent):void;onTranscript?(text: string): void; onMicrophoneOff?(): void; onAnswer?(text: string): void }
 
 export interface CaptureResult {
   /** Bounded WAV bytes; callers must not retain this after the session. */
@@ -192,6 +192,11 @@ export class VoiceSession {
       captured = null;
       finishedCapture.release();
       if (!transcript.trim()) return this.setFailure('empty_transcript');
+      if (isMicrophoneOffCommand(transcript)) {
+        this.events.onMicrophoneOff?.();
+        this.cancel();
+        return this.setCancelled();
+      }
       if (isVoiceStopCommand(transcript)) {
         this.cancel();
         return this.setCancelled();
@@ -296,4 +301,13 @@ export class VoiceSession {
 
 export function isVoiceStopCommand(text: string): boolean {
   return /^(?:stop(?: listening| speaking)?|cancel|सुनना बंद करो|sunna band karo)[.!?।]*$/i.test(text.trim());
+}
+
+/** Exact privacy commands, separate from ending one conversation. */
+export function isMicrophoneOffCommand(text:string):boolean {
+  const normalized=text.normalize('NFKC').trim().toLowerCase().replace(/[.!?।]+$/,'').replace(/\s+/g,' ');
+  return [
+    'stop listening completely','turn off your microphone','disable hey mosaic',
+    'stop wake detection','turn off voice detection',
+  ].includes(normalized);
 }

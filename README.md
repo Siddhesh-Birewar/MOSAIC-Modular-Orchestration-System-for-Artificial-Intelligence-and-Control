@@ -1,5 +1,7 @@
 # MOSAIC
 
+Use **Turn off microphone** in the dashboard, orb or Voice settings, or say **“Stop listening completely.”** This also disables Hey MOSAIC and continuous listening across restarts. A manual mic start, the existing activation shortcut, or **Re-enable microphone** in Voice settings restores manual input. To resume passive wake, separately enable Hey MOSAIC. [Microphone shutdown checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown-owner-check).
+
 ## Wake command diagnostics
 
 Open Voice → Hey MOSAIC → Last wake command diagnostics after a test. The view shows the most recent command and its local execution result for one minute. Wake runs registered commands and asks for clarification if it cannot match one. Use Chat or manual voice for open-ended conversation.

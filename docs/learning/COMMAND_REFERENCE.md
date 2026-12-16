@@ -631,3 +631,8 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 
 
 - Wake routing and idle capture · Use the native owner launcher and Voice diagnostics for the grouped check. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+Run the native wake fixture from the repository root with `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_native_wake.py`. It uses synthetic audio and starts no app.

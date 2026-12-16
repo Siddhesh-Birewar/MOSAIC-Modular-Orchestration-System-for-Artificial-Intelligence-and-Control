@@ -15,7 +15,7 @@ router=APIRouter(prefix='/voice/wake', dependencies=[Depends(require_local_token
 class WakeControl(BaseModel):
     model_config=ConfigDict(extra='forbid', strict=True)
     action: Literal['restore','visibility','preferences','train','test','delete','retrain','arm','disarm',
-                    'disable_session','hold','release','take','done']
+                    'disable_session','hold','release','take','take_shutdown','done','master_off','reactivate','cleanup_status']
     preferences: WakePreferences | None=None
     consent: bool=False
     visible: bool=True
@@ -37,13 +37,13 @@ async def status(request: Request) -> dict:
 @router.post('')
 async def control(body: WakeControl, request: Request) -> dict:
     wake=service(request)
-    if not wake.restored and body.action not in {'restore','disable_session'}:
+    if not wake.restored and body.action not in {'restore','disable_session','master_off','cleanup_status'}:
         raise KnowledgeError('wake_not_initialized',409)
     if (body.preferences is not None) != (body.action=='preferences'):
         raise KnowledgeError('wake_invalid_request',422)
     try:
         if body.response is not None:
-            if body.action!='done' or str(UUID(body.response))!=body.response:
+            if body.action not in {'done','reactivate'} or str(UUID(body.response))!=body.response:
                 raise ValueError()
         return await wake.control(body.action,preferences=body.preferences,consent=body.consent,
                                   visible=body.visible,response=body.response)

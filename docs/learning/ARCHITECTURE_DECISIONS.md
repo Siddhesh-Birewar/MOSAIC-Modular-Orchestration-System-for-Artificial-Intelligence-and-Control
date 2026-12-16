@@ -566,3 +566,8 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 
 
 - Wake routing and idle capture · Keep optional Siri activation separate from independent wake capture and accept no external command payload. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+Use one [persisted lockout](../../backend/app/voice/wake_profile.py) with separate browser-track and native-lease evidence. Manual reactivation uses the current shutdown revision so an older request cannot undo a newer shutdown.

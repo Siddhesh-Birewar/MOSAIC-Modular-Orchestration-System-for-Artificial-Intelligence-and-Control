@@ -1007,3 +1007,8 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 
 
 - Wake routing and idle capture · Fixed an observed wake fallback and reduced repeated passive input reads. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+On base `9bd6da6`, the master-off flow joined the [voice controller](../../frontend/particle-preview/components/voice/use-voice-live.ts) and [native supervisor](../../backend/app/voice/native_wake.py). The initial fixture used the wrong exception import and failed before exercising cleanup. The fixture now imports the same type as the service.

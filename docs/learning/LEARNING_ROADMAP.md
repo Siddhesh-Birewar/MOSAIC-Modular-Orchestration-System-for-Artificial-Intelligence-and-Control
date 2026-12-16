@@ -392,3 +392,8 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 
 
 - Wake routing and idle capture · Trace a recognized RAM question through canonical normalization and the action receipt. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+Study [the independent controls phase](phases/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown) for shared device ownership, persistent preferences and cancellation races.

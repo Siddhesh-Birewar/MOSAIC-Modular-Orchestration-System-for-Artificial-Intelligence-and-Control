@@ -44,4 +44,10 @@ async def start(request: Request,body: StartRequest | None=None):
     return begin()
 @router.post('/control')
 async def control(body: Command,request: Request):
-    return guarded(lambda:service(request).control(str(body.id),body.action,body.revision))
+    def apply():
+        return guarded(lambda:service(request).control(str(body.id),body.action,body.revision))
+    wake=getattr(request.app.state,'native_wake',None)
+    if wake is not None and body.action=='resume':
+        async with wake.borrow():
+            return apply()
+    return apply()

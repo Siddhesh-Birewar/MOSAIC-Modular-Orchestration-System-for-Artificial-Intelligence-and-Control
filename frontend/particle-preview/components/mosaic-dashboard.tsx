@@ -281,6 +281,11 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     setMicrophoneActive(false)
   }, [])
 
+  useEffect(()=>{
+    window.addEventListener('mosaic-microphone-master-off',stopMicrophone);
+    return()=>window.removeEventListener('mosaic-microphone-master-off',stopMicrophone);
+  },[stopMicrophone]);
+
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     setReducedMotion(preference.matches)
@@ -451,8 +456,9 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             <span className="breadcrumb-root">MOSAIC</span><ChevronRight /><span className="breadcrumb-current">{mode === 'focus' ? 'Focus' : activeLabel}</span>
           </div>
           <div className="topbar-actions">
+            {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
+            {voiceLive.microphoneStatus&&!native.floating&&<span role="status">{voiceLive.microphoneStatus}</span>}
             {chat.desktop&&chat.unlocked&&mode==='overview'&&<ModelChoice compact disabled={voiceLive.busy||voiceLive.rearming}/>}
-            {(voiceLive.wakeEnabled||voiceLive.wake?.microphone_active)&&<button className="feature-button" onClick={()=>{if(voiceLive.wakeEnabled)voiceLive.setWakePreferences({enabled:false});else void voiceLive.updateWake('disarm');}}>Stop mic · {wakeStage}</button>}
             <button className="system-strip" type="button" onClick={() => selectSection('settings')} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
               <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider developer-only" /><span className="system-strip-detail developer-only">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
             </button>
@@ -499,6 +505,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
       {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
         <FloatingDragGrip />
+        {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
+        {voiceLive.microphoneStatus&&<p className="floating-result" role="status">{voiceLive.microphoneStatus}</p>}
         {chat.desktop&&chat.unlocked&&!voiceLive.busy&&!voiceLive.rearming&&<ModelChoice compact/>}
         <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.rearming?'Preparing to listen again':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?wakeStage:voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
         {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}

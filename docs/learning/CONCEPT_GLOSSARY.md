@@ -565,3 +565,8 @@ Inserted source text is the exact text received from an external app, not proof 
 
 
 - Wake routing and idle capture · RSS describes one process and can contain shared pages. It does not establish incremental unified-memory use. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+A shutdown revision identifies one microphone lockout. A request using an older revision cannot turn the microphone back on after a later shutdown.

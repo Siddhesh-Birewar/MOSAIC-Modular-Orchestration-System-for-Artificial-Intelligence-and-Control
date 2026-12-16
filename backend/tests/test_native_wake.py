@@ -44,12 +44,11 @@ def test_combined_and_followup_capture_and_verified_handoff(tmp_path,monkeypatch
     class Speech:
         text:str
 
-    command='available memory'
     profile=WakeProfile(enabled=True,examples=[features(tone()).tolist()]*2)
     path=tmp_path/'wake-profile.json'
     write_profile(path,profile)
 
-    async def check(combined):
+    async def check(combined, command, privacy=False):
         heard=iter(['Hey MOSAIC, '+command] if combined else ['Hey MOSAIC',command])
         async def transcribe(_audio,language):
             return Speech(next(heard))
@@ -74,15 +73,20 @@ def test_combined_and_followup_capture_and_verified_handoff(tmp_path,monkeypatch
         wake.requested=wake.restored=True
         await wake._listen('passive',wake.generation)
         assert wake.status()['activation']==1 and wake.status()['command_ready']
-        claimed=await wake.control('take')
+        assert wake.status()['shutdown_ready'] is privacy
+        if not privacy:
+            assert 'command' not in await wake.control('take_shutdown')
+        claimed=await wake.control('take_shutdown' if privacy else 'take')
         assert claimed['command']==command and claimed['phase']=='responding'
         assert 'command' not in await wake.control('take')
         await wake.control('done',response=claimed['response'])
         assert wake.response is None
         await wake.control('delete')
         assert not read_profile(path).enabled and not read_profile(path).examples
-    asyncio.run(check(True))
-    asyncio.run(check(False))
+    asyncio.run(check(True, 'available memory'))
+    asyncio.run(check(False, 'available memory'))
+    asyncio.run(check(True, 'Stop listening completely.', privacy=True))
+    asyncio.run(check(False, 'Turn off your microphone.', privacy=True))
 
 
 def test_handoff_waits_for_cancelled_detector_before_borrow(tmp_path,monkeypatch):
@@ -138,3 +142,75 @@ def test_wake_phrase_accepts_transcriber_punctuation_and_bounded_spelling_varian
     assert wake_instruction('Could you say hey mosaic?') is None
     assert wake_instruction('Hey Mosaicism') is None
     assert wake_instruction("Hey Mosaic's status") is None
+
+
+def test_master_shutdown_waits_for_owned_workers_and_persists_across_restart(tmp_path, monkeypatch):
+    from uuid import uuid4
+
+    from app.knowledge.types import KnowledgeError
+
+    monkeypatch.setenv('MOSAIC_MICROPHONE_ROOT', str(tmp_path / 'device'))
+    path = tmp_path / 'wake-profile.json'
+    write_profile(path, WakeProfile(enabled=True, continuous=True, examples=[features(tone()).tolist()] * 2))
+
+    async def check():
+        wake = NativeWake(SimpleNamespace(), path, 10**20)
+        await wake.control('restore')
+        session = str(uuid4())
+        lease = wake.owner.acquire(session, 'capture')
+        stopped = []
+
+        async def detector():
+            try:
+                await asyncio.Future()
+            finally:
+                stopped.append('detector')
+
+        async def close_capture():
+            assert stopped == ['detector']
+            wake.owner.release(session, lease['id'], lease['secret'], cleanup_verified=True)
+            stopped.append('capture')
+
+        wake.state.live_capture = SimpleNamespace(close=close_capture)
+        wake.attempt = asyncio.create_task(detector())
+        await asyncio.sleep(0)
+        result = await wake.control('master_off')
+        assert stopped == ['detector', 'capture']
+        assert result['master_off_saved'] and result['microphone_released']
+        assert not wake.owner.status()['blocked']
+        assert not wake.armed_requested()
+        await wake.close()
+
+        relaunched = NativeWake(None, path, 10**20)
+        with pytest.raises(KnowledgeError, match='microphone_master_off'):
+            async with relaunched.borrow():
+                pytest.fail('master lock was bypassed before restore')
+        status = await relaunched.control('restore')
+        assert status['master_off'] and status['examples'] == 2
+        assert not any(status['preferences'][key] for key in ('enabled', 'continuous'))
+        with pytest.raises(KnowledgeError, match='microphone_reactivation_unavailable'):
+            await relaunched.control('reactivate', response=result['shutdown_id'])
+        restored = await relaunched.control('reactivate', response=status['shutdown_id'])
+        assert not restored['master_off']
+        assert not relaunched.armed_requested()
+        await relaunched.close()
+
+    asyncio.run(check())
+
+
+def test_master_shutdown_cannot_claim_release_of_unverified_browser_lease(tmp_path, monkeypatch):
+    from uuid import uuid4
+
+    monkeypatch.setenv('MOSAIC_MICROPHONE_ROOT', str(tmp_path / 'device'))
+
+    async def check():
+        wake = NativeWake(None, tmp_path / 'wake-profile.json', 10**20)
+        session = str(uuid4())
+        lease = wake.owner.acquire(session, 'conversation')
+        status = await wake.control('master_off')
+        assert status['master_off_saved'] and not status['microphone_released']
+        wake.owner.release(session, lease['id'], lease['secret'], cleanup_verified=True)
+        assert (await wake.control('cleanup_status'))['microphone_released']
+        await wake.close()
+
+    asyncio.run(check())

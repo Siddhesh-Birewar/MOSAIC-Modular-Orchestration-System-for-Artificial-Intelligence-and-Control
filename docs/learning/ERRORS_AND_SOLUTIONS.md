@@ -692,3 +692,8 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 
 
 - Wake routing and idle capture · The prior router missed “What is the RAM status?” and fell through to inference. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#wake-command-routing-and-idle-capture).
+
+
+## Master microphone shutdown
+
+When release is unconfirmed, inspect [the browser ended-track receipt](../../frontend/particle-preview/lib/voice/microphone.ts) and the [backend ownership check](../../backend/app/voice/native_wake.py). Cleanup can be retried only with proof about the original streams.

@@ -41,8 +41,13 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     <p> Bella · English · Local audio</p>
     {chat.desktop&&<section className="settings-group" aria-label="Wake word">
       <h3>Hey MOSAIC</h3>
+      <div className="feature-actions">
+        <button className="feature-button" onClick={()=>void voice.microphoneOff()}>Turn off microphone</button>
+        {voice.wake?.master_off&&<button className="feature-button" onClick={()=>void voice.reactivateMicrophone()}>Re-enable microphone</button>}
+      </div>
+      {voice.microphoneStatus&&<p role="status">{voice.microphoneStatus}</p>}
       {!voice.wake?<p role="status">Connecting to the local wake service…</p>:<>
-        <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled}
+        <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled} disabled={voice.wake.master_off}
           onChange={event=>voice.setWakePreferences({enabled:event.target.checked})}/></label>
         <p role="status">{voice.wake.phase==='error'?'Wake check failed':`Detector ${voice.wake.phase.replaceAll('_',' ')}`} · {voice.wake.microphone_active?'Wake microphone in use':voice.wake.phase==='paused'?'Wake microphone paused':'Wake microphone inactive'}</p>
         <label className="motion-setting"><span>Automatically listen on startup</span><input type="checkbox" checked={voice.wake.preferences.startup}
@@ -57,9 +62,9 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
         </select></label>
         <p>Voice profile · {voice.wake.examples}/2 examples. Enrollment saves derived features on this Mac. Speak only “Hey MOSAIC” for each example.</p>
         <div className="feature-actions">
-          {voice.wake.examples<2&&<button className="feature-button" disabled={voice.busy||['starting','training','checking'].includes(voice.wake.phase)}
+          {voice.wake.examples<2&&<button className="feature-button" disabled={voice.wake.master_off||voice.busy||['starting','training','checking'].includes(voice.wake.phase)}
             onClick={()=>void voice.updateWake('train',{consent:true})}>Record and save example {voice.wake.examples+1}</button>}
-          {voice.wake.examples===2&&<button className="feature-button" disabled={voice.busy||['starting','testing','checking'].includes(voice.wake.phase)}
+          {voice.wake.examples===2&&<button className="feature-button" disabled={voice.wake.master_off||voice.busy||['starting','testing','checking'].includes(voice.wake.phase)}
             onClick={()=>void voice.updateWake('test')}>Test wake phrase</button>}
           {voice.wake.examples>0&&<button className="feature-button" onClick={()=>void voice.updateWake('retrain')}>Retrain voice</button>}
           {voice.wake.examples>0&&<button className="feature-button" onClick={()=>void voice.updateWake('delete')}>Delete voice profile</button>}
@@ -91,8 +96,8 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       {voice.wakeReason&&<p role="alert">{wakeHelp[voice.wakeReason]??voice.wakeReason.replaceAll('_',' ')}</p>}
     </section>}
     <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.chooseInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
-    <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.wake?.preferences.continuous??voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
-    <p>Say “Stop listening” to end an active voice conversation. Spoken replies use Bella in English.</p>
+    <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.wake?.preferences.continuous??voice.continuous} disabled={voice.wake?.master_off} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
+    <p>Say “Stop listening” to end this conversation, or “Stop listening completely” to turn off the microphone and Hey MOSAIC. Spoken replies use Bella in English.</p>
     <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
     <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>

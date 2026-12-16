@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {configureMicrophoneTransport,ownedMicrophone,stopOwnedMicrophone} from '../lib/voice/microphone.ts';
+import {allowManualMicrophone,blockOwnedMicrophones,configureMicrophoneTransport,ownedMicrophone,ownedMicrophonesReleased,stopOwnedMicrophone} from '../lib/voice/microphone.ts';
 
 test('lease precedes device activation, and only ended tracks permit release',async()=>{
  const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');const calls=[];
@@ -28,6 +28,7 @@ test('unknown track cleanup never releases another recorder and missing authorit
   configureMicrophoneTransport(async(op,body)=>{if(op==='microphoneRelease')releases++;return {id:crypto.randomUUID(),secret:'a'.repeat(64),session:body.session};});
   const stream=await ownedMicrophone('conversation',{});stopOwnedMicrophone(stream);assert.equal(releases,0);
   configureMicrophoneTransport(null);await assert.rejects(ownedMicrophone('wake',{}),/microphone_authorization_unavailable/);
+  track.readyState='ended';stopOwnedMicrophone(stream);await Promise.resolve();
  }finally{Object.defineProperty(globalThis,'navigator',previous);configureMicrophoneTransport(null);}
 });
 
@@ -39,4 +40,35 @@ test('ended-track release acknowledgment can be retried without a new acquisitio
  configureMicrophoneTransport(async(op,body)=>{if(op==='microphoneAcquire'){acquires++;return {id:crypto.randomUUID(),secret:'a'.repeat(64),session:body.session};}releases++;if(fail)throw Error('lost acknowledgment');return {released:true};});
  try{const stream=await ownedMicrophone('conversation',{});stopOwnedMicrophone(stream);await new Promise(resolve=>setTimeout(resolve,0));configureMicrophoneTransport(async(op)=>{assert.equal(op,'microphoneRelease');releases++;return {released:true};});assert.equal(await retryVerifiedMicrophoneCleanup(),true);assert.equal(acquires,1);assert.equal(releases,2);}
  finally{Object.defineProperty(globalThis,'navigator',previous);configureMicrophoneTransport(null);}
+});
+
+test('master shutdown blocks rearm and ends a late browser stream before releasing its lease', async () => {
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+ const calls=[];
+ const track={readyState:'live',stop(){this.readyState='ended';calls.push('track ended');}};
+ let finishOpening;
+ let deviceRequested;
+ const requested=new Promise(resolve=>{deviceRequested=resolve;});
+ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{
+  getUserMedia(){return new Promise(resolve=>{finishOpening=resolve;deviceRequested();});},
+ }}});
+ configureMicrophoneTransport(async(op,body)=>{
+  calls.push(op);
+  return op==='microphoneAcquire'?{id:crypto.randomUUID(),secret:'a'.repeat(64),session:body.session}:{released:true};
+ });
+ try{
+  const recording=ownedMicrophone('conversation',{});
+  await requested;
+  blockOwnedMicrophones();
+  assert.equal(ownedMicrophonesReleased(),false);
+  await assert.rejects(ownedMicrophone('wake',{}),/cancelled/);
+  finishOpening({getTracks:()=>[track]});
+  await assert.rejects(recording,/cancelled/);
+  assert.deepEqual(calls,['microphoneAcquire','track ended','microphoneRelease']);
+  assert.equal(ownedMicrophonesReleased(),true);
+ }finally{
+  allowManualMicrophone();
+  Object.defineProperty(globalThis,'navigator',previous);
+  configureMicrophoneTransport(null);
+ }
 });

@@ -1,5 +1,9 @@
 # Project state
 
+## Master microphone shutdown · physical acceptance open
+
+The dashboard, floating orb and Voice settings now share a microphone-off control. Five exact spoken commands enter the same cleanup path before model inference. Shutdown persists the wake and continuous listening lockout, cancels app-owned voice and active Capture, and keeps completed Capture checkpoints available for review. The app confirms shutdown only after WebView tracks report ended and the backend reports no microphone lease. The owner-visible macOS indicator and physical restart remain open. [Owner checks](integration/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown-owner-check).
+
 ## Wake routing and idle sample
 
 A targeted read-only check found “What is the RAM status?” in the reported failed turn. The previous deterministic parser did not recognize the wording and fell through to the conversational model. The router now recognizes it and routes wake through the canonical registered action path. Diagnostics expire in the UI after 60 seconds. The running build was left in place. Six wake phrases and approval handling passed synthetic checks. Physical verification of the repaired build remains open.

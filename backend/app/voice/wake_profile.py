@@ -29,6 +29,7 @@ class WakePreferences(BaseModel):
 
 class WakeProfile(WakePreferences):
     version: Literal[1] = 1
+    microphone_off: bool = False
     examples: list[list[list[float]]] = Field(default_factory=list, max_length=2)
 
 

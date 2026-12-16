@@ -1,5 +1,10 @@
 # Changelog
 
+## Master microphone shutdown
+
+- Add persistent microphone lockout through the dashboard, orb, Voice settings and five deterministic voice commands.
+- Require ended browser tracks and a cleared backend lease before confirming shutdown. Keep completed Capture checkpoints for review.
+
 ## Wake command routing and idle capture
 
 - Recognize RAM-status wording and report the actual local authorization and action result for wake commands.
