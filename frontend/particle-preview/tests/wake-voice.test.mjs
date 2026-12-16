@@ -158,3 +158,15 @@ test('session acoustic filter accepts the enrolled prefix and rejects unrelated 
   },()=>{},()=>{},audio=>filter.accepts(audio)).arm();
   assert.deepEqual(calls,[true]);filter.forget();assert.equal(filter.count,0);
 });
+
+test('Stop during follow-up transcription suppresses a late command',async()=>{
+  const capture=new CaptureFixture([new Uint8Array([1]),new Uint8Array([2])]);
+  const commands=[];
+  const session=new WakeSession(capture,async wav=>{
+    if(wav[0]===1)return 'Hey MOSAIC';
+    session.stop();
+    return 'Open Music';
+  },command=>commands.push(command),()=>{});
+  await session.arm();
+  assert.deepEqual(commands,[]);
+});

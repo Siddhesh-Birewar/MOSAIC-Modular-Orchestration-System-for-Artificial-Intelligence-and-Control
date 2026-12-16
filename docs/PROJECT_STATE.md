@@ -1044,3 +1044,6 @@ The earlier deferred detector is reopened by owner request. Two explicitly recor
 
 ### Personal alpha · Library
 The private Library now uses explicit, bounded single-file uploads to the existing Knowledge service. Collection creation, optional PDF OCR, and source-linked keyword, semantic and hybrid retrieval are connected. Synthetic transport and extraction checks passed. Local embedding and OCR availability still govern indexing. No personal document was accessed.
+
+### Late wake cancellation
+Stop invalidates the in-flight follow-up transcription. The synthetic late-result check confirmed no command was dispatched. Physical wake accuracy is open.

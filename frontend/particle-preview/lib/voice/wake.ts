@@ -54,6 +54,7 @@ export class WakeSession {
                 this.update('checking');
                 command = (await this.transcribe(follow, controller.signal)).trim();
               } finally { follow.fill(0); }
+              if (controller.signal.aborted) break;
               if (!command || command.length > 1000) continue;
             }
             this.capture.close();
@@ -66,8 +67,10 @@ export class WakeSession {
       if (!controller.signal.aborted)
         this.update('error', error instanceof Error ? error.message : 'wake_unavailable');
     } finally {
-      this.capture.close();
-      if (this.controller === controller) this.controller = null;
+      if (this.controller === controller) {
+        this.capture.close();
+        this.controller = null;
+      }
     }
   }
 
