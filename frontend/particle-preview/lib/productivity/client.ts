@@ -38,7 +38,7 @@ export class PrivateProductivityClient implements ProductivityPort {
   private async call(op:Operation,values:Record<string,unknown>={},requestId=crypto.randomUUID(),signal?:AbortSignal):Promise<Record<string,unknown>> {
     if(!this.capability || Date.now()-this.assessedAt>5*60_000)await this.status();if(!this.capability)throw Error('productivity_locked');
     let response:Response;
-    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(15000)]),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId,...values})});}
+    try {response=await fetch('/api/productivity/operation',{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(op==='searchLibrary'?100000:15000)]),headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability},body:JSON.stringify({op,requestId,...values})});}
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
@@ -105,6 +105,20 @@ export class PrivateProductivityClient implements ProductivityPort {
   async createMemory(input:MemoryInput){return memory(await this.call('createMemory',{data:input}));}
   async updateMemory(id:string,input:MemoryInput){return memory(await this.call('updateMemory',{id,data:input}));}
   async deleteMemory(id:string,confirmed:boolean){await this.call('deleteMemory',{id,confirmed});}
+  async collections(){return list(await this.call('knowledgeCollections'),'collections') as Subject[];}
+  async createCollection(name:string){return string((await this.call('createCollection',{data:{name}})).id);}
+  async searchLibrary(query:string,mode:string){return list(await this.call('searchLibrary',{query,data:{mode}}),'results');}
+  async importFile(file:File,collection:string,ocr:boolean,signal:AbortSignal){
+    if(!this.capability||Date.now()-this.assessedAt>300000)await this.status();
+    if(!this.capability)throw Error('productivity_locked');
+    const response=await fetch('/api/productivity/document',{method:'POST',body:file,credentials:'same-origin',signal,headers:{
+      'Content-Type':'application/octet-stream','X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability,
+      'X-Mosaic-Collection':collection,'X-Mosaic-Request':crypto.randomUUID(),'X-Mosaic-Ocr':ocr?'yes':'no',
+      'X-Mosaic-Filename':encodeURIComponent(file.name)}});
+    const data=object(await response.json());
+    if(!response.ok||data.status!=='ready')throw Error(String(data.error||'indexing_unconfirmed'));
+    return data.duplicate===true;
+  }
   async knowledgeDocuments(){return list(await this.call('knowledgeDocuments'),'documents').map(document);}
   async keywordKnowledge(query:string){return list(await this.call('keywordKnowledge',{query}),'results');}
 }

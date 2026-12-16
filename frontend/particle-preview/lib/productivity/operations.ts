@@ -2,7 +2,7 @@
 export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
-  'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
+  'createCollection'|'searchLibrary'|'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
 export type Input = { op:Operation; requestId:string; id?:string; query?:string; archived?:boolean; data?:unknown; confirmed?:boolean };
 export type Plan = { path:string; method:'GET'|'PATCH'|'POST'|'PUT'|'DELETE'; payload?:Record<string,unknown>; mutation:boolean; markdown?:boolean };
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -109,6 +109,12 @@ export function plan(v:unknown):Plan {
     case 'createMemory':return write('/memories','POST',memory(d.data));
     case 'updateMemory':return write(`/memories/${id()}`,'PUT',memory(d.data));
     case 'deleteMemory':if(d.confirmed!==true)throw Error('confirmation_required');return write(`/memories/${id()}`,'DELETE');
+    case 'createCollection':return write('/knowledge/collections','POST',{name:queryName(d.data,100)});
+    case 'searchLibrary':{
+      const mode=record(d.data).mode;
+      if(!['keyword','semantic','hybrid'].includes(String(mode))||typeof mode!=='string')throw Error('invalid_data');
+      return {path:'/knowledge/search',method:'POST',mutation:false,payload:{query:str(d.query,2000),mode,collection_ids:[],document_ids:[],top_k:5,neighbors:false}};
+    }
     case 'knowledgeCollections':return get('/knowledge/collections');
     case 'knowledgeDocuments':return get('/knowledge/documents');
     case 'keywordKnowledge':return {path:'/knowledge/search',method:'POST',mutation:false,

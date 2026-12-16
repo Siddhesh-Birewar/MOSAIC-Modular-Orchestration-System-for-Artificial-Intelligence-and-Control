@@ -100,3 +100,22 @@ test('live Capture uses only reviewed lifecycle commands and explicit start conf
  assert.equal(valid.status,200);assert.equal((await valid.json()).session.state,'pausing');assert.equal(calls,1);
  state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('explicit private upload is scoped to the selected collection and never forwards a path',async()=>{
+ const {upload}=await import('../lib/productivity/transport.ts');
+ setup();const session=unlock('p'.repeat(32));
+ const file=name=>new Request(front+'/api/productivity/document',{method:'POST',body:'abc',headers:{
+  host,origin:front,'x-mosaic-session':session,'x-mosaic-client':'i05','x-mosaic-collection':id,
+  'x-mosaic-request':id,'x-mosaic-filename':encodeURIComponent(name),'x-mosaic-ocr':'no',
+  'content-length':'3','content-type':'application/octet-stream'}});
+ let calls=0;
+ const send=async(url,options)=>{
+   calls++;assert.equal(url,backend+'/knowledge/documents?filename=study.md&collection_id='+id+'&ocr=false');
+   assert.equal(await new Response(options.body).text(),'abc');
+   return Response.json({id,status:'ready',collection_id:id,hidden:'private'});
+ };
+ assert.equal((await upload(file('../study.md'),send)).status,400);
+ assert.deepEqual(await (await upload(file('study.md'),send)).json(),{id,status:'ready'});
+ assert.equal((await upload(file('study.md'),send)).status,409);assert.equal(calls,1);
+ state.grants.clear();Object.assign(process.env,saved);
+});

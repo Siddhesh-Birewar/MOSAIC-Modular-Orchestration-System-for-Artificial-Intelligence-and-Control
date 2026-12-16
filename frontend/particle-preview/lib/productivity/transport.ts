@@ -2,7 +2,7 @@
 import { configuration } from '../integration/server.ts';
 import { boundary, enabled, grant, privateHeaders } from './auth.ts';
 import { jsonBody } from '../chat/session.ts';
-import { plan } from './operations.ts';
+import { plan,isUuid } from './operations.ts';
 
 const fail=(error:string,status:number)=>Response.json({error},{status,headers:privateHeaders});
 async function boundedText(response:Response,max=2*1024*1024):Promise<string> {
@@ -52,9 +52,10 @@ function project(op:string,v:unknown):Record<string,unknown> {
     const fields=key==='notes'||key==='revisions'?NOTES:key==='tasks'?TASKS:key==='memories'?MEMORIES:key==='collections'?['id','name','created_at']:['id','title','filename','collection_id','status','created_at','updated_at'];
     return {[key]:rows.map(row=>pick(row,fields))};
   }
-  if(op==='keywordKnowledge') {
+  if(op==='createCollection')return pick(v,['id','name']);
+  if(op==='keywordKnowledge'||op==='searchLibrary') {
     const data=object(v),rows=data.results;if(!Array.isArray(rows)||rows.length>20)throw Error('protocol');
-    return {mode:'keyword',results:rows.map(row=>pick(row,['document_id','title','filename','text','score','page','section','collection_id']))};
+    return {mode:op==='keywordKnowledge'?'keyword':data.mode,results:rows.map(row=>pick(row,['document_id','title','filename','text','score','page','section','collection_id']))};
   }
   return pick(v,op.toLowerCase().includes('task')?TASKS:op.toLowerCase().includes('memory')?MEMORIES:NOTES);
 }
@@ -73,7 +74,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
   }
   let fetched=false;
   try {
-    const signal=AbortSignal.any([request.signal,AbortSignal.timeout(Math.max(1,Math.min(12000,session.value.expires-Date.now())))]);
+    const signal=AbortSignal.any([request.signal,AbortSignal.timeout(Math.max(1,Math.min(body.op==='searchLibrary'?95000:12000,session.value.expires-Date.now())))]);
     const response=await fetcher(config.backend+operation.path,{method:operation.method,signal,cache:'no-store',redirect:'error',
       headers:{Authorization:`Bearer ${config.token}`,...(operation.payload?{'Content-Type':'application/json'}:{}),...(body.op==='createNote'?{'X-Mosaic-Note-Request':requestId}:{})},
       ...(operation.payload?{body:JSON.stringify(operation.payload)}:{})});
@@ -81,7 +82,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
     if(!response.ok) {
       let code='backend_error';
       try {const error=object(JSON.parse(await boundedText(response,4096)));const value=error.detail??error.code;
-        if(typeof value==='string'&&/^(resource|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power|application|automation)_[a-z_]{1,70}$/.test(value))code=value;
+        if(typeof value==='string'&&/^(resource|embedding|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power|application|automation)_[a-z_]{1,70}$/.test(value))code=value;
       }catch{/* Do not echo arbitrary backend text. */}
       return fail(response.status===401?'unauthorized':response.status===403?'forbidden':code,response.status);
     }
@@ -94,4 +95,38 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
     }
     return Response.json(project(body.op as string,JSON.parse(raw)),{headers:privateHeaders});
   }catch{return fail(request.signal.aborted?'cancelled':fetched?'protocol':'backend_unavailable',request.signal.aborted?499:fetched?502:503);}
+}
+
+/** Explicit single-file uploads only. Never accept a filesystem path or arbitrary URL. */
+export async function upload(request:Request,fetcher:typeof fetch=fetch):Promise<Response>{
+  let config:ReturnType<typeof configuration>;
+  try{config=configuration();}catch{return fail('configuration',503);}
+  if(request.method!=='POST'||!boundary(request,config))return fail('forbidden',403);
+  const session=grant(request);
+  if(!enabled()||!session)return fail('productivity_locked',401);
+  const h=request.headers,collection=h.get('x-mosaic-collection'),key=h.get('x-mosaic-request'),ocr=h.get('x-mosaic-ocr');
+  const size=Number(h.get('content-length'));
+  if(!isUuid(collection)||!isUuid(key)||!request.body||!Number.isInteger(size)||size<1||size>10000000||
+      !['yes','no'].includes(ocr??'')||h.get('content-type')!=='application/octet-stream'||h.has('content-encoding'))return fail('invalid_document',400);
+  let filename:string;
+  try{filename=decodeURIComponent(h.get('x-mosaic-filename')||'');}catch{return fail('invalid_filename',400);}
+  if(filename.length>180||/[\\/\x00-\x1f]/.test(filename)||!/^.+\.(pdf|txt|md|docx)$/i.test(filename)||
+     [config.token,session.id,process.env.MOSAIC_PRODUCTIVITY_UNLOCK].some(v=>v&&filename.includes(v)))return fail('invalid_filename',400);
+  if(session.value.used.has(key)||session.value.used.size>=200)return fail('duplicate_or_session_limit',409);
+  session.value.used.add(key);
+  const params=new URLSearchParams({filename,collection_id:collection,ocr:String(ocr==='yes')});
+  const signal=AbortSignal.any([request.signal,AbortSignal.timeout(Math.max(1,Math.min(245000,session.value.expires-Date.now())))]);
+  try{
+    const upstream=await fetcher(config.backend+'/knowledge/documents?'+params,{
+      method:'POST',cache:'no-store',redirect:'error',signal,duplex:'half',body:request.body,
+      headers:{Authorization:'Bearer '+config.token,'Content-Type':'application/octet-stream','Content-Length':String(size)}
+    } as RequestInit);
+    const data=object(JSON.parse(await boundedText(upstream,65536)));
+    if(!upstream.ok){
+      const code=String(data.detail);
+      return fail(/^(?:resource_[a-z_]+|needs_ocr|ocr_[a-z_]+|embedding_[a-z_]+|invalid_docx|invalid_pdf|secret_document|file_limit|sensitive_file)$/.test(code)?code:'indexing_failed',upstream.status);
+    }
+    if(!isUuid(data.id)||data.collection_id!==collection||data.status!=='ready')return fail('indexing_unconfirmed',502);
+    return Response.json(pick(data,['id','status','duplicate','page_count']),{headers:privateHeaders});
+  }catch{return fail('indexing_unconfirmed',503);}
 }

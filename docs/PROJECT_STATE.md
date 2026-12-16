@@ -1041,3 +1041,6 @@ The personal profile enables only approved, one-time task inbox reminders. Gener
 
 ### Local wake experiment and durable Capture
 The earlier deferred detector is reopened by owner request. Two explicitly recorded and phrase-checked examples are held only in the current session. A local acoustic prefix filter gates Whisper. Synthetic tones verify filter dispatch only. Recognition accuracy, false positives, physical playback and recording through restart remain unverified. Personal Capture now opens the existing live recorder with a selectable 5–30 minute limit and source-linked review.
+
+### Personal alpha · Library
+The private Library now uses explicit, bounded single-file uploads to the existing Knowledge service. Collection creation, optional PDF OCR, and source-linked keyword, semantic and hybrid retrieval are connected. Synthetic transport and extraction checks passed. Local embedding and OCR availability still govern indexing. No personal document was accessed.
