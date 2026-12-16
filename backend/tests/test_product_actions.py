@@ -59,7 +59,7 @@ def test_shortcuts_persist_conflicts_revision_and_never_store_authorization(tmp_
         assert client.app.state.resources.last_model_admission is None
     with TestClient(app(path)) as client:
         rows=client.get('/desktop/shortcuts',headers=AUTH).json()['shortcuts'];assert rows[0]['id']==row['id']
-        assert set(rows[0])=={'id','name','tool_id','arguments','binding','revision','enabled'}
+        assert set(rows[0])=={'id','name','tool_id','arguments','binding','revision','enabled','triggers'}
         assert client.post('/desktop/shortcuts/'+row['id']+'/delete',headers=AUTH,json={'revision':1,'confirmed':False}).status_code==403
 
 
@@ -118,7 +118,7 @@ def test_schema6_upgrade_preserves_existing_notes(tmp_path):
         conn.execute('PRAGMA user_version=6')
     db.close();restored=Database(path)
     with restored.transaction() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0]==7
+        assert conn.execute('PRAGMA user_version').fetchone()[0]==8
         assert conn.execute("SELECT content FROM notes WHERE id='legacy'").fetchone()[0]=='Synthetic retained data'
         assert conn.execute("SELECT count(*) FROM personal_note_revisions WHERE note_id='legacy'").fetchone()[0]==1
     restored.close()
@@ -140,3 +140,31 @@ def test_approved_power_receipt_status_stop_and_lifespan_cleanup(tmp_path,explic
             assert len(calls)==1 and client.app.state.resources.last_model_admission is None
             if explicit_stop:assert not client.post('/desktop/power/stop',headers=AUTH,json={}).json()['active']
         assert process.stops==1
+
+
+def test_settings_and_spoken_shortcuts_do_not_grant_execution(tmp_path):
+    from scripts.native.personal_permissions import applications
+    from app.desktop_actions import route_intent
+    with TestClient(app(tmp_path/'db.sqlite3')) as client, patch(
+        'app.tools.builtin.applications.installed_application_path',return_value='/synthetic'
+    ), patch('app.main.installed_application_path',return_value='/synthetic'):
+        client.app.state.personal_applications=lambda names:applications(tmp_path,names)
+        path='/desktop/actions/applications'
+        selection={'name':'Calculator','allowed':True,'confirmed':True}
+        assert client.put(path,json=selection).status_code==401
+        assert client.put(path,json=selection,headers=AUTH).status_code==200
+        assert applications(tmp_path)==('Calculator',)
+        pending=client.post('/desktop/actions',headers=AUTH,json={'text':'MOSAIC, please open Calculator.'}).json()
+        assert pending['status']=='approval_required'
+        assert client.put(path,json={**selection,'allowed':False},headers=AUTH).status_code==200
+        assert applications(tmp_path)==()
+        assert client.post('/desktop/actions/decision',headers=AUTH,json={'ticket':pending['ticket'],'approved':True}).status_code==409
+        body={'name':'My timer','triggers':['Stay bright','Caffeinate yourself'],'tool_id':'display_awake_start','arguments':{'minutes':15}}
+        assert client.post('/desktop/shortcuts',headers=AUTH,json=body).status_code==200
+        assert client.post('/desktop/shortcuts',headers=AUTH,json={**body,'name':'Conflict'}).status_code==409
+        response=client.post('/desktop/actions',headers=AUTH,json={'text':'MOSAIC, caffeinate yourself.'}).json()
+        assert '15 minutes' in response['prompt'] and response['status']=='approval_required'
+        assert not client.app.state.display_awake.status()['active']
+        for phrase,tool in [('What’s my battery percentage?','system_battery'),('How much RAM is available?','system_memory'),
+                            ('What time is it?','system_clock'),('Open VS Code','applications_launch'),('Pause the music','music_control')]:
+            assert route_intent(phrase).tool_id==tool

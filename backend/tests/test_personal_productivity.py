@@ -229,7 +229,7 @@ def test_library_task_provenance_survives_restart_and_existing_notes_remain(tmp_
         assert c.get('/memories/'+memory['id'],headers=AUTH).json()['text']=='Synthetic local preference'
         assert c.get('/memories/search',headers=AUTH,params={'q':'Synthetic local'}).json()['memories'][0]['id']==memory['id']
         assert c.app.state.ollama.calls==0
-        assert c.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==7
+        assert c.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==8
 
 
 def test_schema5_upgrade_backfills_legacy_note_without_losing_base_tables(tmp_path):

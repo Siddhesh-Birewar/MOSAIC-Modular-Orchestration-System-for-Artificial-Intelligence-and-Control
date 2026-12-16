@@ -29,7 +29,10 @@ export interface ProductivityPort {
 export class PrivateProductivityClient implements ProductivityPort {
   private capability='';
   private assessedAt=0;
-  async status():Promise<{enabled:boolean;unlocked:boolean;desktop:boolean;storage:'persistent'|'disposable'|null}> {const response=await fetch('/api/productivity/session',{cache:'no-store',credentials:'same-origin',headers:{'X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability}});if(!response.ok)throw Error('status_unavailable');const data=object(await response.json());if(typeof data.enabled!=='boolean'||typeof data.unlocked!=='boolean'||(data.storage!==undefined&&!['persistent','disposable'].includes(String(data.storage))))throw Error('protocol');if(typeof data.session==='string')this.capability=data.session;this.assessedAt=Date.now();return {enabled:data.enabled,unlocked:data.unlocked,desktop:data.desktop===true,storage:data.storage==='persistent'||data.storage==='disposable'?data.storage:null};}
+  private sharedDesktop=false;
+  // A view detaching must not revoke the grant still used by other native views.
+  async dispose(){if(this.sharedDesktop){this.capability='';return;}await this.lock();}
+  async status():Promise<{enabled:boolean;unlocked:boolean;desktop:boolean;storage:'persistent'|'disposable'|null}> {const response=await fetch('/api/productivity/session',{cache:'no-store',credentials:'same-origin',headers:{'X-Mosaic-Client':'i05','X-Mosaic-Session':this.capability}});if(!response.ok)throw Error('status_unavailable');const data=object(await response.json());if(typeof data.enabled!=='boolean'||typeof data.unlocked!=='boolean'||(data.storage!==undefined&&!['persistent','disposable'].includes(String(data.storage))))throw Error('protocol');if(typeof data.session==='string'){this.capability=data.session;this.sharedDesktop=data.desktop===true;}else if(!data.unlocked)this.capability='';this.assessedAt=Date.now();return {enabled:data.enabled,unlocked:data.unlocked,desktop:data.desktop===true,storage:data.storage==='persistent'||data.storage==='disposable'?data.storage:null};}
   async unlock(code:string):Promise<void> {const response=await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05'},body:JSON.stringify({code})});const data=object(await response.json());if(!response.ok||typeof data.session!=='string')throw Error(String(data.error||'unlock_rejected'));this.capability=data.session;}
   async lock():Promise<void> {const old=this.capability;this.capability='';if(old)await fetch('/api/productivity/session',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i05','X-Mosaic-Session':old},body:JSON.stringify({lock:true})}).catch(()=>{});}
   private async call(op:Operation,values:Record<string,unknown>={},requestId=crypto.randomUUID(),signal?:AbortSignal):Promise<Record<string,unknown>> {
@@ -39,8 +42,11 @@ export class PrivateProductivityClient implements ProductivityPort {
     catch {throw Error('backend_unavailable');}
     const data=object(await response.json());if(!response.ok){if(response.status===401)this.capability='';throw Error(String(data.error||'backend_unavailable'));}return data;
   }
-  async powerStatus(){return await this.call('powerStatus') as unknown as {active:boolean;supported:boolean};}
-  async powerStop(){return await this.call('powerStop') as unknown as {active:boolean;supported:boolean};}
+  async applications(change?:{name:string;allowed:boolean}){
+    return list(await this.call(change?'allowApplication':'applications',change?{data:change,confirmed:true}:{}),'applications') as ApplicationChoice[];
+  }
+  async powerStatus(){return await this.call('powerStatus') as unknown as {active:boolean;expires_at?:number;supported:boolean};}
+  async powerStop(){return await this.call('powerStop') as unknown as {active:boolean;expires_at?:number;supported:boolean};}
   async textSources(){return list(await this.call('textSources'),'sources') as {id:string;digest:string;created_at:string}[];}
   async textSource(id:string){return await this.call('textSource',{id}) as unknown as TextReview;}
   async createTextSource(text:string,requestId:string){return await this.call('createTextSource',{data:{text}},requestId) as unknown as TextReview;}
@@ -65,7 +71,13 @@ export class PrivateProductivityClient implements ProductivityPort {
     if(typeof window!=='undefined')window.dispatchEvent(new Event('mosaic-notes-changed'));
     return readback;
   }
-  async updateNote(id:string,input:NoteInput,revision:number){return note(await this.call('updateNote',{id,data:{...input,revision}}));}
+  async updateNote(id:string,input:NoteInput,revision:number){
+    const receipt=note(await this.call('updateNote',{id,data:{...input,revision}}));
+    const row=note(await this.call('note',{id}));
+    if(row.id!==id||row.revision!==receipt.revision||row.title!==input.title||row.content!==input.content)throw Error('note_readback_failed');
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('mosaic-notes-changed'));
+    return row;
+  }
   async revisions(id:string){return list(await this.call('noteRevisions',{id}),'revisions').map(row=>({ ...note({...row,id:object(row).note_id,updated_at:object(row).created_at}),updated_at:string(object(row).created_at) }));}
   async archiveNote(id:string,revision:number,archived:boolean){return note(await this.call('archiveNote',{id,data:{revision,archived}}));}
   async exportNote(id:string){return string((await this.call('exportNote',{id})).markdown);}
@@ -89,4 +101,5 @@ export type CaptureReview=CaptureSummary & {raw:Record<string,unknown>[];cleaned
 export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocked:boolean};session:null|{id:string;state:string;category:string|null;last_event_sequence:number;control_revision:number;elapsed_seconds:number;review_ready:boolean;worker_reaped:boolean;checkpoints:Record<string,unknown>[]}};
 
 export type TextReview={id:string;digest:string;source_kind:'desktop_text';raw:string;cleaned:Record<string,unknown>;notes:Record<string,unknown>;timing_evidence:null;provider_verified:false};
-export type Shortcut={id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};
+export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean};
+export type Shortcut={triggers?:string[];id:string;name:string;tool_id:string;arguments:Record<string,unknown>;binding:string|null;revision:number;enabled:boolean};

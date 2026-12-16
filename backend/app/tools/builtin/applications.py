@@ -54,3 +54,20 @@ class LaunchApplicationTool(Tool):
                 process.kill()
                 await process.wait()
         return ObjectOutput(result={"application": name, "status": "launch_requested"})
+
+
+from app.tools.schemas import EmptyInput
+
+
+class InstalledApplicationsTool(Tool):
+    tool_id = "system_known_applications"
+    description = "Check installation of registered applications only."
+    input_model = EmptyInput
+    output_model = ObjectOutput
+    risk = RiskLevel.LOW
+    required_permissions = (PermissionRequirement("system", "read"),)
+    expose_to_model = False
+
+    async def execute(self, arguments, context: ToolContext) -> ObjectOutput:
+        return ObjectOutput(result={name: installed_application_path(name) is not None
+                                    for name in APPLICATION_CANDIDATES})

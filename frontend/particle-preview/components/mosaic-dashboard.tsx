@@ -298,7 +298,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   function submitMessage(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
     const text = message.trim()
-    if (!text || chat.busy || chat.pendingAction) return
+    if (!text || chat.busy || chat.pendingAction || voiceLive.busy) return
     setMessage('')
     if (liveVoice && !chat.demo && chat.unlocked) voiceLive.sendText(text); else void chat.send(text)
   }
@@ -464,7 +464,13 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         {wakeIssue && <p className="floating-result" role="alert">{wakeIssue}</p>}
         {voiceLive.noteSave&&<p className="floating-result" role={voiceLive.noteSave.status==='saved'?'status':'alert'}>{voiceLive.noteSave.status==='saved'?'Saved in Notes.':voiceLive.noteSave.status==='uncertain'?'Save interrupted. Check Notes before retrying.':'Not saved to Notes. Open Chat to save the answer.'}{voiceLive.noteSave.status==='saved'&&<button className="feature-button" type="button" onClick={()=>{selectSection('notes');nativeControl('dashboard');}}>View Notes</button>}</p>}
         {voiceLive.state.phase==='deferred' && voiceLive.answer && <p className="floating-result" aria-label="Saved assistant answer">{voiceLive.answer}</p>}
-        <div className="feature-actions"><button className="feature-button" type="button" disabled={!liveVoice||!chat.unlocked||!!chat.pendingAction} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
+        {!chat.pendingAction && !voiceLive.busy && <>
+          {chat.error?<p className="floating-result" role="alert">{chat.error}</p>:chat.messages.at(-1)?.role==='assistant'&&voiceLive.state.phase!=='deferred'&&<p className="floating-result">{chat.messages.at(-1)?.content}</p>}
+          <form onSubmit={submitMessage} style={{display:'flex',gap:4,marginBottom:6}}>
+            <textarea rows={1} aria-label="Type or dictate into MOSAIC" placeholder="Type or dictate…" value={message} onChange={event=>setMessage(event.target.value)} onKeyDown={handleComposerKeyDown} style={{flex:1,minWidth:0,padding:8,borderRadius:14,background:'rgba(20,15,19,.8)',color:'inherit'}}/>
+            <button className="feature-button" disabled={chat.busy||!chat.unlocked||!message.trim()}>Send</button>
+          </form></>}
+        <div className="feature-actions"><button className="feature-button" type="button" disabled={chat.busy||!liveVoice||!chat.unlocked||!!chat.pendingAction} onClick={()=>{voiceLive.setAutomatic(true);voiceLive.busy?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
       </div>}
       {native.available && !native.floating && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && voiceLive.busy && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}

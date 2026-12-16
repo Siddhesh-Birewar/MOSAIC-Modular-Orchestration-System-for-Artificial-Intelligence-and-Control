@@ -122,7 +122,7 @@ class Database:
             self.connection.execute("BEGIN IMMEDIATE")
             try:
                 version = self.connection.execute("PRAGMA user_version").fetchone()[0]
-                if version > 7:
+                if version > 8:
                     raise ValueError("Database schema is newer than this MOSAIC version")
                 if version < 1:
                     script = """
@@ -195,6 +195,9 @@ class Database:
                     from app.personal.product_schema import STATEMENTS as PRODUCT_STATEMENTS
                     for statement in PRODUCT_STATEMENTS:self.connection.execute(statement)
                     self.connection.execute('PRAGMA user_version = 7')
+                if version < 8:
+                    self.connection.execute("ALTER TABLE personal_shortcuts ADD COLUMN triggers TEXT NOT NULL DEFAULT '[]'")
+                    self.connection.execute('PRAGMA user_version = 8')
                 self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")

@@ -69,7 +69,7 @@ def conversation_plan(source: Path) -> tuple[dict, list, list]:
     """Fingerprint exact rows without displaying contents; refuse linked project data."""
     with readonly(source) as connection:
         connection.execute('BEGIN')
-        if connection.execute('PRAGMA user_version').fetchone()[0] not in {6,7}:
+        if connection.execute('PRAGMA user_version').fetchone()[0] not in {6,7,8}:
             raise ValueError('review_schema_before_import')
         rows = connection.execute('SELECT id,model,created_at FROM conversations ORDER BY id').fetchall()
         messages = connection.execute('SELECT conversation_id,seq,role,content,project_id FROM conversation_messages ORDER BY conversation_id,seq').fetchall()

@@ -16,15 +16,38 @@ class DesktopIntent:
     label: str
 
 
+def normalize_command(message: str) -> str:
+    value = " ".join(message.replace("’", "'").split()).rstrip(".?!").strip()
+    value = re.sub(r"^(?:hey\s+)?mosaic[, :]+", "", value, flags=re.I)
+    value = re.sub(r"^(?:(?:could|would|can) you )?(?:please )?", "", value, flags=re.I)
+    return re.sub(r",? please$", "", value, flags=re.I).strip()
+
+
 def route_intent(message: str) -> DesktopIntent | None:
     """Return only exact reviewed commands; action-like unknowns get a safe refusal."""
-    text = message.strip().rstrip('.?!').strip()
+    text = normalize_command(message)
     if not text or len(text) > 400:
         return None
     lowered = text.casefold()
-    power={'keep display awake':'display_awake_start','stop keeping display awake':'display_awake_stop','keep awake status':'display_awake_status'}
+    timed = re.fullmatch(r'(?:caffeinate(?: yourself)?|keep (?:the |my )?(?:display|screen) awake) for (\d{1,4}) (minutes?|hours?)',lowered)
+    if timed:
+        minutes=int(timed[1])*(60 if timed[2].startswith("hour") else 1)
+        if 1<=minutes<=1440:
+            return DesktopIntent('display_awake_start',{'minutes':minutes},f'Keep display awake for {minutes} minutes')
+        return DesktopIntent(None,{},'Choose a duration from 1 minute to 24 hours.')
+    power={'caffeinate':'display_awake_start','caffeinate yourself':'display_awake_start',
+           'stop caffeination':'display_awake_stop','stop caffeinate':'display_awake_stop',
+           'caffeination status':'display_awake_status','keep my screen awake':'display_awake_start','keep display awake':'display_awake_start','stop keeping display awake':'display_awake_stop','keep awake status':'display_awake_status'}
     if lowered in power:return DesktopIntent(power[lowered],{},lowered)
     system = {
+        "what's my battery percentage":'system_battery',"what's my battery level":'system_battery',
+        'what is my battery percentage':'system_battery','battery percentage':'system_battery',
+        'how much ram is available':'system_memory','how much ram do i have available':'system_memory',
+        'how much memory is available':'system_memory','available ram':'system_memory','free ram':'system_memory',
+        'how much storage is free':'system_disk','how much disk space is free':'system_disk','free storage':'system_disk',
+        'what time is it':'system_clock','what is the time':'system_clock',"what's the time":'system_clock',
+        "what is today's date":'system_clock',"what's today's date":'system_clock',"today's date":'system_clock',
+        'what day is it':'system_clock','date and time':'system_clock','current time':'system_clock',
         'battery': 'system_battery', 'battery status': 'system_battery',
         'what is my battery level': 'system_battery', 'how much battery do i have': 'system_battery',
         'am i charging': 'system_battery', 'system information': 'system_macos_version',
@@ -49,6 +72,9 @@ def route_intent(message: str) -> DesktopIntent | None:
             return DesktopIntent('music_control', {'action': 'search', 'title': title}, f'Search the local Music library for {title}')
         return DesktopIntent(None, {}, 'The song title must be between 2 and 160 characters.')
     music = {
+        'open music':'open','play some music':'play','play my music':'play','play the music':'play',
+        'pause the music':'pause','resume the music':'resume','what song is playing':'status',
+        'what track is playing':'status','skip this song':'next','play the next song':'next',
         'open apple music': 'open', 'play music': 'play', 'play apple music': 'play',
         'pause music': 'pause', 'pause apple music': 'pause',
         'resume music': 'resume', 'resume apple music': 'resume',
@@ -60,12 +86,16 @@ def route_intent(message: str) -> DesktopIntent | None:
         action = music[lowered]
         return DesktopIntent('music_control', {'action': action}, f'Apple Music: {action}')
 
-    app = re.fullmatch(r'open (.+)', text, re.I)
+    app = re.fullmatch(r'(?:open|launch|bring up) (.+)', text, re.I)
     if app:
-        name = next((name for name in APPLICATION_CANDIDATES if name.casefold() == app.group(1).casefold()), None)
+        target=app[1].casefold()
+        target={'chrome':'google chrome','vs code':'visual studio code','vscode':'visual studio code',
+                'v s code':'visual studio code','vs. code':'visual studio code','calc':'calculator',
+                'apple notes':'notes'}.get(target,target)
+        name = next((name for name in APPLICATION_CANDIDATES if name.casefold() == target), None)
         if name:
             return DesktopIntent('applications_launch', {'application': name}, f'Open {name}')
         return DesktopIntent(None, {}, 'I can open only explicitly allowlisted applications.')
-    if re.match(r'^(?:play|pause|resume|skip|next|previous|launch|run|delete|change settings)\b', lowered):
+    if re.match(r'^(?:play|pause|resume|skip|next|previous|launch|run|caffeinate|stop caffeination|delete|change settings)\b', lowered):
         return DesktopIntent(None, {}, 'I cannot verify a supported action for that request. Please give a specific supported command.')
     return None

@@ -144,3 +144,19 @@ class ResourceStatusTool(Tool):
     async def execute(self, arguments, context: ToolContext) -> ObjectOutput:
         manager = context.services.get('resources')
         return ObjectOutput(result=await manager.status() if manager else {'available':False})
+
+
+class LocalClockTool(Tool):
+    tool_id = "system_clock"
+    description = "Read the current local system date, time and UTC offset."
+    input_model = EmptyInput
+    output_model = ObjectOutput
+    risk = RiskLevel.LOW
+    required_permissions = SYSTEM_READ
+    expose_to_model = False
+
+    async def execute(self, arguments, context: ToolContext) -> ObjectOutput:
+        from datetime import datetime
+        current = datetime.now().astimezone()
+        return ObjectOutput(result={"local": current.strftime("%A, %d %B %Y, %I:%M %p %Z"),
+                                    "instant": current.isoformat(timespec="seconds")})

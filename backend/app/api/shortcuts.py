@@ -12,6 +12,7 @@ class ShortcutInput(BaseModel):
     name: str=Field(min_length=1,max_length=80)
     tool_id: str=Field(min_length=1,max_length=80)
     arguments: dict=Field(default_factory=dict)
+    triggers: list[str]=Field(default_factory=list,max_length=8)
     binding: str | None=Field(default=None,max_length=40)
     enabled: bool=Field(default=True,strict=True)
     revision: int | None=Field(default=None,ge=1,strict=True)

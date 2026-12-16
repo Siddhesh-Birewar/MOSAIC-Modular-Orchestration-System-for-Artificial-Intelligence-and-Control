@@ -56,6 +56,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   const [documents,setDocuments]=useState<KnowledgeDocument[]>([]);
   const [hits,setHits]=useState<unknown[]>([]);
   const [selected,setSelected]=useState<Note|null>(null);
+  const [markdown,setMarkdown]=useState('');
   const [history,setHistory]=useState<Note[]|null>(null);
   const [noteDraft,setNoteDraft]=useState<NoteInput>(EMPTY_NOTE);
   const [tagsText,setTagsText]=useState('');
@@ -96,7 +97,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     window.addEventListener('mosaic-notes-changed',changed);
     return()=>window.removeEventListener('mosaic-notes-changed',changed);
   },[section,mode,unlocked,refresh]);
-  useEffect(()=>()=>{void privateClient.lock();},[privateClient]);
+  useEffect(()=>()=>{void privateClient.dispose();},[privateClient]);
   useEffect(()=>()=>{dictationRef.current?.cancel();voice?.releaseDictation();},[voice?.releaseDictation]);
   useEffect(()=>{if(section!=='notes')dictationRef.current?.cancel();},[section]);
 
@@ -117,7 +118,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     generation.current++;readSequence.current++;
     if(mode==='private'){void privateClient.lock();setUnlocked(false);}
     setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
-    setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
+    setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
     setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
     if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}).catch(()=>setEnabled(false));
@@ -156,6 +157,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     if(okay){setTaskDraft(EMPTY_TASK);setDueDraft('');setEditingTask(null);}
   }
   async function exportNote(row:Note){
+    if(desktop){await run(async()=>setMarkdown(await port.exportNote(row.id)),'Markdown ready to copy.');return;}
     await run(async()=>{const markdown=await port.exportNote(row.id);const url=URL.createObjectURL(new Blob([markdown],{type:'text/markdown'}));
       const link=document.createElement('a');link.href=url;link.download='mosaic-note.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'Note exported.');
   }
@@ -166,7 +168,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>
-      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
+      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
     </div>
     {mode==='private'&&enabled===null&&<p role="status">Connecting your collection…</p>}
     {mode==='fixture'&&<p role="status">Demo records are temporary and disappear when you leave this screen.</p>}
@@ -197,11 +199,12 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
           <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
         </div>}
         {!loading&&notes.length===0&&<p role="status">{showArchived?'No archived notes found.':'No active notes found. Create a manual note or change your search.'}</p>}
-        <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p><small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
+        <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p>{row.content.length>180&&<details><summary>Read full note</summary><p style={{whiteSpace:'pre-wrap'}}>{row.content}</p></details>}<small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
           {provenance(row.capture)&&<p>{provenance(row.capture)}</p>}
           <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}>{!row.archived&&<button style={action} type="button" onClick={()=>editNote(row)}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,!row.archived),row.archived?'Note restored.':'Note archived.');}}>{row.archived?'Restore':'Archive'}</button></div>
         </article>)}</div>
-        {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}</p>)}</div>}
+        {markdown&&<div style={glass}><textarea style={field} rows={8} aria-label="Exported Markdown" readOnly value={markdown} onFocus={event=>event.target.select()}/><button style={action} onClick={()=>setMarkdown('')}>Close Markdown</button></div>}
+        {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}<span style={{display:'block',whiteSpace:'pre-wrap'}}>{row.content}</span></p>)}</div>}
       </>}
       {section==='tasks'&&<><div style={glass}><h2>{editingTask?'Edit task':'New task'}</h2><p className="feature-muted">A due date organizes the task; it does not schedule a reminder.</p><input style={field} aria-label="Task title" maxLength={200} value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="Task title"/><textarea style={{...field,marginTop:10}} aria-label="Task description" maxLength={4000} value={taskDraft.description} onChange={e=>setTaskDraft({...taskDraft,description:e.target.value})} placeholder="Details (optional)"/><label className="feature-muted" style={{display:'block',marginTop:10}}>Due date and time (optional)<input style={{...field,marginTop:6}} type="datetime-local" aria-label="Task due date" value={dueDraft} onChange={e=>setDueDraft(e.target.value)}/></label><div style={{display:'flex',gap:8,marginTop:10}}><button style={action} type="button" onClick={()=>{void saveTask();}}>{editingTask?'Save task':'Create task'}</button>{editingTask&&<button style={action} type="button" onClick={()=>{setEditingTask(null);setTaskDraft(EMPTY_TASK);setDueDraft('');}}>Cancel edit</button>}</div></div>
         {!loading&&tasks.length===0&&<p role="status">No tasks yet.</p>}{tasks.map(row=><div className="task-row" key={row.id}><span className="task-copy"><strong>{row.title}</strong><small>{row.description||row.priority} · {row.state}{row.due_at?` · Due ${new Date(row.due_at).toLocaleString()}`:''} · {row.reminder_state}{row.reminder_state!=='inactive'?' · reminder-linked editing requires separate review':''}</small></span><div style={{display:'flex',gap:6}}>{row.state==='open'&&<>{row.origin==='manual'&&row.reminder_state==='inactive'&&<button style={action} type="button" onClick={()=>{setEditingTask(row);setTaskDraft({title:row.title,description:row.description,note_id:row.note_id,priority:row.priority,due_at:row.due_at});setDueDraft(dueDateInput(row.due_at));}}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(()=>port.completeTask(row.id,row.revision),'Task completed.');}}>Complete</button><button style={action} type="button" onClick={()=>{void run(()=>port.cancelTask(row.id,row.revision),'Task cancelled.');}}>Cancel</button></>}</div></div>)}</>}

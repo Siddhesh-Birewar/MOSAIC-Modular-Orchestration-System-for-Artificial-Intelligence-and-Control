@@ -20,11 +20,15 @@ const NOTES=['id','note_id','title','content','category','subject_id','subject',
 const TASKS=['id','title','description','note_id','note_revision','origin','state','priority','due_at','remind_at','approved_at','revision','reminder_enabled','reminder_next_run','reminder_state','created_at','updated_at'];
 const MEMORIES=['id','text','category','source','enabled','importance','created_at','updated_at'];
 function project(op:string,v:unknown):Record<string,unknown> {
-  if(op==='powerStatus'||op==='powerStop')return pick(v,['active','scope','supported','physical_effect_verified']);
+  if(op==='applications'||op==='allowApplication'){
+    const rows=object(v).applications;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');
+    return {applications:rows.map(r=>pick(r,['name','installed','allowed','saved']))};
+  }
+  if(op==='powerStatus' ||op==='powerStop')return pick(v,['active','expires_at','scope','supported','physical_effect_verified']);
   if(op==='textSources'){const rows=object(v).sources;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sources:rows.map(row=>pick(row,['id','digest','created_at']))};}
   if(op==='createTextSource'||op==='textSource')return pick(v,['id','digest','source_kind','raw','cleaned','notes','timing_evidence','provider_verified']);
-  if(op==='shortcuts'){const rows=object(v).shortcuts;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');return {shortcuts:rows.map(row=>pick(row,['id','name','tool_id','arguments','binding','revision','enabled']))};}
-  if(op==='createShortcut'||op==='updateShortcut')return pick(v,['id','name','tool_id','arguments','binding','revision','enabled']);
+  if(op==='shortcuts'){const rows=object(v).shortcuts;if(!Array.isArray(rows)||rows.length>64)throw Error('protocol');return {shortcuts:rows.map(row=>pick(row,['id','name','tool_id','arguments','binding','revision','enabled','triggers']))};}
+  if(op==='createShortcut'||op==='updateShortcut')return pick(v,['id','name','tool_id','arguments','binding','revision','enabled','triggers']);
   if(op==='deleteShortcut')return {deleted:object(v).deleted===true};
   if(['captureLiveStatus','captureLiveStart','captureLiveControl'].includes(op))return pick(v,['session','ownership','ready']);
   if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,['id','digest','status','partial_last_record','checkpoint_count']))};}
@@ -69,7 +73,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
     if(!response.ok) {
       let code='backend_error';
       try {const error=object(JSON.parse(await boundedText(response,4096)));const value=error.detail??error.code;
-        if(typeof value==='string'&&/^(resource|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power)_[a-z_]{1,70}$/.test(value))code=value;
+        if(typeof value==='string'&&/^(resource|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power|application|automation)_[a-z_]{1,70}$/.test(value))code=value;
       }catch{/* Do not echo arbitrary backend text. */}
       return fail(response.status===401?'unauthorized':response.status===403?'forbidden':code,response.status);
     }

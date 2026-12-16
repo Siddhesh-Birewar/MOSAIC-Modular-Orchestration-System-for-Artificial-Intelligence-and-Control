@@ -1,9 +1,19 @@
 import type { Conversation } from './wire';
 
+let shortcuts = new Set<string>();
+export function setShortcutTriggers(values:string[]){shortcuts=new Set(values);}
+export function matchesShortcut(text:string){
+  return shortcuts.has(normalized(text).replace(/,? please$/,'').trim());
+}
+function normalized(text:string){
+  return text.replaceAll('’',"'").trim().replace(/\s+/g,' ').replace(/^(?:hey )?mosaic[, :]+/i,'').replace(/^(?:(?:could|would|can) you )?(?:please )?/i,'').replace(/[.?!]+$/,'').trim().toLowerCase();
+}
 /** Scheduling hint only. All authorization and execution stay in the backend. */
 export function mayRouteDesktopAction(text:string):boolean {
-  const value=text.trim().replace(/[.?!]+$/,'').trim().toLowerCase();
-  return /^(?:open|play|pause|resume|skip|next|previous|launch|run|delete|change settings|search|find)\b/.test(value)
+  const value=normalized(text).replace(/,? please$/,'').trim();
+  if(matchesShortcut(text))return true;
+  return /^(?:bring up|caffeinate|stop caffein|caffeination|keep |how much (?:ram|battery|memory|disk|storage)|what(?:'s| is) (?:my battery|the time|today)|what (?:time|day|track|song)|today's date|current time|date and time|available ram|free ram|free storage|battery|show my|remind me|add .+ to my tasks|mark .+ complete|what do i need to do)/.test(value)
+    || /^(?:open|play|pause|resume|skip|next|previous|launch|run|delete|change settings|search|find)\b/.test(value)
     || ['battery','battery status','what is my battery level','how much battery do i have','am i charging',
       'system information','macos version','cpu usage','memory usage','available memory','disk space',
       'keep display awake','stop keeping display awake','keep awake status','system uptime',"what's playing",'what is playing'].includes(value);

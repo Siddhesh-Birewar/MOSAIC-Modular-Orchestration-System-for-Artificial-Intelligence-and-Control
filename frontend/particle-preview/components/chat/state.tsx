@@ -239,7 +239,7 @@ function useController() {
     function refreshHistoryInBackground(epoch:number, source:ChatProvider) {
         void historyReads.current.run(()=>source.list(),setHistory,()=>epoch===generation.current).catch(()=>{});
     }
-    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string }): Promise<boolean> {
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string }): Promise<boolean> {
         const sendStarted=performance.now();let firstToken=false;
         lastSendError.current = '';
         if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
@@ -279,11 +279,19 @@ function useController() {
                         lastSendError.current = 'action_approval_required';
                         return false;
                     }
-                    const canonical = await real.get(action.conversation_id);
+                    // The action reply is already persisted. Let speech begin before the history read.
+                    voice?.onReceipt?.(action.reply);
+                    setDraft(null);
+                    setMessages([...(current?.messages || []), {role:'user',content:text}, {role:'assistant',content:action.reply}]);
+                    let canonical:Conversation;
+                    try { canonical = await real.get(action.conversation_id); }
+                    catch {
+                        if(epoch===generation.current){setPhase('idle');setError('Result received. Refresh history to reconnect this conversation.');}
+                        return true;
+                    }
                     if (epoch !== generation.current) return false;
                     setCurrent(canonical); setMessages(canonical.messages); refreshHistoryInBackground(epoch,real);
-                    if (voice) voice.onComplete(action.reply);
-                    setDraft(null); setPhase('idle');
+                    setPhase('idle');
                     return true;
                 }
             } catch (e) {
@@ -410,7 +418,13 @@ function useController() {
     }
     async function sendForVoice(text: string, signal: AbortSignal,onSentence?: (sentence:SpeechSentence)=>Promise<void>,speech:'stable'|'balanced'='stable',onTiming?:TimingSink,requestId?:string): Promise<string> {
         let answer = '';
-        const sent = await send(text, { signal, onSentence,speech,onTiming,requestId, onComplete: value => { answer = value; } });
+        const receipt = Promise.withResolvers<string>();
+        const completion = send(text, { signal, onSentence,speech,onTiming,requestId,
+            onReceipt: value => { answer=value; receipt.resolve(value); },
+            onComplete: value => { answer = value; } });
+        // Only the persisted deterministic reply can win this race. Keep the
+        // conversation lock through readback, even if speech has already begun.
+        const sent = await Promise.race([completion,receipt.promise.then(()=>true)]);
         if (signal.aborted) throw Error('cancelled');
         if (!sent) {
             const reason = lastSendError.current;

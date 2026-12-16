@@ -1032,3 +1032,6 @@ Verification: baseline 26 focused backend tests; final broad selection 229 backe
 
 ### Personal startup recovery after bb7f3e8
 Owner reported an invisible window and denied navigation. The bundled page previously fell outside the personal navigation rule. The new visible, one-use bootstrap finishes before the private cookie and loopback navigation. The dashboard opens first. Native startup and physical N01 verification remain separate.
+
+### Desktop actions after 2827a99
+Personal Settings now manages reviewed application eligibility. Launch approval is still per request. Schema 8 adds optional shortcut phrases to the same backed-up database. The shared desktop productivity grant survives component unmount. Native Notes exposes Markdown text because the WebView denies downloads. No physical launch of a target app or timed display assertion was tested.

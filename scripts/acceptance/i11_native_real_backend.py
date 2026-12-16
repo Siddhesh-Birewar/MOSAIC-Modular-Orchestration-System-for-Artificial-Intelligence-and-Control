@@ -102,3 +102,8 @@ async def native_ready(request: Request):
         return JSONResponse({'error': 'unavailable'}, status_code=404)
     proof = hmac.new(secret.encode(), f'backend:{nonce}'.encode(), hashlib.sha256).hexdigest()
     return JSONResponse({'proof': proof}, headers={'Cache-Control': 'no-store'})
+
+
+if os.environ.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1':
+    from scripts.native.personal_permissions import applications
+    app.state.personal_applications = lambda names: applications(Path(pwd.getpwuid(os.getuid()).pw_dir), names)

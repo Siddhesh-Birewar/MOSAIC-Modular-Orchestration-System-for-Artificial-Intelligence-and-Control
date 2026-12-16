@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.tools import require_local_token
 from app.conversations import ConversationNotFoundError
-from app.desktop_actions import DesktopIntent, route_intent
+from app.desktop_actions import DesktopIntent, route_intent, normalize_command
 from app.security.approvals import ApprovalError
 from app.knowledge.types import KnowledgeError
 from app.tools.base import ToolContext
@@ -101,13 +101,15 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
     if not isinstance(value, dict):
         return 'The action returned no verifiable result.'
     if intent.tool_id in {'display_awake_start','display_awake_stop','display_awake_status'}:
+        if value.get('duplicate'):return 'The existing display keep-awake process is already running. Its timer is unchanged.'
         return 'MOSAIC’s display keep-awake process is running.' if value.get('active') else 'MOSAIC is not keeping the display awake.'
+    if intent.tool_id == 'system_clock':return value['local'] if value.get('local') else 'Clock unavailable.'
     if intent.tool_id == 'system_battery':
         if value.get('available') is not True:
             return 'Battery information is unavailable on this device.'
         if not isinstance(value.get('percentage'), (int, float)):
             return 'Battery information is unavailable on this device.'
-        return f"Battery is {value['percentage']}%. " + ('The Mac is charging.' if value.get('charging') else 'The Mac is on battery power.')
+        return f"Battery is {value['percentage']}%. " + ('External power is connected.' if value.get('charging') is True else 'The Mac is on battery power.' if value.get('charging') is False else 'Power source unavailable.')
     if intent.tool_id == 'system_macos_version':
         return f"This Mac is running macOS {value.get('version') or 'an unreported version'}."
     if intent.tool_id == 'system_cpu_usage':
@@ -167,6 +169,8 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
                    'music_automation_denied': 'macOS Automation permission for Music was denied.',
                    'timeout': 'The action timed out without a verified result.'}.get(exc.category,
                    'The action did not complete. No success was confirmed.')
+        if exc.category=='permission_denied' and intent.tool_id=='applications_launch':
+            message='Check that the app is installed and allow it under Settings → Applications. Each launch needs your approval.'
         return _persist(request, conversation_id, text, message)
     if call.state == 'approval_required':
         item = Pending(scope, conversation_id, text, intent, 'tool', call.approval_id, time.monotonic()+90,shortcut_id,shortcut_revision)
@@ -180,10 +184,11 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
 async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | None = Header(default=None)) -> dict:
     _enabled(request)
     scope = _scope(x_mosaic_action_scope)
-    named=re.fullmatch(r'run shortcut (.{1,80})',body.text.strip(),re.IGNORECASE)
-    if named and not body.shortcut_id:
+    command=normalize_command(body.text)
+    named=re.fullmatch(r'run shortcut (.{1,80})',command,re.IGNORECASE)
+    if not body.shortcut_id:
         from app.api.shortcuts import service
-        matches=[r for r in service(request).listing() if r['enabled'] and r['name'].casefold()==named.group(1).casefold()]
+        matches=[r for r in service(request).listing() if r['enabled'] and (r['name'].casefold()==named.group(1).casefold() if named else command.casefold() in r['triggers'])]
         if len(matches)>1:raise HTTPException(409,'shortcut_changed')
         row=matches[0] if matches else None
         if row is not None:body.shortcut_id=row['id'];body.shortcut_revision=row['revision']
@@ -192,6 +197,8 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
         row=service(request).get(body.shortcut_id,body.shortcut_revision)
         if not row['enabled'] or body.shortcut_revision is None:raise HTTPException(409,'shortcut_changed')
         label=('Open '+row['arguments']['application']) if row['tool_id']=='applications_launch' else 'Keep display awake until stopped or MOSAIC exits' if row['tool_id']=='display_awake_start' else row['tool_id'].replace('_',' ')
+        if row['tool_id']=='display_awake_start' and row['arguments'].get('minutes'):
+            label=f"Keep display awake for {row['arguments']['minutes']} minutes"
         intent=DesktopIntent(row['tool_id'],row['arguments'],row['name']+': '+label)
     else:
         intent = route_intent(body.text)
@@ -204,7 +211,7 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
         item = Pending(scope, conversation.id, body.text, intent, 'enable_music', None, time.monotonic()+90)
         ticket = await request.app.state.desktop_action_state.put(item)
         return {'handled': True, 'status': 'approval_required', 'conversation_id': conversation.id,
-                'ticket': ticket, 'prompt': 'Enable local Apple Music controls for this disposable session? Each command still needs separate approval.', 'expires_in_seconds': 90}
+                'ticket': ticket, 'prompt': 'Enable local Apple Music controls for this collection? Each command still needs separate approval.', 'expires_in_seconds': 90}
     return await _invoke(request, scope, conversation.id, body.text, intent,shortcut_id=body.shortcut_id,shortcut_revision=body.shortcut_revision)
 
 
@@ -233,3 +240,61 @@ async def decide(body: Decision, request: Request, x_mosaic_action_scope: str | 
     except ApprovalError as exc:
         raise HTTPException(409, 'desktop_action_approval_expired') from exc
     return await _invoke(request, scope, item.conversation_id, item.text, item.intent, item.approval_id,item.shortcut_id,item.shortcut_revision)
+
+
+class ApplicationSelection(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    name: str = Field(min_length=1,max_length=100)
+    allowed: bool
+    confirmed: Literal[True]
+
+
+async def application_choices(request: Request, change: ApplicationSelection | None = None) -> dict:
+    from app.tools.builtin.applications import APPLICATION_CANDIDATES
+    _enabled(request)
+    state = request.app.state
+    save = getattr(state, 'personal_applications', None)
+    if save is None:
+        raise HTTPException(403, 'personal_profile_required')
+    try:
+        call = await state.tool_executor.invoke('system_known_applications', {},
+                    ToolContext('desktop-application-settings',state.tool_services))
+        installed = call.result['result']
+    except (ToolExecutionError, KeyError, TypeError):
+        raise HTTPException(503, 'application_discovery_unavailable') from None
+    try:
+        # Session-only selections must never leak into persisted grants.
+        saved = set(save(None))
+        active = set(state.permission_manager.allowed_applications)
+        if change:
+            name = change.name
+            if name not in APPLICATION_CANDIDATES or (change.allowed and not installed.get(name)):
+                raise HTTPException(422,'application_unavailable')
+            for names in (saved,active):
+                if change.allowed:
+                    names.add(name)
+                else:
+                    names.discard(name)
+            if set(save(sorted(saved))) != saved:
+                raise ValueError()
+            state.permission_manager.allowed_applications = frozenset(active)
+            state.tool_services['allowed_applications'] = tuple(sorted(active))
+            if not change.allowed:
+                for item in list(state.desktop_action_state.pending.values()):
+                    if item.intent.tool_id=='applications_launch' and item.intent.arguments.get('application')==name and item.approval_id:
+                        state.approvals.revoke(item.approval_id)
+    except (ValueError, OSError):
+        raise HTTPException(503,'application_permissions_unavailable') from None
+    return {'applications':[{'name':name,'installed':installed.get(name) is True,
+                             'allowed':name in active,'saved':name in saved}
+                            for name in APPLICATION_CANDIDATES]}
+
+
+@router.get('/applications')
+async def list_apps(request: Request):
+    return await application_choices(request)
+
+
+@router.put('/applications')
+async def select_app(request: Request, body: ApplicationSelection):
+    return await application_choices(request,body)
