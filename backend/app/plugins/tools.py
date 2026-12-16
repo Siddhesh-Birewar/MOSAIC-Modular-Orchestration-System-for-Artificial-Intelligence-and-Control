@@ -200,7 +200,8 @@ import json
 
 class MusicControl(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
-    action: Literal['open','play','pause','resume','next','previous','status','search','play_named','play_track']
+    action: Literal['open','play','pause','resume','next','previous','status','search','play_named','play_track','volume','play_playlist','play_artist','play_album']
+    level: int | None = Field(default=None, ge=0, le=100)
     title: str = Field(default='',max_length=160)
     track_id: str = Field(default='',pattern=r'^(?:[A-Fa-f0-9]{16})?$')
 
@@ -208,7 +209,12 @@ class MusicControl(BaseModel):
     def bounded_arguments(self):
         if any(ord(c)<32 for c in self.title) or (self.action in {'search','play_named'} and len(self.title.strip())<2):
             raise ValueError('invalid_music_title')
-        if (self.action not in {'search','play_named'} and self.title) or (self.action=='play_track') != bool(self.track_id):
+        groups = {'play_playlist','play_album','play_artist'}
+        if self.action in groups and not self.title.strip():
+            raise ValueError('missing_music_name')
+        if (self.action == 'volume') != (self.level is not None):
+            raise ValueError('invalid_volume')
+        if (self.action not in groups | {'search','play_named'} and self.title) or (self.action=='play_track') != bool(self.track_id):
             raise ValueError('unexpected_music_argument')
         return self
 
@@ -243,7 +249,7 @@ class MusicAssistantTool(MusicTool):
             # No user value appears in the script. JXA's run(argv) receives bounded data only.
             script=Path(__file__).with_name('music_control.js')
             process=await asyncio.create_subprocess_exec('/usr/bin/osascript','-l','JavaScript',str(script),
-                arguments.action,arguments.title,arguments.track_id,env={},stdin=asyncio.subprocess.DEVNULL,
+                arguments.action,str(arguments.level) if arguments.action=='volume' else arguments.title,arguments.track_id,env={},stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
             output=asyncio.create_task(self._read_bounded(process.stdout,16384))
             errors=asyncio.create_task(self._read_bounded(process.stderr,4096))
@@ -253,8 +259,19 @@ class MusicAssistantTool(MusicTool):
                     raise ToolExecutionError('Music operation did not complete','music_automation_denied' if b'-1743' in stderr else 'music_operation_failed')
                 try:
                     result=json.loads(stdout)
-                    if not isinstance(result,dict) or set(result)-{'operation','code','running','state','track','matches'} or type(result.get('running')) is not bool or result.get('operation')!=arguments.action or result.get('state') not in {'playing','paused','stopped','fast forwarding','rewinding'} or result.get('code') not in {'verified','unverified','music_not_running','matches','ambiguous','music_search_too_broad','library_track_not_found','playback_unverified'}:
+                    if not isinstance(result,dict) or set(result)-{'operation','code','running','state','track','matches','volume'} or type(result.get('running')) is not bool or result.get('operation')!=arguments.action or result.get('state') not in {'playing','paused','stopped','fast forwarding','rewinding'} or result.get('code') not in {'verified','unverified','music_not_running','matches','ambiguous','music_search_too_broad','library_track_not_found','playback_unverified'}:
                         raise ValueError()
+                    if 'volume' in result and (arguments.action != 'volume' or type(result['volume']) is not int or not 0 <= result['volume'] <= 100):
+                        raise ValueError()
+                    if result['code']=='verified':
+                        if not result['running']:
+                            raise ValueError()
+                        if arguments.action=='volume' and result.get('volume') != arguments.level:
+                            raise ValueError()
+                        if arguments.action in {'play','resume','play_track','play_named','play_artist','play_album','play_playlist'} and result['state']!='playing':
+                            raise ValueError()
+                        if arguments.action in {'play_track','play_named','play_artist','play_album','play_playlist'} and not result.get('track'):
+                            raise ValueError()
                     matches=result.get('matches',[])
                     if not isinstance(matches,list) or len(matches)>8:raise ValueError()
                     if result.get('track') is not None and not isinstance(result['track'],dict):raise ValueError()

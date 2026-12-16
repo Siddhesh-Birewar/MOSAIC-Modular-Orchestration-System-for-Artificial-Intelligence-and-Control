@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'createCollection'|'searchLibrary'|'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -70,6 +70,17 @@ export function plan(v:unknown):Plan {
     case 'captureSessions':return get('/capture/recovery');
     case 'captureReview':return get(`/capture/recovery/${id()}`);
     case 'captureImport':{const data=record(d.data);keys(data,['digest','title']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/recovery/${id()}/import`,'POST',{digest:data.digest,title:str(data.title,200),approved:true});}
+    case 'projectSummary':return get('/projects/'+id()+'/summary');
+    case 'runHistory':return get('/automations/'+id()+'/runs');
+    case 'pluginAudit':return get('/plugins/audit');
+    case 'pluginAccess':
+    case 'pluginToggle':{
+      if(typeof d.id!=='string'||!['system','applications','music','projects','filesystem'].includes(d.id))throw Error('invalid_plugin');
+      if(d.op==='pluginAccess')return get('/plugins/'+d.id+'/permissions');
+      const change=record(d.data);keys(change,['enabled']);
+      if(d.confirmed!==true||typeof change.enabled!=='boolean')throw Error('confirmation_required');
+      return write('/plugins/'+d.id+(change.enabled?'/enable':'/disable'),'PUT');
+    }
     case 'projects':return get('/projects');
     case 'plugins':return get('/plugins');
     case 'automations':return get('/automations');

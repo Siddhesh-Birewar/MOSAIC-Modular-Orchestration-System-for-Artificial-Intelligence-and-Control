@@ -791,7 +791,7 @@
       "path": "/desktop/actions",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 183
+      "source_line": 188
     },
     {
       "access": "owner_bearer",
@@ -801,7 +801,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 308
+      "source_line": 313
     },
     {
       "access": "owner_bearer",
@@ -811,7 +811,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 313
+      "source_line": 318
     },
     {
       "access": "owner_bearer",
@@ -821,7 +821,7 @@
       "path": "/desktop/actions/decision",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 226
+      "source_line": 231
     },
     {
       "access": "owner_bearer",
@@ -2229,7 +2229,7 @@
     "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
     "backend/app/api/capture_recovery.py": "d211cd34469c9c5a3cf48538808de8031050e8a3313272cf98b8c891e50656d3",
-    "backend/app/api/desktop_actions.py": "b10063d6fba3cda16729ce91b5154669a5eec5f8faac0244123f8c7c8a0f3f3c",
+    "backend/app/api/desktop_actions.py": "0b07523b2d85f18aca4041a516d7086a215054b38f9f4984d2a5f78cbd952c7d",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
     "backend/app/api/intelligence.py": "0a4ec1c18b58d9d4c9fa78c60ddcd46399ba0dcb549c1f0d015272f982d5b02d",

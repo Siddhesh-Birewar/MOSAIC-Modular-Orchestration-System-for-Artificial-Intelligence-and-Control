@@ -41,9 +41,26 @@ function project(op:string,v:unknown):Record<string,unknown> {
   if(['captureLiveStatus','captureLiveStart','captureLiveControl'].includes(op))return pick(v,['session','ownership','ready']);
   if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,['id','digest','status','partial_last_record','checkpoint_count']))};}
   if(op==='captureReview')return pick(v,['id','digest','status','partial_last_record','checkpoint_count','raw','cleaned','notes','linguistic_completeness','processing','provider_metadata']);
+  if(op==='pluginToggle')return pick(v,['id','enabled']);
+  if(op==='pluginAccess'){
+    const rows=object(v).capabilities;
+    if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');
+    return {...pick(v,['id','enabled','configured','network']),capabilities:rows.map(row=>pick(row,['id','risk','approval_required']))};
+  }
+  if(op==='runHistory'||op==='pluginAudit'){
+    const key=op==='runHistory'?'runs':'events',rows=object(v)[key];
+    if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');
+    const fields=key==='runs'?['state','trigger_at','started_at','ended_at','duration']:['timestamp','tool_id','decision','outcome','category'];
+    return {[key]:rows.map(row=>pick(row,fields))};
+  }
+  if(op==='projectSummary'){
+    const data=object(v);
+    return {...pick(v,['stale','checked_at','keyword_available','semantic_available']),
+      git:pick(data.git,['revision','indexed_files_dirty']),tasks:pick(data.task_counts_by_owner_status,['open','pending','in_progress','done','completed','blocked'])};
+  }
   if(['projects','plugins','automations'].includes(op)) {
     const rows=object(v)[op];if(!Array.isArray(rows)||rows.length>1000)throw Error('protocol');
-    const fields=op==='projects'?['id','name','description','archived']:op==='plugins'?['id','name','enabled','configured','health']:['id','name','enabled','revision'];
+    const fields=op==='projects'?['id','name','description','archived']:op==='plugins'?['id','name','enabled','configured','health','provider']:['id','name','enabled','revision','authorized','next_run_at','last_run_at'];
     return {[op]:rows.map(row=>pick(row,fields))};
   }
   if(op==='notes'||op==='noteRevisions'||op==='tasks'||op==='memories'||op==='searchMemories'||op==='knowledgeCollections'||op==='knowledgeDocuments') {

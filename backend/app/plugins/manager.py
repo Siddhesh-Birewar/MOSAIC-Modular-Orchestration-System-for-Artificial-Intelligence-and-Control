@@ -16,7 +16,7 @@ from app.plugins.stdio import connect
 NATIVE = {plugin.metadata.id:plugin for plugin in (
     NativePlugin(PluginMetadata('system','System','1','Existing local system metrics','native'),
         ('system_cpu_usage','system_memory','system_battery','system_disk','system_macos_version',
-         'system_uptime','system_ollama_models')),
+         'system_uptime','system_clock','system_ollama_models')),
     NativePlugin(PluginMetadata('filesystem','Authorized files','1','Existing scoped filesystem reads','native'),
         ('filesystem_list_directory','filesystem_search_filenames','filesystem_read_text_file','filesystem_file_metadata')),
     NativePlugin(PluginMetadata('applications','Application launcher','1','Existing approved launches','native'),

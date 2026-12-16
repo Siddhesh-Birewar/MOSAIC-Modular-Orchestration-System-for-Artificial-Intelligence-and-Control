@@ -1047,3 +1047,6 @@ The private Library now uses explicit, bounded single-file uploads to the existi
 
 ### Late wake cancellation
 Stop invalidates the in-flight follow-up transcription. The synthetic late-result check confirmed no command was dispatched. Physical wake accuracy is open.
+
+### Native integration controls
+Music can request a named local playlist, a single matching track by artist or album, and bounded Music volume. Reviewed native plugin toggles reuse the existing grants and plugin manager. The system plugin owns clock access. Run history, content-free tool events and explicitly requested project status use the existing authorization checks. No new filesystem roots, execution providers or catalog credentials were granted. Music device verification is open.

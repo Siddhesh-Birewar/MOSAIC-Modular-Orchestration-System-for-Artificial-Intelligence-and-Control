@@ -119,3 +119,16 @@ test('explicit private upload is scoped to the selected collection and never for
  assert.equal((await upload(file('study.md'),send)).status,409);assert.equal(calls,1);
  state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('built-in plugin controls require explicit confirmation and do not expose executable configuration', async()=>{
+  setup();const session=unlock('p'.repeat(32));
+  const toggle=extra=>req(session,body('pluginToggle',{id:'music',data:{enabled:true},...extra}));
+  const send=async(url,options)=>{
+    assert.equal(url,backend+'/plugins/music/enable');assert.equal(options.method,'PUT');
+    return Response.json({id:'music',enabled:true,config:'hidden'});
+  };
+  assert.equal((await handle(toggle({}),send)).status,400);
+  assert.equal((await handle(toggle({confirmed:true,id:'custom_mcp'}),send)).status,400);
+  assert.deepEqual(await (await handle(toggle({confirmed:true}),send)).json(),{id:'music',enabled:true});
+  state.grants.clear();Object.assign(process.env,saved);
+});

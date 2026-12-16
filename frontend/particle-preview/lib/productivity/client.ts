@@ -60,6 +60,14 @@ export class PrivateProductivityClient implements ProductivityPort {
   async captureSessions(){return list(await this.call('captureSessions'),'sessions') as CaptureSummary[];}
   async captureReview(id:string){return await this.call('captureReview',{id}) as unknown as CaptureReview;}
   async captureImport(id:string,digest:string,title:string){const saved=note(await this.call('captureImport',{id,data:{digest,title},confirmed:true}));const verified=note(await this.call('note',{id:saved.id}));if(verified.revision!==saved.revision||verified.id!==saved.id||object(verified.capture).session_id!==id||object(verified.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return verified;}
+  async details(section:'projects'|'plugins'|'automations',id:string){
+    return this.call(section==='plugins'?'pluginAccess':section==='projects'?'projectSummary':'runHistory',{id});
+  }
+  async pluginAudit(){return list(await this.call('pluginAudit'),'events').map(object);}
+  async togglePlugin(id:string,enabled:boolean){
+    const result=await this.call('pluginToggle',{id,confirmed:true,data:{enabled}});
+    if(result.id!==id||result.enabled!==enabled)throw Error('change_unconfirmed');
+  }
   async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
   async notes(query='',archived=false){return list(await this.call('notes',{query,archived}),'notes').map(note);}
   async createNote(input:NoteInput,requestId?:string,signal?:AbortSignal){

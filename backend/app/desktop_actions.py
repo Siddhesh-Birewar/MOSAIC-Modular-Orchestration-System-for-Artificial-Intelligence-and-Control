@@ -58,6 +58,22 @@ def route_intent(message: str) -> DesktopIntent | None:
     if lowered in system:
         return DesktopIntent(system[lowered], {}, text)
 
+    volume = re.fullmatch(r'(?:set )?(?:apple )?music volume(?: to)? (\d{1,3})(?: ?%| percent)?', lowered)
+    if volume:
+        level = int(volume[1])
+        if level > 100:
+            return DesktopIntent(None, {}, 'Choose a Music volume between 0 and 100 percent.')
+        return DesktopIntent('music_control', {'action':'volume','level':level}, f'Set Apple Music volume to {level}%')
+    group = re.fullmatch(r'play (?:my |the )?(playlist|album|artist|songs by|music by) (.+?)(?: (?:in|on) apple music)?', text, re.I)
+    if group:
+        kind = group[1].lower()
+        if kind.endswith(' by'):
+            kind = 'artist'
+        title = group[2].strip()
+        if not 1 <= len(title) <= 160:
+            return DesktopIntent(None, {}, 'Use a shorter name from your local Music library.')
+        label = 'Play playlist' if kind == 'playlist' else f'Play a local track matching {kind}'
+        return DesktopIntent('music_control', {'action':'play_'+kind,'title':title}, f'{label} {title}')
     named = (re.fullmatch(r'open apple music and play (.+)', text, re.I)
              or re.fullmatch(r'play (.+) (?:in|on) apple music', text, re.I))
     if named:

@@ -19,6 +19,14 @@ AUTH = {'Authorization': 'Bearer ' + TOKEN, 'X-Mosaic-Action-Scope': 'a' * 64}
 def test_explicit_music_and_system_commands_route_without_model():
     assert route_intent('Open Apple Music and play Dhat Tere Ki').arguments == {
         'action': 'play_named', 'title': 'Dhat Tere Ki'}
+    assert route_intent('Set Apple Music volume to 35%').arguments == {'action':'volume','level':35}
+    assert route_intent('Play my playlist Morning on Apple Music').arguments == {'action':'play_playlist','title':'Morning'}
+    assert route_intent('Play music by Sample').arguments == {'action':'play_artist','title':'Sample'}
+    assert route_intent('Play album Study').arguments == {'action':'play_album','title':'Study'}
+    with pytest.raises(ValueError):
+        MusicControl(action='volume',level=101)
+    with pytest.raises(ValueError):
+        MusicControl(action='play',level=50)
     assert route_intent('Pause music').arguments == {'action': 'pause'}
     assert route_intent('How much battery do I have?').tool_id == 'system_battery'
     assert route_intent('open Calculator').arguments == {'application': 'Calculator'}

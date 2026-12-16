@@ -12,7 +12,7 @@ function normalized(text:string){
 export function mayRouteDesktopAction(text:string):boolean {
   const value=normalized(text).replace(/,? please$/,'').trim();
   if(matchesShortcut(text))return true;
-  return /^(?:bring up|caffeinate|stop caffein|caffeination|keep |how much (?:ram|battery|memory|disk|storage)|what(?:'s| is) (?:my battery|the time|today)|what (?:time|day|track|song)|today's date|current time|date and time|available ram|free ram|free storage|battery|show my|daily briefing|what are my pending tasks|what\x27s due today|remind me|add .+ to my tasks|mark .+ complete|what do i need to do)/.test(value)
+  return /^(?:music status|(?:set )?(?:apple )?music volume|bring up|caffeinate|stop caffein|caffeination|keep |how much (?:ram|battery|memory|disk|storage)|what(?:'s| is) (?:my battery|the time|today)|what (?:time|day|track|song)|today's date|current time|date and time|available ram|free ram|free storage|battery|show my|daily briefing|what are my pending tasks|what\x27s due today|remind me|add .+ to my tasks|mark .+ complete|what do i need to do)/.test(value)
     || /^(?:open|play|pause|resume|skip|next|previous|launch|run|delete|change settings|search|find)\b/.test(value)
     || ['battery','battery status','what is my battery level','how much battery do i have','am i charging',
       'system information','macos version','cpu usage','memory usage','available memory','disk space',

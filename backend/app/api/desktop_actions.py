@@ -127,13 +127,16 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
         if code == 'music_not_running':
             return 'Apple Music is not open. Ask me to open it first.'
         if code == 'library_track_not_found':
-            return 'That song was not found in your local Music library. Apple Music catalog playback is not connected.'
+            return 'That item was not found in your local Music library. Apple Music catalog playback is not connected.'
         if code == 'music_search_too_broad':
             return 'The local Music search returned too many results. Please give a more specific title.'
         if code == 'ambiguous':
-            return 'Several local tracks match that title. Please choose a title unique in your local Music library.'
+            return 'Several library items match. Please use a unique name.'
         if code == 'matches':
-            return 'I found a matching track in your local Music library. Playback has not started.'
+            matches = value.get('matches', [])
+            if matches:
+                return f"Found {matches[0]['name']} by {matches[0]['artist']} in the local library. Playback has not started."
+            return 'No matching track was confirmed.'
         if code != 'verified':
             return 'Apple Music did not confirm the requested playback state. I cannot claim it completed.'
         action = intent.arguments['action']
@@ -141,7 +144,9 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
         name = track.get('name') if isinstance(track, dict) else None
         if action == 'status':
             return f"Apple Music is {value['state']}" + (f" — {name}." if name else '.')
-        if action in {'play', 'play_named', 'play_track', 'resume'}:
+        if action == 'volume':
+            return f"Apple Music volume is {value['volume']} percent."
+        if action in {'play', 'play_named', 'play_track', 'resume','play_artist','play_album','play_playlist'}:
             return f"Apple Music confirms playback" + (f" of {name}." if name else '.')
         if action == 'open':
             return 'Apple Music is open.'
@@ -165,8 +170,8 @@ async def _invoke(request: Request, scope: str, conversation_id: str, text: str,
             ToolContext(conversation_id, request.app.state.tool_services), approval_id)
     except ToolExecutionError as exc:
         message = {'permission_denied': 'That action is not authorized in this desktop session.',
-                   'plugin_disabled': 'Apple Music controls are off for this session.',
-                   'music_automation_denied': 'macOS Automation permission for Music was denied.',
+                   'plugin_disabled': 'That plugin is off. Check Plugins.',
+                   'music_automation_denied': 'Allow Music control under System Settings → Privacy & Security → Automation.',
                    'timeout': 'The action timed out without a verified result.'}.get(exc.category,
                    'The action did not complete. No success was confirmed.')
         if exc.category=='permission_denied' and intent.tool_id=='applications_launch':
