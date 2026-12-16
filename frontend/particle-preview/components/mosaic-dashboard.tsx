@@ -195,6 +195,10 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const chat = useChat()
   useSavedShortcuts()
   const native=useNativeAssistant()
+  useEffect(()=>{
+    if(native.available && chat.desktop && chat.unlocked)
+      window.location.href='mosaic-assistant://control/ready'
+  },[native.available, chat.desktop, chat.unlocked])
   const {developer}=useExperience()
   const toggleOrbMode = useCallback(() => setOrbMode(v => !v), [])
   const presenceLabel = ({ idle: 'Standing by', queued:'Waiting for local AI', thinking: 'Thinking', responding: 'Responding', approval: 'Approval needed', deferred: 'Resource deferred', cancelled: 'Cancelled', error: 'Request failed', disconnected: 'Disconnected' } as const)[chat.phase]

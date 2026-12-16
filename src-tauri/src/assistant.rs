@@ -9,6 +9,7 @@ use tauri::{AppHandle, LogicalPosition, Manager, PhysicalPosition, WindowBuilder
 pub struct Presentation {
     pub orb: AtomicBool,
     pub pinned: AtomicBool,
+    ready: AtomicBool,
     drag: Mutex<Option<DragSession>>,
 }
 
@@ -165,6 +166,21 @@ pub fn sync(app: &AppHandle) {
     }
 }
 pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
+    if action != "dashboard" && !app.try_state::<Presentation>().is_some_and(|s| s.ready.load(Ordering::SeqCst)) {
+        return Err(tauri::Error::WindowNotFound);
+    }
+    let result = present(app, action);
+    if result.is_err() && matches!(action, "orb" | "listen") {
+        let _ = present(app, "dashboard");
+        if let Some(main) = app.get_window("main") {
+            let _ = main.show();
+            let _ = main.set_title("MOSAIC — Could not open floating assistant");
+        }
+    }
+    result
+}
+
+fn present(app: &AppHandle, action: &str) -> tauri::Result<()> {
     let Some(view) = app.get_webview("main") else {
         return Ok(());
     };
@@ -194,7 +210,7 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
                 view.set_position(LogicalPosition::new(0., 0.))?;
                 view.set_size(target_size)?;
                 view.set_auto_resize(true)?;
-                old.hide()?;
+
             }
             if std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref() == Ok("1") {
                 let host_size = host.inner_size()?;
@@ -209,6 +225,7 @@ pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
             host.show()?;
             host.unminimize()?;
             host.set_focus()?;
+            if old.label()!=label {old.hide()?;}
             let _ = view.eval("window.__mosaicSetNativeMinimized?.(false)");
             if action == "listen" {
                 let _ = view.eval("window.dispatchEvent(new Event('mosaic-native-listen'))");
@@ -272,8 +289,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         let handle = app.clone();
         main.on_window_event(move |event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = control(&handle, "orb");
+                if control(&handle, "orb").is_ok() {api.prevent_close();}
             }
         });
     }
@@ -297,6 +313,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
+    app.state::<Presentation>().ready.store(true, Ordering::SeqCst);
     #[cfg(target_os = "macos")]
     {
         if let Some(hotkey) = hotkey::install(app.clone()) {

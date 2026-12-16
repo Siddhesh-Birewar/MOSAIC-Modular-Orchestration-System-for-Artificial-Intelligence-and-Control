@@ -2,7 +2,7 @@ mod assistant;
 use std::{
     io::{BufRead, BufReader},
     process::{Child, Command, Stdio},
-    sync::mpsc,
+    sync::{mpsc, Arc, atomic::{AtomicU8, Ordering}},
     time::Duration,
 };
 use tauri::Manager;
@@ -43,6 +43,17 @@ fn allowed_navigation(url: &tauri::Url) -> bool {
         && url.username().is_empty()
         && url.password().is_none()
         && matches!(url.path(), "/native" | "/native/")
+}
+
+fn bootstrap_page(url: &tauri::Url) -> bool {
+    url.as_str() == "tauri://localhost/starting.html"
+}
+
+fn desktop_navigation(url: &tauri::Url, stage: &AtomicU8) -> bool {
+    if bootstrap_page(url) {
+        return stage.compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst).is_ok();
+    }
+    matches!(stage.load(Ordering::SeqCst), 2 | 3) && allowed_navigation(url)
 }
 
 fn allowed_error_navigation(url: &tauri::Url) -> bool {
@@ -213,6 +224,8 @@ fn main() {
     let voice_mode =
         real_mode && std::env::var("MOSAIC_NATIVE_VOICE_ACCEPTANCE").as_deref() == Ok("1");
     #[cfg(not(debug_assertions))]
+    let fixture_mode = false;
+    #[cfg(not(debug_assertions))]
     let real_mode = false;
     #[cfg(not(debug_assertions))]
     let voice_mode = false;
@@ -256,8 +269,15 @@ fn main() {
     let outcome = tauri::Builder::default()
         .setup(move |app| {
             let handle=app.handle().clone();
-            let start_orb=!error_page && (desktop_session.is_some() || std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1"));
-            let initial_url = if error_page || desktop_session.is_some() {
+            let desktop = !error_page && desktop_session.is_some();
+            let start_orb = fixture_mode && !error_page && std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1");
+            let (loaded, bootstrap) = mpsc::channel();
+            let stage = Arc::new(AtomicU8::new(0));
+            let gate = stage.clone();
+            let progress = stage.clone();
+            let initial_url = if desktop {
+                WebviewUrl::App("starting.html".into())
+            } else if error_page {
                 WebviewUrl::App("index.html".into())
             } else {
                 WebviewUrl::External(frontend_url)
@@ -268,8 +288,15 @@ fn main() {
                 .incognito(!(real_mode && desktop_session.is_some()
                     && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() == Ok("1")))
                 .transparent(true)
-                .visible(!start_orb)
-                .on_page_load(|view,_|{assistant::sync(view.app_handle());})
+                .visible(true)
+                .on_page_load(move |view,event|{
+                    if event.event() != tauri::webview::PageLoadEvent::Finished {return;}
+                    if desktop && bootstrap_page(event.url()) {
+                        let _ = loaded.send(());
+                    } else if !error_page {
+                        assistant::sync(view.app_handle());
+                    }
+                })
                 .initialization_script(include_str!("../scripts/native-visibility.js"))
                 .initialization_script(include_str!("../scripts/service-failure.js"))
                 .title(if error_page {
@@ -287,6 +314,16 @@ fn main() {
                 .min_inner_size(800.0, 600.0)
                 .content_protected(real_mode)
                 .on_navigation(move |url| {
+                    if desktop && url.as_str()=="mosaic-assistant://control/ready" {
+                        if progress.compare_exchange(2,3,Ordering::SeqCst,Ordering::SeqCst).is_ok() {
+                            eprintln!("native_dashboard_authenticated");
+                        }
+                        return false;
+                    }
+                    if error_page { return allowed_error_navigation(url); }
+                    if desktop && gate.load(Ordering::SeqCst) != 3 {
+                        return desktop_navigation(url, &gate);
+                    }
                     if let Some(command)=assistant::valid_drag_control(url) {
                         if assistant::drag_control(&handle,command).is_err() {
                             eprintln!("native_control_failed drag");
@@ -300,9 +337,7 @@ fn main() {
                         }
                         return false;
                     }
-                    let allowed = if error_page {
-                        allowed_error_navigation(url)
-                    } else {
+                    let allowed = {
                         if alternate_fixture {let mut reviewed=url.clone();reviewed.set_port(Some(3162)).ok();url.port()==Some(3163)&&allowed_navigation(&reviewed)}else{allowed_navigation(url)}
                     };
                     if !allowed {
@@ -387,21 +422,48 @@ fn main() {
                     });
             }
             let window = builder.build()?;
-            assistant::install(app.handle())?;
-            if let Some(session) = desktop_session {
-                // Native cookie store only: never put credentials in injected JavaScript or URLs.
-                let cookie = tauri::webview::Cookie::parse(format!(
-                    "mosaic_desktop={session}; Domain=127.0.0.1; Path=/api; HttpOnly; SameSite=Strict"
-                )).expect("validated native cookie").into_owned();
-                window.set_cookie(cookie)?;
-                window.navigate(FRONTEND_ORIGIN.parse().expect("fixed origin"))?;
+            if !error_page && assistant::install(app.handle()).is_err() {
+                eprintln!("native_assistant_unavailable dashboard_only");
+                window.set_title("MOSAIC — Floating assistant unavailable")?;
             }
-            if start_orb {assistant::control(app.handle(),"orb")?;}
+            if desktop {
+                // WKWebView can still be loading the bundled document when build returns.
+                // Wait off the UI thread. Never race it with a second navigation.
+                let view = window.clone();
+                let session = desktop_session.expect("validated desktop session");
+                std::thread::spawn(move || {
+                    let start = || -> Result<(), &'static str> {
+                        bootstrap.recv_timeout(Duration::from_secs(10)).map_err(|_|"bootstrap")?;
+                        let cookie = tauri::webview::Cookie::parse(format!(
+                            "mosaic_desktop={session}; Domain=127.0.0.1; Path=/api; HttpOnly; SameSite=Strict"
+                        )).map_err(|_|"cookie")?.into_owned();
+                        view.set_cookie(cookie).map_err(|_|"cookie")?;
+                        stage.store(2, Ordering::SeqCst);
+                        view.navigate(FRONTEND_ORIGIN.parse().expect("fixed origin")).map_err(|_|"navigation")?;
+                        for _ in 0..200 {
+                            if stage.load(Ordering::SeqCst)==3 { return Ok(()); }
+                            std::thread::sleep(Duration::from_millis(100));
+                        }
+                        Err("dashboard_session")
+                    };
+                    if let Err(reason)=start() {
+                        eprintln!("native_startup_incomplete {reason}");
+                        let _=view.set_title("MOSAIC — Could not connect to the private dashboard");
+                        let _=view.eval("if(location.protocol==='tauri:'){document.querySelector('p').textContent='The private dashboard could not start. Quit MOSAIC and reopen it.'}else{window.__mosaicServiceFailed?.()}");
+                        let _=view.show();
+                    }
+                });
+            }
+            if start_orb && assistant::control(app.handle(),"orb").is_err() {
+                let _=assistant::control(app.handle(),"dashboard");
+                window.show()?;
+            }
             if let Some(events) = service_events {
                 let watched_window = window.clone();
                 std::thread::spawn(move || {
                     for event in events {
                         if event.starts_with("SERVICE_EXIT ") {
+                            let _ = assistant::control(watched_window.app_handle(),"dashboard");
                             let _ = watched_window.set_title("MOSAIC — Local service unavailable");
                             let _ = watched_window.eval("window.__mosaicServiceFailed?.()");
                             eprintln!("native_{event}");
@@ -568,6 +630,21 @@ mod tests {
         ] {
             assert!(!allowed_navigation(&denied.parse().unwrap()), "{denied}");
         }
+    }
+
+    #[test]
+    fn personal_bootstrap_is_single_use_and_precedes_authorized_navigation() {
+        let stage = super::AtomicU8::new(0);
+        let allows = |s: &str| super::desktop_navigation(&s.parse().unwrap(), &stage);
+        assert!(!allows(super::FRONTEND_ORIGIN));
+        assert!(!allows("tauri://localhost/starting.html?x"));
+        assert!(allows("tauri://localhost/starting.html"));
+        assert!(!allows("tauri://localhost/starting.html"));
+        assert!(!allows(super::FRONTEND_ORIGIN));
+        stage.store(2, super::Ordering::SeqCst);
+        assert!(allows(super::FRONTEND_ORIGIN));
+        assert!(!allows("tauri://localhost/starting.html"));
+        assert!(!allows("http://127.0.0.1:3162/"));
     }
 
     #[test]
