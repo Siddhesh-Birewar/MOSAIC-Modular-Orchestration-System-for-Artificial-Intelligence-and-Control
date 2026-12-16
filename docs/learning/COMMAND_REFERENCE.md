@@ -614,3 +614,5 @@ The exact separately approved native launch is in the N01B procedure: permanent 
 Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data from the permanent worktree, after fresh approval. Run shortcut NAME, Keep display awake, Keep awake status and Stop keeping display awake route deterministic actions. Application/power Start still need explicit runtime approval.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — From the configured permanent native worktree, the owner can run `scripts/native/MOSAIC.command`. It opens the personal database. Agents need separate approval per launch.

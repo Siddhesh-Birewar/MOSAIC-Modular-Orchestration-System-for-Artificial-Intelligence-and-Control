@@ -548,3 +548,5 @@ Device lease: unique session capability preventing cooperating recorders from op
 Inserted source text is the exact text received from an external app, not proof of raw speech. A saved action is typed data, not a permission grant. Focused-app keys differ from global shortcuts. An idempotent ended-track acknowledgment cannot override another active lease.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — A late event is a result delivered after its session stopped. Checking cancellation after the final transcription prevents the old command from running.

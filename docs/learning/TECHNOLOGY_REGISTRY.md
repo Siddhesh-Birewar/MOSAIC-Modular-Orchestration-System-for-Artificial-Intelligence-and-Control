@@ -427,3 +427,5 @@ Reuse fcntl, existing psutil, CaptureSession/ContinuousSupervisor, current Whisp
 No dependency/model/provider installed. Existing SQLite/Pydantic/React and asyncio subprocess control are reused. /usr/bin/caffeinate -d has a fixed -w owned-backend lifetime; manual semantics were read without executing it. Wispr desktop insertion is external text input, not an API integration.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Existing CoreGraphics window metadata verified window presence without reading personal screen content. The local acoustic gate uses frequency-band features and time alignment.

@@ -1,5 +1,11 @@
 # MOSAIC
 
+## Run the personal alpha on the configured Mac
+
+From the permanent worktree, run [scripts/native/MOSAIC.command](scripts/native/MOSAIC.command) once. It opens the dashboard with persistent storage. **Float assistant** switches the same session to the orb. Use **Open MOSAIC** to return. An agent needs fresh owner approval for each launch.
+
+For a local task try “Add review slides to my tasks” and confirm the exact change. Reminders arrive in the in-app inbox while MOSAIC is open. Library import uses local indexing. Keyword search needs no generative model. See [current acceptance limits](docs/PROJECT_STATE.md#personal-alpha-startup-check).
+
 ## Personal desktop data
 
 The normal `scripts/native/MOSAIC.command` launcher and `--desktop` owner launcher retain Notes, Tasks, Memory and conversation history in `~/Library/Application Support/MOSAIC/personal-alpha/mosaic.sqlite3`. Use `--disposable-data` only for explicit developer testing. Startup never falls back from personal to temporary storage. Backups and reviewed recovery are documented in [personal data recovery](docs/integration/I11_PERSONAL_DATA_RECOVERY.md). Native restart acceptance is pending.

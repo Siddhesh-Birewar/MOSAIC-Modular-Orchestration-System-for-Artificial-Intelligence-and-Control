@@ -426,3 +426,5 @@ Use fake input to demonstrate Bella-versus-Notes contention, pause retaining own
 Use synthetic text to show raw source → deterministic review → approved verified Note, then a typed memory shortcut and fake keep-awake approval/Stop. Label physical behavior pending; do not publish private notes, capabilities or credentials.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Demonstrate the difference between an HTTP response, an authenticated dashboard and a visible window with synthetic labels only.

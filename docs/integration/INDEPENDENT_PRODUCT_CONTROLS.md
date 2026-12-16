@@ -59,7 +59,7 @@ A separate consolidated owner approval is needed before a fresh native launch or
 
 ```sh
 cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
-backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --personal-data
+scripts/native/MOSAIC.command
 ```
 
 Use only synthetic content/records. Finish an existing owner session before any approved replacement. In Notes, insert a synthetic sentence through Wispr or manual paste; preserve/recover raw text, review, approve save, confirm immediate visibility, keyword search and export. A failed Wispr insertion can use its own Copy/Paste recovery; MOSAIC cannot verify words it never received.
@@ -68,4 +68,4 @@ Create **Available RAM** with Control+Option+M; verify the Run button, exact spo
 
 Approve display keep-awake once, verify status, repeat Start to check duplicate prevention, Stop, and Quit cleanup. Physical screen-idle behavior needs observation; do not claim success from the fake process test alone. Stop on unexpected process ownership, cleanup uncertainty, device denial or owner cancellation. Do not kill shared processes or remove microphone lease records. No inference is needed for these tests. A restart/persistence check requires separate approval; N01's five-minute microphone acceptance remains its own open gate.
 
-Main, milestone tags and existing draft PRs remain unchanged. Next work should be owner verification and narrowly observed fixes; Hey MOSAIC and N01 completion remain deferred/open respectively.
+Main, milestone tags and existing draft PRs remain unchanged. On the approved follow-up launch the owner confirmed dashboard → floating orb → dashboard. Session-only wake matching is experimental. Physical N01 capture, save and restart verification remain open.

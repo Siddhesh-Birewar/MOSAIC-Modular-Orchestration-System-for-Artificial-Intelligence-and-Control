@@ -72,7 +72,7 @@ Synthetic restart/migration/search/export, permission/ticket/revision, fake owne
 
 ## 18. Limitations
 
-Custom keys are focused-app Control+Option+letter only. No global key manager, Wispr audio ownership, notebook/RAG expansion or forceful microphone recovery.
+Custom keys are focused-app Control+Option+letter only. No global key manager, Wispr audio ownership or forceful microphone recovery. Subject notes and document retrieval were added in the follow-up below.
 
 ## 19. Rebuild exercise
 
@@ -81,3 +81,11 @@ Use disposable fixtures to preserve mixed-language inserted text, reject a stale
 ## 20. Educational content
 
 Explain why an action definition is not authorization and why a process receipt is not physical screen verification, using synthetic examples.
+
+## Personal alpha recovery
+
+- **Observed failure and repair.** The owner reported a navigation denial despite a responding local server. In 2827a99 [desktop_navigation](../../../src-tauri/src/main.rs) permits the exact bundled startup document once. The WebView waits for its load, installs the scoped cookie and opens the local dashboard. [control](../../../src-tauri/src/assistant.rs) moves one view between hosts. This keeps conversation state together.
+- **Actions.** 35d4149 [route_intent](../../../backend/app/desktop_actions.py) and 638e068 [task_command](../../../backend/app/personal/commands.py) recognize bounded phrases before model dispatch. A match identifies a request. Existing approvals still decide whether it can run. [StudyAgenda](../../../frontend/particle-preview/components/study-agenda.tsx) reads saved study and task data.
+- **Voice and Notes.** 1c787f8 [PhraseMatcher](../../../frontend/particle-preview/lib/voice/phrase-match.ts) compares temporary examples with the input prefix before transcription. [WakeSession](../../../frontend/particle-preview/lib/voice/wake.ts) checks cancellation again after the follow-up in 9ef28a1. [CaptureWorkspace](../../../frontend/particle-preview/components/capture-recovery.tsx) uses the shared ownership path. Real recognition, transcription, saving and restart still need the owner.
+- **Local services.** 9ab40ef [upload](../../../frontend/particle-preview/lib/productivity/transport.ts) accepts a selected file with a collection ID. Keyword retrieval avoids model work. Semantic retrieval needs embeddings. 6ab53bc [MusicControl](../../../backend/app/plugins/tools.py) validates actions and [ConnectedCollection](../../../frontend/particle-preview/components/connected-collection.tsx) exposes built-in access and history without executable registration.
+- **Evidence and exercise.** The [startup check](../../PROJECT_STATE.md#personal-alpha-startup-check) records the one approved launch and failed first metadata query. Reproduce cancellation with the synthetic [wake test](../../../frontend/particle-preview/tests/wake-voice.test.mjs) and compare an approved and rejected plugin change in the [transport test](../../../frontend/particle-preview/tests/productivity-transport.test.mjs). Neither requires a device. From `frontend/particle-preview` run `node --experimental-strip-types --test tests/wake-voice.test.mjs tests/productivity-transport.test.mjs`.

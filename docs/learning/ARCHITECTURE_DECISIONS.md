@@ -549,3 +549,5 @@ Use a persistent capability plus kernel lock across updated browser/Python paths
 Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted text; omit audio frame/timestamp claims. Store source rows and shortcut definitions in canonical schema-7 SQLite. Execution remains ToolExecutor-mediated with fresh approval, not saved authority.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Start with one visible host. Delay orb reparenting until the trusted page authenticates. A service returning HTTP 200 alone cannot prove a window is usable.

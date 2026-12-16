@@ -1,5 +1,11 @@
 # Project state
 
+## Personal alpha startup check
+
+2026-12-16 · One approved personal launch with the code recorded through `6ab53bc` produced `native_window_created` followed by `native_dashboard_authenticated`. macOS reported a 1440 × 900 on-screen dashboard and a 330 × 370 hidden assistant host. This verifies native startup once. The owner separately confirmed that the dashboard appeared, Float assistant opened the orb and Open MOSAIC returned to the dashboard. The window was on screen again at 1440 × 900. The check did not inspect screen content, personal records or trigger a voice or model request. A first window metadata query failed to unwrap a CoreGraphics array. A second, process-filtered query succeeded.
+
+Focused synthetic transport, tool and wake checks, contract 1.0.3 verification, TypeScript, production frontend and debug Rust builds passed. Live wake recognition, Music control, physical Capture through save and restart, sustained minimize performance and packaging remain open. [Implementation and scope](learning/phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery).
+
 ## Consolidated native acceptance preparation — 2026-12-11
 
 The owner approved one native personal-data launch on base `9b14bc5`, with Stable default and owner-triggered physical/inference checks. Pre-launch ownership inspection found an already-running older native session: its authenticated backend lacks `/integration/session` and reports a temporary profile. The old session remains running pending owner confirmation that unsaved work is finished; the new launch approval has not been consumed. A private SQLite snapshot of that owned runtime passed integrity verification, without inspecting record contents or merging data. Its point telemetry was 6.957 GiB available, normal pressure, CPU 19.4%, no active model requests/reservations; this is not an admission result or benchmark.

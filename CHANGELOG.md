@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 · Personal alpha in progress
+
+- Restored dashboard-first startup and checked authenticated startup in the native app. The owner confirmed the floating orb opened and returned to the dashboard in the same session.
+- Connected shortcut phrases, application access, timed display wake, task approvals, inbox reminders, subject notebooks and local document import.
+- Connected built-in plugin access, automation history and authorized project status. Added bounded local Music requests and a cancellation guard for late wake transcriptions.
+- Experimental wake matching and live Capture still need physical verification. No release or change to model budgets.
+
 ## Consolidated native acceptance preparation — 2026-12-11
 
 The owner approved one native personal-data launch on base `9b14bc5`, with Stable default and owner-triggered physical/inference checks. Pre-launch ownership inspection found an already-running older native session: its authenticated backend lacks `/integration/session` and reports a temporary profile. The old session remains running pending owner confirmation that unsaved work is finished; the new launch approval has not been consumed. A private SQLite snapshot of that owned runtime passed integrity verification, without inspecting record contents or merging data. Its point telemetry was 6.957 GiB available, normal pressure, CPU 19.4%, no active model requests/reservations; this is not an admission result or benchmark.

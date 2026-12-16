@@ -986,3 +986,5 @@ N01B baseline a862b90 was clean and remote-matched. Baseline 69 backend/137 fron
 Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exact source storage/review, revision-bound shortcuts, focused-app key bindings and fixed caffeinate control. All device/process tests use fakes; no owner data or native application was opened.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Dashboard recovery 2827a99 preceded 35d4149 actions, 638e068 study and agenda, 1c787f8 Capture and wake, 9ab40ef Library, 9ef28a1 cancellation and 6ab53bc plugin and Music controls. The owner confirmed the dashboard and orb round trip on one launch.

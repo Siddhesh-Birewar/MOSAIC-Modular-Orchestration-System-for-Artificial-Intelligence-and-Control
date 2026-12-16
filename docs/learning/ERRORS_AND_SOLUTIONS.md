@@ -675,3 +675,5 @@ A terminal Cancelled state can precede finished worker/journal cleanup. The leas
 Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. The schema-5 synthetic downgrade fixture initially retained new schema-7 tables; it now constructs a real older shape. A changed/deleted shortcut invalidates pending approvals and clears the frontend pending state rather than trapping the UI.
 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
+
+- 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — A local server answered while the WebView rejected its initial navigation. Limit the bootstrap exception to one bundled page, wait for it to finish, then provision the cookie and navigate.
