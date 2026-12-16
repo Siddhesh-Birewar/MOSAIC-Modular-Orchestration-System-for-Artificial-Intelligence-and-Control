@@ -214,3 +214,45 @@ def test_master_shutdown_cannot_claim_release_of_unverified_browser_lease(tmp_pa
         await wake.close()
 
     asyncio.run(check())
+
+
+def test_passive_wake_yields_to_exclusive_input_and_recovers_after_settled_route(tmp_path, monkeypatch):
+    from app.voice.core_audio import InputRoute
+
+    monkeypatch.setenv('MOSAIC_MICROPHONE_ROOT', str(tmp_path / 'device'))
+    device = InputRoute(10, 48000.0)
+
+    async def check():
+        nonlocal device
+        wake = NativeWake(None, tmp_path / 'wake-profile.json', 10**20)
+        wake.profile = WakeProfile(enabled=True, examples=[features(tone()).tolist()] * 2)
+        wake.requested = wake.restored = True
+        monkeypatch.setattr('app.voice.native_wake.input_route', lambda: device)
+        assert await wake._check_input_route(10)
+        reaped = []
+
+        async def detector():
+            try:
+                await asyncio.Future()
+            finally:
+                reaped.append(True)
+
+        wake.attempt_purpose = 'passive'
+        wake.attempt = asyncio.create_task(detector())
+        await asyncio.sleep(0)
+        device = InputRoute(10, 48000.0, blocked=True)
+        assert not await wake._check_input_route(11)
+        assert reaped and wake.attempt is None
+        assert wake.phase == 'audio_paused' and not wake.status()['microphone_active']
+        device = InputRoute(11, 44100.0)
+        assert not await wake._check_input_route(12)
+        assert await wake._check_input_route(13)
+        await wake.control('preferences', preferences=WakePreferences(enabled=False, continuous=False))
+        assert not wake.armed_requested()
+        assert not read_profile(wake.path).continuous
+        restarted = NativeWake(None, wake.path, 10**20)
+        assert not (await restarted.control('restore'))['preferences']['enabled']
+        assert not restarted.armed_requested()
+        await restarted.close()
+
+    asyncio.run(check())

@@ -1012,3 +1012,9 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 ## Master microphone shutdown
 
 On base `9bd6da6`, the master-off flow joined the [voice controller](../../frontend/particle-preview/components/voice/use-voice-live.ts) and [native supervisor](../../backend/app/voice/native_wake.py). The initial fixture used the wrong exception import and failed before exercising cleanup. The fixture now imports the same type as the service.
+
+
+## macOS microphone coexistence
+
+The owner reported Siri voice activation failing while MOSAIC held input. The [read-only Core Audio adapter](../../backend/app/voice/core_audio.py) observed a shared default route outside that reported window. No Siri or other physical microphone session was started during implementation.
+The initial frontend run exposed four dictation fixtures that lacked browser event targets. The fixtures now model context and track events. A separate interruption regression verifies that completed text survives and recording is not reopened.

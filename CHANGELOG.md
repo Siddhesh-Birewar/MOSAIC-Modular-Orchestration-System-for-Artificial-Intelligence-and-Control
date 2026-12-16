@@ -1,5 +1,10 @@
 # Changelog
 
+## macOS microphone coexistence
+
+- Use shared native input without requesting changes to hardware parameters. Pause passive wake during a microphone route change or exclusive hold and wait for the route and lease before reopening.
+- Handle WebView track and audio-context interruptions, reject pending input after page exit, and provide a Siri/manual on-demand option without idle capture.
+
 ## Master microphone shutdown
 
 - Add persistent microphone lockout through the dashboard, orb, Voice settings and five deterministic voice commands.

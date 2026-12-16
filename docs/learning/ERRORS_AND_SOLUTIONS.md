@@ -697,3 +697,8 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 ## Master microphone shutdown
 
 When release is unconfirmed, inspect [the browser ended-track receipt](../../frontend/particle-preview/lib/voice/microphone.ts) and the [backend ownership check](../../backend/app/voice/native_wake.py). Cleanup can be retried only with proof about the original streams.
+
+
+## macOS microphone coexistence
+
+If Siri works only with MOSAIC wake off, select the on-demand mode. If a route change interrupts an active WebView recording, start Listen again after the shared input is available.

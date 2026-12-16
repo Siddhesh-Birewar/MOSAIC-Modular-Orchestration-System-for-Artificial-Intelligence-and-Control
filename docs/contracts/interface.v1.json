@@ -2296,7 +2296,7 @@
     "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",
     "backend/app/voice/diagnostics.py": "fe49ab8022aa5c16d23b7ed9a3320c82f23729410a4f5c9f4ebd7e29dfd3dfed",
     "scripts/export_frontend_contract.py": "c162f9cf7a356712f45704d45132ad0ebf9cb2138a49ae453156ade4ed87d6e6",
-    "scripts/voice.py": "65247b944772a51f8a073c03c74f743caea1d0871cf90df35a711895f4b043d5"
+    "scripts/voice.py": "a36081e7a316f5c64fb00a9b2d82d90a9641f82d428398ba9003d8653bd1da00"
   },
   "voice_diagnostic_categories": {
     "audio_limit": "Generated audio exceeds the validated limit",

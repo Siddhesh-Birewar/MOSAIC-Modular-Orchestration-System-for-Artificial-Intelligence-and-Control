@@ -636,3 +636,8 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 ## Master microphone shutdown
 
 Run the native wake fixture from the repository root with `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_native_wake.py`. It uses synthetic audio and starts no app.
+
+
+## macOS microphone coexistence
+
+Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_native_wake.py backend/tests/test_continuous_capture.py` from the repository root. The fixtures simulate input changes without a recording device.

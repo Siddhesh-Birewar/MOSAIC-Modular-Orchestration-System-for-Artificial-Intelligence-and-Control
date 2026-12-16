@@ -19,6 +19,7 @@ from app.knowledge.errors import CLIHTTPError, cli_error, error_category
 if TYPE_CHECKING:
     from scripts.chat import MosaicCLI
 
+from app.voice.core_audio import shared_input_options
 from app.voice.audio import Audio, VoiceError, amplitude, decode_wav, encode_wav, require_loopback
 from app.voice.text import Segmenter, language_for
 from app.voice.language import language_issue
@@ -86,8 +87,9 @@ class AudioDevice:
         """Worker-only VAD; its frame cap cannot bound a stalled native call."""
         stream = None
         try:
-            stream = self._driver().RawInputStream(samplerate=16000, channels=1, dtype="int16",
-                                                   device=self.microphone, blocksize=320)
+            driver = self._driver()
+            stream = driver.RawInputStream(samplerate=16000, channels=1, dtype="int16",
+                                           device=self.microphone, **shared_input_options(driver, 320))
             stream.start()
             frames: list[bytes] = []
             pre_roll: list[bytes] = []

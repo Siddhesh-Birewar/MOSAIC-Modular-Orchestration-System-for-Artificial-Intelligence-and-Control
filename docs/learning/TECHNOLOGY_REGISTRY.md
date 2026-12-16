@@ -449,3 +449,8 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 ## Master microphone shutdown
 
 [MediaStreamTrack.stop](../../frontend/particle-preview/lib/voice/microphone.ts) ends WebView capture. The [native wake supervisor](../../backend/app/voice/native_wake.py) waits for the supervised worker and checks shared ownership.
+
+
+## macOS microphone coexistence
+
+The [Core Audio adapter](../../backend/app/voice/core_audio.py) reads system audio properties and configures PortAudio through sounddevice. The [WebView microphone helper](../../frontend/particle-preview/lib/voice/microphone.ts) observes ended tracks and interrupted audio contexts.

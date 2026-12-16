@@ -448,3 +448,8 @@ Use synthetic text to show raw source → deterministic review → approved veri
 ## Master microphone shutdown
 
 Show how one microphone-off command cancels browser and native capture. Explain the two release checks using a synthetic timeline instead of private speech or device recordings.
+
+
+## macOS microphone coexistence
+
+Show the privacy indicator during a synthetic owner test across independent wake and on-demand modes. Label fixture evidence separately from physical Siri activation.

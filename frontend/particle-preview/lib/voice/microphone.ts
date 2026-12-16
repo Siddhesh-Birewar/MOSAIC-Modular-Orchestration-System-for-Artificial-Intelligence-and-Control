@@ -18,8 +18,7 @@ let opening=0;
 export function allowManualMicrophone():void{masterOff=false;}
 export function blockOwnedMicrophones():void{
  masterOff=true;
- epoch++;
- for(const stream of streams.keys())stopOwnedMicrophone(stream);
+ closeOwnedMicrophones();
 }
 export function ownedMicrophonesReleased():boolean{
  return !opening && streams.size===0 && pendingReleases.size===0;
@@ -58,4 +57,28 @@ function releaseEndedLease(owned:{lease:Lease;send:Transport}):Promise<unknown>{
  releasing=receipt;
  return receipt;
 }
-if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{for(const stream of streams.keys())stopOwnedMicrophone(stream);});
+function closeOwnedMicrophones():void{
+ epoch++;
+ for(const stream of streams.keys())stopOwnedMicrophone(stream);
+}
+
+export function watchMicrophoneInterruption(stream:MediaStream,context:AudioContext,onInterrupted:()=>void):()=>void{
+ const tracks=stream.getTracks();
+ let active=true;
+ const interrupted=()=>{
+  if(!active)return;
+  active=false;
+  onInterrupted();
+ };
+ const contextChanged=()=>{if(String(context.state)==='interrupted')interrupted();};
+ for(const track of tracks)track.addEventListener('ended',interrupted);
+ context.addEventListener('statechange',contextChanged);
+ if(tracks.some(track=>track.readyState==='ended')||String(context.state)==='interrupted')queueMicrotask(interrupted);
+ return ()=>{
+  active=false;
+  for(const track of tracks)track.removeEventListener('ended',interrupted);
+  context.removeEventListener('statechange',contextChanged);
+ };
+}
+
+if(typeof window!=='undefined')window.addEventListener('pagehide',closeOwnedMicrophones);

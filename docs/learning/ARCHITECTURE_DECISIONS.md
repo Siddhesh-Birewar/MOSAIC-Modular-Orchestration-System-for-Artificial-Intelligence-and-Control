@@ -571,3 +571,8 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 ## Master microphone shutdown
 
 Use one [persisted lockout](../../backend/app/voice/wake_profile.py) with separate browser-track and native-lease evidence. Manual reactivation uses the current shutdown revision so an older request cannot undo a newer shutdown.
+
+
+## macOS microphone coexistence
+
+The [wake supervisor](../../backend/app/voice/native_wake.py) reacts to public device state. The on-demand option disables passive input and continuous rearming so coexistence does not depend on detecting another app.

@@ -1,5 +1,5 @@
 'use client';
-import {ownedMicrophone,stopOwnedMicrophone} from './microphone.ts';
+import {ownedMicrophone,stopOwnedMicrophone,watchMicrophoneInterruption} from './microphone.ts';
 
 import { SpeechEndpoint, NoSpeechError } from './endpoint.ts';
 import type { CaptureResult, VoicePorts } from './session';
@@ -71,29 +71,35 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
     capture: {
       async record(signal): Promise<CaptureResult> {
         if (!stream || signal.aborted) throw Error('capture_unavailable');
-        context = new AudioContext();
-        source = context.createMediaStreamSource(stream);
-        processor = context.createScriptProcessor(2048, 1, 1);
-        sink = context.createGain(); sink.gain.value = 0;
         const chunks: Float32Array[] = [];
-        let frames = 0;
-        const rate = context.sampleRate;
-        const detector=new SpeechEndpoint({silenceMs:endpoint?.silenceMs??1100});
-        let outcome='continue';
-        let endedCapture=false;
-        processor.onaudioprocess = event => {
-          if (signal.aborted || endedCapture) return;
-          const input = event.inputBuffer.getChannelData(0);
-          if (frames < rate * MAX_SECONDS) { chunks.push(new Float32Array(input)); frames += input.length; }
-          outcome=detector.step(input,rate);
-          if ((endpoint?.automatic && outcome!=='continue') || frames >= rate * MAX_SECONDS) {endedCapture=true;finish?.();}
-        };
-        source.connect(processor); processor.connect(sink); sink.connect(context.destination);
-        const ended = new Promise<void>((resolve, reject) => {
-          finish = resolve;
-          signal.addEventListener('abort', () => reject(Error('cancelled')), { once:true });
-        });
+        let stopObserving: (()=>void)|undefined;
+        let firstSample: ReturnType<typeof setTimeout>|undefined;
         try {
+          context = new AudioContext();
+          source = context.createMediaStreamSource(stream);
+          processor = context.createScriptProcessor(2048, 1, 1);
+          sink = context.createGain(); sink.gain.value = 0;
+          let frames = 0;
+          const rate = context.sampleRate;
+          const detector=new SpeechEndpoint({silenceMs:endpoint?.silenceMs??1100});
+          let outcome='continue';
+          let endedCapture=false;
+          processor.onaudioprocess = event => {
+            if (signal.aborted || endedCapture) return;
+            if(firstSample){clearTimeout(firstSample);firstSample=undefined;}
+            const input = event.inputBuffer.getChannelData(0);
+            if (frames < rate * MAX_SECONDS) { chunks.push(new Float32Array(input)); frames += input.length; }
+            outcome=detector.step(input,rate);
+            if ((endpoint?.automatic && outcome!=='continue') || frames >= rate * MAX_SECONDS) {endedCapture=true;finish?.();}
+          };
+          source.connect(processor); processor.connect(sink); sink.connect(context.destination);
+          const ended = new Promise<void>((resolve, reject) => {
+            finish = resolve;
+            const interrupted=()=>reject(Error('microphone_interrupted'));
+            stopObserving=watchMicrophoneInterruption(stream!,context!,interrupted);
+            firstSample=setTimeout(interrupted,4000);
+            signal.addEventListener('abort', () => reject(Error('cancelled')), { once:true });
+          });
           await ended;
           if(endpoint?.automatic && (outcome==='no_speech'||!detector.speechDetected))throw new NoSpeechError();
           endpoint?.onEndpoint?.(detector.endpointDelayMs);
@@ -101,7 +107,7 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
           releaseCapture();
           return { wav, release: () => { wav.fill(0); chunks.forEach(chunk => chunk.fill(0)); } };
         } catch (error) { chunks.forEach(chunk => chunk.fill(0)); releaseCapture(); throw error; }
-        finally { finish = null; }
+        finally { clearTimeout(firstSample); stopObserving?.(); finish = null; }
       },
       stop() { finish?.(); },
       cancel() { finish = null; releaseCapture(); },

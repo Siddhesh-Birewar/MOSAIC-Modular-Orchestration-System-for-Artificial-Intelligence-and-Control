@@ -9,18 +9,21 @@ function browserFixture(sampleRate=16000){
   const contextBefore=globalThis.AudioContext;
   let processor,stops=0;
   const node=()=>({connect(){},disconnect(){}});
-  class Context {
+  class Context extends EventTarget {
     sampleRate;state='running';destination=node();
-    constructor(){this.sampleRate=sampleRate;}
+    constructor(){super();this.sampleRate=sampleRate;}
     createMediaStreamSource(){return node();}
     createScriptProcessor(){processor={...node(),onaudioprocess:null};return processor;}
     createGain(){return {...node(),gain:{value:1}};}
     close(){return Promise.resolve();}
   }
-  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stops++;}}]})}}});
+  const track=new EventTarget();
+  track.readyState='live';
+  track.stop=()=>{stops++;track.readyState='ended';};
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track]})}}});
   globalThis.AudioContext=Context;
   return {feed(value=0.04){processor.onaudioprocess?.({inputBuffer:{getChannelData:()=>new Float32Array(2048).fill(value)}});},
-    stops:()=>stops,restore(){if(navigatorBefore)Object.defineProperty(globalThis,'navigator',navigatorBefore);else delete globalThis.navigator;globalThis.AudioContext=contextBefore;}};
+    interrupt:()=>track.dispatchEvent(new Event('ended')),stops:()=>stops,restore(){if(navigatorBefore)Object.defineProperty(globalThis,'navigator',navigatorBefore);else delete globalThis.navigator;globalThis.AudioContext=contextBefore;}};
 }
 
 test('five-minute dictation sends bounded local WAV chunks and opens a reviewable transcript',async()=>{
@@ -85,6 +88,22 @@ test('pause stops adding audio and resource deferral preserves completed transcr
     assert.equal(dictation.state.phase,'error');
     assert.equal(dictation.state.reason,'resource_deferred');
     assert.equal(dictation.state.transcript,'first synthetic segment');
+    assert.equal(browser.stops(),1);
+  }finally{dictation.cancel();browser.restore();}
+});
+
+test('a lost device releases dictation and preserves completed text without reopening',async()=>{
+  const browser=browserFixture();
+  const dictation=new LongDictation(async()=> 'completed segment',()=>{},()=>{});
+  try{
+    await dictation.start();
+    for(let frame=0;frame<157;frame++)browser.feed();
+    await new Promise(resolve=>setImmediate(resolve));
+    browser.interrupt();
+    assert.equal(dictation.state.reason,'microphone_interrupted');
+    assert.equal(dictation.state.transcript,'completed segment');
+    assert.equal(browser.stops(),1);
+    browser.interrupt();
     assert.equal(browser.stops(),1);
   }finally{dictation.cancel();browser.restore();}
 });

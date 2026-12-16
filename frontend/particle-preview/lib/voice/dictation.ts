@@ -1,5 +1,5 @@
 'use client';
-import {ownedMicrophone,stopOwnedMicrophone} from './microphone.ts';
+import {ownedMicrophone,stopOwnedMicrophone,watchMicrophoneInterruption} from './microphone.ts';
 
 import { encodeWav } from './live-audio.ts';
 
@@ -24,6 +24,7 @@ export class LongDictation {
   private totalFrames=0;
   private queued=0;
   private work:Promise<void>=Promise.resolve();
+  private stopObserving:(()=>void)|null=null;
   private firstSample:ReturnType<typeof setTimeout>|null=null;
   private snapshot:DictationSnapshot={phase:'idle',seconds:0,transcript:'',reason:null};
   private readonly transcribe:(wav:Uint8Array,signal:AbortSignal)=>Promise<string>;
@@ -48,6 +49,7 @@ export class LongDictation {
       this.stream=await ownedMicrophone('dictation',{audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false},this.controller.signal);
       if(this.controller.signal.aborted){this.closeMicrophone();return;}
       const context=this.context;
+      this.stopObserving=watchMicrophoneInterruption(this.stream,context,()=>this.fail('microphone_interrupted'));
       this.source=context.createMediaStreamSource(this.stream);
       this.processor=context.createScriptProcessor(2048,1,1);
       this.sink=context.createGain();this.sink.gain.value=0;
@@ -104,10 +106,11 @@ export class LongDictation {
   private fail(reason:string):void{
     if(this.controller.signal.aborted)return;
     this.controller.abort();this.closeMicrophone();this.eraseChunks();
-    this.report({phase:'error',reason:['microphone_busy','microphone_cleanup_unverified','microphone_authorization_unavailable','resource_deferred','permission_denied','dictation_audio_inactive','dictation_backpressure','dictation_no_speech'].includes(reason)?reason:'dictation_transcription_failed'});
+    this.report({phase:'error',reason:['microphone_busy','microphone_interrupted','microphone_cleanup_unverified','microphone_authorization_unavailable','resource_deferred','permission_denied','dictation_audio_inactive','dictation_backpressure','dictation_no_speech'].includes(reason)?reason:'dictation_transcription_failed'});
   }
   private eraseChunks():void{this.chunks.forEach(chunk=>chunk.fill(0));this.chunks=[];this.chunkFrames=0;this.chunkEnergy=0;}
   private closeMicrophone():void{
+    this.stopObserving?.();this.stopObserving=null;
     if(this.firstSample){clearTimeout(this.firstSample);this.firstSample=null;}
     if(this.processor)this.processor.onaudioprocess=null;
     this.processor?.disconnect();this.source?.disconnect();this.sink?.disconnect();

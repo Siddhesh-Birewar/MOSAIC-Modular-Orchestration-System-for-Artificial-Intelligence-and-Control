@@ -317,3 +317,16 @@ def test_stop_drain_has_a_deadline_and_preserves_partial_artifact(tmp_path):
     session.start();assert session.wait(2)
     assert session.state=='failed' and session.error=='capture_drain_timeout' and session.snapshot()['worker_reaped']
     assert not list(session.audio_dir.iterdir()) and (session.directory/'transcript.jsonl').is_file()
+
+
+def test_shared_core_audio_options_keep_device_parameters_and_allow_conversion(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.voice import core_audio
+
+    monkeypatch.setattr(core_audio.sys, 'platform', 'darwin')
+    driver = SimpleNamespace(CoreAudioSettings=lambda **options: options)
+    assert core_audio.shared_input_options(driver, 1600) == {
+        'blocksize': 0,
+        'extra_settings': {'change_device_parameters': False, 'fail_if_conversion_required': False},
+    }

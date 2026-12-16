@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {allowManualMicrophone,blockOwnedMicrophones,configureMicrophoneTransport,ownedMicrophone,ownedMicrophonesReleased,stopOwnedMicrophone} from '../lib/voice/microphone.ts';
+import {allowManualMicrophone,blockOwnedMicrophones,configureMicrophoneTransport,ownedMicrophone,ownedMicrophonesReleased,stopOwnedMicrophone,watchMicrophoneInterruption} from '../lib/voice/microphone.ts';
 
 test('lease precedes device activation, and only ended tracks permit release',async()=>{
  const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');const calls=[];
@@ -71,4 +71,24 @@ test('master shutdown blocks rearm and ends a late browser stream before releasi
   Object.defineProperty(globalThis,'navigator',previous);
   configureMicrophoneTransport(null);
  }
+});
+
+test('track loss and WebKit audio interruptions notify once and cleanup removes stale callbacks', () => {
+ const track=new EventTarget();
+ track.readyState='live';
+ const stream={getTracks:()=>[track]};
+ const context=new EventTarget();
+ context.state='running';
+ let interruptions=0;
+ const stop=watchMicrophoneInterruption(stream,context,()=>interruptions++);
+ context.state='interrupted';
+ context.dispatchEvent(new Event('statechange'));
+ track.dispatchEvent(new Event('ended'));
+ assert.equal(interruptions,1);
+ stop();
+ context.state='running';
+ const detach=watchMicrophoneInterruption(stream,context,()=>interruptions++);
+ detach();
+ track.dispatchEvent(new Event('ended'));
+ assert.equal(interruptions,1);
 });

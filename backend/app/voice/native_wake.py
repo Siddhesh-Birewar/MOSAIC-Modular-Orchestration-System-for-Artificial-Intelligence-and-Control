@@ -14,6 +14,7 @@ import numpy as np
 from app.knowledge.types import KnowledgeError
 from app.voice.audio import VoiceError, encode_wav
 from app.voice.continuous import ContinuousSupervisor
+from app.voice.core_audio import InputRoute, input_route
 from app.voice.ownership import MicrophoneOwnership, device_root
 from app.voice.wake_profile import (
     MAX_ENROLLMENT_FRAMES, MIN_ENROLLMENT_FRAMES, WakePreferences, WakeProfile,
@@ -97,6 +98,10 @@ class NativeWake:
         self.attempt: asyncio.Task | None=None
         self.mutex=asyncio.Lock()
         self.owner=MicrophoneOwnership(device_root())
+        self.input_route: InputRoute | None=None
+        self.route_check_at=0.0
+        self.route_resume_at=0.0
+        self.attempt_purpose: str | None=None
 
     def status(self) -> dict:
         return {
@@ -124,6 +129,7 @@ class NativeWake:
             self.attempt.cancel()
             await asyncio.gather(self.attempt, return_exceptions=True)
             self.attempt=None
+            self.attempt_purpose=None
 
     @asynccontextmanager
     async def borrow(self):
@@ -234,6 +240,7 @@ class NativeWake:
                 await self._interrupt()
                 self.error=None
                 self.phase='starting'
+                self.attempt_purpose=action
                 self.attempt=asyncio.create_task(self._listen(action,self.generation))
             elif action=='hold' and not self.profile.microphone_off:
                 self.holds.add('playback')
@@ -257,6 +264,24 @@ class NativeWake:
                 return {**self.status(),'command':command,'response':self.response}
             return self.status()
 
+    async def _check_input_route(self, now: float) -> bool:
+        """Restart passive capture only after a supported route change has settled."""
+        if now>=self.route_check_at:
+            self.route_check_at=now+1
+            route=await asyncio.to_thread(input_route)
+            if route!=self.input_route:
+                async with self.mutex:
+                    if not self.armed_requested():
+                        return False
+                    self.input_route=route
+                    self.route_resume_at=now+1 if self.attempt or self.phase in {'armed','audio_paused'} else now
+                    if self.attempt and self.attempt_purpose=='passive':
+                        await self._interrupt()
+        paused=(self.input_route is not None and not self.input_route.available) or now<self.route_resume_at
+        if paused and self.attempt is None and not self.pending and not self.response and not self.borrowers and not self.holds:
+            self.phase='audio_paused'
+        return not paused
+
     async def _monitor(self) -> None:
         while True:
             if self.response and self.response_deadline<=time.monotonic():
@@ -270,21 +295,24 @@ class NativeWake:
                 await asyncio.gather(completed,return_exceptions=True)
                 if self.attempt is completed:
                     self.attempt=None
+                    self.attempt_purpose=None
             if self.expiry<=time.time() and self.attempt:
                 async with self.mutex:
                     await self._interrupt()
+            route_ready=not self.armed_requested() or await self._check_input_route(time.monotonic())
             if self.attempt is None and not self.pending and not self.response:
                 if not self.armed_requested():
                     if self.phase not in {'error','tested','enrolled','stopping'}:
                         self.phase='disabled'
                 elif self.holds or self.borrowers:
                     self.phase='paused'
-                else:
+                elif route_ready:
                     try:
                         self.owner.reconcile()
                         if self.owner.status()['blocked']:
                             self.phase='paused'
                         else:
+                            self.attempt_purpose='passive'
                             self.attempt=asyncio.create_task(self._listen('passive',self.generation))
                     except (KnowledgeError,OSError):
                         self.requested=False
@@ -413,7 +441,15 @@ class NativeWake:
             if generation==self.generation:
                 self.phase=stage
                 if stage=='error':
-                    self.requested=False
+                    observed_route=None
+                    if purpose=='passive' and self.error=='wake_microphone_unavailable':
+                        observed_route=await asyncio.to_thread(input_route)
+                    if observed_route is not None and observed_route!=self.input_route:
+                        self.phase='audio_paused'
+                        self.error=None
+                        self.route_check_at=0.0
+                    else:
+                        self.requested=False
                 if command and len(command)<=400 and stage=='armed':
                     self.pending=(command,time.monotonic()+12)
                     self.phase='command_ready'

@@ -1,5 +1,9 @@
 # Project state
 
+## macOS microphone coexistence · physical acceptance open
+
+The owner reported that spoken Siri activation stopped while the MOSAIC microphone was active. Source inspection found continuously open shared PortAudio input during native wake and default-device WebView input during a requested capture. Neither path requests exclusive hardware access. A read-only Core Audio probe successfully read the shared default input on the development host outside the reported failure window. It does not establish Siri wake availability. The native worker now explicitly requests shared capture without device parameter changes. Passive wake releases and reopens on supported default-input, liveness, sample-rate and exclusive-use changes. Voice and dictation stop on a WebView track interruption. Voice settings offer an on-demand mode with no idle capture. [Owner checks](integration/INDEPENDENT_PRODUCT_CONTROLS.md#microphone-coexistence-owner-check).
+
 ## Master microphone shutdown · physical acceptance open
 
 The dashboard, floating orb and Voice settings now share a microphone-off control. Five exact spoken commands enter the same cleanup path before model inference. Shutdown persists the wake and continuous listening lockout, cancels app-owned voice and active Capture, and keeps completed Capture checkpoints available for review. The app confirms shutdown only after WebView tracks report ended and the backend reports no microphone lease. The owner-visible macOS indicator and physical restart remain open. [Owner checks](integration/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown-owner-check).

@@ -12,6 +12,7 @@ from collections.abc import Callable
 
 from app.voice.audio import VoiceError
 from app.voice.capture import CaptureSupervisor
+from app.voice.core_audio import shared_input_options
 
 RATE = 16000
 
@@ -63,7 +64,8 @@ def native_capture(config: dict, driver, send: Callable[[dict], None]) -> None:
             stream=None
     def open_stream() -> None:
         nonlocal stream
-        stream=driver.RawInputStream(samplerate=RATE,channels=1,dtype='int16',device=microphone,blocksize=read_frames)
+        stream=driver.RawInputStream(samplerate=RATE,channels=1,dtype='int16',device=microphone,
+                                     **shared_input_options(driver, read_frames))
         stream.start()
         send({'kind':'state','state':'recording','epoch':epoch})
     try:

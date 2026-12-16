@@ -397,3 +397,8 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 ## Master microphone shutdown
 
 Study [the independent controls phase](phases/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown) for shared device ownership, persistent preferences and cancellation races.
+
+
+## macOS microphone coexistence
+
+Use [the phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#macos-microphone-coexistence) to distinguish app device leases from the operating system’s shared input.

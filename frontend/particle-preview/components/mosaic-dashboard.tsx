@@ -384,7 +384,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     sampling:'Mic samples arriving', speech:'Speech detected · pause to send',
     checking:'Checking wake phrase', detected:'Hey MOSAIC heard', error:'Wake stopped',
     starting:'Starting wake microphone', listening:'Listening for your command', paused:'Wake microphone paused',
-    responding:'Responding', disabled:'Disarmed', command_ready:'Wake command ready',
+    audio_paused:'Waiting for shared microphone', responding:'Responding', disabled:'Disarmed', command_ready:'Wake command ready',
   }
   const wakeStage=wakeLabels[voiceLive.wakeStatus]||voiceLive.wakeStatus.replaceAll('_',' ')
   const wakeIssue = voiceLive.wakeReason === 'resource_deferred' ? 'Wake stopped: memory protection deferred transcription.'

@@ -900,3 +900,8 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 ## Master microphone shutdown
 
 Master shutdown verification uses synthetic track and worker lifecycle evidence. Actual indicator-clear time, idle energy and physical restart behavior were not measured.
+
+
+## macOS microphone coexistence
+
+The Core Audio read-only probe reported that the default shared input was available. No physical detection rate, latency, resource usage or coexistence result was measured.

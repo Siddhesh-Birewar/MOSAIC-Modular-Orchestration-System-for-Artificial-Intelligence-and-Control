@@ -49,6 +49,12 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       {!voice.wake?<p role="status">Connecting to the local wake service…</p>:<>
         <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled} disabled={voice.wake.master_off}
           onChange={event=>voice.setWakePreferences({enabled:event.target.checked})}/></label>
+        <div className="feature-actions">
+          <button className="feature-button" disabled={!voice.wakeEnabled&&!voice.wake.preferences.continuous}
+            onClick={voice.useOnDemandActivation}>Use Siri or manual activation</button>
+        </div>
+        {!voice.wakeEnabled&&!voice.wake.preferences.continuous&&!voice.wake.master_off&&<p>MOSAIC listens on demand. Use Listen or ⌘⇧Space. A macOS Shortcuts action can open an installed MOSAIC app through Siri.</p>}
+        {voice.wake.phase==='audio_paused'&&<p role="status">Wake paused while the system microphone changes or is unavailable. It resumes when the shared input is ready.</p>}
         <p role="status">{voice.wake.phase==='error'?'Wake check failed':`Detector ${voice.wake.phase.replaceAll('_',' ')}`} · {voice.wake.microphone_active?'Wake microphone in use':voice.wake.phase==='paused'?'Wake microphone paused':'Wake microphone inactive'}</p>
         <label className="motion-setting"><span>Automatically listen on startup</span><input type="checkbox" checked={voice.wake.preferences.startup}
           onChange={event=>voice.setWakePreferences({startup:event.target.checked})}/></label>
@@ -119,7 +125,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
     {!chat.unlocked && <p className="feature-muted">Connect your local session to use voice.</p>}
     {!chat.model && <p className="feature-muted">Select a chat model first.</p>}
     {blocked && <p role="alert" style={{color:'#e9c4d5'}}>Playback needs a direct click. Press {speakerBlocked ? 'Play speaker test' : 'Speak response'} to start the already synthesized audio.</p>}
-    {voice.microphoneIssue&&<div role="alert"><p>{voice.microphoneIssue}</p><button onClick={()=>void voice.retryMicrophoneCleanup()}>Retry verified microphone cleanup</button></div>}{voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'microphone_busy' ? 'Another MOSAIC session owns the microphone. Stop that recording first.' : voice.state.reason === 'microphone_cleanup_unverified' ? 'Microphone cleanup is unconfirmed. Recording remains blocked.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : voice.state.reason === 'playback_not_allowed' ? 'Audio playback needs a direct click. Press Replay response.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
+    {voice.microphoneIssue&&<div role="alert"><p>{voice.microphoneIssue}</p><button onClick={()=>void voice.retryMicrophoneCleanup()}>Retry verified microphone cleanup</button></div>}{voice.state.reason && <p role="alert" style={{marginTop:16,color:'#e9c4d5'}}>{voice.state.reason === 'resource_deferred' ? 'Memory admission deferred the request. No automatic retry. Your transcript remains visible.' : voice.state.reason === 'microphone_interrupted' ? 'The microphone was interrupted. Start Listen again when it is available.' : voice.state.reason === 'microphone_busy' ? 'Another MOSAIC session owns the microphone. Stop that recording first.' : voice.state.reason === 'microphone_cleanup_unverified' ? 'Microphone cleanup is unconfirmed. Recording remains blocked.' : voice.state.reason === 'permission_denied' ? 'Microphone permission was denied. You can retry after allowing this application.' : voice.state.reason === 'playback_not_allowed' ? 'Audio playback needs a direct click. Press Replay response.' : `Voice stopped: ${voice.state.reason.replaceAll('_',' ')}.`}</p>}
 
   </section>;
 }

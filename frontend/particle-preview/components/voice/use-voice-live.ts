@@ -515,6 +515,11 @@ export function useVoiceLive(enabled: boolean) {
 
   return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating||wake?.phase==='training'||wake?.phase==='testing', transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
     microphoneOff,microphoneStatus,reactivateMicrophone,
+    useOnDemandActivation:()=>{
+      cancel();
+      setContinuous(false);
+      setWakePreferences({enabled:false,continuous:false});
+    },
     canDictate:!wake?.master_off&&enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wake,wakeAvailable,wakeEnabled:wake?.preferences.enabled??false,wakeStatus:wake?.phase??'disabled',
     wakeReason,updateWake,setWakePreferences: (change:Partial<WakePreferences>)=>{if(change.enabled===false&&wakeCommandInFlight.current)cancel();setWakePreferences(change);},rearming,

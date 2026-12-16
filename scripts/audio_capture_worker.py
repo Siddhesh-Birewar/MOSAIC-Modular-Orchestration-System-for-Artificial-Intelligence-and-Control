@@ -34,7 +34,8 @@ def record() -> None:
     cancelled = threading.Event()
     def control() -> None:
         # No commands, paths, credentials or arbitrary executable input are accepted.
-        sys.stdin.buffer.readline(1024)
+        if not sys.stdin.buffer.readline(1024):
+            os._exit(2)  # The parent exited, even if the native stream is blocked.
         cancelled.set()
     threading.Thread(target=control, daemon=True).start()
     def send(packet: dict) -> None:
