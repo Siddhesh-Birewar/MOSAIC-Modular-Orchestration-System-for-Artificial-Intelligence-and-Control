@@ -1,5 +1,7 @@
 # Changelog
 
+- Accept “caffeinate u r self” and its timed form in personal desktop commands.
+
 ## PA-REPAIR-02 · in progress
 
 - Separate model selection from inference and add memory recovery with retained drafts.

@@ -23,6 +23,9 @@ def canonical_alias(text: str) -> str:
     lowered = text.casefold()
     if lowered in ALIASES:
         return ALIASES[lowered]
+    caffeinate = re.fullmatch(r'caffeinate u r self( for [0-9]{1,4} (?:minutes?|hours?))?', lowered)
+    if caffeinate:
+        return 'caffeinate yourself' + (caffeinate[1] or '')
     app = re.fullmatch(r"([a-z][a-z .]{0,40}) (?:kholo|खोलो)", lowered)
     if app:
         return 'open ' + app[1]

@@ -207,3 +207,11 @@ def test_ambiguous_voice_requires_an_explicit_restated_command():
     assert 'Say “Keep display awake for 10 minutes”' in clarify_voice_command('internet yourself for 10 minutes')
     assert clarify_voice_command('I need the internet for 10 minutes') is None
     assert route_intent('What does calculator kholo mean?') is None
+
+
+def test_caffeinate_shorthand_uses_the_existing_bounded_power_intent():
+    shorthand = route_intent('caffeinate u r self')
+    assert shorthand == route_intent('caffeinate yourself')
+    assert route_intent('caffeinate u r self for 10 minutes') == route_intent('caffeinate yourself for 10 minutes')
+    assert route_intent('caffeinate u r self for 25 hours').tool_id is None
+    assert route_intent('what does caffeinate u r self mean?') is None

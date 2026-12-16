@@ -1,5 +1,7 @@
 # Project state
 
+- The desktop router now recognizes “caffeinate u r self” and its timed form as an exact alias. Focused checks confirmed the existing duration bound and tool routing. The running app requires a relaunch to pick up the change.
+
 ## PA-REPAIR-02 · 2026-12-17
 
 Owner reported all 13 Shortcuts checks passed on e45fb2b, along with system actions, English voice cancellation, native dashboard and orb, and disposable screenshots. Editing and full personal restart are separate checks.

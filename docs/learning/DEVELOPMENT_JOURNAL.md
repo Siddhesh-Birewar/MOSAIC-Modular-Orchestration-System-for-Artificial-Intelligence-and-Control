@@ -997,3 +997,5 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 
 
 - PA-REPAIR-02 · Recorded owner-confirmed e45fb2b checks, then repaired local routing, permissions and recovery. [Phase evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-02).
+
+- Added a whole-command caffeinate alias after an owner report. The prior prefix guard rejected the spelling because “u r self” did not match the registered phrase. See [canonical_alias](../../backend/app/personal/command_aliases.py).
