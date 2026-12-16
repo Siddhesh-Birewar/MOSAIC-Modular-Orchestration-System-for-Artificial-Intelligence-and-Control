@@ -269,6 +269,9 @@ fn main() {
     let outcome = tauri::Builder::default()
         .setup(move |app| {
             let handle=app.handle().clone();
+            let inspection = cfg!(debug_assertions) && real_mode && desktop_session.is_some()
+                && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() != Ok("1")
+                && std::env::var("MOSAIC_NATIVE_INSPECT_WINDOW").as_deref() == Ok("1");
             let desktop = !error_page && desktop_session.is_some();
             let start_orb = fixture_mode && !error_page && std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1");
             let (loaded, bootstrap) = mpsc::channel();
@@ -312,7 +315,7 @@ fn main() {
                 })
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(800.0, 600.0)
-                .content_protected(real_mode)
+                .content_protected(real_mode && !inspection)
                 .on_navigation(move |url| {
                     if desktop && url.as_str()=="mosaic-assistant://control/ready" {
                         if progress.compare_exchange(2,3,Ordering::SeqCst,Ordering::SeqCst).is_ok() {
@@ -422,7 +425,7 @@ fn main() {
                     });
             }
             let window = builder.build()?;
-            if !error_page && assistant::install(app.handle()).is_err() {
+            if !error_page && assistant::install(app.handle(), real_mode && !inspection).is_err() {
                 eprintln!("native_assistant_unavailable dashboard_only");
                 window.set_title("MOSAIC — Floating assistant unavailable")?;
             }

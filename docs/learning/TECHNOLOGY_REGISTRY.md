@@ -429,3 +429,6 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Existing CoreGraphics window metadata verified window presence without reading personal screen content. The local acoustic gate uses frequency-band features and time alignment.
+
+
+- PA-REPAIR-01 · The installed whisper-cli supports explicit input language and initial prompting. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

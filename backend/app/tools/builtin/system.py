@@ -1,7 +1,10 @@
 """Read-only local system monitoring tools."""
 
 from datetime import timedelta
+import asyncio
 import platform
+import sys
+from pydantic import Field
 import shutil
 import time
 
@@ -160,3 +163,37 @@ class LocalClockTool(Tool):
         current = datetime.now().astimezone()
         return ObjectOutput(result={"local": current.strftime("%A, %d %B %Y, %I:%M %p %Z"),
                                     "instant": current.isoformat(timespec="seconds")})
+
+
+class VolumeInput(EmptyInput):
+    level: int = Field(strict=True, ge=0, le=100)
+
+
+class SetVolumeTool(Tool):
+    tool_id = "system_volume_set"
+    description = "Set the macOS output volume and read back the resulting level."
+    input_model = VolumeInput
+    output_model = ObjectOutput
+    risk = RiskLevel.HIGH
+    requires_approval = True
+    expose_to_model = False
+    required_permissions = (PermissionRequirement("system", "volume"),)
+
+    async def execute(self, arguments: VolumeInput, context: ToolContext) -> ObjectOutput:
+        if sys.platform != "darwin":
+            raise RuntimeError("System volume control requires macOS")
+        process = await asyncio.create_subprocess_exec(
+            "/usr/bin/osascript", "-e", f"set volume output volume {arguments.level}",
+            "-e", "output volume of (get volume settings)", env={},
+            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            stdout, _ = await process.communicate()
+        finally:
+            if process.returncode is None:
+                process.kill()
+                await process.wait()
+        if process.returncode or not stdout.strip().isdigit() or not 0 <= int(stdout) <= 100:
+            raise RuntimeError("System volume readback unavailable")
+        return ObjectOutput(result={"level": int(stdout)})

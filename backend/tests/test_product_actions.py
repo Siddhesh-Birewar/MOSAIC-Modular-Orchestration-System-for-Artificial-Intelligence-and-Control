@@ -134,7 +134,7 @@ def test_approved_power_receipt_status_stop_and_lifespan_cleanup(tmp_path,explic
             assert pending['status']=='approval_required' and not calls
             decision={'ticket':pending['ticket'],'approved':True}
             receipt=client.post('/desktop/actions/decision',headers=AUTH,json=decision).json()
-            assert receipt['status']=='completed' and 'process is running' in receipt['reply']
+            assert receipt['status']=='completed' and 'keeping the display awake' in receipt['reply']
             assert client.get('/desktop/power',headers=AUTH).json()['active']
             assert client.post('/desktop/actions/decision',headers=AUTH,json=decision).status_code==409
             assert len(calls)==1 and client.app.state.resources.last_model_admission is None

@@ -551,3 +551,6 @@ Reuse NotesBundle.from_source plus CaptureImport/Library for externally inserted
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Start with one visible host. Delay orb reparenting until the trusted page authenticates. A service returning HTTP 200 alone cannot prove a window is usable.
+
+
+- PA-REPAIR-01 · Inspect native screenshots using a disposable debug session. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

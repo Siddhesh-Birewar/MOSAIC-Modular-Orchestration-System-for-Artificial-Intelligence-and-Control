@@ -175,3 +175,15 @@ def test_desktop_task_approval_and_reminders_use_existing_personal_services(tmp_
         assert service.permitted_schedule(schedule,service.store.definition(schedule))
         assert not service.permitted_schedule({**schedule,'id':'unrelated'},service.store.definition(schedule))
         assert client.app.state.resources.last_model_admission is None
+
+@pytest.mark.parametrize(("phrase","tool"), [
+    ("What is my current battery percentage?", "system_battery"),
+    ("How much RAM is available on my MacBook?", "system_memory"),
+    ("What is my current CPU usage?", "system_cpu_usage"),
+    ("Set my system volume to 30 percent.", "system_volume_set"),
+    ("How long will my display stay awake?", "display_awake_status"),
+    ("Stop keeping my display awake.", "display_awake_stop"),
+    ("Start Ollama.", "applications_launch"),
+])
+def test_reported_native_phrases_use_registered_actions(phrase, tool):
+    assert route_intent(phrase).tool_id == tool

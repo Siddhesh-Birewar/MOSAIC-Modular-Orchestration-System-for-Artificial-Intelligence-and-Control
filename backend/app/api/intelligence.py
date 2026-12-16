@@ -112,7 +112,7 @@ async def _validate_model(request: Request, model: str) -> None:
     try:
         installed = await request.app.state.ollama.list_models()
     except OllamaError as exc:
-        raise HTTPException(status_code=503, detail="Ollama model discovery is unavailable") from exc
+        raise HTTPException(status_code=503, detail="Ollama is unavailable") from exc
     if model not in {_model_name(item) for item in installed}:
         raise HTTPException(status_code=422, detail="Selected model is not installed")
 

@@ -146,3 +146,11 @@ test('typed turn cancellation during generation never reaches synthesis',async()
  let finish,synth=0;const f=fixture({response:{generate:()=>new Promise(resolve=>{finish=resolve;})},synthesis:{synthesize:async()=>{synth++;return new Uint8Array([1]);}}});
  const work=f.session.respondText('Synthetic question');f.session.cancel();await work;finish('Late answer');await new Promise(r=>setImmediate(r));assert.equal(synth,0);assert.equal(f.session.state.phase,'cancelled');
 });
+
+test('a spoken stop request cancels the live turn before response generation', async () => {
+  const {session,calls} = fixture({transcription:{transcribe:async()=> 'Stop listening.'}});
+  assert.equal((await session.run()).phase,'cancelled');
+  assert.equal(calls.release,1);
+  assert.equal(calls.generated,0);
+  assert.equal(calls.played,0);
+});

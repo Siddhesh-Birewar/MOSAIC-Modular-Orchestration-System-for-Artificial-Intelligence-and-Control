@@ -108,7 +108,9 @@ export async function operate(request: Request): Promise<Response> {
       if (request.headers.get('content-type')?.split(';')[0] !== 'audio/wav') return fail('invalid_audio', 415);
       body = await boundedBytes(request.body, MAX_WAV);
       if (!body.byteLength) return fail('invalid_audio');
-      path = '/voice/transcribe?language=en'; contentType = 'audio/wav';
+      const language = request.headers.get('x-mosaic-input-language') ?? 'en';
+      if (language !== 'en' && language !== 'hi' && language !== 'auto') return fail('invalid_language');
+      path = '/voice/transcribe?language=' + language; contentType = 'audio/wav';
     } else {
       if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return fail('invalid_body');
       const raw = await boundedBytes(request.body, 2048);

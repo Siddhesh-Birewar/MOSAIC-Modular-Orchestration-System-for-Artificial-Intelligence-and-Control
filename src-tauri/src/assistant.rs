@@ -248,13 +248,14 @@ fn present(app: &AppHandle, action: &str) -> tauri::Result<()> {
     }
     Ok(())
 }
-pub fn install(app: &AppHandle) -> tauri::Result<()> {
+pub fn install(app: &AppHandle, protect_content: bool) -> tauri::Result<()> {
     app.manage(Presentation::default());
     let orb = WindowBuilder::new(app, "orb")
         .title("MOSAIC Assistant")
         .inner_size(330., 370.)
         .min_inner_size(300., 340.)
         .decorations(false)
+        .content_protected(protect_content)
         .transparent(true)
         .shadow(false)
         .always_on_top(false)

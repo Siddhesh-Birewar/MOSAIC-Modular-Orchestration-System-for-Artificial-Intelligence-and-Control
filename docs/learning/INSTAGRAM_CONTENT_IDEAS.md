@@ -428,3 +428,6 @@ Use synthetic text to show raw source → deterministic review → approved veri
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Demonstrate the difference between an HTTP response, an authenticated dashboard and a visible window with synthetic labels only.
+
+
+- PA-REPAIR-01 · Show a deterministic battery query and an approved volume change using synthetic data. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

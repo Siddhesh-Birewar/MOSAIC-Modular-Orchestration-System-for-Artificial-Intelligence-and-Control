@@ -12,8 +12,9 @@ export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegac
  const {developer,setDeveloper}=useExperience();const chat=useChat();
  return <div className="screen-content work-content"><div className="work-heading"><h1>Settings<span>.</span></h1></div>
  <p className="feature-muted">Personal launch profiles retain records; explicitly disposable developer profiles are temporary.</p>
- <details className="settings-group" open><summary>Voice & conversations</summary>{liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>}</details>
+ <details className="settings-group" open><summary>Voice · microphone, playback and Hey MOSAIC</summary>{liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>}</details>
  {native.available && <details className="settings-group"><summary>Desktop assistant</summary><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button><label className="motion-setting"><span>Keep assistant above other windows for this session</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label><p>Activate with ⌘⇧Space. Listening begins only after activation.</p></details>}
+ <details className="settings-group"><summary>Local runtime</summary><ConnectionControls/></details>
  <PersonalActions/><details className="settings-group"><summary>Appearance</summary>{appearance}</details>
  <details className="settings-group"><summary>Privacy & permissions</summary><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={()=>{voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID application lock remains unavailable.</p></details>
  <details className="settings-group"><summary>Advanced</summary><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>

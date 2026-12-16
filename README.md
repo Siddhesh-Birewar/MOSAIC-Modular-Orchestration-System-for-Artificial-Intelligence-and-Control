@@ -1,5 +1,9 @@
 # MOSAIC
 
+## Native inspection
+
+Use the [disposable inspection profile](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01-owner-verification) to test the native dashboard and orb with screenshots. The normal personal launcher protects window contents.
+
 ## Run the personal alpha on the configured Mac
 
 From the permanent worktree, run [scripts/native/MOSAIC.command](scripts/native/MOSAIC.command) once. It opens the dashboard with persistent storage. **Float assistant** switches the same session to the orb. Use **Open MOSAIC** to return. An agent needs fresh owner approval for each launch.

@@ -115,7 +115,8 @@ class WhisperCpp:
             source.write_bytes(audio)
             try:
                 await run_local(self.executable, "-m", self.model, "-f", str(source),
-                                "-l", language, "-oj", "-of", str(output), "-nt")
+                                "-l", language, "-oj", "-of", str(output), "-nt",
+                                "--prompt", "Technical terms: Docker, Kubernetes, GitHub, Python, Ollama.")
                 result = Path(str(output) + ".json")
                 if result.stat().st_size > MAX_AUDIO_BYTES:
                     raise VoiceError("Transcription exceeds output limit")

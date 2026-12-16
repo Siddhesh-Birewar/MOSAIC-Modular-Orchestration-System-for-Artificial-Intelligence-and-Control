@@ -37,6 +37,9 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
       <p role="status">{voice.examples}/2 verified · {voice.wakeStatus.replaceAll('_',' ')}</p>
       {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_repeat'?'Say only Hey MOSAIC, at the same speed and distance.':voice.wakeReason.replaceAll('_',' ')}</p>}
     </details>}
+    <label className="feature-field">Input language<select value={voice.inputLanguage} onChange={event=>voice.setInputLanguage(event.target.value as 'en'|'hi'|'auto')} disabled={voice.busy}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect · try for Hinglish</option></select></label>
+    <label className="motion-setting"><span>Continue listening after a voice reply</span><input type="checkbox" checked={voice.continuous} onChange={event=>voice.setContinuous(event.target.checked)}/></label>
+    <p>Say “Stop listening” to end an active voice conversation. Spoken replies use Bella in English.</p>
     <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
     <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>

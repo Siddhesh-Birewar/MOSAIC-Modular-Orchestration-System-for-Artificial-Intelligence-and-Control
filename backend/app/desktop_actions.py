@@ -29,6 +29,28 @@ def route_intent(message: str) -> DesktopIntent | None:
     if not text or len(text) > 400:
         return None
     lowered = text.casefold()
+    if lowered == 'start ollama':
+        return DesktopIntent('applications_launch', {'application':'Ollama'}, 'Open Ollama')
+    volume = re.fullmatch(r'(?:set|change) (?:my |the )?(?:system |mac )?volume(?: to)? (\d{1,3})(?: ?%| percent)?', lowered)
+    if volume:
+        level = int(volume[1])
+        if level > 100:
+            return DesktopIntent(None, {}, 'Choose a system volume between 0 and 100 percent.')
+        return DesktopIntent('system_volume_set', {'level':level}, f'Set system volume to {level}%')
+    device_query = re.fullmatch(
+        r"(?:what(?:'s| is) |show |tell me )?(?:my |the )?(?:current )?"
+        r"(battery(?: level| status| percentage)?|cpu usage|(?:available|total) (?:ram|memory))"
+        r"(?: (?:on|of) (?:my |this )?(?:macbook|mac|computer))?", lowered)
+    if device_query:
+        label = device_query[1]
+        tool = 'system_battery' if label.startswith('battery') else 'system_cpu_usage' if label.startswith('cpu') else 'system_memory'
+        return DesktopIntent(tool, {}, text)
+    if re.fullmatch(r'how much (?:ram|memory)(?: is)? (?:available|free)(?: on (?:my |this )?(?:macbook|mac|computer))?', lowered):
+        return DesktopIntent('system_memory', {}, text)
+    if lowered == 'how long will my display stay awake':
+        return DesktopIntent('display_awake_status', {}, text)
+    if lowered == 'stop keeping my display awake':
+        return DesktopIntent('display_awake_stop', {}, text)
     timed = re.fullmatch(r'(?:caffeinate(?: yourself)?|keep (?:the |my )?(?:display|screen) awake) for (\d{1,4}) (minutes?|hours?)',lowered)
     if timed:
         minutes=int(timed[1])*(60 if timed[2].startswith("hour") else 1)

@@ -69,3 +69,21 @@ Create **Available RAM** with Control+Option+M; verify the Run button, exact spo
 Approve display keep-awake once, verify status, repeat Start to check duplicate prevention, Stop, and Quit cleanup. Physical screen-idle behavior needs observation; do not claim success from the fake process test alone. Stop on unexpected process ownership, cleanup uncertainty, device denial or owner cancellation. Do not kill shared processes or remove microphone lease records. No inference is needed for these tests. A restart/persistence check requires separate approval; N01's five-minute microphone acceptance remains its own open gate.
 
 Main, milestone tags and existing draft PRs remain unchanged. On the approved follow-up launch the owner confirmed dashboard → floating orb → dashboard. Session-only wake matching is experimental. Physical N01 capture, save and restart verification remain open.
+
+
+## PA-REPAIR-01 owner verification
+
+Quit the existing app gracefully before launching a replacement. Each agent-run launch needs fresh owner approval. For screenshots with temporary records, run:
+
+```sh
+cd ~/Projects/MOSAIC-worktrees/personal-alpha-native
+backend/.venv/bin/python scripts/acceptance/i11_native_owner_launch.py --desktop --voice --disposable-data --inspect-window
+```
+
+Quit inspection and run `scripts/native/MOSAIC.command` from the same worktree to return to protected persistent storage.
+
+1. Screenshot the disposable dashboard and orb. In Shortcuts, type and edit a synthetic name and trigger, save it with an optional Control+Option letter, then try Run, Chat, keyboard, edit and disable.
+2. In the personal profile, allow Calculator under Applications and approve the separate launch request. Test battery, RAM, CPU and system volume. Start a short keep-awake timer and check remaining time, Stop and expiry.
+3. When Ollama is stopped, check Chat availability. Allow Ollama under Applications, request Start Ollama and approve the launch. Check model rediscovery and reopen a conversation after selecting a different installed conversational model.
+4. Stop Bella mid-response. Try Hindi input and auto detection for Hinglish. Enable continuous listening and say “Stop listening” to exit. Enroll two wake examples and say “Hey MOSAIC, available memory.” Disable wake before Capture.
+5. Record four to five minutes of synthetic speech in personal Capture, review the finalized transcript and explicitly save “MOSAIC lecture persistence test”. Open the new note immediately and reopen the same title and source after an approved restart.

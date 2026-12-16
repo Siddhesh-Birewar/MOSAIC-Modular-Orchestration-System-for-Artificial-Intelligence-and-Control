@@ -24,6 +24,16 @@ type VoiceNoteSave = {status:'saved'|'failed'|'uncertain';storage?:'persistent'|
 export function useVoiceLive(enabled: boolean) {
   const chat = useChat();
   const [automatic,setAutomatic]=useState(true);
+  const [inputLanguage,setInputLanguage]=useState<'en'|'hi'|'auto'>('en');
+  const [continuous,setContinuous]=useState(false);
+  const continuing = useRef(false);
+  const nextListen = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const restartListening = useRef<() => void>(() => {});
+  const stopContinuation = useCallback(() => {
+    continuing.current = false;
+    if (nextListen.current !== null) clearTimeout(nextListen.current);
+    nextListen.current = null;
+  }, []);
   const [silenceMs,setSilenceMs]=useState(1100);
   const [speakResponses,setSpeakResponses]=useState(true);
   const [speed,setSpeed]=useState(1);
@@ -87,12 +97,13 @@ export function useVoiceLive(enabled: boolean) {
   const [microphoneIssue,setMicrophoneIssue]=useState<string|null>(null);
   useEffect(()=>{const changed=()=>setMicrophoneIssue(microphoneCleanupIssue());changed();window.addEventListener('mosaic-microphone-cleanup',changed);return()=>window.removeEventListener('mosaic-microphone-cleanup',changed);},[]);
 
-  const request = useCallback(async (operation: 'transcribe'|'synthesize', body: Uint8Array | string, signal: AbortSignal, id = voiceId.current) => {
+  const request = useCallback(async (operation: 'transcribe'|'synthesize', body: Uint8Array | string, signal: AbortSignal, id = voiceId.current, language = inputLanguage) => {
     const response = await fetch('/api/voice/operation', {
       method:'POST', credentials:'same-origin', signal,
       headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant,
         'X-Mosaic-Voice-Operation':operation, 'X-Mosaic-Voice-Session':id,
-        'Content-Type': operation === 'transcribe' ? 'audio/wav' : 'application/json' },
+        'Content-Type': operation === 'transcribe' ? 'audio/wav' : 'application/json',
+        ...(operation === 'transcribe' ? {'X-Mosaic-Input-Language':language} : {}) },
       body: typeof body === 'string' ? body : new Uint8Array(body),
     });
     if (!response.ok) {
@@ -103,18 +114,20 @@ export function useVoiceLive(enabled: boolean) {
       throw Error(code);
     }
     return response;
-  }, [grant]);
+  }, [grant,inputLanguage]);
 
   const cancel = useCallback((origin: 'owner_stop'|'navigation'|'auth_lost'|'mode_disabled' = 'owner_stop') => {
     disarmWake();
     if (session.current && ongoing.has(session.current.state.phase)) record({stage:'voice_cancelled',source:currentSource.current,category:origin});
+    stopContinuation();
     preparation.current?.abort();
+    playback.current?.playback.stop();
     session.current?.cancel();
     const id = voiceId.current;
     if (id && grant) void fetch('/api/voice/operation', { method:'POST', credentials:'same-origin',
       headers:{ 'X-Mosaic-Client':'i03', 'X-Mosaic-Session':grant,
         'X-Mosaic-Voice-Operation':'cancel', 'X-Mosaic-Voice-Session':id } }).catch(() => {});
-  }, [grant, record,disarmWake]);
+  }, [grant, record,disarmWake,stopContinuation]);
   const reset = useCallback(() => { disarmWake(); cancel('navigation'); generation.current++; session.current = null; playback.current = null; voiceId.current = ''; speakerAudio.current = null; responseAudio.current = null; setSpeakerReady(false); setSpeakerPreparing(false); setResponseReady(false); setNoteSave(null); setState(initial); setTranscript(''); setAnswer(''); setActive(false); }, [cancel,disarmWake]);
   useEffect(() => () => { generation.current++; enrollment.current?.abort();matcher.forget();wakeSession.current?.stop(); preparation.current?.abort(); session.current?.cancel(); }, []);
   useEffect(() => { if (!enabled || !grant || !chat.unlocked || chat.demo || !sttReady){disarmWake();matcher.forget();setExamples(0);}else if(chat.pendingAction)pauseWake(); }, [enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,sttReady,disarmWake]);
@@ -250,8 +263,18 @@ export function useVoiceLive(enabled: boolean) {
         onAnswer: value => { if (generation.current === epoch) setAnswer(value); } });
     session.current = next;
     setTranscript(''); setAnswer(''); setActive(true);
-    void next.run(speakResponses).finally(() => { if (generation.current === epoch) voiceId.current = ''; });
-  }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, cacheResponse, recordTiming, speakResponses,automatic,silenceMs,pauseWake]);
+    continuing.current = continuous && (automaticOverride ?? automatic);
+    void next.run(speakResponses).then(result => {
+      if (generation.current !== epoch) return;
+      voiceId.current = '';
+      if (result.phase !== 'idle') stopContinuation();
+      if (continuing.current) nextListen.current = setTimeout(() => {
+        nextListen.current = null;
+        if (continuing.current && !decorativeRenderingPaused()) restartListening.current();
+      }, 850);
+    });
+  }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, cacheResponse, recordTiming, speakResponses,automatic,silenceMs,pauseWake,continuous,stopContinuation]);
+  restartListening.current = () => start(true);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
     if (!enabled || !grant || !bytes || busy || dictationActive.current) return;
@@ -314,7 +337,7 @@ export function useVoiceLive(enabled: boolean) {
   },[enabled,grant,chat.unlocked,chat.demo,request]);
 
   wakeActions.current = {
-    transcribe:async(wav,signal)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID());const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
+    transcribe:async(wav,signal)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID(),'en');const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
     command:sendText,
   };
   const enrollWake=useCallback(async()=>{
@@ -370,6 +393,7 @@ export function useVoiceLive(enabled: boolean) {
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,
     playbackMode,setPlaybackMode:(value:'stable'|'balanced')=>{if(busy)return;setPlaybackMode(value);},
+    inputLanguage,setInputLanguage,continuous,setContinuous:(value:boolean)=>{setContinuous(value);if(!value)stopContinuation();},
     timings,automatic,setAutomatic,silenceMs,setSilenceMs:(v:number)=>{if([800,1100,1500,2000].includes(v)){setSilenceMs(v);try{localStorage.setItem('mosaic-endpoint-silence',String(v));}catch{}}},
     speakResponses, setSpeakResponses:(v:boolean)=>{setSpeakResponses(v);try{localStorage.setItem('mosaic-speak-responses',String(v));}catch{}},
     speed, setSpeed:(v:number)=>{if(![0.75,1,1.25].includes(v))return;cancel();speakerAudio.current=null;setSpeakerReady(false);setSpeed(v);try{localStorage.setItem('mosaic-voice-speed',String(v));}catch{}},

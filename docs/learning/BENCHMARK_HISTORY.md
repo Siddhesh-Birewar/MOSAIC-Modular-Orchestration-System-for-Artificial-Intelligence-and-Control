@@ -880,3 +880,6 @@ No physical dictation, keyboard, screen assertion, microphone, inference latency
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — One approved native startup reached authenticated readiness. The visible dashboard was 1440 × 900 logical points. No timing, memory delta, speech accuracy or audio latency measurement was made.
+
+
+- PA-REPAIR-01 · No physical timing or speech accuracy measurement was made. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

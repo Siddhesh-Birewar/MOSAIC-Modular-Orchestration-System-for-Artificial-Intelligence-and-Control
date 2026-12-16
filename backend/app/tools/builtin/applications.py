@@ -2,6 +2,9 @@
 
 import asyncio
 import sys
+import plistlib
+import os
+import pwd
 from pathlib import Path
 
 from app.security.permissions import PermissionRequirement
@@ -11,6 +14,7 @@ from app.tools.schemas import ApplicationInput, ObjectOutput
 
 APPLICATION_CANDIDATES = {
     "Visual Studio Code": ("/Applications/Visual Studio Code.app",),
+    "Ollama": ("/Applications/Ollama.app",),
     "Finder": ("/System/Library/CoreServices/Finder.app",),
     "Calculator": ("/System/Applications/Calculator.app",),
     "Notes": ("/System/Applications/Notes.app",),
@@ -20,7 +24,19 @@ APPLICATION_CANDIDATES = {
 
 
 def installed_application_path(name: str) -> str | None:
-    return next((path for path in APPLICATION_CANDIDATES.get(name, ()) if Path(path).is_dir()), None)
+    fixed = next((path for path in APPLICATION_CANDIDATES.get(name, ()) if Path(path).is_dir()), None)
+    if fixed or name != "Visual Studio Code" or sys.platform != "darwin":
+        return fixed
+    for root in (Path("/Applications"), Path(pwd.getpwuid(os.getuid()).pw_dir) / "Applications"):
+        for filename in ("Visual Studio Code.app", "Code.app"):
+            bundle = root / filename
+            try:
+                with (bundle / "Contents/Info.plist").open("rb") as info:
+                    if plistlib.load(info).get("CFBundleIdentifier") == "com.microsoft.VSCode":
+                        return str(bundle)
+            except (OSError, ValueError, AttributeError, plistlib.InvalidFileException):
+                continue
+    return None
 
 
 class LaunchApplicationTool(Tool):

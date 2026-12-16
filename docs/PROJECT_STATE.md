@@ -1,5 +1,9 @@
 # Project state
 
+## PA-REPAIR-01 · owner verification open
+
+Repaired desktop command routing, model discovery feedback and personal model selection, shortcut readback, timed keep-awake controls, voice cancellation and transcription language selection. The native debug launcher supports screenshot inspection only with disposable data. Focused automated checks and builds passed. The live session was left running. Physical inspection, typing, application launch, language quality, wake and five-minute Capture through restart remain open. Review the [owner procedure](integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01-owner-verification).
+
 ## Personal alpha startup check
 
 2026-12-16 · One approved personal launch with the code recorded through `6ab53bc` produced `native_window_created` followed by `native_dashboard_authenticated`. macOS reported a 1440 × 900 on-screen dashboard and a 330 × 370 hidden assistant host. This verifies native startup once. The owner separately confirmed that the dashboard appeared, Float assistant opened the orb and Open MOSAIC returned to the dashboard. The window was on screen again at 1440 × 900. The check did not inspect screen content, personal records or trigger a voice or model request. A first window metadata query failed to unwrap a CoreGraphics array. A second, process-filtered query succeeded.

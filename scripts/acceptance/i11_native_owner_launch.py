@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
                         help='explicitly permit a known app name for later separately approved launch')
     parser.add_argument('--session-allow-app', action='append', choices=tuple(APPLICATION_CANDIDATES), default=[],
                         help='permit a supported app for this launch only; never change saved selections')
+    parser.add_argument('--inspect-window', action='store_true', help='allow screen capture only in a disposable debug desktop session')
     args = parser.parse_args(argv if argv is not None else [])
     if (args.allow_app or args.session_allow_app) and not args.desktop:
         print('--allow-app requires --desktop.')
@@ -47,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.clear_app_permissions and (not args.desktop or args.disposable_data or args.allow_app):
         parser.error('--clear-app-permissions requires a personal desktop session without --allow-app')
+    if args.inspect_window and not (args.desktop and args.disposable_data):
+        parser.error('--inspect-window requires --desktop --disposable-data')
     personal = args.desktop and not args.disposable_data
     if not APP.is_file():
         print('Build the debug native shell before launching acceptance.')
@@ -85,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
                     'MOSAIC_NATIVE_ALLOWED_APPLICATIONS': ','.join(allowed)})
     if personal:
         env['MOSAIC_NATIVE_PERSONAL_DATA'] = '1'
+    if args.inspect_window:
+        env['MOSAIC_NATIVE_INSPECT_WINDOW'] = '1'
     if args.voice:
         env['MOSAIC_NATIVE_VOICE_ACCEPTANCE'] = '1'
     child = subprocess.Popen([str(APP)], cwd=ROOT, env=env)

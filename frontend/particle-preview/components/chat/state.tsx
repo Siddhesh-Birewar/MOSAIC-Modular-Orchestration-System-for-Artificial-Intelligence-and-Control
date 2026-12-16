@@ -5,7 +5,7 @@ import { useConnection } from '@/components/integration/connection';
 import { BackendChatProvider, DemoChatProvider, type ChatProvider } from '@/lib/chat/provider';
 import {LatestRead} from '@/lib/chat/latest-read';
 import { authorizationFailureMessage } from '@/lib/chat/auth-copy';
-import { desktopAction, mayRouteDesktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
+import { desktopAction, type PendingDesktopAction } from '@/lib/chat/desktop-action';
 import type { Conversation, Message, Summary, SpeechSentence } from '@/lib/chat/wire';
 import { VoiceDeferredError, VoiceDisconnectedError } from '@/lib/voice/session';
 export type Phase = 'idle' | 'queued' | 'thinking' | 'responding' | 'approval' | 'deferred' | 'cancelled' | 'error' | 'disconnected';
@@ -112,7 +112,7 @@ function useController() {
                 provider.list(), current?provider.get(current.id):Promise.resolve(null),
             ]),([rows,row])=>{
                 setHistory(rows);
-                if(row){setCurrent(row);setMessages(row.messages);setError('');setPhase('idle');}
+                if(row){setCurrent(row);setModel(row.model);setMessages(row.messages);setError('');setPhase('idle');}
             },()=>epoch===generation.current);
         }catch(e){if(epoch===generation.current)recordOperationFailure(e);}
     }
@@ -223,9 +223,8 @@ function useController() {
                 setMessages(row.messages);
                 setModel(row.model);
             }
-            const rows = await provider.list();
             if (epoch === generation.current) {
-                setHistory(rows);
+                refreshHistoryInBackground(epoch,provider);
                 setError('');
             }
         }
@@ -267,7 +266,7 @@ function useController() {
             setError('Select a local model first.');
             return false;
         }
-        if (desktop && !demo && text.length <= 400 && mayRouteDesktopAction(text)) {
+        if (desktop && !demo && text.length <= 400) {
             const epoch = ++generation.current, controller = new AbortController();
             actionController.current = controller; lock.current = true; setBusy(true); setError(''); setPhase('thinking');
             const abortVoiceAction = () => controller.abort();
@@ -401,7 +400,8 @@ function useController() {
                         reason = 'chat_disabled';
                 }
                 if (!handleAuthorizationFailure(reason)) {
-                    const emptyMessage = reason === 'model_output_limit_no_content' ? 'The model reached its output limit before producing a visible answer.' :
+                    const emptyMessage = reason === 'backend_unavailable' ? 'Ollama is unavailable. Open Ollama and wait for the local models to reconnect.' :
+                        reason === 'model_output_limit_no_content' ? 'The model reached its output limit before producing a visible answer.' :
                         reason === 'model_reasoning_only' ? 'The model finished reasoning without a visible answer.' :
                         reason === 'model_empty_response' ? 'The model returned no visible answer.' : '';
                     setError(emptyMessage ? `${emptyMessage} Your input is retained. Refresh history before an explicit retry.` : reason + ' · Input retained. Refresh history before an explicit retry.');

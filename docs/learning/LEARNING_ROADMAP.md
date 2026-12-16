@@ -377,3 +377,6 @@ Independent work after 1c7d73b adds desktop text input, typed saved actions and 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Follow the personal alpha startup from bundled page to authenticated React readiness, then compare native visibility with owner verification.
+
+
+- PA-REPAIR-01 · Trace a local command from a shared composer to its result. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

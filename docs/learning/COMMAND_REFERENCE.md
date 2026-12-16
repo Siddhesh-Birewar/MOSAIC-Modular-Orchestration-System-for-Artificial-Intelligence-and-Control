@@ -616,3 +616,6 @@ Prepared owner launch remains backend/.venv/bin/python scripts/acceptance/i11_na
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — From the configured permanent native worktree, the owner can run `scripts/native/MOSAIC.command`. It opens the personal database. Agents need separate approval per launch.
+
+
+- PA-REPAIR-01 · The acceptance procedure records the inspection and personal launcher commands. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

@@ -988,3 +988,6 @@ Read the existing Notes/ToolExecutor paths rather than repeating N00. Added exac
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — Dashboard recovery 2827a99 preceded 35d4149 actions, 638e068 study and agenda, 1c787f8 Capture and wake, 9ab40ef Library, 9ef28a1 cancellation and 6ab53bc plugin and Music controls. The owner confirmed the dashboard and orb round trip on one launch.
+
+
+- PA-REPAIR-01 · Repaired native inputs and command paths after 633f810. Physical acceptance remains open. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

@@ -677,3 +677,6 @@ Duplicate shortcut error handling initially shadowed KnowledgeError; corrected. 
 [Implementation/owner gates](../integration/INDEPENDENT_PRODUCT_CONTROLS.md) · [source guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md).
 
 - 2026-12-16 · [Personal alpha recovery](phases/INDEPENDENT_PRODUCT_CONTROLS.md#personal-alpha-recovery) — A local server answered while the WebView rejected its initial navigation. Limit the bootstrap exception to one bundled page, wait for it to finish, then provision the cookie and navigate.
+
+
+- PA-REPAIR-01 · The orb Stop button was disabled by the Chat busy flag. Transcription transport also hardcoded English. [Repair evidence](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-01).

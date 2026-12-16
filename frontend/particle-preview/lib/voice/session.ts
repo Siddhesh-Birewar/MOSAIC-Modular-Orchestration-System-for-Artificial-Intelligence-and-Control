@@ -192,6 +192,10 @@ export class VoiceSession {
       captured = null;
       finishedCapture.release();
       if (!transcript.trim()) return this.setFailure('empty_transcript');
+      if (/^(?:stop(?: listening| speaking)?|cancel)[.!?]*$/i.test(transcript.trim())) {
+        this.cancel();
+        return this.setCancelled();
+      }
       this.events.onTranscript?.(transcript);
 
       this.set('thinking');

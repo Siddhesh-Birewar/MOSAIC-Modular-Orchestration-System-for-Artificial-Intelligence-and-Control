@@ -102,7 +102,15 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
         return 'The action returned no verifiable result.'
     if intent.tool_id in {'display_awake_start','display_awake_stop','display_awake_status'}:
         if value.get('duplicate'):return 'The existing display keep-awake process is already running. Its timer is unchanged.'
-        return 'MOSAIC’s display keep-awake process is running.' if value.get('active') else 'MOSAIC is not keeping the display awake.'
+        if not value.get('active'):
+            return 'MOSAIC is not keeping the display awake.'
+        deadline = value.get('expires_at')
+        if isinstance(deadline, (int, float)):
+            seconds = max(0, round(deadline - time.time()))
+            return f'MOSAIC is keeping the display awake for about {seconds // 60} minutes and {seconds % 60} seconds more.'
+        return 'MOSAIC is keeping the display awake until you stop it or quit the app.'
+    if intent.tool_id == 'system_volume_set':
+        return f"macOS reports system output volume of {value['level']}%."
     if intent.tool_id == 'system_clock':return value['local'] if value.get('local') else 'Clock unavailable.'
     if intent.tool_id == 'system_battery':
         if value.get('available') is not True:
@@ -115,7 +123,7 @@ def _reply(intent: DesktopIntent, result: dict) -> str:
     if intent.tool_id == 'system_cpu_usage':
         return f"Current CPU use is {value['cpu_percent']}%." if value.get('available') and isinstance(value.get('cpu_percent'), (int, float)) else 'CPU information is unavailable.'
     if intent.tool_id == 'system_memory':
-        return f"Available memory is {round(value['available_bytes']/1073741824,2)} GiB." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Memory information is unavailable.'
+        return f"Available memory is {value['available_bytes']/1073741824:.2f} GiB out of {value['total_bytes']/1073741824:.2f} GiB total." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Memory information is unavailable.'
     if intent.tool_id == 'system_disk':
         return f"Available disk space is {round(value['available_bytes']/1073741824,2)} GiB." if value.get('available') and isinstance(value.get('available_bytes'), int) else 'Disk information is unavailable.'
     if intent.tool_id == 'system_uptime':

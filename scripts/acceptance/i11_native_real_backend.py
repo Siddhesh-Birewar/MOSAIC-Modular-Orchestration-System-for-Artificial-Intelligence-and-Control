@@ -71,7 +71,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         database_path=str(database),
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,
-        allowed_models=(MODEL,),
+        allowed_models=(MODEL, 'qwen3:8b', 'gpt-oss:20b') if personal else (MODEL,),
         model_profiles={MODEL: ModelRuntimeProfile(context_window=4096,
             max_output_tokens=128, prompt_safety_tokens=512, disable_thinking=True)},
         resources=resources,

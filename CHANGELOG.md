@@ -1,5 +1,11 @@
 # Changelog
 
+## PA-REPAIR-01 · in progress
+
+- Add opt-in screenshots in a disposable debug profile.
+- Route local commands before inference, add approved output volume and show remaining display keep-awake time.
+- Expose Ollama recovery, personal model switching, voice input language and continuous listening. Keep the orb Stop button enabled during active turns.
+
 ## 2026-12-16 · Personal alpha in progress
 
 - Restored dashboard-first startup and checked authenticated startup in the native app. The owner confirmed the floating orb opened and returned to the dashboard in the same session.
