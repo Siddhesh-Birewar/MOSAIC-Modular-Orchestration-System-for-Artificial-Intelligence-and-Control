@@ -60,7 +60,12 @@ export function plan(v:unknown):Plan {
     case 'createShortcut':case 'updateShortcut':{const data=record(d.data);keys(data,['name','tool_id','arguments','binding','enabled','revision','triggers']);return write('/desktop/shortcuts'+(d.op==='updateShortcut'?`/${id()}`:''),d.op==='updateShortcut'?'PUT':'POST',data);}
     case 'deleteShortcut':if(d.confirmed!==true)throw Error('confirmation_required');return write(`/desktop/shortcuts/${id()}/delete`,'POST',{revision:revision(record(d.data).revision),confirmed:true});
     case 'captureLiveStatus':return get('/capture/live');
-    case 'captureLiveStart':if(d.confirmed!==true)throw Error('confirmation_required');return write('/capture/live','POST',{});
+    case 'captureLiveStart':{
+      if(d.confirmed!==true)throw Error('confirmation_required');
+      const data=record(d.data??{});keys(data,['minutes']);
+      if(data.minutes!=null&&(!Number.isInteger(data.minutes)||Number(data.minutes)<1||Number(data.minutes)>30))throw Error('invalid_data');
+      return write('/capture/live','POST',data);
+    }
     case 'captureLiveControl':{const data=record(d.data);keys(data,['action','revision']);if(!Number.isSafeInteger(data.revision)||Number(data.revision)<0)throw Error('invalid_data');if(!['pause','resume','stop','cancel'].includes(String(data.action)))throw Error('invalid_data');return write('/capture/live/control','POST',{id:id(),action:data.action,revision:data.revision});}
     case 'captureSessions':return get('/capture/recovery');
     case 'captureReview':return get(`/capture/recovery/${id()}`);

@@ -28,6 +28,15 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   return <section aria-label="Voice settings" style={{marginTop:24,padding:'24px 28px',borderRadius:28,border:'1px solid rgba(255,255,255,.12)',background:'linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.015))',boxShadow:'0 22px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)'}}>
     <h2>Voice</h2>
     <p> Bella · English · Local audio</p>
+    {chat.desktop&&<details className="settings-group"><summary>Hey MOSAIC · experimental</summary>
+      <p>Record “Hey MOSAIC” twice, one sample per click. Local Whisper checks the samples. The acoustic patterns stay in memory for this session.</p>
+      <p>Enabling wake keeps the mic on in the dashboard or floating orb. Say “Hey MOSAIC, available memory” in one breath. Stop before other dictation. Hiding or minimizing turns it off.</p>
+      {voice.examples<2?<button className="feature-button" disabled={!voice.sttReady||voice.busy||chat.busy||!!chat.pendingAction} onClick={()=>void voice.enrollWake()}>Record example {voice.examples+1} of 2</button>:
+      <button className="feature-button" onClick={voice.toggleWake}>{voice.wakeEnabled?'Disable wake microphone':'Enable wake microphone for this session'}</button>}
+      {(voice.enrolling||voice.examples>0)&&<button className="feature-button" onClick={voice.forgetWake}>Stop and forget examples</button>}
+      <p role="status">{voice.examples}/2 verified · {voice.wakeStatus.replaceAll('_',' ')}</p>
+      {voice.wakeReason&&<p role="alert">{voice.wakeReason==='wake_repeat'?'Say only Hey MOSAIC, at the same speed and distance.':voice.wakeReason.replaceAll('_',' ')}</p>}
+    </details>}
     <label className="feature-field">Speaking speed<select aria-label="Speaking speed" value={voice.speed} onChange={e=>voice.setSpeed(Number(e.target.value))} disabled={voice.busy}><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
     <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>
     <label className="motion-setting"><span>Finish speaking automatically</span><input type="checkbox" checked={voice.automatic} disabled={voice.busy} onChange={e=>voice.setAutomatic(e.target.checked)}/></label>

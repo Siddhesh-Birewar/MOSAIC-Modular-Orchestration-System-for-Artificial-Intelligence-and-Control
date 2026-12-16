@@ -5,6 +5,7 @@ let transport:Transport|null=null;
 let cleanupIssue:string|null=null;
 export function microphoneCleanupIssue():string|null{return cleanupIssue;}
 function issue(value:string|null):void{cleanupIssue=value;if(typeof window!=='undefined')window.dispatchEvent(new Event('mosaic-microphone-cleanup'));}
+let releasing:Promise<unknown>|undefined;
 const pendingReleases=new Map<string,{lease:Lease;send:Transport}>();
 export async function retryVerifiedMicrophoneCleanup():Promise<boolean>{
  if(!pendingReleases.size){issue('No verified ended-track receipt is available. Active or uncertain recording cannot be released.');return false;}
@@ -14,6 +15,8 @@ export async function retryVerifiedMicrophoneCleanup():Promise<boolean>{
 const streams=new Map<MediaStream,{lease:Lease;send:Transport}>();
 export function configureMicrophoneTransport(value:Transport|null):void{transport=value;}
 export async function ownedMicrophone(owner:'conversation'|'dictation'|'wake',constraints:MediaStreamConstraints,signal?:AbortSignal):Promise<MediaStream>{
+ if(releasing)await releasing;
+ if(signal?.aborted)throw Error('cancelled');
  const send=transport;if(!send)throw Error('microphone_authorization_unavailable');
  const session=crypto.randomUUID();
  const lease=await send('microphoneAcquire',{session,owner},session) as Lease;
@@ -27,6 +30,6 @@ export function stopOwnedMicrophone(stream:MediaStream):void{
  if(tracks.some(track=>track.readyState!=='ended')){issue('Microphone cleanup is unconfirmed. New recording stays blocked.');return;} // retain ownership on uncertain cleanup
  streams.delete(stream);
  pendingReleases.set(owned.lease.id,owned);
- void owned.send('microphoneRelease',{...owned.lease,cleanup_verified:true},owned.lease.session).then(()=>{pendingReleases.delete(owned.lease.id);if(!pendingReleases.size)issue(null);}).catch(()=>issue('Microphone release could not be confirmed. New recording stays blocked.'));
+ releasing=owned.send('microphoneRelease',{...owned.lease,cleanup_verified:true},owned.lease.session).then(()=>{pendingReleases.delete(owned.lease.id);if(!pendingReleases.size)issue(null);}).catch(()=>issue('Microphone release could not be confirmed. New recording stays blocked.'));
 }
 if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{for(const stream of streams.keys())stopOwnedMicrophone(stream);});

@@ -140,3 +140,21 @@ test('a granted microphone with no Web Audio samples fails and releases its trac
     globalThis.AudioContext=oldContext;
   }
 });
+
+test('session acoustic filter accepts the enrolled prefix and rejects unrelated tones before transcription', async()=>{
+  const {PhraseMatcher}=await import('../lib/voice/phrase-match.ts');
+  const {encodeWav}=await import('../lib/voice/live-audio.ts');
+  const wav=(frequencies)=>encodeWav([Float32Array.from({length:frequencies.length*4800},(_,i)=>
+    .4*Math.sin(2*Math.PI*i*frequencies[Math.floor(i/4800)]/16000))],16000);
+  const phrase=[500,1020,2250],filter=new PhraseMatcher();
+  assert.equal(filter.accepts(wav(phrase)),false);
+  filter.enroll(wav(phrase));filter.enroll(wav(phrase));
+  const rejected=wav([5300,4500,3800]),candidate=wav([...phrase,260]);
+  assert.equal(filter.accepts(rejected),false);
+  assert.equal(filter.accepts(candidate),true);
+  const calls=[];
+  await new WakeSession(new CaptureFixture([rejected,candidate]),async audio=>{
+    calls.push(audio===candidate);return 'Hey Mosaic, available memory';
+  },()=>{},()=>{},audio=>filter.accepts(audio)).arm();
+  assert.deepEqual(calls,[true]);filter.forget();assert.equal(filter.count,0);
+});

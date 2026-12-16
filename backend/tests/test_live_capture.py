@@ -48,7 +48,9 @@ def test_live_pause_retains_owner_stop_finalizes_review_and_readback(tmp_path):
     with TestClient(configured(tmp_path/'db.sqlite3',scheduler=False)) as client:
         setup(client)
         assert client.post('/capture/live').status_code==401
-        response=client.post('/capture/live',headers=AUTH);assert response.status_code==200,response.text
+        assert client.post('/capture/live',headers=AUTH,json={'minutes':31}).status_code==422
+        response=client.post('/capture/live',headers=AUTH,json={'minutes':15});assert response.status_code==200,response.text
+        assert client.app.state.live_capture.session.limit==900
         identity=response.json()['session']['id'];wait(client,'recording')
         assert client.post('/voice/microphone',headers=AUTH,json={'session':str(uuid4()),'owner':'conversation'}).status_code==409
         def control(action):return client.post('/capture/live/control',headers=AUTH,json={'id':identity,'action':action,'revision':client.get('/capture/live',headers=AUTH).json()['session']['control_revision']})

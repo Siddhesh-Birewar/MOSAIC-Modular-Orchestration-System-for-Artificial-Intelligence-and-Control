@@ -7,7 +7,9 @@ import { VoiceDeferredError, VoiceDisconnectedError, VoiceSession, type VoicePor
 import { PlaybackFailure, summarizeAudio, joinAudio, type AudioDiagnostic } from '@/lib/voice/audio-diagnostics';
 import {configureMicrophoneTransport,microphoneCleanupIssue,retryVerifiedMicrophoneCleanup} from '@/lib/voice/microphone';
 import { BrowserWakeCapture } from '@/lib/voice/wake-audio';
-import { WakeSession, type WakeStatus } from '@/lib/voice/wake';
+import { PhraseMatcher } from '@/lib/voice/phrase-match';
+import { nativeControl } from '@/lib/native-assistant';
+import { WakeSession, wakeCommand, type WakeStatus } from '@/lib/voice/wake';
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle';
 import { PrivateProductivityClient } from '@/lib/productivity/client';
 import type {TimingEvent,TimingSink} from '@/lib/voice/timing';
@@ -56,6 +58,9 @@ export function useVoiceLive(enabled: boolean) {
   const currentSource = useRef<AudioDiagnostic['source']>('response');
   const voiceId = useRef('');
   const generation = useRef(0);
+  const [matcher]=useState(()=>new PhraseMatcher());
+  const [examples,setExamples]=useState(0),[enrolling,setEnrolling]=useState(false);
+  const enrollment=useRef<AbortController|null>(null);
   const wakeSession = useRef<WakeSession | null>(null);
   const wakeActions = useRef<{ transcribe:(wav:Uint8Array,signal:AbortSignal)=>Promise<string>; command:(text:string)=>void } | null>(null);
   const grant = chat.voiceGrant();
@@ -64,7 +69,7 @@ export function useVoiceLive(enabled: boolean) {
     if(grant)void fetch('/api/voice/timing',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Mosaic-Client':'i02','X-Mosaic-Session':grant},body:JSON.stringify({mode:playbackMode,event})}).catch(()=>{});
   },[grant,playbackMode]);
   const busy = ongoing.has(state.phase);
-  const pauseWake = useCallback(() => { wakeSession.current?.stop(); wakeSession.current=null; }, []);
+  const pauseWake = useCallback(() => { enrollment.current?.abort();wakeSession.current?.stop(); wakeSession.current=null; }, []);
   const disarmWake = useCallback(() => { pauseWake(); setWakeEnabled(false); setWakeStatus('off'); setWakeReason(null); }, [pauseWake]);
   const record = useCallback((event: AudioDiagnostic) => {
     setDiagnostics(rows => [...rows.slice(-15), event]);
@@ -111,8 +116,8 @@ export function useVoiceLive(enabled: boolean) {
         'X-Mosaic-Voice-Operation':'cancel', 'X-Mosaic-Voice-Session':id } }).catch(() => {});
   }, [grant, record,disarmWake]);
   const reset = useCallback(() => { disarmWake(); cancel('navigation'); generation.current++; session.current = null; playback.current = null; voiceId.current = ''; speakerAudio.current = null; responseAudio.current = null; setSpeakerReady(false); setSpeakerPreparing(false); setResponseReady(false); setNoteSave(null); setState(initial); setTranscript(''); setAnswer(''); setActive(false); }, [cancel,disarmWake]);
-  useEffect(() => () => { generation.current++; wakeSession.current?.stop(); preparation.current?.abort(); session.current?.cancel(); }, []);
-  useEffect(() => { if (!enabled || !grant || !chat.unlocked || chat.demo || chat.pendingAction || !sttReady) disarmWake(); }, [enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,sttReady,disarmWake]);
+  useEffect(() => () => { generation.current++; enrollment.current?.abort();matcher.forget();wakeSession.current?.stop(); preparation.current?.abort(); session.current?.cancel(); }, []);
+  useEffect(() => { if (!enabled || !grant || !chat.unlocked || chat.demo || !sttReady){disarmWake();matcher.forget();setExamples(0);}else if(chat.pendingAction)pauseWake(); }, [enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,sttReady,disarmWake]);
   useEffect(() => { if (wakeEnabled && (state.phase === 'deferred' || state.phase === 'error')) disarmWake(); }, [wakeEnabled,state.phase,disarmWake]);
   useEffect(() => {
     let timer:ReturnType<typeof setTimeout>|null=null;
@@ -312,17 +317,44 @@ export function useVoiceLive(enabled: boolean) {
     transcribe:async(wav,signal)=>{const response=await request('transcribe',wav,signal,crypto.randomUUID());const value=await response.json();if(typeof value.text!=='string')throw Error('transcription_invalid');return value.text;},
     command:sendText,
   };
+  const enrollWake=useCallback(async()=>{
+    if(enrollment.current||wakeEnabled||!grant||!enabled||chat.demo||chat.pendingAction||chat.busy||busy||!sttReady||dictationActive.current||decorativeRenderingPaused())return;
+    const controller=new AbortController(),signal=controller.signal;
+    enrollment.current=controller;
+    setEnrolling(true);setWakeReason(null);setWakeStatus('requesting');
+    const capture=new BrowserWakeCapture(stage=>setWakeStatus(stage));
+    const timer=setTimeout(()=>controller.abort(),15000);
+    let wav:Uint8Array|null=null;
+    try{
+      await capture.open(signal);
+      wav=await capture.listen(signal,true);
+      capture.close();
+      if(!wav||signal.aborted)throw Error('wake_repeat');
+      setWakeStatus('checking');
+      const heard=await wakeActions.current!.transcribe(wav,signal);
+      if(signal.aborted)return;
+      if(wakeCommand(heard)!=='')throw Error('wake_repeat');
+      matcher.enroll(wav);setExamples(matcher.count);
+    }catch(e){if(!signal.aborted)setWakeReason(e instanceof Error?e.message:'wake_repeat');}
+    finally{clearTimeout(timer);wav?.fill(0);capture.close();enrollment.current=null;setEnrolling(false);setWakeStatus('off');}
+  },[enabled,grant,chat.demo,chat.pendingAction,chat.busy,busy,sttReady,wakeEnabled,matcher]);
   const armWake = useCallback(() => {
-    if(wakeSession.current || !wakeActions.current || dictationActive.current) return;
+    if(matcher.count!==2||enrollment.current||wakeSession.current || !wakeActions.current || dictationActive.current) return;
+    let lastCandidate=-Infinity;
     const next=new WakeSession(new BrowserWakeCapture(stage=>setWakeStatus(stage)),(wav,signal)=>wakeActions.current!.transcribe(wav,signal),command=>{
       wakeSession.current=null;
-      wakeActions.current?.command(command);
-    },(status,reason)=>{setWakeStatus(status);setWakeReason(reason??null);if(status==='error')setWakeEnabled(false);});
+      nativeControl('orb');wakeActions.current?.command(command);
+    },(status,reason)=>{setWakeStatus(status);setWakeReason(reason??null);if(status==='error')setWakeEnabled(false);},wav=>{
+      const at=performance.now();
+      if(at-lastCandidate<3000||!matcher.accepts(wav))return false;
+      lastCandidate=at;return true;
+    });
     wakeSession.current=next;
     void next.arm().finally(()=>{if(wakeSession.current===next)wakeSession.current=null;});
   },[]);
   const toggleWake = useCallback(() => {
     if(wakeEnabled){disarmWake();return;}
+    if(matcher.count!==2||enrollment.current)return;
     if(!enabled||!grant||!chat.unlocked||chat.demo||chat.pendingAction||chat.busy||busy||dictationActive.current||!sttReady||decorativeRenderingPaused()){setWakeReason('wake_unavailable');return;}
     setWakeEnabled(true);setWakeReason(null);armWake();
   },[wakeEnabled,disarmWake,enabled,grant,chat.unlocked,chat.demo,chat.pendingAction,chat.busy,busy,sttReady,armWake]);
@@ -332,8 +364,9 @@ export function useVoiceLive(enabled: boolean) {
     return()=>window.clearTimeout(timer);
   },[wakeEnabled,enabled,grant,sttReady,chat.busy,busy,chat.pendingAction,armWake]);
 
-  return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
+  return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating||enrolling, transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
     canDictate:enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
+    examples,enrolling,enrollWake,forgetWake:()=>{disarmWake();matcher.forget();setExamples(0);},
     wakeEnabled,wakeStatus,wakeReason,toggleWake,
     diagnostics, speakerReady, speakerPreparing, responseReady,
     playbackMode,setPlaybackMode:(value:'stable'|'balanced')=>{if(busy)return;setPlaybackMode(value);},

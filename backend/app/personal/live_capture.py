@@ -28,7 +28,7 @@ class LiveCapture:
         if sample.memory_pressure!='normal' or resources.memory_reason(sample) is not None:
             raise CaptureError('capture_resource_deferred')
 
-    def start(self, loop) -> dict:
+    def start(self, loop, minutes: int=30) -> dict:
         with self.guard:
             if not self.state.settings.capture_enabled:raise KnowledgeError('capture_disabled',403)
             if self.session and not self.finalized:raise KnowledgeError('microphone_busy',409)
@@ -65,7 +65,7 @@ class LiveCapture:
                     except KnowledgeError as error:
                         raise CaptureError('capture_resource_deferred' if error.code.startswith('resource_') else 'capture_transcription_failed') from None
             try:
-                session=self.factory(active/str(uuid4()),transcribe,admission=self.admission)
+                session=self.factory(active/str(uuid4()),transcribe,admission=self.admission,max_seconds=minutes*60)
                 session.supervisor.worker_python=self.state.settings.neural_python
                 session.supervisor.microphone_owner=self.owner
                 session.supervisor.microphone_lease=lease

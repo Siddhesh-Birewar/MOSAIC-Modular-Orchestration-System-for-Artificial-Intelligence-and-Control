@@ -2,7 +2,7 @@
 export type WakeStatus = 'off' | 'requesting' | 'armed' | 'sampling' | 'speech' | 'checking' | 'detected' | 'error';
 export interface WakeCapture {
   open(signal: AbortSignal): Promise<void>;
-  listen(signal: AbortSignal): Promise<Uint8Array | null>;
+  listen(signal: AbortSignal, bounded?:boolean): Promise<Uint8Array | null>;
   close(): void;
 }
 
@@ -20,8 +20,10 @@ export class WakeSession {
   private readonly detected: (command: string) => void;
   private readonly update: (status: WakeStatus, reason?: string) => void;
 
+  private readonly candidate:(wav:Uint8Array)=>boolean;
   constructor(capture: WakeCapture, transcribe: (wav: Uint8Array, signal: AbortSignal) => Promise<string>,
-    detected: (command: string) => void, update: (status: WakeStatus, reason?: string) => void) {
+    detected: (command: string) => void, update: (status: WakeStatus, reason?: string) => void, candidate:(wav:Uint8Array)=>boolean=()=>true) {
+    this.candidate=candidate;
     this.capture = capture; this.transcribe = transcribe; this.detected = detected; this.update = update;
   }
 
@@ -34,9 +36,10 @@ export class WakeSession {
       while (!controller.signal.aborted) {
         this.update('armed');
         const wav = await this.capture.listen(controller.signal);
-        if (controller.signal.aborted) break;
+        if (controller.signal.aborted) {wav?.fill(0);break;}
         if (!wav) continue;
         try {
+          if(!this.candidate(wav))continue;
           this.update('checking');
           let command = wakeCommand(await this.transcribe(wav, controller.signal));
           if (controller.signal.aborted) break;
@@ -44,8 +47,8 @@ export class WakeSession {
             this.update('detected');
             if (!command) {
               // Keep the same owner-armed microphone stream for the next utterance.
-              const follow = await this.capture.listen(controller.signal);
-              if (controller.signal.aborted) break;
+              const follow = await this.capture.listen(controller.signal,true);
+              if (controller.signal.aborted) {follow?.fill(0);break;}
               if (!follow) continue;
               try {
                 this.update('checking');

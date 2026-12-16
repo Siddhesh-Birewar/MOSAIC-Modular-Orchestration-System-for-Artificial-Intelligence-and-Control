@@ -1038,3 +1038,6 @@ Personal Settings now manages reviewed application eligibility. Launch approval 
 
 ### Agenda and study workflow after 35d4149
 The personal profile enables only approved, one-time task inbox reminders. Generic automations remain gated. Tasks, the bell and Agenda use the same database. Learning uses existing subjects, topics and note links. No background delivery while the app is closed, external calendar sync or native notification claim.
+
+### Local wake experiment and durable Capture
+The earlier deferred detector is reopened by owner request. Two explicitly recorded and phrase-checked examples are held only in the current session. A local acoustic prefix filter gates Whisper. Synthetic tones verify filter dispatch only. Recognition accuracy, false positives, physical playback and recording through restart remain unverified. Personal Capture now opens the existing live recorder with a selectable 5–30 minute limit and source-linked review.

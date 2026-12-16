@@ -11,6 +11,7 @@ from app.knowledge.types import KnowledgeError
 from app.personal.live_capture import LiveCapture
 router=APIRouter(prefix='/capture/live',dependencies=[Depends(require_local_token)])
 class StartRequest(BaseModel):
+    minutes: int=Field(default=30,strict=True,ge=1,le=30)
     model_config=ConfigDict(extra='forbid')
 
 class Command(BaseModel):
@@ -34,7 +35,7 @@ async def status(request: Request,cursor: int=Query(default=0,ge=0)):
     return guarded(lambda:service(request).status(cursor))
 @router.post('')
 async def start(request: Request,body: StartRequest | None=None):
-    return guarded(lambda:service(request).start(asyncio.get_running_loop()))
+    return guarded(lambda:service(request).start(asyncio.get_running_loop(),body.minutes if body else 30))
 @router.post('/control')
 async def control(body: Command,request: Request):
     return guarded(lambda:service(request).control(str(body.id),body.action,body.revision))

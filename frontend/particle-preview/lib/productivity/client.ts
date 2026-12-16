@@ -55,7 +55,7 @@ export class PrivateProductivityClient implements ProductivityPort {
   async saveShortcut(data:Omit<Shortcut,'id'|'revision'>,row?:Shortcut){return await this.call(row?'updateShortcut':'createShortcut',{id:row?.id,data:{...data,...(row?{revision:row.revision}:{})}}) as unknown as Shortcut;}
   async deleteShortcut(row:Shortcut){await this.call('deleteShortcut',{id:row.id,data:{revision:row.revision},confirmed:true});}
   async captureLiveStatus(){return await this.call('captureLiveStatus') as unknown as LiveCaptureStatus;}
-  async captureLiveStart(){return await this.call('captureLiveStart',{confirmed:true}) as unknown as LiveCaptureStatus;}
+  async captureLiveStart(minutes=30){return await this.call('captureLiveStart',{confirmed:true,data:{minutes}}) as unknown as LiveCaptureStatus;}
   async captureLiveControl(id:string,action:'pause'|'resume'|'stop'|'cancel',revision:number){return await this.call('captureLiveControl',{id,data:{action,revision}}) as unknown as LiveCaptureStatus;}
   async captureSessions(){return list(await this.call('captureSessions'),'sessions') as CaptureSummary[];}
   async captureReview(id:string){return await this.call('captureReview',{id}) as unknown as CaptureReview;}

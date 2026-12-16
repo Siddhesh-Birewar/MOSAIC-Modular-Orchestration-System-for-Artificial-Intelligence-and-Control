@@ -55,13 +55,14 @@ export class BrowserWakeCapture implements WakeCapture {
     }
   }
 
-  listen(signal: AbortSignal): Promise<Uint8Array | null> {
+  listen(signal: AbortSignal,bounded=false): Promise<Uint8Array | null> {
     if (!this.processor || !this.context || signal.aborted) return Promise.reject(Error('cancelled'));
     if (this.context.state !== 'running') return Promise.reject(Error('wake_audio_inactive'));
     if (this.interrupt) return Promise.reject(Error('wake_active'));
     const processor = this.processor;
     const rate = this.context.sampleRate;
-    let endpoint = new SpeechEndpoint({ noSpeechMs:10000, maxMs:30000, silenceMs:800 });
+    const gate=()=>new SpeechEndpoint({noSpeechMs:bounded?6000:10000,maxMs:bounded?12000:30000,silenceMs:800,onsetMs:100,minSpeechMs:180,threshold:.008});
+    let endpoint=gate();
     const chunks: Float32Array[] = [];
     return new Promise((resolve, reject) => {
       let finished = false;
@@ -90,12 +91,15 @@ export class BrowserWakeCapture implements WakeCapture {
         chunks.push(new Float32Array(input));
         const decision = endpoint.step(input,rate);
         if (!sawSpeech && endpoint.speechDetected) { sawSpeech=true; this.onActivity('speech'); }
+        // Keep only a small pre-roll during idle time, including the onset candidate.
+        if(!sawSpeech && chunks.length>Math.ceil(rate*.5/input.length))chunks.shift()?.fill(0);
         if (decision === 'no_speech') {
+          if(bounded){if(clear()){erase();resolve(null);}return;}
           // Keep one microphone stream and a small pre-roll instead of splitting
           // a wake phrase at an arbitrary idle-window boundary.
           const keep=Math.ceil(rate*.3/input.length);
           for(const old of chunks.splice(0,Math.max(0,chunks.length-keep)))old.fill(0);
-          endpoint=new SpeechEndpoint({noSpeechMs:10000,maxMs:30000,silenceMs:800});
+          endpoint=gate();sawSpeech=false;
           return;
         }
         if (decision === 'continue') return;
