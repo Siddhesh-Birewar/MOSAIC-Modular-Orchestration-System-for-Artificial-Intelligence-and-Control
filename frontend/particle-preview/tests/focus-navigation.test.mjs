@@ -13,6 +13,7 @@ test('text and microphone execution leave Focus presentation and prior workspace
     assert.ok(operation.length>100);
     assert.doesNotMatch(operation,/setMode\(|setActiveSection\(/);
   }
+  assert.match(submit,/mode === 'overview' && !native\.floating\) selectSection\('chat'\)/);
   assert.match(submit,/voiceLive\.sendText\(text\)/);
   assert.match(submit,/chat\.send\(text\)/);
   assert.match(microphone,/voiceLive\.start\(\)/);

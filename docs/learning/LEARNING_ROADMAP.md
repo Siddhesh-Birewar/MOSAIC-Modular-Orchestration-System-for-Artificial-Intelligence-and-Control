@@ -424,3 +424,7 @@ Follow the dashboard's ambient stage into Chat and compare shared glass with the
 ## Obsidian Cobalt
 
 Trace a floating Chat action through the existing shared Chat state. Compare the native window and CSS root backgrounds. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Follow the Calendar event from its local date editor through the fixed private transport and revision-checked SQLite mutation. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

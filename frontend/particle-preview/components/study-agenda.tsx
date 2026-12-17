@@ -1,4 +1,5 @@
 'use client';
+import {CalendarEvents} from './calendar-events';
 import {WorkspaceHeader} from './workspace-ui';
 import {useEffect,useMemo,useState} from 'react';
 import {PrivateProductivityClient,type Subject,type Topic,type Note,type Task,type InboxEntry} from '@/lib/productivity/client';
@@ -58,13 +59,13 @@ export function StudyAgenda({section,open}:{section:'calendar'|'learning';open:(
  return <div className="screen-content work-content">
  <WorkspaceHeader title={agenda?'Calendar':'Learning'}><button className="feature-button" disabled={busy} onClick={()=>refresh(v=>v+1)}>Refresh</button></WorkspaceHeader>
  {pending&&<p role="status">Loading…</p>}{error&&<p role="alert">{error}</p>}
- {agenda?<div className="workspace-card-grid"><section className="workspace-surface agenda-panel">
+ {agenda?<><CalendarEvents client={client}/><div className="workspace-card-grid"><section className="workspace-surface agenda-panel">
  <button className="feature-button" onClick={()=>open('tasks')}>Manage tasks and reminders</button>
  <h2>Inbox</h2>{!pending&&!error&&!inbox.length&&<p>No notifications yet.</p>}
  {inbox.map(n=><article className="feature-list-row" key={n.id}><div><strong>{n.title}</strong><p>{n.message}</p><small>{new Date(n.created).toLocaleString()}</small></div>
  {!n.read&&<button className="feature-button" disabled={busy} onClick={()=>void update(()=>client.readNotice(n.id))}>Mark read</button>}</article>)}
  </section><section className="workspace-surface agenda-panel"><h2>Upcoming and overdue</h2>{!pending&&!error&&!tasks.length&&<p>No open tasks with due dates.</p>}
- {tasks.map(t=><article key={t.id} className="feature-list-row"><strong>{t.title}</strong><span>{new Date(t.due_at!).toLocaleString()} · {t.reminder_state.replaceAll('_',' ')}</span></article>)}</section></div>:<>
+ {tasks.map(t=><article key={t.id} className="feature-list-row"><strong>{t.title}</strong><span>{new Date(t.due_at!).toLocaleString()} · {t.reminder_state.replaceAll('_',' ')}</span></article>)}</section></div></>:<>
  {!subject&&<><div className="feature-actions"><input aria-label="New subject" placeholder="Subject name" maxLength={160} value={name} onChange={e=>setName(e.target.value)}/>
  <button className="feature-button" disabled={busy||!name.trim()} onClick={()=>void update(async()=>{const id=await client.createSubject(name);setNotes([]);setTopics([]);setSubject(id);setName('');})}>Create subject</button></div>
  <div className="workspace-card-grid">{subjects.map(row=><article className="workspace-surface agenda-panel" key={row.id}>

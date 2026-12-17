@@ -663,3 +663,7 @@ From the permanent worktree, build the frontend inside `frontend/particle-previe
 ## Obsidian Cobalt
 
 Use `npm run typecheck` and `npm run test:integration` from `frontend/particle-preview`. See the [disposable review launch command](../integration/OBSIDIAN_COBALT.md#native-review). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Use [the normal launcher and alternate disposable profile](../integration/FINAL_ENGINEERING.md#safe-native-review). Run the Calendar and supervisor fixtures before adjusting either permission boundary. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

@@ -30,6 +30,9 @@ class DatabaseOwnershipError(RuntimeError):
     """Persistent startup could not obtain exclusive backend ownership."""
 
 
+SCHEMA_VERSION = 10
+
+
 class Database:
     """One writable SQLite connection under an exclusive backend lease."""
 
@@ -122,7 +125,7 @@ class Database:
             self.connection.execute("BEGIN IMMEDIATE")
             try:
                 version = self.connection.execute("PRAGMA user_version").fetchone()[0]
-                if version > 9:
+                if version > SCHEMA_VERSION:
                     raise ValueError("Database schema is newer than this MOSAIC version")
                 if version < 1:
                     script = """
@@ -206,6 +209,16 @@ class Database:
                         result TEXT NOT NULL, created_at REAL NOT NULL
                     )''')
                     self.connection.execute('PRAGMA user_version = 9')
+                if version < 10:
+                    self.connection.execute("""CREATE TABLE personal_calendar_events (
+                        id TEXT PRIMARY KEY, title TEXT NOT NULL, starts_at TEXT NOT NULL, ends_at TEXT NOT NULL,
+                        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, revision INTEGER NOT NULL,
+                        deleted_at TEXT, CHECK(starts_at < ends_at), CHECK(revision > 0)
+                    )""")
+                    self.connection.execute(
+                        'CREATE INDEX personal_calendar_start ON personal_calendar_events(starts_at, id) WHERE deleted_at IS NULL'
+                    )
+                    self.connection.execute('PRAGMA user_version = 10')
                 self.connection.execute("UPDATE projects SET index_status='interrupted' WHERE index_status='indexing'")
                 self.connection.execute('DELETE FROM knowledge_collections WHERE managed_project_id IS NOT NULL AND id NOT IN (SELECT collection_id FROM projects WHERE collection_id IS NOT NULL)')
                 self.connection.execute("UPDATE knowledge_documents SET status=CASE WHEN revision>0 THEN 'ready' ELSE 'failed' END, error_code='interrupted' WHERE status='indexing'")

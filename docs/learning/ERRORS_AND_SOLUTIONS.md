@@ -724,3 +724,7 @@ The previous blue opaque reading surfaces obscured particles and the ambient lay
 ## Obsidian Cobalt
 
 The floating controls wrapper had an almost opaque CSS background above a transparent native window. Move surface paint to individual controls and verify against a bright wallpaper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Native screenshot capture failed at host authorization. The file-backed lecture reached the final frame and reproduced a Whisper homophone on the final clip. A narrow vocabulary hint corrected the same clip. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

@@ -98,6 +98,16 @@ export class PrivateProductivityClient implements ProductivityPort {
   async revisions(id:string){return list(await this.call('noteRevisions',{id}),'revisions').map(row=>({ ...note({...row,id:object(row).note_id,updated_at:object(row).created_at}),updated_at:string(object(row).created_at) }));}
   async archiveNote(id:string,revision:number,archived:boolean){return note(await this.call('archiveNote',{id,data:{revision,archived}}));}
   async exportNote(id:string){return string((await this.call('exportNote',{id})).markdown);}
+  async calendarEvents(start:string,end:string,offset=0){
+    return list(await this.call('calendarEvents',{data:{start,end,offset}}),'events').map(calendarEvent);
+  }
+  async saveCalendarEvent(input:CalendarEventInput,row:CalendarEvent|null,requestId:string){
+    return calendarEvent(await this.call(row?'updateCalendarEvent':'createCalendarEvent',
+      {id:row?.id,data:{...input,...(row?{revision:row.revision}:{})}},requestId));
+  }
+  async deleteCalendarEvent(row:CalendarEvent){
+    if((await this.call('deleteCalendarEvent',{id:row.id,data:{revision:row.revision},confirmed:true})).deleted!==true)throw Error('calendar_delete_unconfirmed');
+  }
   async subjects(){return list(await this.call('subjects'),'subjects') as Subject[];}
   async topics(id:string){return list(await this.call('topics',{id}),'topics') as Topic[];}
   async subjectNotes(id:string){return list(await this.call('subjectNotes',{id}),'notes').map(note);}
@@ -150,6 +160,13 @@ export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocke
 export type TextReview={id:string;digest:string;source_kind:'desktop_text';raw:string;cleaned:Record<string,unknown>;notes:Record<string,unknown>;timing_evidence:null;provider_verified:false};
 export type Subject={id:string;name:string};
 export type Topic=Subject&{progress:number|null;revision_date:string|null;description?:string};
+export type CalendarEventInput={title:string;starts_at:string;ends_at:string};
+export type CalendarEvent=CalendarEventInput&{id:string;revision:number;created_at:string;updated_at:string};
+function calendarEvent(value:unknown):CalendarEvent {
+  const row=object(value);
+  return {id:string(row.id),title:string(row.title),starts_at:string(row.starts_at),ends_at:string(row.ends_at),
+    created_at:string(row.created_at),updated_at:string(row.updated_at),revision:integer(row.revision)};
+}
 export type InboxEntry={id:string;title:string;message:string;read:boolean;created:string};
 export type ApplicationMode="always"|"ask"|"never";
 export type ApplicationChoice={name:string;installed:boolean;allowed:boolean;saved:boolean;mode?:ApplicationMode};

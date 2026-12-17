@@ -396,6 +396,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     const text = message.trim()
     if (!text || chat.busy || chat.pendingAction || voiceLive.busy) return
     setMessage('')
+    if (mode === 'overview' && !native.floating) selectSection('chat')
     if (liveVoice && !chat.demo && chat.unlocked) voiceLive.sendText(text); else void chat.send(text)
   }
 

@@ -476,3 +476,7 @@ CSS custom properties carry the glass palette. A validated local storage record 
 ## Obsidian Cobalt
 
 Use CSS alpha fills, focus-within, reduced-motion media queries and React inert state. Existing Tauri window options and native controls are reused. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+SQLite schema 10 adds the indexed event collection. FastAPI receives offset-aware dates. The frontend renders local week ranges and exposes the local timezone. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

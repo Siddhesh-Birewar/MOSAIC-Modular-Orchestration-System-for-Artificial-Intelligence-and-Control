@@ -3,7 +3,7 @@ from pathlib import Path
 from backend.tests.client import TestClient
 
 from app.core.config import Settings
-from app.database import Database, default_database_path
+from app.database import Database, SCHEMA_VERSION, default_database_path
 from app.main import create_app
 from app.models.ollama_client import OllamaConnectionError, StreamEvent
 
@@ -45,10 +45,10 @@ def test_database_location_is_configurable_and_default_is_outside_repository(mon
 def test_database_migration_is_repeatable_and_private(tmp_path):
     path = tmp_path / "private" / "mosaic.sqlite3"
     first = Database(path)
-    assert first.connection.execute("PRAGMA user_version").fetchone()[0] == 6
+    assert first.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     first.close()
     second = Database(path)
-    assert second.connection.execute("PRAGMA user_version").fetchone()[0] == 6
+    assert second.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert second.connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     second.close()
     if hasattr(path.stat(), "st_mode") and path.exists():

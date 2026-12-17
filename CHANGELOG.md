@@ -1,5 +1,12 @@
 # Changelog
 
+## Autonomous desktop engineering checkpoint
+
+- Add a separate fixed local listener pair for explicitly disposable native inspections.
+- Stabilize collapsed Home navigation and open Chat for replies to the Home composer.
+- Add local Calendar events, week navigation and explicit deletion on the existing SQLite database.
+- Add a bounded technical term to Capture's existing recognizer hints after a synthetic reproduction.
+
 ## Obsidian Cobalt
 
 - Replace purple workspace accents with cobalt and neutral charcoal.

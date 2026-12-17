@@ -25,7 +25,9 @@ class Device:
             if action in {'stop','cancel'}:break
         self.metrics['worker_reaped']=True
 
-async def transcribe(audio,language):return Transcript('NumPy uses 23 watts. Repeat. Repeat.','en',(TranscriptSpan(0,1,'NumPy uses 23 watts.'),))
+async def transcribe(audio,language,*,vocabulary):
+    assert 'checksum' in vocabulary
+    return Transcript('NumPy uses 23 watts. Repeat. Repeat.','en',(TranscriptSpan(0,1,'NumPy uses 23 watts.'),))
 
 def wait(client,expected):
     for _ in range(150):
@@ -40,7 +42,7 @@ def setup(client):
     from dataclasses import replace
     state.settings=replace(state.settings,capture_enabled=True)
     state.resources.monitor=Monitor()
-    state.stt=SimpleNamespace(ready=True,transcribe=transcribe)
+    state.stt=SimpleNamespace(ready=True,transcribe=transcribe,supports_vocabulary=True)
     state.live_capture.factory=lambda *a,**k:CaptureSession(*a,supervisor=Device(),**k)
 
 
@@ -120,7 +122,7 @@ def test_live_resource_deferral_does_not_open_device_or_create_capture(tmp_path)
 def test_cancel_active_transcription_reaps_and_releases_reservation(tmp_path):
     import threading
     entered=threading.Event();ended=threading.Event()
-    async def slow(audio,language):
+    async def slow(audio,language,*,vocabulary):
         entered.set()
         try:await asyncio.sleep(60)
         finally:ended.set()

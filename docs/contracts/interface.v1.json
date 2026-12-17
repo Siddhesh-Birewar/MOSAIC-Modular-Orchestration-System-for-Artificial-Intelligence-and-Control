@@ -1169,7 +1169,7 @@
       "path": "/learning/subjects",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 155
+      "source_line": 156
     },
     {
       "access": "owner_bearer",
@@ -1179,7 +1179,7 @@
       "path": "/learning/subjects",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 143
+      "source_line": 144
     },
     {
       "access": "owner_bearer",
@@ -1189,7 +1189,7 @@
       "path": "/learning/subjects/{subject_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 242
+      "source_line": 243
     },
     {
       "access": "owner_bearer",
@@ -1199,7 +1199,7 @@
       "path": "/learning/subjects/{subject_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 162
+      "source_line": 163
     },
     {
       "access": "owner_bearer",
@@ -1209,7 +1209,7 @@
       "path": "/learning/subjects/{subject_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 169
+      "source_line": 170
     },
     {
       "access": "owner_bearer",
@@ -1219,7 +1219,7 @@
       "path": "/learning/subjects/{subject_id}/topics",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 179
+      "source_line": 180
     },
     {
       "access": "owner_bearer",
@@ -1236,7 +1236,7 @@
       "path": "/learning/topics",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 194
+      "source_line": 195
     },
     {
       "access": "owner_bearer",
@@ -1246,7 +1246,7 @@
       "path": "/learning/topics/{topic_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 233
+      "source_line": 234
     },
     {
       "access": "owner_bearer",
@@ -1256,7 +1256,7 @@
       "path": "/learning/topics/{topic_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 207
+      "source_line": 208
     },
     {
       "access": "owner_bearer",
@@ -1266,7 +1266,7 @@
       "path": "/learning/topics/{topic_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 214
+      "source_line": 215
     },
     {
       "access": "owner_bearer",
@@ -1405,7 +1405,7 @@
       "path": "/memories",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 260
+      "source_line": 261
     },
     {
       "access": "owner_bearer",
@@ -1415,7 +1415,7 @@
       "path": "/memories",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 251
+      "source_line": 252
     },
     {
       "access": "owner_bearer",
@@ -1438,7 +1438,7 @@
       "path": "/memories/search",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 267
+      "source_line": 268
     },
     {
       "access": "owner_bearer",
@@ -1448,7 +1448,7 @@
       "path": "/memories/{memory_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 295
+      "source_line": 296
     },
     {
       "access": "owner_bearer",
@@ -1458,7 +1458,7 @@
       "path": "/memories/{memory_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 278
+      "source_line": 279
     },
     {
       "access": "owner_bearer",
@@ -1468,7 +1468,7 @@
       "path": "/memories/{memory_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 285
+      "source_line": 286
     },
     {
       "access": "public_local",
@@ -1557,7 +1557,7 @@
       "path": "/notes",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 104
+      "source_line": 105
     },
     {
       "access": "owner_bearer",
@@ -1567,7 +1567,7 @@
       "path": "/notes",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 95
+      "source_line": 96
     },
     {
       "access": "owner_bearer",
@@ -1577,7 +1577,7 @@
       "path": "/notes/{note_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 134
+      "source_line": 135
     },
     {
       "access": "owner_bearer",
@@ -1587,7 +1587,7 @@
       "path": "/notes/{note_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 117
+      "source_line": 118
     },
     {
       "access": "owner_bearer",
@@ -1597,7 +1597,7 @@
       "path": "/notes/{note_id}",
       "response_model": false,
       "source": "backend/app/api/personal_data.py",
-      "source_line": 124
+      "source_line": 125
     },
     {
       "access": "owner_bearer",
@@ -1805,6 +1805,60 @@
       "response_model": false,
       "source": "backend/app/api/plugins.py",
       "source_line": 60
+    },
+    {
+      "access": "owner_bearer",
+      "function": "list_calendar_events",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "events"
+          ]
+        }
+      ],
+      "method": "GET",
+      "path": "/productivity/calendar/events",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 348
+    },
+    {
+      "access": "owner_bearer",
+      "function": "create_calendar_event",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/productivity/calendar/events",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 356
+    },
+    {
+      "access": "owner_bearer",
+      "function": "update_calendar_event",
+      "literal_return_shapes": [],
+      "method": "PUT",
+      "path": "/productivity/calendar/events/{event_id}",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 364
+    },
+    {
+      "access": "owner_bearer",
+      "function": "delete_calendar_event",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "deleted"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/productivity/calendar/events/{event_id}/delete",
+      "response_model": false,
+      "source": "backend/app/api/personal_data.py",
+      "source_line": 372
     },
     {
       "access": "owner_bearer",
@@ -2312,7 +2366,7 @@
     "backend/app/api/live_capture.py": "3f8fbfe9f0ece5dcb445105618f820e2ab262010efca296121361e81b23c14d9",
     "backend/app/api/microphone.py": "2bde15d5d33ae422cfcd7ecfb917174fcf0e0b06c5d53d424a8ccbe6c2e9dd8c",
     "backend/app/api/native_wake.py": "9bc81eee7b8ec17b343616dfc2e81e9971b4f93f382c66068965fab08943c7ec",
-    "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
+    "backend/app/api/personal_data.py": "8cfb5cf941aa1adabf4c4ebf7216b8096cc5545edc3e3ccca1e24b238a36ade8",
     "backend/app/api/personal_library.py": "1c3e5a5308523457898cbb4da282b23cf7b6a8d4ab28e1d2f65a8645c51a8d2b",
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
     "backend/app/api/power.py": "dfdc6132a36a9c6ba36a51113f9d4b03bf856f41ca144e1efe74e3fdb738358a",
@@ -2324,13 +2378,14 @@
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "b9b8232ac91577b37145f497351c77903e5c6913aaf0be03ce977891cfaebff1",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
+    "backend/app/personal/calendar_events.py": "a3a97d38ab5ea1591b447d8c9f14236ef51a70936508981e62c43eb16ef8f679",
     "backend/app/personal/capture_recovery.py": "8a378aba23cf182f6bd6cfe37034f9c5d89d49812d577283e45c8a8dcd0595b3",
     "backend/app/personal/command_aliases.py": "aaa138a8b3e6a2336281a39a6673c32b1f49939cbf4c3258497a633ee7ccdcb7",
     "backend/app/personal/commands.py": "9335918c072cbd37805f9193d9fde4844b7b8b494f2e7b938523bd1b31548c2d",
     "backend/app/personal/contracts.py": "cbb7843268aa245a24ae6800560e21f4e01c3fdd365e31e39fba7b24ced8c21f",
     "backend/app/personal/knowledge_commands.py": "3e82e1774f0a97cd997f60fa346d2579e7c1cac16f586a27d4d6bcf30ba89d60",
     "backend/app/personal/library.py": "5999bd43cc4ae0963b1b83a63194741117c6b966a9f8df338e52402efceefc7b",
-    "backend/app/personal/live_capture.py": "3c6b38225dc2e21832cfc3ccc4db5cadb7fd9593938052f50de31d5292aea0dd",
+    "backend/app/personal/live_capture.py": "d58b3786bef1f188a5fde9bdffbc24d80de8ff7914f28e9f0d518a96912eecdb",
     "backend/app/personal/product_schema.py": "491f08e86a3c94d69ebcdeb88a8bf2f77d2e6af68907a7355db1484bb6e1d550",
     "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
     "backend/app/personal/shortcuts.py": "db730682ce5475316078036fb699d14261790fc5bb98c156d3095abadbf7af1e",

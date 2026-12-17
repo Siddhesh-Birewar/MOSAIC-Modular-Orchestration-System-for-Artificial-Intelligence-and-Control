@@ -598,3 +598,7 @@ Use one live ambient stage for workspaces, with transparency on surfaces and blu
 ## Obsidian Cobalt
 
 Keep the transparent native host and one mounted renderer. Collapse only the floating composer and its settings, with draft state owned by the dashboard. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Use the existing database and private productivity scope for Calendar. Preserve the native origin allowlist by selecting one fixed pair per authorized inspection launch. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

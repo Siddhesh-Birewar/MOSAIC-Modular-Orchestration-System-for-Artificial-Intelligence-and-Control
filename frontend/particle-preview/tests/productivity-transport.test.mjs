@@ -132,3 +132,30 @@ test('built-in plugin controls require explicit confirmation and do not expose e
   assert.deepEqual(await (await handle(toggle({confirmed:true}),send)).json(),{id:'music',enabled:true});
   state.grants.clear();Object.assign(process.env,saved);
 });
+
+test('local calendar reads are private and writes use fixed endpoints and explicit deletion', async()=>{
+  setup();const session=unlock('p'.repeat(32));let calls=0;
+  const start='2030-01-01T00:00:00Z',end='2030-01-08T00:00:00Z';
+  const read=body('calendarEvents',{data:{start,end}});
+  const invoke=async(url)=>{
+    calls++;
+    assert.equal(url,backend+'/productivity/calendar/events?start=2030-01-01T00%3A00%3A00Z&end=2030-01-08T00%3A00%3A00Z&offset=0');
+    return Response.json({events:[{id,title:'Fixture',starts_at:start,ends_at:end,revision:1,unexpected:'discard'}]});
+  };
+  assert.equal((await handle(req('',read),invoke)).status,401);
+  assert.equal((await handle(req(session,body('calendarEvents',{data:{start,end,path:'/notes'}})),invoke)).status,400);
+  assert.equal((await handle(req(session,body('deleteCalendarEvent',{id,data:{revision:1}})),invoke)).status,400);
+  assert.equal(calls,0);
+  const list=await handle(req(session,read),invoke);
+  assert.deepEqual(await list.json(),{events:[{id,title:'Fixture',starts_at:start,ends_at:end,revision:1}]});
+  const create=body('createCalendarEvent',{data:{title:'Fixture',starts_at:start,ends_at:end}});
+  for(let retry=0;retry<2;retry++){
+    const created=await handle(req(session,create),async(url,options)=>{
+      assert.equal(url,backend+'/productivity/calendar/events');
+      assert.deepEqual(JSON.parse(options.body),{...create.data,request_id:id});
+      return Response.json({id,title:'Fixture',starts_at:start,ends_at:end,revision:1});
+    });
+    assert.equal(created.status,200);
+  }
+  state.grants.clear();Object.assign(process.env,saved);
+});

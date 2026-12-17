@@ -597,3 +597,7 @@ A hotkey event identifies the requested native chord. A microphone lease identif
 ## Obsidian Cobalt
 
 **Inert** prevents interaction and keyboard focus for a collapsed region. **Native window transparency** and DOM element transparency both affect what shows over the wallpaper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+**Deletion marker** is a persisted indication that a record was deleted. **Revision conflict** means a write used an older version than the stored record. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

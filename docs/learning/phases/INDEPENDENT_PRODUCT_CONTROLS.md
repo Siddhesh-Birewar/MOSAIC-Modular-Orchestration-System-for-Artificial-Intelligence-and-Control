@@ -228,3 +228,28 @@ Explain why an action definition is not authorization and why a process receipt 
 | 18. Limitations | The screenshots were absent. Physical bright-wallpaper transparency and native interaction remain pending. |
 | 19. Rebuild exercise | Put an inert composer in a transparent host, then expose it by toggle and return focus on Escape. |
 | 20. Educational content | Contrast a transparent wrapper with a single legible glass control using synthetic data. |
+
+## Autonomous desktop engineering checkpoint
+
+| Topic | Implementation and evidence |
+| --- | --- |
+| 1. Problem | Home could select the wrong workspace on hover or hide a completed command. Calendar had an agenda without standalone events. |
+| 2. Need | Verify the existing private app using synthetic records and close concrete usability gaps. |
+| 3. Prerequisites | Use `5efeb4d`, the permanent worktree, the existing toolchains and authorized disposable inspection. |
+| 4. Technologies | Tauri, WKWebView, React, FastAPI, SQLite, browser automation and local Whisper. |
+| 5. Selection rationale | Reuse canonical data and local authorization. An isolated inspection pair lets the ordinary session keep its ownership. |
+| 6. Alternatives and trade-offs | The fixed loopback pair permits parallel inspection with predictable navigation. Calendar remains local and supports a simple week view and explicit deletion. |
+| 7. Architecture | [CalendarEvents workspace](../../../frontend/particle-preview/components/calendar-events.tsx) calls the fixed productivity transport. [CalendarEvents store](../../../backend/app/personal/calendar_events.py) writes to the shared database. |
+| 8. Algorithms | Week queries use interval overlap in normalized UTC and stable ordering. Writes use UUIDs and optimistic revisions. A moved selection is prevented by requiring an explicit nav toggle. |
+| 9. Chronology | Launch native isolation, reproduce browser faults, implement fixes and local events, verify real offline routing and synthetic Capture, then record open gates. |
+| 10. Source symbols | See [`alternate_inspection`](../../../src-tauri/src/main.rs), [`CalendarEvents`](../../../backend/app/personal/calendar_events.py) and [`LiveCapture.start`](../../../backend/app/personal/live_capture.py). |
+| 11. Communication | Browser screenshots, native readiness, file-backed transcription and physical behavior are reported individually. |
+| 12. Commands | See [native review](../../integration/FINAL_ENGINEERING.md#safe-native-review). Use `scripts/export_frontend_contract.py --check` to verify artifacts. |
+| 13. Errors | The Home rail reread pointer geometry during hover. The native screenshot host lacked capture permission. Whisper rendered a synthetic technical term as a homophone before a narrow hint corrected the same tail. |
+| 14. Measurements | The four-second host sample and file-backed durations are in the [evidence index](../../integration/FINAL_ENGINEERING.md). No measured graphics improvement is claimed. |
+| 15. Security | The alternate pair is fixed and limited to disposable inspection. Calendar retains private owner authentication and confirmation for deletion. |
+| 16. Testing | Browser actions against the real offline backend, focused frontend/backend/Rust suites, and a real Whisper file-source test. |
+| 17. Git evidence | Based on `5efeb4d`. Changes stay on `feature/personal-alpha-native-shell`. |
+| 18. Limitations | Real conversational inference, native screenshot and physical speech, Siri and compositor acceptance remain open for this run. |
+| 19. Rebuild exercise | Create an offset-aware event, update with the correct revision, and prove a stale write fails without changing the saved event. |
+| 20. Educational content | Use a disposable environment to show a deterministic system result with Ollama unreachable, followed by a Calendar event save and reload. |

@@ -1041,3 +1041,7 @@ Starting from `7a814c9`, replace the workspace palette, expose scoped appearance
 ## Obsidian Cobalt
 
 At `ba1168b`, the native host already used transparency. The refinement removed the shared controls fill and introduced individually painted controls and common cobalt tokens. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+At `5efeb4d`, a collapsed Home nav click landed in the wrong workspace and Home hid a completed command. Verified in a production browser, then removed the hover resize and routed Home submissions to Chat. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

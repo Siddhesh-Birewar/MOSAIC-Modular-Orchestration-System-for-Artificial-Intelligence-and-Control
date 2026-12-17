@@ -53,7 +53,7 @@ class LiveCapture:
                                 vocabulary=getattr(self.state.stt,'supports_vocabulary',False)
                                 if vocabulary:
                                     result=await self.state.stt.transcribe(audio,'en',vocabulary=(
-                                        'containerization','container image','Docker Compose','host operating system kernel',
+                                        'containerization','container image','Docker Compose','host operating system kernel','checksum',
                                     ))
                                 else:
                                     result=await self.state.stt.transcribe(audio,'en')

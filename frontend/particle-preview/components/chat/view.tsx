@@ -217,7 +217,13 @@ export function RealChatScreen({ composer, onRestoreDraft, onViewResources, onOp
     {!chat.demo && !chat.unlocked && chat.desktop && <p role="status">Your local session is locked or expired. Restart MOSAIC to reconnect.</p>}
     {!chat.demo && !chat.unlocked && !chat.desktop && chat.assessed && <form className="feature-toolbar chat-unlock" onSubmit={event => { event.preventDefault(); const value = code; setCode(''); void chat.unlock(value); }}><label className="feature-field">{chat.enabled ? 'Owner chat unlock' : 'Private chat disabled · provision a server-side owner unlock first'}<input aria-label="Owner chat unlock" type="password" value={code} autoComplete="off" onChange={event => setCode(event.target.value)} disabled={!chat.enabled} /></label><button className="feature-button" type="submit" disabled={!chat.enabled || !code}>Unlock private chat</button></form>}
 
-    {!chat.demo && connection.snapshot?.health.ok && !connection.snapshot.runtime.ok && <p role="status">Ollama is unavailable. Model discovery refreshes automatically after it starts. <button className="feature-button" disabled={chat.busy||!chat.unlocked||!!chat.pendingAction} onClick={()=>void chat.send('Start Ollama')}>Request Start Ollama</button> <button className="feature-button" onClick={connection.refresh}>Refresh connection</button><br/>Allow Ollama under Settings → Local action permissions before requesting a launch.</p>}
+    {!chat.demo && connection.snapshot?.health.ok && !connection.snapshot.runtime.ok && <section className="chat-runtime-notice" aria-label="Ollama recovery">
+      <p role="status">Ollama is unavailable. Local commands still work.</p>
+      <div className="feature-actions">
+        <button className="feature-button" disabled={chat.busy||!chat.unlocked||!!chat.pendingAction} onClick={()=>void chat.send('Start Ollama')}>Request Start Ollama</button>
+        <button className="feature-button" onClick={connection.refresh}>Refresh connection</button>
+      </div>
+    </section>}
     {voice?.busy&&<div className="chat-voice-status" role="status">{voice.state.phase==='listening'?'Listening':voice.state.phase==='speaking'?'Speaking':'Processing voice'} <button type="button" className="feature-button" onClick={()=>voice.cancel()}>{voice.state.phase==='speaking'?'Stop speaking':'Stop voice'}</button></div>}
     {voice?.state.reason==='transcription_language_mismatch'&&<p className="chat-voice-status" role="alert">The transcript did not match the selected language. Review the words in Voice, then choose Hindi or Auto for mixed speech.</p>}
     {voice?.state.phase==='playback_ready'&&<button className="feature-button" onClick={voice.speakResponse}>Play audio</button>}

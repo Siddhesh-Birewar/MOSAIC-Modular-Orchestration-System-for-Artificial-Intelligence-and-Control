@@ -114,15 +114,16 @@ def test_cancelled_power_spawn_is_reaped_without_leaking_owned_process():
 
 
 def test_schema6_upgrade_preserves_existing_notes(tmp_path):
-    from app.database import Database
+    from app.database import Database, SCHEMA_VERSION
     path=tmp_path/'legacy.sqlite3';db=Database(path)
     with db.transaction() as conn:
         conn.execute("INSERT INTO notes VALUES('legacy','Existing','Synthetic retained data',NULL,'before','before')")
         conn.execute('DROP TABLE personal_shortcut_runs');conn.execute('DROP TABLE personal_text_sources');conn.execute('DROP TABLE personal_shortcuts')
+        conn.execute('DROP TABLE personal_calendar_events')
         conn.execute('PRAGMA user_version=6')
     db.close();restored=Database(path)
     with restored.transaction() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0]==9
+        assert conn.execute('PRAGMA user_version').fetchone()[0]== SCHEMA_VERSION
         assert conn.execute("SELECT content FROM notes WHERE id='legacy'").fetchone()[0]=='Synthetic retained data'
         assert conn.execute("SELECT count(*) FROM personal_note_revisions WHERE note_id='legacy'").fetchone()[0]==1
     restored.close()
@@ -181,6 +182,7 @@ def test_schema8_shortcut_preserves_binding_and_disabled_trigger_stays_local(tmp
     with db.transaction() as conn:
         conn.execute('DROP TABLE personal_shortcut_runs')
         conn.execute('ALTER TABLE personal_shortcuts DROP COLUMN description')
+        conn.execute('DROP TABLE personal_calendar_events')
         conn.execute('PRAGMA user_version=8')
         conn.execute("""INSERT INTO personal_shortcuts(id,name,tool_id,arguments,binding,enabled,revision,triggers)
             VALUES('0f111111-2222-4333-8444-555555555555','Read memory','system_memory','{}','Control+Alt+KeyC',0,2,'["read memory"]')""")

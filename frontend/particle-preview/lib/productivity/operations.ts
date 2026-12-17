@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'shortcutHistory'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'|'captureRemove'|'captureAudio'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'calendarEvents'|'createCalendarEvent'|'updateCalendarEvent'|'deleteCalendarEvent'|'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'shortcutHistory'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'|'captureRemove'|'captureAudio'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'createCollection'|'searchLibrary'|'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -21,6 +21,11 @@ function note(v:unknown,withRevision=false):Record<string,unknown> {
     tags:d.tags.map(t=>str(t,40)),archived:d.archived,...(withRevision?{revision:revision(d.revision)}:{})};
 }
 const queryName=(data:unknown,length:number)=>str(record(data).name,length).trim();
+function utcTimestamp(value:unknown):string {
+  const text=str(value,35);
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(text)||!Number.isFinite(Date.parse(text)))throw Error('invalid_data');
+  return text;
+}
 function task(v:unknown,withRevision=false):Record<string,unknown> {
   const d=record(v);keys(d,['title','description','note_id','priority','due_at',...(withRevision?['revision']:[])]);
   if(d.note_id!=null&&!isUuid(d.note_id))throw Error('invalid_data');
@@ -44,6 +49,27 @@ export function plan(v:unknown):Plan {
   const get=(path:string,markdown=false):Plan=>({path,method:'GET',mutation:false,markdown});
   const write=(path:string,method:'POST'|'PATCH'|'PUT'|'DELETE',payload?:Record<string,unknown>):Plan=>({path,method,payload,mutation:true});
   switch(d.op as Operation) {
+    case 'calendarEvents': {
+      const data=record(d.data);keys(data,['start','end','offset']);
+      const offset=data.offset??0;
+      if(typeof offset!=='number'||!Number.isSafeInteger(offset)||offset<0)throw Error('invalid_data');
+      const params=new URLSearchParams({start:utcTimestamp(data.start),end:utcTimestamp(data.end),offset:String(offset)});
+      return get('/productivity/calendar/events?'+params);
+    }
+    case 'createCalendarEvent':case 'updateCalendarEvent': {
+      const data=record(d.data);
+      const editing=d.op==='updateCalendarEvent';
+      keys(data,['title','starts_at','ends_at',...(editing?['revision']:[])]);
+      return write('/productivity/calendar/events'+(editing?'/'+id():''),editing?'PUT':'POST',{
+        title:str(data.title,200).trim(),starts_at:utcTimestamp(data.starts_at),ends_at:utcTimestamp(data.ends_at),
+        ...(editing?{revision:revision(data.revision)}:{request_id:d.requestId}),
+      });
+    }
+    case 'deleteCalendarEvent': {
+      if(d.confirmed!==true)throw Error('confirmation_required');
+      const data=record(d.data);keys(data,['revision']);
+      return write('/productivity/calendar/events/'+id()+'/delete','POST',{revision:revision(data.revision),confirmed:true});
+    }
     case 'applications':return get('/desktop/actions/applications');
     case 'allowApplication':{
       const data=record(d.data);keys(data,['name','allowed','mode']);

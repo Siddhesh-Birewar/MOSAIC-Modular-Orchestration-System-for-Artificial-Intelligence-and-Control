@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.core.config import Settings
-from app.database import Database
+from app.database import Database, SCHEMA_VERSION
 from app.main import create_app
 from app.resources import ResourceBudgets
 from backend.tests.client import TestClient
@@ -229,7 +229,7 @@ def test_library_task_provenance_survives_restart_and_existing_notes_remain(tmp_
         assert c.get('/memories/'+memory['id'],headers=AUTH).json()['text']=='Synthetic local preference'
         assert c.get('/memories/search',headers=AUTH,params={'q':'Synthetic local'}).json()['memories'][0]['id']==memory['id']
         assert c.app.state.ollama.calls==0
-        assert c.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]==9
+        assert c.app.state.database.connection.execute('PRAGMA user_version').fetchone()[0]== SCHEMA_VERSION
 
 
 def test_schema5_upgrade_backfills_legacy_note_without_losing_base_tables(tmp_path):
@@ -237,7 +237,7 @@ def test_schema5_upgrade_backfills_legacy_note_without_losing_base_tables(tmp_pa
     with db.transaction() as conn:
         conn.execute("INSERT INTO notes VALUES('old-note','Before upgrade','Keep canonical data',NULL,'before','before')")
         for name in ('personal_note_insert','personal_note_update','personal_note_delete'):conn.execute('DROP TRIGGER '+name)
-        for name in ('personal_shortcut_runs','personal_text_sources','personal_shortcuts','personal_tasks','personal_note_documents','personal_library_settings','personal_note_revisions','personal_note_metadata','personal_notes_fts'):conn.execute('DROP TABLE '+name)
+        for name in ('personal_calendar_events','personal_shortcut_runs','personal_text_sources','personal_shortcuts','personal_tasks','personal_note_documents','personal_library_settings','personal_note_revisions','personal_note_metadata','personal_notes_fts'):conn.execute('DROP TABLE '+name)
         conn.execute('PRAGMA user_version=5')
     db.close();upgraded=Database(path)
     with upgraded.transaction() as conn:

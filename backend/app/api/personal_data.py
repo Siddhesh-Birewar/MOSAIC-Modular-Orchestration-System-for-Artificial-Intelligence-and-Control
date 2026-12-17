@@ -1,17 +1,18 @@
 """Authenticated local notes, learning records, and curated memories."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import re
 import sqlite3
 from typing import Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.api.tools import require_local_token
 from app.security.policy import protected_memory
+from app.personal.calendar_events import CalendarEvents
 
 
 async def validate_storage(request: Request) -> None:
@@ -309,3 +310,69 @@ def retrieve_memories(database, query: str, limit: int = 5) -> list[dict]:
         rows = conn.execute("SELECT * FROM memories WHERE enabled=1 AND (" + " OR ".join("text LIKE ?" for _ in terms) + ") ORDER BY importance DESC, updated_at DESC LIMIT ?",
                             (*[f"%{term}%" for term in terms], limit)).fetchall()
     return [_row(row) for row in rows]
+
+
+class CalendarEventInput(Input):
+    title: str = Field(min_length=1, max_length=200)
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+
+    @field_validator("starts_at", "ends_at", mode="before")
+    @classmethod
+    def string_timestamp(cls, value):
+        if not isinstance(value, str) or "T" not in value:
+            raise ValueError("Timestamp needs an ISO date, time, and offset")
+        return value
+
+    @model_validator(mode="after")
+    def valid_event(self):
+        self.title = self.title.strip()
+        if not self.title or not timedelta(0) < self.ends_at - self.starts_at <= timedelta(days=31):
+            raise ValueError("Calendar event needs a title and an end after the start within 31 days")
+        return self
+
+
+class CalendarEventCreate(CalendarEventInput):
+    request_id: UUID
+
+
+class CalendarEventUpdate(CalendarEventInput):
+    revision: int = Field(ge=1, strict=True)
+
+
+class CalendarEventDelete(Input):
+    revision: int = Field(ge=1, strict=True)
+    confirmed: Literal[True]
+
+
+@router.get("/productivity/calendar/events")
+def list_calendar_events(request: Request, start: AwareDatetime, end: AwareDatetime,
+                         limit: int = Query(default=100, ge=1, le=100), offset: int = Query(default=0, ge=0)):
+    if not timedelta(0) < end - start <= timedelta(days=93):
+        raise HTTPException(422, detail="calendar_invalid_range")
+    return {"events": CalendarEvents(request.app.state.database).listing(start, end, limit, offset)}
+
+
+@router.post("/productivity/calendar/events", status_code=201)
+def create_calendar_event(request: Request, body: CalendarEventCreate):
+    try:
+        return CalendarEvents(request.app.state.database).create(body.request_id, body.title, body.starts_at, body.ends_at)
+    except ValueError as exc:
+        raise HTTPException(409, detail="calendar_revision_conflict") from exc
+
+
+@router.put("/productivity/calendar/events/{event_id}")
+def update_calendar_event(request: Request, event_id: UUID, body: CalendarEventUpdate):
+    try:
+        return CalendarEvents(request.app.state.database).update(event_id, body.revision, body.title, body.starts_at, body.ends_at)
+    except ValueError as exc:
+        raise HTTPException(409, detail="calendar_revision_conflict") from exc
+
+
+@router.post("/productivity/calendar/events/{event_id}/delete")
+def delete_calendar_event(request: Request, event_id: UUID, body: CalendarEventDelete):
+    try:
+        CalendarEvents(request.app.state.database).delete(event_id, body.revision)
+    except ValueError as exc:
+        raise HTTPException(409, detail="calendar_revision_conflict") from exc
+    return {"deleted": True}

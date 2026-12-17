@@ -20,6 +20,14 @@ const NOTES=['id','note_id','title','content','category','subject_id','subject',
 const TASKS=['id','title','description','note_id','note_revision','origin','state','priority','due_at','remind_at','approved_at','revision','reminder_enabled','reminder_next_run','reminder_state','created_at','updated_at'];
 const MEMORIES=['id','text','category','source','enabled','importance','created_at','updated_at'];
 function project(op:string,v:unknown):Record<string,unknown> {
+  const calendarFields=['id','title','starts_at','ends_at','created_at','updated_at','revision'];
+  if(op==='calendarEvents'){
+    const rows=object(v).events;
+    if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');
+    return {events:rows.map(row=>pick(row,calendarFields))};
+  }
+  if(op==='createCalendarEvent'||op==='updateCalendarEvent')return pick(v,calendarFields);
+  if(op==='deleteCalendarEvent')return {deleted:object(v).deleted===true};
   if(op==='notifications'||op==='subjects'||op==='topics'||op==='subjectNotes'){
     const key=op==='subjectNotes'?'notes':op;
     const rows=object(v)[key];if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');
@@ -90,7 +98,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
   try {body=await jsonBody(request);operation=plan(body);}catch{return fail('invalid_request',400);}
   const requestId=body.requestId as string;
   if(operation.mutation) {
-    if((session.value.used.has(requestId)&&!['createNote','createTextSource'].includes(String(body.op)))||(!session.value.used.has(requestId)&&session.value.used.size>=200))return fail('duplicate_or_session_limit',409);
+    if((session.value.used.has(requestId)&&!['createNote','createTextSource','createCalendarEvent'].includes(String(body.op)))||(!session.value.used.has(requestId)&&session.value.used.size>=200))return fail('duplicate_or_session_limit',409);
     session.value.used.add(requestId);
   }
   let fetched=false;
@@ -103,7 +111,7 @@ export async function handle(request:Request,fetcher:typeof fetch=fetch):Promise
     if(!response.ok) {
       let code='backend_error';
       try {const error=object(JSON.parse(await boundedText(response,4096)));const value=error.detail??error.code;
-        if(typeof value==='string'&&/^(resource|embedding|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power|application|automation)_[a-z_]{1,70}$/.test(value))code=value;
+        if(typeof value==='string'&&/^(resource|embedding|personal|note|task|memory|knowledge|subject|reminder|capture|microphone|shortcut|power|application|automation|calendar)_[a-z_]{1,70}$/.test(value))code=value;
       }catch{/* Do not echo arbitrary backend text. */}
       return fail(response.status===401?'unauthorized':response.status===403?'forbidden':code,response.status);
     }

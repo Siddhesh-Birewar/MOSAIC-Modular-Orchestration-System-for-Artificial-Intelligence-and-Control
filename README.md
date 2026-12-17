@@ -1,5 +1,7 @@
 # MOSAIC
 
+Local Calendar events support creation, editing, weekly navigation and confirmed deletion. Sending from the Home composer opens Chat so the response stays visible. [Current desktop verification](docs/integration/FINAL_ENGINEERING.md).
+
 **Obsidian Cobalt** uses neutral glass and cobalt highlights. In the floating assistant, hover or Tab to the controls and choose **Chat** to show the composer. [Preview with disposable data](docs/integration/OBSIDIAN_COBALT.md).
 
 **Obsidian Glass** keeps the interactive assistant on Home and the ambient face and halo behind full-width workspaces. Use **Settings → Appearance** for visibility, blur, glass opacity, accent and text size. [Disposable visual review](docs/integration/PA_STABILIZATION_03.md).

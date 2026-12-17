@@ -927,3 +927,7 @@ Native visual performance, foreground or minimized CPU comparisons, and any GPU 
 ## Obsidian Cobalt
 
 No new native performance comparison. The source change removes the floating control backdrop filters and adds no renderer or background worker. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Four-second host sample and a synthetic file-backed Capture run are documented in the current evidence index. No foreground, minimized or GPU comparison was performed. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

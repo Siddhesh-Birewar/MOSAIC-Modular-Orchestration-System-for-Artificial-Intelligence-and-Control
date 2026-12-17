@@ -475,3 +475,7 @@ Show synthetic Home, Chat and Notes side by side. Explain how the same live canv
 ## Obsidian Cobalt
 
 With authorized synthetic content, film the orb over a bright wallpaper and demonstrate how individual controls remain readable when the desktop shows through. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
+
+## Autonomous desktop engineering checkpoint
+
+Demonstrate the offline browser returning real memory and opening a synthetic Capture note. Use a new approved native recording for any on-desktop clip. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).

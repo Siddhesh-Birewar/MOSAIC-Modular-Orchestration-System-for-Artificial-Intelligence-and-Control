@@ -1,5 +1,9 @@
 # Project state
 
+## Autonomous desktop engineering checkpoint
+
+Calendar now supports local revisioned events on the existing database. Home navigation and response visibility were repaired after browser reproduction. A separate native inspection reached authenticated readiness without disturbing the existing session. A file-backed Capture run used the installed Whisper and completed its final checkpoint. [Current completion matrix and evidence](integration/FINAL_ENGINEERING.md).
+
 ## Obsidian Cobalt · native visual acceptance open
 
 The workspace theme now uses neutral charcoal and shared cobalt accents. The floating orb uses individually styled controls, a Chat-triggered composer and a transparent shared layout. The existing transparent native host, microphone ownership and renderer are reused. [Visual review](integration/OBSIDIAN_COBALT.md).
