@@ -283,7 +283,7 @@ function useController() {
     function refreshHistoryInBackground(epoch:number, source:ChatProvider) {
         void historyReads.current.run(()=>source.list(),setHistory,()=>epoch===generation.current).catch(()=>{});
     }
-    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string;source?:'voice'|'chat'|'wake' }): Promise<boolean> {
+    async function send(text: string, voice?: { signal: AbortSignal; onComplete(answer: string): void;onReceipt?(answer:string):void;onSentence?:(sentence:SpeechSentence)=>Promise<void>;speech?:'stable'|'balanced';onTiming?:TimingSink;requestId?:string;source?:'voice'|'chat'|'wake' }, { actionOnly = false }: { actionOnly?: boolean } = {}): Promise<boolean> {
         const sendStarted=performance.now();let firstToken=false;
         lastSendError.current = '';
         if (dataMode !== demo || lock.current || pendingAction || !text.trim()) {
@@ -375,6 +375,11 @@ function useController() {
             const message='Wake commands require an authenticated native session and a short local instruction.';
             setWakeDiagnostics({raw:text,result:message});
             setError(message);
+            return false;
+        }
+        if (actionOnly) {
+            setError('This action is not available in the current local session.');
+            setPhase('error');
             return false;
         }
         voice?.onTiming?.('routing',performance.now()-sendStarted);

@@ -716,3 +716,7 @@ If master-off is still awaiting release, keep the microphone disabled and check 
 ## PA-STABILIZATION-02
 
 An in-flight wake claim could return after Stop. Invalidate its generation before cleanup and suppress any obsolete result. The owner-reported grey recording remains unverified. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+The previous blue opaque reading surfaces obscured particles and the ambient layer used strong blackout dimming. The revised workspace shell keeps dense glass confined to reading areas. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

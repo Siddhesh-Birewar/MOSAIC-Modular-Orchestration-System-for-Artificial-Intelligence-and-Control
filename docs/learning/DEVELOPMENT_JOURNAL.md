@@ -1033,3 +1033,7 @@ On base `f083b40`, prior owner evidence showed failures in global voice activati
 ## PA-STABILIZATION-02
 
 At baseline `b072a7d`, functional workspaces shared the particle grid. Work progressed through shell, Chat, workspace styling, safe idle speech-worker release, wake cancellation and native host privacy. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+Starting from `7a814c9`, replace the workspace palette, expose scoped appearance preferences, and reorganize Home, Chat, Notes, Capture and Settings around existing data and actions. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

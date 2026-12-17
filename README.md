@@ -1,5 +1,7 @@
 # MOSAIC
 
+**Obsidian Glass** keeps the interactive assistant on Home and the ambient face and halo behind full-width workspaces. Use **Settings → Appearance** for visibility, blur, glass opacity, accent and text size. [Disposable visual review](docs/integration/PA_STABILIZATION_03.md).
+
 Home contains the interactive assistant. Chat and productivity workspaces fill the area beside the navigation rail. Use **Settings → Appearance** to change text size. Chat can refresh a resource assessment or release the idle MOSAIC speech worker while retaining the draft. [PA-STABILIZATION-02 owner checks](docs/integration/PA_STABILIZATION_02.md).
 
 Use **Voice → Test microphone** for a local signal check. Use **⌘⇧Space** for voice activation where global registration is available. The [stabilization owner check](docs/integration/PA_STABILIZATION_01.md) covers microphone release, screenshots, Capture, Notes and restart persistence.

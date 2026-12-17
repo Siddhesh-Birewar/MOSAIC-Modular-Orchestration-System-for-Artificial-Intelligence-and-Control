@@ -468,3 +468,7 @@ The [Core Audio adapter](../../backend/app/voice/core_audio.py) reads system aud
 ## PA-STABILIZATION-02
 
 React keeps particle presence mounted. CSS Grid and scoped custom properties control workspaces. FastAPI exposes the idle release action and Tauri reapplies window capture policy. System fonts keep the UI offline. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+CSS custom properties carry the glass palette. A validated local storage record restores bounded appearance values. The existing native shell and local service contracts continue to serve the app. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

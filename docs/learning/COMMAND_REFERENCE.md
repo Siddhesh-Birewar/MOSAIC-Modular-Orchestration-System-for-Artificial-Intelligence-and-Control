@@ -655,3 +655,7 @@ Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pypro
 ## PA-STABILIZATION-02
 
 From the native worktree, run `cd frontend/particle-preview && npm run typecheck && npm run test:integration` for frontend verification. From the worktree root, run `cargo test --manifest-path src-tauri/Cargo.toml` for native tests. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+From the permanent worktree, build the frontend inside `frontend/particle-preview` with `npm run build`. For the owner-run disposable native launch command, see [visual review](../integration/PA_STABILIZATION_03.md#short-visual-review). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

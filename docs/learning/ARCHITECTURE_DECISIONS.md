@@ -590,3 +590,7 @@ Use the native event identity to scope the global shortcut and the existing micr
 ## PA-STABILIZATION-02
 
 One mounted presence stage changes visual treatment across workspace navigation. The native orb remains a separate presentation host. Idle TTS release is an authenticated operation on the owned worker. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+Use one live ambient stage for workspaces, with transparency on surfaces and blur only on the background face. Keep appearance choices separate from existing particle and voice state. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

@@ -91,7 +91,7 @@ type ParticleCanvasProps = {
 const MAX_DIM_REGIONS = 24
 const LAYOUT_REGION_SELECTORS = [
   '.screen-content', '.topbar', '.sidebar', '.note-card', '.task-row', '.feature-card', '.project-entry',
-  '.learning-row', '.editorial-link', '.composer', '.feature-field input', '.feature-field textarea',
+  '.learning-row', '.home-action', '.composer', '.feature-field input', '.feature-field textarea',
   '.feature-field select', '.screen-content h1', '.screen-content h2', '.screen-content .work-heading p',
   '.screen-content .work-toolbar', '[role="dialog"]', '.modal', '.document-viewer', '.system-detail-panel',
 ].join(',')
@@ -372,7 +372,7 @@ export function SilverParticleHalo({ settings, systemReducedMotion = false, adap
         ['.screen-content', 0.46, 30, 66],
         ['.topbar', 0.48, 10, 40],
         ['.sidebar', 0.52, 24, 52],
-        ['.note-card,.task-row,.feature-card,.project-entry,.learning-row,.editorial-link', 0.25, 18, 30],
+        ['.note-card,.task-row,.feature-card,.project-entry,.learning-row,.home-action,.note-reader', 0.25, 18, 30],
         ['.composer,.feature-field input,.feature-field textarea,.feature-field select', 0.16, 14, 24],
         ['.screen-content h1,.screen-content h2,.screen-content .work-heading p,.screen-content .screen-intro', 0.2, 8, 20],
         ['[role="dialog"],.modal,.document-viewer,.system-detail-panel', 0.09, 18, 24],

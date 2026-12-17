@@ -17,7 +17,7 @@ type Section='notes'|'tasks'|'memory'|'knowledge';
 type Mode='fixture'|'private';
 export type NoteEditorDraft={value:NoteInput;selected:Note|null;tags:string;requestId:string};
 const glass:CSSProperties={border:'1px solid rgba(255,255,255,.11)',borderRadius:26,
-  background:'var(--aurora-surface, rgba(255,255,255,.065))',
+  background:'var(--surface-card, rgba(255,255,255,.065))',
   boxShadow:'0 20px 60px rgba(0,0,0,.22)',padding:24};
 const action:CSSProperties={border:'1px solid rgba(255,255,255,.16)',borderRadius:999,
   background:'rgba(255,255,255,.07)',color:'inherit',padding:'9px 16px',cursor:'pointer'};
@@ -148,7 +148,7 @@ export function ProductivityWorkspace({section,voice,openNoteId,rememberDraft}:{
     generation.current++;readSequence.current++;
     if(mode==='private'){void privateClient.lock();setUnlocked(false);}
     setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
-    setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
+    setOpenedNote(null);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);
     setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setShowArchived(false);setCode('');
     setError('');setNotice('');setPendingDelete(null);setLoading(false);
     if(next==='private')void privateClient.status().then(v=>{setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}).catch(()=>setEnabled(false));
@@ -180,8 +180,11 @@ export function ProductivityWorkspace({section,voice,openNoteId,rememberDraft}:{
     const tags=tagsText.split(',').map(t=>t.trim()).filter(Boolean);
     if(tags.length>20||tags.some(t=>t.length>40)){setError('Use at most 20 tags, each up to 40 characters.');return;}
     const input={...noteDraft,tags};
-    const okay=await run(()=>selected?port.updateNote(selected.id,input,selected.revision):port.createNote(input,draftNoteRequest.current),'Note saved.');
-    if(okay){setSearchTerm('');setQuery('');setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
+    let saved: Note | null = null;
+    const okay=await run(async()=>{
+      saved=selected?await port.updateNote(selected.id,input,selected.revision):await port.createNote(input,draftNoteRequest.current);
+    },'Note saved.');
+    if(okay&&saved){setOpenedNote(saved);setSearchTerm('');setQuery('');setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');setShowArchived(false);}
   }
   async function saveTask(){
     if(!taskDraft.title.trim()){setError('A task title is required.');return;}
@@ -198,16 +201,20 @@ export function ProductivityWorkspace({section,voice,openNoteId,rememberDraft}:{
     await run(async()=>{const markdown=await port.exportNote(row.id);const url=URL.createObjectURL(new Blob([markdown],{type:'text/markdown'}));
       const link=document.createElement('a');link.href=url;link.download='mosaic-note.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'Note exported.');
   }
+  const inspectedNote=editing?selected:openedNote;
+  const dictating=['starting','recording','paused','finishing'].includes(dictation.phase);
   const title={notes:'Notes',tasks:'Tasks',memory:'Memory',knowledge:'Library'}[section];
   const capability=capabilityFor(section,{demo:mode==='fixture',privateUnlocked:unlocked});
   return <div className="screen-content work-content" aria-label={`${title} productivity workspace`}>
-    <WorkspaceHeader title={title}/>
+    <WorkspaceHeader title={title}>{section==='notes'&&(mode==='fixture'||unlocked)&&
+      <button className="feature-button primary" type="button" disabled={editing||dictating||loading} onClick={()=>editNote(null)}>New note</button>
+    }</WorkspaceHeader>
     <div className="capability-line developer-only" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</div>
-    <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
+    {developer&&<div className="feature-actions">
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>
-      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();if(rememberDraft)rememberDraft.current=null;setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
-    </div>
+      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();if(rememberDraft)rememberDraft.current=null;setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setOpenedNote(null);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
+    </div>}
     {mode==='private'&&enabled===null&&<p role="status">Connecting your collection…</p>}
     {mode==='fixture'&&<p role="status">Demo records are temporary and disappear when you leave this screen.</p>}
     {mode==='private'&&desktop&&storage==='disposable'&&<p role="status">This native acceptance collection is temporary. Notes disappear when MOSAIC closes. Use the explicit personal-data launch mode for notes you want to keep.</p>}
@@ -220,36 +227,84 @@ export function ProductivityWorkspace({section,voice,openNoteId,rememberDraft}:{
       <button style={{...action,marginTop:12}} type="submit" disabled={enabled!==true||!code}>Unlock</button>
     </form>}
     {(mode==='fixture'||unlocked)&&<>
-      <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>
-        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&e.keyCode!==229&&section!=='knowledge'){const term=query.trim();if(term===searchTerm)void refresh();else setSearchTerm(term);}}} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
+      {section!=='notes'&&<div className="feature-actions">
+        {(section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&e.keyCode!==229&&section!=='knowledge'){const term=query.trim();if(term===searchTerm)void refresh();else setSearchTerm(term);}}} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
         {section==='knowledge'&&mode==='private'&&<label>Search method <select value={retrieval} onChange={e=>{setHits([]);setRetrieval(e.target.value)}}><option value="keyword">Keyword · no model</option><option value="semantic">Semantic · local embeddings</option><option value="hybrid">Hybrid · local embeddings</option></select></label>}
-        {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(mode==='private'?await privateClient.searchLibrary(query,retrieval):await port.keywordKnowledge(query)),'Search finished.');}} disabled={loading||!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>{const value=query.trim();if(value===searchTerm)void refresh();else setSearchTerm(value);}}>Search</button>}
+        {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(mode==='private'?await privateClient.searchLibrary(query,retrieval):await port.keywordKnowledge(query)),'Search finished.');}} disabled={loading||!query.trim()}>Search</button>:section==='memory'&&<button style={action} type="button" onClick={()=>{const value=query.trim();if(value===searchTerm)void refresh();else setSearchTerm(value);}}>Search</button>}
         <button style={action} type="button" onClick={()=>{void refresh();}}>Refresh</button>
-        {section==='notes'&&<><button style={action} type="button" aria-pressed={!showArchived} onClick={()=>{setShowArchived(false);setHistory(null);}}>Active notes</button><button style={action} type="button" aria-pressed={showArchived} onClick={()=>{setShowArchived(true);setHistory(null);}}>Archived notes</button><button style={action} type="button" onClick={()=>editNote(null)}>New note</button></>}
-      </div>
+      </div>}
       {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
       {section==='notes'&&<>
-        {mode==='private'&&unlocked&&<><TextNotesPanel client={privateClient}/></>}
-        {mode==='private'&&unlocked&&<div style={{...glass,marginBottom:16}}><h2>Temporary dictation draft</h2><p className="feature-muted">Unsaved text is temporary until you save a Note. Record up to 5 minutes. MOSAIC transcribes short chunks locally; review the text before saving. This is separate from the Chat microphone.</p><div className="feature-actions"><button style={action} type="button" disabled={!voice?.canDictate||['starting','recording','paused','finishing'].includes(dictation.phase)} onClick={()=>{void startDictation();}}>Start dictation</button>{dictation.phase==='recording'&&<button style={action} type="button" onClick={()=>dictationRef.current?.pause()}>Pause</button>}{dictation.phase==='paused'&&<button style={action} type="button" onClick={()=>dictationRef.current?.resume()}>Resume</button>}{['recording','paused'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>{void dictationRef.current?.finish();}}>Stop and review</button>}{['starting','recording','paused','finishing'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>dictationRef.current?.cancel()}>Cancel</button>}</div><p role="status">{dictation.phase==='recording'||dictation.phase==='paused'?`${dictation.phase==='paused'?'Paused':'Recording'} · ${Math.floor(dictation.seconds/60)}:${String(dictation.seconds%60).padStart(2,'0')}`:dictation.phase==='finishing'?'Finishing local transcription…':dictation.phase==='completed'?'Transcript ready for review.':dictation.phase==='error'?'Dictation stopped. Review the error below.':'Microphone is off.'}</p>{dictation.transcript&&<p className="feature-muted">Transcript so far: {dictation.transcript.slice(-350)}</p>}{dictation.phase==='error'&&<p role="alert">{dictation.reason==='resource_deferred'?'Local speech recognition was deferred by memory protection. Your completed text is still available below.':dictation.reason==='microphone_interrupted'?'The microphone was interrupted. You can review the completed text or start a new dictation.':dictation.reason==='dictation_audio_inactive'?'Microphone opened but delivered no audio samples. Try again while this window is visible.':dictation.reason==='dictation_backpressure'?'Transcription fell behind recording. The microphone stopped to protect memory.':dictation.reason==='dictation_no_speech'?'No speech was transcribed.':'Dictation could not complete. Your completed text is preserved below.'}</p>}{dictation.phase==='error'&&dictation.transcript&&<button style={action} type="button" onClick={()=>reviewDictation(dictation.transcript)}>Review partial transcript</button>}</div>}
-        {openedNote&&!editing&&<article className="workspace-surface note-reader" aria-label="Opened note"><h2>{openedNote.title}</h2><p style={{whiteSpace:'pre-wrap'}}>{openedNote.content}</p>
-          <details><summary>Note details and revisions</summary><p>{provenance(openedNote.capture)||'Manual note'} · Revision {openedNote.revision}</p>
-            <button type="button" className="feature-button" onClick={()=>void run(async()=>setHistory(await port.revisions(openedNote.id)),'Revision history loaded.')}>Show revisions</button>
-          </details><div className="shortcut-actions"><button className="feature-button" onClick={()=>{editNote(openedNote);setOpenedNote(null);}}>Edit note</button><button className="feature-button" onClick={()=>void exportNote(openedNote)}>Export</button><button className="feature-button" onClick={()=>setOpenedNote(null)}>Close note</button></div>
-        </article>}
-        {editing&&<div className="workspace-surface note-reader"><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Your changes stay here if saving fails.':''}</p>
-          <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>
-          <textarea style={{...field,marginTop:10,minHeight:250}} aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={e=>setNoteDraft({...noteDraft,content:e.target.value})} placeholder="Write your note"/>
-          <label>Category<input style={field} value={noteDraft.category??''} maxLength={80} onChange={e=>setNoteDraft({...noteDraft,category:e.target.value||null})}/></label>
-          {mode==='private'&&<label>Subject<select style={field} value={noteDraft.subject_id??''} onChange={e=>setNoteDraft({...noteDraft,subject_id:e.target.value||null})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
-          <input style={{...field,marginTop:10}} aria-label="Note tags" value={tagsText} onChange={e=>setTagsText(e.target.value)} placeholder="Tags, separated by commas"/>
-          <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
-        </div>}
-        {!loading&&notes.length===0&&<WorkspaceFeedback>{showArchived?'No archived notes found.':'No active notes found. Create a manual note or change your search.'}</WorkspaceFeedback>}
-        <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p><button type="button" className="feature-button" onClick={()=>{setOpenedNote(row);requestAnimationFrame(()=>document.querySelector('.note-reader')?.scrollIntoView({block:'nearest'}));}}>Open note</button><small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
-          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}>{!row.archived&&<button style={action} type="button" onClick={()=>editNote(row)}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,!row.archived),row.archived?'Note restored.':'Note archived.');}}>{row.archived?'Restore':'Archive'}</button></div>
-        </article>)}</div>
-        {markdown&&<div style={glass}><textarea style={field} rows={8} aria-label="Exported Markdown" readOnly value={markdown} onFocus={event=>event.target.select()}/><button style={action} onClick={()=>setMarkdown('')}>Close Markdown</button></div>}
-        {history&&<div style={{...glass,marginTop:16}}><h2>Revision history</h2>{history.map(row=><p key={`${row.id}-${row.revision}`}>Revision {row.revision}: {row.title}<span style={{display:'block',whiteSpace:'pre-wrap'}}>{row.content}</span></p>)}</div>}
+        <div className="notes-workbench">
+          <aside className="workspace-surface notes-collection" aria-label="Note collection">
+            <form className="notes-search" onSubmit={event=>{
+              event.preventDefault();
+              if(editing||dictating)return;
+              const term=query.trim();
+              if(term===searchTerm)void refresh();else setSearchTerm(term);
+            }}>
+              <input type="search" className="notes-field" aria-label="Search Notes" placeholder="Search notes" value={query} onChange={event=>setQuery(event.target.value)}/>
+              <button className="feature-button" type="submit" disabled={editing||dictating}>Search</button>
+            </form>
+            <div className="feature-actions notes-filters" aria-label="Filter notes">
+              <button className="feature-button" type="button" aria-pressed={!showArchived} disabled={editing||dictating} onClick={()=>setShowArchived(false)}>Active</button>
+              <button className="feature-button" type="button" aria-pressed={showArchived} disabled={editing||dictating} onClick={()=>setShowArchived(true)}>Archived</button>
+            </div>
+            {!loading&&notes.length===0&&<WorkspaceFeedback>{showArchived?'No archived notes found.':'No active notes found.'}</WorkspaceFeedback>}
+            <ul className="note-index">
+              {notes.map(row=><li key={row.id}><button type="button" disabled={editing||dictating}
+                aria-current={inspectedNote?.id===row.id?'true':undefined} onClick={()=>{setOpenedNote(row);setHistory(null);setMarkdown('');}}>
+                <strong>{row.title}</strong><span>{row.content.slice(0,140)}</span>
+                <small>{new Date(row.updated_at).toLocaleDateString()}{row.tags.length>0&&' · '+row.tags.join(', ')}</small>
+              </button></li>)}
+            </ul>
+          </aside>
+          <div className="notes-main">
+            {inspectedNote&&<details className="workspace-surface notes-inspector">
+              <summary>Note details</summary>
+              <dl>
+                {inspectedNote.created_at&&<><dt>Created</dt><dd>{new Date(inspectedNote.created_at).toLocaleString()}</dd></>}
+                <dt>Last modified</dt><dd>{new Date(inspectedNote.updated_at).toLocaleString()}</dd>
+                <dt>Revision</dt><dd>{inspectedNote.revision}</dd>
+                {inspectedNote.tags.length>0&&<><dt>Tags</dt><dd>{inspectedNote.tags.join(', ')}</dd></>}
+                {provenance(inspectedNote.capture)&&<><dt>Source</dt><dd>{provenance(inspectedNote.capture)}</dd></>}
+              </dl>
+              <div className="feature-actions">
+                <button className="feature-button" type="button" disabled={loading} onClick={()=>void run(async()=>setHistory(await port.revisions(inspectedNote.id)),'Revision history loaded.')}>Show revisions</button>
+                {!editing&&<button className="feature-button" type="button" disabled={loading||dictating} onClick={()=>void run(async()=>{
+                  setOpenedNote(await port.archiveNote(inspectedNote.id,inspectedNote.revision,!inspectedNote.archived));
+                },inspectedNote.archived?'Note restored.':'Note archived.')}>{inspectedNote.archived?'Restore':'Archive'}</button>}
+              </div>
+              {history&&<div className="note-revisions"><h3>Revision history</h3>{history.map(row=><details key={row.revision}><summary>Revision {row.revision} · {row.title}</summary><p className="note-content">{row.content}</p></details>)}</div>}
+            </details>}
+            {openedNote&&!editing&&<article className="workspace-surface note-reader" aria-label="Opened note">
+              <header className="note-title-row"><div><h2>{openedNote.title}</h2><span className="feature-muted">{openedNote.archived?'Archived':'Saved'}</span></div>
+                <div className="feature-actions">
+                  {!openedNote.archived&&<button className="feature-button primary" disabled={loading||dictating} onClick={()=>editNote(openedNote)}>Edit note</button>}
+                  <button className="feature-button" disabled={loading} onClick={()=>void exportNote(openedNote)}>Export</button>
+                </div>
+              </header>
+              <p className="note-content">{openedNote.content}</p>
+            </article>}
+            {editing&&<form className="workspace-surface note-reader" onSubmit={event=>{event.preventDefault();void saveNote();}}>
+              <header className="note-title-row"><div><h2>{selected?'Edit note':'New note'}</h2><span className="feature-muted">Unsaved draft</span></div>
+                <div className="feature-actions"><button className="feature-button primary" type="submit" disabled={loading}>Save note</button>
+                <button className="feature-button" type="button" disabled={loading} onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
+              </header>
+              <input className="notes-field note-title-input" aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={event=>setNoteDraft({...noteDraft,title:event.target.value})} placeholder="Title"/>
+              <textarea className="notes-field note-editor" aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={event=>setNoteDraft({...noteDraft,content:event.target.value})} placeholder="Write your note"/>
+              <div className="note-fields">
+                <label className="feature-field">Category<input value={noteDraft.category??''} maxLength={80} onChange={event=>setNoteDraft({...noteDraft,category:event.target.value||null})}/></label>
+                {mode==='private'&&<label className="feature-field">Subject<select value={noteDraft.subject_id??''} onChange={event=>setNoteDraft({...noteDraft,subject_id:event.target.value||null})}><option value="">No subject</option>{subjects.map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>}
+                <label className="feature-field">Tags<input value={tagsText} onChange={event=>setTagsText(event.target.value)} placeholder="Comma-separated tags"/></label>
+              </div>
+            </form>}
+            {!openedNote&&!editing&&<section className="workspace-surface note-reader"><h2>Select a note</h2><p className="feature-muted">Choose a saved note or create a new one.</p></section>}
+            {markdown&&<section className="workspace-surface note-reader"><textarea className="notes-field" rows={8} aria-label="Exported Markdown" readOnly value={markdown} onFocus={event=>event.target.select()}/><button className="feature-button" type="button" onClick={()=>setMarkdown('')}>Close Markdown</button></section>}
+          </div>
+        </div>
+        {mode==='private'&&unlocked&&<details className="workspace-surface notes-support"><summary>Import desktop text</summary><TextNotesPanel client={privateClient}/></details>}
+        {mode==='private'&&unlocked&&<details className="workspace-surface notes-support"><summary onClick={event=>{if(dictating)event.preventDefault();}}>Dictate a note</summary><p className="feature-muted">Unsaved text is temporary until you save a Note. Record up to 5 minutes. MOSAIC transcribes short chunks locally; review the text before saving. This is separate from the Chat microphone.</p><div className="feature-actions"><button style={action} type="button" disabled={editing||!voice?.canDictate||['starting','recording','paused','finishing'].includes(dictation.phase)} onClick={()=>{void startDictation();}}>Start dictation</button>{dictation.phase==='recording'&&<button style={action} type="button" onClick={()=>dictationRef.current?.pause()}>Pause</button>}{dictation.phase==='paused'&&<button style={action} type="button" onClick={()=>dictationRef.current?.resume()}>Resume</button>}{['recording','paused'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>{void dictationRef.current?.finish();}}>Stop and review</button>}{['starting','recording','paused','finishing'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>dictationRef.current?.cancel()}>Cancel</button>}</div><p role="status">{dictation.phase==='recording'||dictation.phase==='paused'?`${dictation.phase==='paused'?'Paused':'Recording'} · ${Math.floor(dictation.seconds/60)}:${String(dictation.seconds%60).padStart(2,'0')}`:dictation.phase==='finishing'?'Finishing local transcription…':dictation.phase==='completed'?'Transcript ready for review.':dictation.phase==='error'?'Dictation stopped. Review the error below.':'Microphone is off.'}</p>{dictation.transcript&&<p className="feature-muted">Transcript so far: {dictation.transcript.slice(-350)}</p>}{dictation.phase==='error'&&<p role="alert">{dictation.reason==='resource_deferred'?'Local speech recognition was deferred by memory protection. Your completed text is still available below.':dictation.reason==='microphone_interrupted'?'The microphone was interrupted. You can review the completed text or start a new dictation.':dictation.reason==='dictation_audio_inactive'?'Microphone opened but delivered no audio samples. Try again while this window is visible.':dictation.reason==='dictation_backpressure'?'Transcription fell behind recording. The microphone stopped to protect memory.':dictation.reason==='dictation_no_speech'?'No speech was transcribed.':'Dictation could not complete. Your completed text is preserved below.'}</p>}{dictation.phase==='error'&&dictation.transcript&&<button style={action} type="button" onClick={()=>reviewDictation(dictation.transcript)}>Review partial transcript</button>}</details>}
       </>}
       {section==='tasks'&&<><div style={glass}><h2>{editingTask?'Edit task':'New task'}</h2><p className="feature-muted">Reminders appear in the local inbox while MOSAIC is running. Editing a task cancels its old reminder.</p><input style={field} aria-label="Task title" maxLength={200} value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="Task title"/><textarea style={{...field,marginTop:10}} aria-label="Task description" maxLength={4000} value={taskDraft.description} onChange={e=>setTaskDraft({...taskDraft,description:e.target.value})} placeholder="Details (optional)"/><label className="feature-muted" style={{display:'block',marginTop:10}}>Due date and time (optional)<input style={{...field,marginTop:6}} type="datetime-local" aria-label="Task due date" value={dueDraft} onChange={e=>setDueDraft(e.target.value)}/></label>
         <label>Priority <select value={taskDraft.priority} onChange={e=>setTaskDraft({...taskDraft,priority:e.target.value as TaskInput['priority']})}>{['low','normal','high'].map(p=><option key={p}>{p}</option>)}</select></label>

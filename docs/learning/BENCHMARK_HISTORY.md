@@ -919,3 +919,7 @@ A four-second read-only sample of the running checkpoint showed 7.02 GiB availab
 ## PA-STABILIZATION-02
 
 A four-second read-only point sample showed 9.55 GiB available, 5.19 GiB compressed, normal pressure and zero added swapouts or pageouts. Local Ollama reported no resident models. GPU allocation and worker-release savings were unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+Native visual performance, foreground or minimized CPU comparisons, and any GPU or admission impact still need an authorized like-for-like run. See [recorded verification](../integration/PA_STABILIZATION_03.md). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

@@ -173,6 +173,14 @@ export function RealChatScreen({ composer, onRestoreDraft, onViewResources, onOp
   },[chat.messages,chat.phase]);
   const historyRows=chat.history.filter(row=>
     ((row.title||'')+' '+row.model+' '+new Date(row.created_at).toLocaleString()).toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase()));
+  const dayFormat=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});
+  const groups=new Map<string,typeof historyRows>();
+  for(const row of historyRows){
+    const date=new Date(row.created_at);
+    const day=Number.isFinite(date.getTime())?dayFormat.format(date):'Date unavailable';
+    const rows=groups.get(day);
+    if(rows)rows.push(row);else groups.set(day,[row]);
+  }
   const title=chat.messages.find(message=>message.role==='user')?.content.trim().replace(/\s+/g,' ').slice(0,72)||'New conversation';
   const selectedModel = models.find(model => model.name === chat.model);
 
@@ -189,7 +197,7 @@ export function RealChatScreen({ composer, onRestoreDraft, onViewResources, onOp
     chat.phase==='queued'?'Waiting for the model':selectedModel?.loaded?'Model resident':
     selectedModel?'Installed · unloaded':connection.snapshot?.models.ok&&chat.model?'Model not installed':'Local session';
 
-  return <div className="screen-content chat-content aurora-chat">
+  return <div className="screen-content chat-content obsidian-chat">
     <header className="chat-compact-header">
       <div className="chat-title"><span>Conversation</span><h1 title={title}>{title}</h1><p role="status">{runtimeState}</p></div>
       <div className="chat-header-actions">
@@ -220,11 +228,17 @@ export function RealChatScreen({ composer, onRestoreDraft, onViewResources, onOp
     <div className={`chat-layout ${historyOpen?'show-history':''}`}>
       {historyOpen&&ready&&<aside className="chat-history" aria-label="Conversation history">
         <label className="feature-field">Search history<input type="search" placeholder="Search title, model or date" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/></label>
-        <button className="feature-button" type="button" onClick={()=>void chat.refresh()} disabled={chat.busy}>Refresh history</button>
-        {historyRows.length===0&&<p>No matching conversations.</p>}
-        <ul>{historyRows.map(row=><li key={row.id}><button type="button" aria-current={chat.current?.id===row.id?'true':undefined}
-          disabled={chat.busy||!!chat.pendingAction} onClick={()=>void chat.select(row.id)}>
-          <strong>{row.title||'Untitled conversation'}</strong><span>{row.model} · {new Date(row.created_at).toLocaleString()}</span></button></li>)}</ul>
+        <div className="feature-actions">
+          <button className="feature-button" type="button" onClick={chat.fresh} disabled={chat.busy||!!chat.pendingAction}>New conversation</button>
+          <button className="feature-button" type="button" onClick={()=>void chat.refresh()} disabled={chat.busy}>Refresh</button>
+        </div>
+        {historyRows.length===0&&<p className="chat-history-empty">No matching conversations.</p>}
+        {[...groups].map(([day,rows])=><section key={day}><h2>{day}</h2><ul>{rows.map(row=><li key={row.id}>
+          <button type="button" aria-current={chat.current?.id===row.id?'true':undefined}
+            disabled={chat.busy||!!chat.pendingAction} onClick={()=>{void chat.select(row.id);if(window.matchMedia('(max-width: 760px)').matches)setHistoryOpen(false);}}>
+            <strong>{row.title||'Untitled conversation'}</strong><span>{row.model}</span>
+          </button>
+        </li>)}</ul></section>)}
       </aside>}
       <section className="conversation-panel" aria-label="Conversation with MOSAIC">
         <div ref={thread} className="message-list" aria-live="off" onScroll={e=>{

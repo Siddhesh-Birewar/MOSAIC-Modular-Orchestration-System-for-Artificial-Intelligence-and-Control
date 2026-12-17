@@ -589,3 +589,7 @@ A hotkey event identifies the requested native chord. A microphone lease identif
 ## PA-STABILIZATION-02
 
 **Incremental admission** is the additional memory needed at request time. **Ended-track receipt** is evidence that WebView capture tracks ended before the matching microphone lease is released. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+**Translucent surface** means the background shows through a fill color while its text stays fully opaque. **Backing store** is the canvas's internal pixel buffer. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

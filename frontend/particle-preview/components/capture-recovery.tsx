@@ -137,10 +137,10 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
     <WorkspaceHeader title="Capture"><button className="feature-button" onClick={()=>onNotes()}>Open Notes</button></WorkspaceHeader>
     <div className="capture-layout"><div className="capture-main">
     <section className="shortcut-surface shortcut-editor" aria-label="Record audio">
-      {active&&session?<><h2>{states[session.state]??'Waiting for recording'}</h2>
+      {active&&session?<><h2 className={session.state==='recording'?'capture-recording-state':undefined}>{states[session.state]??'Waiting for recording'}</h2>
         <p role="timer" style={{fontSize:'2rem',fontVariantNumeric:'tabular-nums'}}>{clock(activeSeconds)}</p>
-        {session.state==='recording'&&!!session.levels?.length&&<div aria-label="Measured microphone level" role="img" style={{height:40,display:'flex',alignItems:'center',gap:4}}>
-          {session.levels.map((level,index)=><span key={index} style={{width:3,height:Math.max(2,Math.min(40,Math.sqrt(level)*65)),borderRadius:3,background:'currentColor'}}/>)}
+        {session.state==='recording'&&!!session.levels?.length&&<div aria-label="Measured microphone level" role="img" className="capture-meter">
+          {session.levels.map((level,index)=><span key={index} style={{height:Math.max(2,Math.min(40,Math.sqrt(level)*65))}}/>)}
         </div>}
         <div className="shortcut-actions">
           {session.state==='recording'&&<button className="feature-button" disabled={busy} onClick={()=>control('pause')}>Pause</button>}

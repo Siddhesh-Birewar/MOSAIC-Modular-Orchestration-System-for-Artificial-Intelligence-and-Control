@@ -1,5 +1,12 @@
 # Changelog
 
+## PA-STABILIZATION-03
+
+- Apply the Obsidian Glass theme across full-width workspaces while retaining Home and native orb behavior.
+- Show the authorized local agenda on Home and group actual Chat history by date.
+- Give Notes a collection, reader, editor and optional inspector.
+- Add local appearance controls and route fixed Music buttons through the existing authenticated action path.
+
 ## PA-STABILIZATION-02
 
 - Give functional workspaces a full-width Midnight Aurora shell and keep the interactive particle stage on Home and the floating orb.

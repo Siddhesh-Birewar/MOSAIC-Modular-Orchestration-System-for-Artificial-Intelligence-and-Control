@@ -178,3 +178,28 @@ Explain why an action definition is not authorization and why a process receipt 
 | 18. Limitations | Native visual inspection, screen recording, physical mic release, Siri, language and cold/warm comparison remain pending. |
 | 19. Rebuild exercise | Implement a two-column shell with an inert absolute background, then add a scroll-thread anchor that follows only near the end. |
 | 20. Educational content | Use a synthetic thread to illustrate the difference between respecting scroll position and always jumping to the latest token. |
+
+## PA-STABILIZATION-03
+
+| Topic | Implementation and evidence |
+| --- | --- |
+| 1. Problem | Blue opaque workspace surfaces hid important parts of the procedural face and halo. |
+| 2. Need | Keep the assistant recognizable while maintaining readable full-width workspaces. |
+| 3. Prerequisites | Start at `7a814c9` with the existing native worktree, lockfile and launcher. |
+| 4. Technologies | CSS custom properties and grid, React, local storage, and the existing Canvas/WebGL renderers. |
+| 5. Selection rationale | Alpha on a card fill preserves sharp foreground text and allows a separately blurred background. |
+| 6. Alternatives and trade-offs | Repeated backdrop filters would create more compositing work. Layered translucent fills reserve a single blur for the existing face. |
+| 7. Architecture | [Dashboard](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) mounts the shared stage and supplies workspace appearance attributes. [Stylesheet](../../../frontend/particle-preview/app/workspaces.css) defines layer ownership and surface colors. |
+| 8. Algorithms | Group Chat history by local date. Validate persisted appearance options against a fixed set. Show only open tasks with a due date on the current local day. |
+| 9. Chronology | Establish glass and ambient layers, then connect Home, Chat, Notes, Capture and Settings affordances, followed by regression verification. |
+| 10. Source symbols | See [`readWorkspaceAppearance`](../../../frontend/particle-preview/lib/workspace-appearance.ts), [`HomeAgenda`](../../../frontend/particle-preview/components/home-agenda.tsx), and [`ProductivityWorkspace`](../../../frontend/particle-preview/components/productivity-workspace.tsx). |
+| 11. Communication | Show private note titles only from local authorized records. Music actions enter Chat for approval and a real result. |
+| 12. Commands | Use `npm run typecheck` and `npm run test:integration` in `frontend/particle-preview`. See [visual review](../../integration/PA_STABILIZATION_03.md#short-visual-review). |
+| 13. Errors and causes | Dense blue fills and strong dim overlays visually obscured the identity layer. The four image references were absent from the supplied attachment. |
+| 14. Performance | The existing canvases retain their lifecycle and quality controls. The ambient-off setting removes the stage from layout so its visibility observers can suspend drawing. See the [measurement record](../../integration/PA_STABILIZATION_03.md). |
+| 15. Security | Notes and the agenda use existing private service grants. Music uses deterministic routing and authorization. Resource and microphone boundaries are preserved. |
+| 16. Testing | TypeScript, both builds and contract verification passed. The test suites passed 161 frontend, 89 backend and 9 Rust tests. Appearance fixtures cover stored values and invalid data. |
+| 17. Git evidence | Based on `7a814c9`. Implementation and verification are on `feature/personal-alpha-native-shell`. |
+| 18. Limitations | Native visual comparison, live audio behavior, screen recording and measured rendering cost remain open. |
+| 19. Rebuild exercise | Render a gradient and a blur on a background layer, then place two glass surfaces of different densities on top. Check that keyboard focus stays sharp. |
+| 20. Educational content | Demonstrate a synthetic Note saved and reopened, followed by a change and reset of the theme. |

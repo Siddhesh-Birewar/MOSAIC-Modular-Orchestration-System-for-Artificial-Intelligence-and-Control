@@ -467,3 +467,7 @@ Demonstrate a synthetic lecture ending through the master-off path. Show the dif
 ## PA-STABILIZATION-02
 
 Show the transition from the particle Home to Chat, then explain how a single retained renderer stays outside the reading surface. Use synthetic Chat and obtain native capture approval before recording. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).
+
+## PA-STABILIZATION-03
+
+Show synthetic Home, Chat and Notes side by side. Explain how the same live canvas appears beneath different glass densities. Record only in an approved disposable session. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).

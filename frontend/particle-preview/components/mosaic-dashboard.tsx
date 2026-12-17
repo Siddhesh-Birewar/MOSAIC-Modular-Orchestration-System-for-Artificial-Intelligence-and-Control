@@ -9,7 +9,7 @@ import {ModelChoice} from '@/components/chat/model-choice'
 import { RealChatScreen } from '@/components/chat/view'
 import { FocusConversation } from '@/components/chat/focus-conversation'
 
-import { useConnection, ConnectionControls, BackendWorkspace, resultLabel } from '@/components/integration/connection'
+import { useConnection, BackendWorkspace } from '@/components/integration/connection'
 
 import { memo, useCallback, useEffect, useEffectEvent, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react'
 import {
@@ -54,6 +54,9 @@ import {
 import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
 import { useExperience } from '@/components/experience'
+import { HomeAgenda } from '@/components/home-agenda'
+import { WorkspaceHeader } from '@/components/workspace-ui'
+import { APPEARANCE_KEY, DEFAULT_APPEARANCE, readWorkspaceAppearance, type WorkspaceAppearance } from '@/lib/workspace-appearance'
 import { SettingsWorkspace } from '@/components/settings-workspace'
 import { microphoneLabel } from './voice/live-panel'
 import { CaptureWorkspace } from './capture-recovery'
@@ -67,6 +70,7 @@ import { ProductivityWorkspace, type NoteEditorDraft } from '@/components/produc
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type SectionId =
+  | 'music'
   | 'overview'
   | 'chat'
   | 'capture'
@@ -169,7 +173,7 @@ const navGroups: { title: string; items: { id: SectionId; label: string; icon: L
  {id:'learning',label:'Learning',icon:GraduationCap},{id:'calendar',label:'Agenda',icon:CalendarDays},
  {id:'tasks',label:'Tasks',icon:Check},{id:'capture',label:'Capture',icon:Mic},{id:'knowledge',label:'Library',icon:Library},
  {id:'memory',label:'Memory',icon:BrainCircuit},{id:'projects',label:'Projects',icon:FolderKanban},
- {id:'shortcuts',label:'Shortcuts',icon:Zap},{id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'voice',label:'Voice',icon:Headphones},{id:'settings',label:'Settings',icon:Settings2},
+ {id:'shortcuts',label:'Shortcuts',icon:Zap},{id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'music',label:'Music',icon:AudioLines},{id:'voice',label:'Voice',icon:Headphones},{id:'settings',label:'Settings',icon:Settings2},
 ]}]
 
 const stateOrder: AssistantState[] = ['idle', 'listening', 'thinking', 'speaking', 'executing', 'approval', 'sleeping']
@@ -213,14 +217,22 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const connection = useConnection()
   const backend = connection.snapshot
   const connectionLabel = connection.mode === 'demo' ? 'DEMO / PREVIEW' : connection.pending && !backend ? 'CONNECTING' : backend?.health.ok ? 'LOCAL BACKEND' : 'DISCONNECTED'
+  const [appearance, setAppearance] = useState<WorkspaceAppearance>(DEFAULT_APPEARANCE)
   const [textSize,setTextSize]=useState<'standard'|'large'>('standard');
   const [settingsCategory,setSettingsCategory]=useState<'general'|'models'>('general');
   useEffect(()=>{
-    try{if(localStorage.getItem('mosaic-workspace-text-size')==='large')setTextSize('large');}catch{}
+    try {
+      if (localStorage.getItem('mosaic-workspace-text-size') === 'large') setTextSize('large')
+      setAppearance(readWorkspaceAppearance(localStorage.getItem(APPEARANCE_KEY)))
+    } catch {}
   },[]);
   function chooseTextSize(size:'standard'|'large'){
     setTextSize(size);
     try{localStorage.setItem('mosaic-workspace-text-size',size);}catch{}
+  }
+  function chooseAppearance(value: WorkspaceAppearance) {
+    setAppearance(value)
+    try { localStorage.setItem(APPEARANCE_KEY, JSON.stringify(value)) } catch {}
   }
   const [activeSection, setActiveSection] = useState<SectionId>('overview')
   const [mode, setMode] = useState<Mode>('overview')
@@ -259,7 +271,6 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const [presenceExpanded, setPresenceExpanded] = useState(true)
   const [orbMode, setOrbMode] = useState(false)
   const silhouetteCanvasRef = useRef<HTMLCanvasElement>(null)
-  const [systemPanelOpen, setSystemPanelOpen] = useState(false)
   const [graphicsMode, setGraphicsMode] = useState<GraphicsMode>('balanced')
   const [renderPreferencesLoaded,setRenderPreferencesLoaded]=useState(false)
   const [adaptiveQualityEnabled, setAdaptiveQualityEnabled] = useState(true)
@@ -370,7 +381,6 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
       setBaseAssistantState('idle')
     }
     setActiveSection(section)
-    setSystemPanelOpen(false)
     if (section === 'overview') setMode('overview')
     else if (section === 'chat') setMode('chat')
     else setMode('work')
@@ -455,7 +465,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   };
 
   return (
-    <main data-text-size={textSize} data-workspace={activeSection} data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${ambientOnly?'workspace-mode':''} ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
+    <main data-ambient={appearance.ambient ? "on" : "off"} data-blur={appearance.blur} data-glass={appearance.glass} data-accent={appearance.accent} data-text-size={textSize} data-workspace={activeSection} data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${ambientOnly?'workspace-mode':''} ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
       <div className="ambient-stage" inert={ambientOnly} aria-hidden={ambientOnly||undefined}>
       <aside className={`presence-zone state-${assistantState} ${orbMode ? 'is-orb-mode' : ''}`} aria-label="MOSAIC particle presence">
         <MemoPresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale*(ambientOnly ? .66 : 1)} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={native.floating || orbMode} onToggleOrbMode={toggleOrbMode} />
@@ -497,7 +507,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             <div className="nav-group" key={group.title}>
               <div className="nav-group-label">{group.title}</div>
               {group.items.map(({ id, label, icon: Icon }) => (
-                <button key={id} className={`nav-item ${activeSection === id ? 'active' : ''}`} type="button" onClick={() => selectSection(id)} aria-current={activeSection === id ? 'page' : undefined} title={sidebarCollapsed ? label : undefined}>
+                <button key={id} className={`nav-item ${activeSection === id ? 'active' : ''}`} type="button" onClick={() => selectSection(id)} aria-label={label} aria-current={activeSection === id ? 'page' : undefined} title={sidebarCollapsed ? label : undefined}>
                   <Icon /><span>{label}</span>
                 </button>
               ))}
@@ -522,10 +532,10 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
             {liveVoice&&!native.floating&&<span className="feature-muted" role="status">{microphoneLabel(voiceLive)}</span>}
             {chat.desktop&&chat.unlocked&&mode==='overview'&&<ModelChoice compact disabled={voiceLive.busy||voiceLive.rearming}/>}
-            <button className="system-strip" type="button" onClick={() => selectSection('settings')} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
+            <button className="system-strip" type="button" onClick={() => {setSettingsCategory('models');selectSection('settings')}} aria-label={`Models and resources · ${connectionLabel}`}>
               <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider developer-only" /><span className="system-strip-detail developer-only">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
             </button>
-            {native.available&&ambientOnly&&<button className="feature-button" type="button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
+            {native.available&&!native.floating&&<button className="feature-button" type="button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
             <button className="icon-button notifications-button" type="button" aria-label="Notifications" onClick={() => selectSection('calendar')}><Bell /></button>
             <button className="mode-select" type="button" onClick={() => mode === 'focus' ? returnFromFocus() : setMode('focus')} aria-pressed={mode === 'focus'}>
               <span className="mode-select-icon"><Sparkles /></span><span>{mode === 'focus' ? 'Exit focus' : 'Focus'}</span>
@@ -533,22 +543,16 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           </div>
         </header>
 
-        <aside className={`system-detail-panel ${systemPanelOpen ? 'is-open' : ''}`} id="system-details" aria-label="System details" hidden={!systemPanelOpen}>
-          <div className="system-detail-heading"><span>SYSTEM / PREVIEW</span><button className="icon-button" type="button" onClick={() => setSystemPanelOpen(false)} aria-label="Close system details"><Plus /></button></div>
-          <dl>
-            <div><dt>Model discovery</dt><dd>{resultLabel(backend?.models)}</dd></div><div><dt>Runtime</dt><dd>{resultLabel(backend?.runtime)}</dd></div><div><dt>Authentication</dt><dd>{backend?.authentication || 'unknown'}</dd></div>
-            <div><dt>Storage</dt><dd>Not connected</dd></div>
-            <div><dt>Voice input</dt><dd>{voiceLive.wake?.microphone_active ? 'Hey MOSAIC microphone active' : microphoneActive ? 'Microphone active locally' : 'Off until requested'}</dd></div>
-            <div><dt>Rendering</dt><dd>Canvas particles · {graphicsMode}</dd></div>
-          </dl>
-          <ConnectionControls />
-        </aside>
-
         {mode === 'overview' && activeSection === 'overview' && (
-          <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
+          <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} agendaConnected={chat.desktop && chat.unlocked && !chat.demo} />
         )}
         {mode === 'chat' && <RealChatScreen composer={chatComposer} voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => {setSettingsCategory('models');selectSection('settings')}} onOpenNotes={()=>selectSection('notes')} />}
-        {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='capture'&&!developer?<CaptureWorkspace recordingId={localSource?.kind==='capture'?localSource.id:undefined} onChat={()=>selectSection('chat')} onNotes={id=>{setLocalSource(id?{kind:'notes',id}:null);selectSection('notes');}}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:activeSection === 'settings' ? <SettingsWorkspace textSize={textSize} onTextSize={chooseTextSize} initialCategory={settingsCategory} onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
+        {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='music'?
+          <MusicWorkspace ready={chat.desktop && chat.unlocked && !chat.demo} onAction={command=>{
+            if (chat.busy || voiceLive.busy || chat.pendingAction) return
+            selectSection('chat')
+            void chat.send(command, undefined, { actionOnly: true })
+          }} busy={chat.busy || voiceLive.busy || !!chat.pendingAction}/>: activeSection==='capture'&&!developer?<CaptureWorkspace recordingId={localSource?.kind==='capture'?localSource.id:undefined} onChat={()=>selectSection('chat')} onNotes={id=>{setLocalSource(id?{kind:'notes',id}:null);selectSection('notes');}}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:activeSection === 'settings' ? <SettingsWorkspace preferences={appearance} onPreferences={chooseAppearance} textSize={textSize} onTextSize={chooseTextSize} initialCategory={settingsCategory} onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
           ? <ProductivityWorkspace section={activeSection} rememberDraft={chat.desktop&&chat.unlocked&&!chat.demo?notesDraft:undefined} openNoteId={localSource?.kind==='notes'?localSource.id:undefined} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
@@ -589,7 +593,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           </form></>}
         <div className="feature-actions"><button className="feature-button" type="button" disabled={!voiceLive.busy&&(chat.busy||!liveVoice||!chat.unlocked||!!chat.pendingAction)} onClick={()=>{voiceLive.setAutomatic(true);(voiceLive.busy||voiceLive.rearming)?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy||voiceLive.rearming?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
       </div>}
-      {native.available && !native.floating && !ambientOnly && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
+      {native.available && !native.floating && mode === 'focus' && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && (voiceLive.busy||voiceLive.rearming) && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
       {shortcutNotice && !(mode === 'work' && activeSection === 'shortcuts') && !chat.pendingAction && <div className="toast-notice" role="status">{shortcutNotice}</div>}
       {notice && <div className="toast-notice" role="status"><Check />{notice}</div>}
@@ -607,40 +611,56 @@ function StateButton({ state, onClick, compact = false }: { state: AssistantStat
   )
 }
 
-function OverviewScreen({ assistantState, onChangeState, onSelectSection }: { assistantState: AssistantState; onChangeState: () => void; onSelectSection: (section: SectionId) => void }) {
-  const quickLinks: { label: string; detail: string; icon: LucideIcon; section: SectionId }[] = [
-    { label: 'Start a conversation', detail: 'Think out loud', icon: SquarePen, section: 'chat' },
-    { label: 'Return to projects', detail: 'Pick up where you left off', icon: FolderKanban, section: 'projects' },
-    { label: 'Open your notes', detail: 'Keep a thought close', icon: BookOpen, section: 'notes' },
+function OverviewScreen({ assistantState, onChangeState, onSelectSection, agendaConnected }: {
+  assistantState: AssistantState
+  onChangeState: () => void
+  onSelectSection: (section: SectionId) => void
+  agendaConnected: boolean
+}) {
+  const quickLinks: { label: string; icon: LucideIcon; section: SectionId }[] = [
+    { label: 'Open Chat', icon: SquarePen, section: 'chat' },
+    { label: 'Open Notes', icon: BookOpen, section: 'notes' },
+    { label: 'Open Capture', icon: Mic, section: 'capture' },
+    { label: 'Open Tasks', icon: Check, section: 'tasks' },
   ]
+  const [today, setToday] = useState<Date | null>(null)
+  useEffect(() => { setToday(new Date()) }, [])
 
-  return (
-    <div className="screen-content overview-content">
-      <div className="welcome-row">
-        <div className="welcome-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL INTELLIGENCE</div>
-          <h1>Make room<br /><em>to think.</em></h1>
-          <p>A quieter place to think, make, and move forward.</p>
-        </div>
+  return <div className="screen-content overview-content home-room">
+    <header className="home-heading">
+      {today && <time>{today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</time>}
+      <h1>Your workspace</h1>
+      <StateButton state={assistantState} onClick={onChangeState}/>
+    </header>
+    <section className="home-actions" aria-label="Quick actions">
+      {quickLinks.map(({ label, icon: Icon, section }) => <button className="home-action" key={section} type="button" onClick={() => onSelectSection(section)}>
+        <Icon aria-hidden="true"/><span>{label}</span><ArrowUpRight aria-hidden="true"/>
+      </button>)}
+    </section>
+    <HomeAgenda connected={agendaConnected} open={() => onSelectSection('calendar')}/>
+  </div>
+}
+
+const musicCommands = [
+  ['Open Music', 'open apple music'],
+  ['Play', 'play apple music'],
+  ['Pause', 'pause apple music'],
+  ['Previous track', 'previous track'],
+  ['Next track', 'next track'],
+  ['Playback status', 'music status'],
+] as const
+
+function MusicWorkspace({ready,busy,onAction}:{ready:boolean;busy:boolean;onAction:(command:string)=>void}) {
+  return <div className="screen-content work-content">
+    <WorkspaceHeader title="Music"/>
+    <section className="workspace-surface agenda-panel">
+      <h2>Apple Music</h2>
+      <p>{ready ? 'Actions open in Chat for approval and playback results.' : 'Playback controls require an unlocked native session.'}</p>
+      <div className="feature-actions">{musicCommands.map(([label, command]) =>
+        <button key={command} className="feature-button" type="button" disabled={!ready || busy} onClick={() => onAction(command)}>{label}</button>)}
       </div>
-
-      <section className="quick-links" aria-label="Suggested actions">
-        <div className="quick-links-heading"><span>BEGIN ANYWHERE</span></div>
-        {quickLinks.map(({ label, detail, icon: Icon, section }, index) => (
-          <button className={`editorial-link editorial-link-${index + 1}`} key={section} type="button" onClick={() => onSelectSection(section)}>
-            <Icon className="editorial-link-icon" />
-            <span className="editorial-link-copy"><strong>{label}</strong><small>{detail}</small></span>
-            <ArrowUpRight className="editorial-link-arrow" />
-          </button>
-        ))}
-      </section>
-
-      <div className="overview-presence-row">
-        <StateButton state={assistantState} onClick={onChangeState} />
-        <span className="overview-disclosure">Your conversations and ideas, together.</span>
-      </div>
-    </div>
-  )
+    </section>
+  </div>
 }
 
 
