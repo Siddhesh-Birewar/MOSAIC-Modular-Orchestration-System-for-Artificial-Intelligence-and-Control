@@ -471,3 +471,7 @@ Show the transition from the particle Home to Chat, then explain how a single re
 ## PA-STABILIZATION-03
 
 Show synthetic Home, Chat and Notes side by side. Explain how the same live canvas appears beneath different glass densities. Record only in an approved disposable session. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+With authorized synthetic content, film the orb over a bright wallpaper and demonstrate how individual controls remain readable when the desktop shows through. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

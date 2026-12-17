@@ -1,6 +1,6 @@
 'use client'
 
-import { useNativeAssistant, nativeControl, nativeDragControl } from '@/lib/native-assistant'
+import { useNativeAssistant, nativeControl } from '@/lib/native-assistant'
 import {ShortcutsWorkspace} from '@/components/shortcuts-workspace';
 import {shortcutFeedbackEvent} from '@/lib/shortcut-binding';
 import {useSavedShortcuts} from '@/lib/shortcuts';
@@ -11,7 +11,7 @@ import { FocusConversation } from '@/components/chat/focus-conversation'
 
 import { useConnection, BackendWorkspace } from '@/components/integration/connection'
 
-import { memo, useCallback, useEffect, useEffectEvent, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react'
+import { memo, useCallback, useEffect, useEffectEvent, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from 'react'
 import {
   Activity,
   ArrowUp,
@@ -54,6 +54,7 @@ import {
 import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
 import { useExperience } from '@/components/experience'
+import { FloatingAssistant } from '@/components/floating-assistant'
 import { HomeAgenda } from '@/components/home-agenda'
 import { WorkspaceHeader } from '@/components/workspace-ui'
 import { APPEARANCE_KEY, DEFAULT_APPEARANCE, readWorkspaceAppearance, type WorkspaceAppearance } from '@/lib/workspace-appearance'
@@ -219,7 +220,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const connectionLabel = connection.mode === 'demo' ? 'DEMO / PREVIEW' : connection.pending && !backend ? 'CONNECTING' : backend?.health.ok ? 'LOCAL BACKEND' : 'DISCONNECTED'
   const [appearance, setAppearance] = useState<WorkspaceAppearance>(DEFAULT_APPEARANCE)
   const [textSize,setTextSize]=useState<'standard'|'large'>('standard');
-  const [settingsCategory,setSettingsCategory]=useState<'general'|'models'>('general');
+  const [settingsCategory,setSettingsCategory]=useState<'general'|'models'|'permissions'>('general');
   useEffect(()=>{
     try {
       if (localStorage.getItem('mosaic-workspace-text-size') === 'large') setTextSize('large')
@@ -439,20 +440,6 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
       : assistantState === 'thinking'
         ? 'PROCEDURAL THINKING MOTION'
         : 'PINK PARTICLE FACE · LOCAL PROCEDURAL RENDER'
-  const wakeLabels:Record<string,string> = {
-    off:'Ready', requesting:'Starting microphone', armed:'Listening for Hey MOSAIC',
-    sampling:'Mic samples arriving', speech:'Speech detected · pause to send',
-    checking:'Checking wake phrase', detected:'Hey MOSAIC heard', error:'Wake stopped',
-    starting:'Starting wake microphone', listening:'Listening for your command', paused:'Wake microphone paused',
-    audio_paused:'Waiting for shared microphone', responding:'Responding', disabled:'Disarmed', command_ready:'Wake command ready',
-  }
-  const wakeStage=wakeLabels[voiceLive.wakeStatus]||voiceLive.wakeStatus.replaceAll('_',' ')
-  const wakeIssue = voiceLive.wakeReason === 'resource_deferred' ? 'Wake stopped: memory protection deferred transcription.'
-    : voiceLive.wakeReason === 'wake_audio_inactive' ? 'Wake stopped: no microphone samples reached the app.'
-    : voiceLive.wakeReason === 'permission_denied' ? 'Wake stopped: microphone permission denied.'
-    : voiceLive.wakeReason === 'voice_backend_unavailable' ? 'Wake stopped: local voice service unavailable.'
-    : voiceLive.wakeReason ? 'Wake stopped: local voice check failed. Open Voice settings.' : null
-
   const workspaceMode=mode==='chat'||mode==='work';
   const ambientOnly=workspaceMode&&!native.floating;
   const chatComposer=<Composer message={message} setMessage={setMessage} onSubmit={submitMessage}
@@ -465,7 +452,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   };
 
   return (
-    <main data-ambient={appearance.ambient ? "on" : "off"} data-blur={appearance.blur} data-glass={appearance.glass} data-accent={appearance.accent} data-text-size={textSize} data-workspace={activeSection} data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${ambientOnly?'workspace-mode':''} ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
+    <main data-ambient={appearance.ambient ? "on" : "off"} data-blur={appearance.blur} data-glass={appearance.glass} data-text-size={textSize} data-workspace={activeSection} data-render-tier={graphicsMode === 'efficiency' ? 'lightweight' : adaptiveQuality.tier} className={`mosaic-app ${ambientOnly?'workspace-mode':''} ${native.floating ? 'is-floating' : ''} ${developer ? 'developer-experience' : 'personal-experience'} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${presenceExpanded ? 'presence-expanded' : 'presence-compact'} ${orbMode ? 'orb-mode' : ''} mode-${mode} ${reducedMotion ? 'reduced-motion' : ''}`}>
       <div className="ambient-stage" inert={ambientOnly} aria-hidden={ambientOnly||undefined}>
       <aside className={`presence-zone state-${assistantState} ${orbMode ? 'is-orb-mode' : ''}`} aria-label="MOSAIC particle presence">
         <MemoPresence state={assistantState} graphicsMode={graphicsMode} adaptiveScale={adaptiveQuality.scale*(ambientOnly ? .66 : 1)} reducedMotion={reducedMotion} microphoneLevelRef={microphoneLevelRef} silhouetteCanvasRef={silhouetteCanvasRef} orbMode={native.floating || orbMode} onToggleOrbMode={toggleOrbMode} />
@@ -571,28 +558,14 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         )}
       </section>
 
-      {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
-        <FloatingDragGrip />
-        {notice&&<p role="status" className="floating-result">{notice}</p>}
-        {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
-        {liveVoice&&<p className="floating-result" role="status">{microphoneLabel(voiceLive)}</p>}
-        {chat.desktop&&chat.unlocked&&!voiceLive.busy&&!voiceLive.rearming&&<ModelChoice compact/>}
-        <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.rearming?'Preparing to listen again':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?wakeStage:voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
-        {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}
-        {voiceLive.microphoneIssue&&<p className="floating-result" role="alert">{voiceLive.microphoneIssue}</p>}{voiceLive.state.reason && !chat.pendingAction && <p className="floating-result">{voiceLive.state.reason==='microphone_busy'?'Notes or another MOSAIC session owns the microphone. Stop it first.':voiceLive.state.reason==='no_speech'?'No speech detected. Tap to try again.':voiceLive.state.reason==='resource_deferred'?voiceLive.answer?'Answer saved. Speech paused by memory protection.':'Not enough memory right now. Your input is saved.':'Open MOSAIC to review this request.'}</p>}
-        {chat.wakeDiagnostics?.trace?.authorization==='denied'&&<button className="feature-button" onClick={()=>{selectSection('settings');nativeControl('dashboard');}}>Open local permissions</button>}
-        {voiceLive.wakeEnabled&&<button type="button" className="feature-button" onClick={()=>voiceLive.setWakePreferences({enabled:false})}>Disable wake mic</button>}
-        {wakeIssue && <p className="floating-result" role="alert">{wakeIssue}</p>}
-        {voiceLive.noteSave&&<p className="floating-result" role={voiceLive.noteSave.status==='saved'?'status':'alert'}>{voiceLive.noteSave.status==='saved'?'Saved in Notes.':voiceLive.noteSave.status==='uncertain'?'Save interrupted. Check Notes before retrying.':'Not saved to Notes. Open Chat to save the answer.'}{voiceLive.noteSave.status==='saved'&&<button className="feature-button" type="button" onClick={()=>{selectSection('notes');nativeControl('dashboard');}}>View Notes</button>}</p>}
-        {voiceLive.state.phase==='deferred' && voiceLive.answer && <p className="floating-result" aria-label="Saved assistant answer">{voiceLive.answer}</p>}
-        {!chat.pendingAction && !voiceLive.busy && <>
-          {chat.error?<p className="floating-result" role="alert">{chat.error}</p>:chat.messages.at(-1)?.role==='assistant'&&voiceLive.state.phase!=='deferred'&&<p className="floating-result">{chat.messages.at(-1)?.content}</p>}
-          <form onSubmit={submitMessage} style={{display:'flex',gap:4,marginBottom:6}}>
-            <textarea rows={1} aria-label="Type or dictate into MOSAIC" placeholder="Type or dictate…" value={message} onChange={event=>setMessage(event.target.value)} onKeyDown={handleComposerKeyDown} style={{flex:1,minWidth:0,padding:8,borderRadius:14,background:'rgba(20,15,19,.8)',color:'inherit'}}/>
-            <button className="feature-button" disabled={chat.busy||!chat.unlocked||!message.trim()}>Send</button>
-          </form></>}
-        <div className="feature-actions"><button className="feature-button" type="button" disabled={!voiceLive.busy&&(chat.busy||!liveVoice||!chat.unlocked||!!chat.pendingAction)} onClick={()=>{voiceLive.setAutomatic(true);(voiceLive.busy||voiceLive.rearming)?voiceLive.cancel():voiceLive.start(true);}}>{voiceLive.busy||voiceLive.rearming?'Stop':'Listen'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('dashboard')} aria-label="Open MOSAIC dashboard">Open MOSAIC</button><button className="feature-button" type="button" onClick={()=>nativeControl(native.pinned?'unpin':'pin')} aria-label={native.pinned?'Unpin floating assistant':'Pin floating assistant'} aria-pressed={native.pinned}>{native.pinned?'Unpin':'Pin'}</button><button className="feature-button" type="button" onClick={()=>nativeControl('hide')} aria-label="Hide floating assistant">Hide</button></div>
-      </div>}
+      {native.floating && <FloatingAssistant
+        pinned={native.pinned} liveVoice={liveVoice} voice={voiceLive} message={message} onMessage={setMessage}
+        onSubmit={submitMessage} onKeyDown={handleComposerKeyDown}
+        onOpenSection={section=>{
+          if(section==='settings')setSettingsCategory('permissions')
+          selectSection(section)
+          nativeControl('dashboard')
+        }}/>}
       {native.available && !native.floating && mode === 'focus' && <button className="feature-button native-orb-button" onClick={()=>nativeControl('orb')}>Float assistant</button>}
       {liveVoice && (voiceLive.busy||voiceLive.rearming) && <button className="voice-stop-floating feature-button" type="button" onClick={()=>voiceLive.cancel()}>Stop {voiceLive.state.phase==='listening'?'microphone':'voice'}</button>}
       {shortcutNotice && !(mode === 'work' && activeSection === 'shortcuts') && !chat.pendingAction && <div className="toast-notice" role="status">{shortcutNotice}</div>}
@@ -787,22 +760,6 @@ function SettingsPanel({ graphicsMode, setGraphicsMode, adaptiveQualityEnabled, 
       <div className="settings-privacy-note"><ShieldCheck /><p><strong>Connection boundaries</strong><br />Model and storage access depend on the selected local or demo mode. Microphone and audio require your action.</p></div>
     </section>
   )
-}
-
-function FloatingDragGrip() {
-  const pointer = useRef<{id:number;x:number;y:number;moved:boolean;last:number}|null>(null)
-  const finish = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const active=pointer.current
-    if(!active || active.id!==event.pointerId)return
-    event.stopPropagation()
-    nativeDragControl('end',event.screenX,event.screenY)
-    pointer.current=null
-    try {event.currentTarget.releasePointerCapture(event.pointerId)} catch { /* Native drag may already own the pointer. */ }
-  }
-  return <div className="floating-drag" aria-label="Drag assistant window" title="Hold and drag to move MOSAIC"
-    onPointerDown={event=>{if(event.button!==0)return;event.stopPropagation();pointer.current={id:event.pointerId,x:event.screenX,y:event.screenY,moved:false,last:0};try{event.currentTarget.setPointerCapture(event.pointerId)}catch{}nativeDragControl('start',event.screenX,event.screenY)}}
-    onPointerMove={event=>{const active=pointer.current;if(!active||active.id!==event.pointerId)return;event.stopPropagation();if(!active.moved&&Math.hypot(event.screenX-active.x,event.screenY-active.y)<7)return;active.moved=true;const now=performance.now();if(now-active.last<33)return;active.last=now;nativeDragControl('move',event.screenX,event.screenY)}}
-    onPointerUp={finish} onPointerCancel={finish}>MOSAIC · DRAG</div>
 }
 
 function FocusScreen({ assistantState, onChangeState, onExit, message, setMessage, onSubmit, onKeyDown, onMic, onAttachment, voice, onRestoreDraft }: { assistantState: AssistantState; onChangeState: () => void; onExit: () => void; message: string; setMessage: (value: string) => void; onSubmit: (event?: FormEvent<HTMLFormElement>) => void; onKeyDown: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => void; onMic: () => void; onAttachment: () => void; voice?: ReturnType<typeof useVoiceLive>; onRestoreDraft: (draft: string) => void }) {

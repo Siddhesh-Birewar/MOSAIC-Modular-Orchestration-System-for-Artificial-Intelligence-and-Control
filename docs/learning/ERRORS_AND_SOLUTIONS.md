@@ -720,3 +720,7 @@ An in-flight wake claim could return after Stop. Invalidate its generation befor
 ## PA-STABILIZATION-03
 
 The previous blue opaque reading surfaces obscured particles and the ambient layer used strong blackout dimming. The revised workspace shell keeps dense glass confined to reading areas. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+The floating controls wrapper had an almost opaque CSS background above a transparent native window. Move surface paint to individual controls and verify against a bright wallpaper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

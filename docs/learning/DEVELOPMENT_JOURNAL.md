@@ -1037,3 +1037,7 @@ At baseline `b072a7d`, functional workspaces shared the particle grid. Work prog
 ## PA-STABILIZATION-03
 
 Starting from `7a814c9`, replace the workspace palette, expose scoped appearance preferences, and reorganize Home, Chat, Notes, Capture and Settings around existing data and actions. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+At `ba1168b`, the native host already used transparency. The refinement removed the shared controls fill and introduced individually painted controls and common cobalt tokens. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

@@ -659,3 +659,7 @@ From the native worktree, run `cd frontend/particle-preview && npm run typecheck
 ## PA-STABILIZATION-03
 
 From the permanent worktree, build the frontend inside `frontend/particle-preview` with `npm run build`. For the owner-run disposable native launch command, see [visual review](../integration/PA_STABILIZATION_03.md#short-visual-review). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+Use `npm run typecheck` and `npm run test:integration` from `frontend/particle-preview`. See the [disposable review launch command](../integration/OBSIDIAN_COBALT.md#native-review). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

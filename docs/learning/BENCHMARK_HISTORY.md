@@ -923,3 +923,7 @@ A four-second read-only point sample showed 9.55 GiB available, 5.19 GiB compres
 ## PA-STABILIZATION-03
 
 Native visual performance, foreground or minimized CPU comparisons, and any GPU or admission impact still need an authorized like-for-like run. See [recorded verification](../integration/PA_STABILIZATION_03.md). [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+No new native performance comparison. The source change removes the floating control backdrop filters and adds no renderer or background worker. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

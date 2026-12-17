@@ -57,12 +57,12 @@ export function ResourceAssessmentNotice({ model }: { model: string }) {
     const connection = useConnection();
     const resources = connection.snapshot?.resources.ok ? connection.snapshot.resources.data : null;
     const assessment = resources?.admission.assessments.find(value => value.model === model);
-    if (!assessment) return <p role="status" style={{color:'#d7bdca',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>
+    if (!assessment) return <p role="status" style={{color:'var(--text-secondary)',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>
       Resource assessment for {model} is unavailable. Refresh the reading before sending.
       <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button>
     </p>;
     if(!developer)return <p role="status" className="resource-summary">{assessment.admitted ? 'Ready for this model' : `Memory limited · needs ${formatGiB(assessment.total_required_bytes)}, ${formatGiB(assessment.available_bytes)} available (${formatGiB(assessment.shortfall_bytes)} short)`} <button type="button" className="resource-deferred-refresh" onClick={connection.refresh} disabled={connection.pending}>Refresh</button></p>;
     const time = assessment.sampled_at == null ? 'unknown time' : new Date(assessment.sampled_at * 1000).toLocaleTimeString();
     const breakdown = admissionBreakdown(assessment);
-    return <p role="status" style={{color:'#d7bdca',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>Resource assessment for {model} at {time}: {formatGiB(assessment.available_bytes)} available. {breakdown.modelState} {breakdown.threshold} {assessment.admitted ? 'Advisory: admitted at this reading.' : `Advisory: ${(assessment.reason || 'unavailable').replaceAll('_',' ')}; shortfall ${formatGiB(assessment.shortfall_bytes)}.`} The backend makes a fresh decision at submission. <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button></p>;
+    return <p role="status" style={{color:'var(--text-secondary)',fontSize:12,lineHeight:1.55,margin:'4px 0'}}>Resource assessment for {model} at {time}: {formatGiB(assessment.available_bytes)} available. {breakdown.modelState} {breakdown.threshold} {assessment.admitted ? 'Advisory: admitted at this reading.' : `Advisory: ${(assessment.reason || 'unavailable').replaceAll('_',' ')}; shortfall ${formatGiB(assessment.shortfall_bytes)}.`} The backend makes a fresh decision at submission. <button type="button" className="resource-deferred-refresh" style={{marginLeft:8}} onClick={connection.refresh} disabled={connection.pending}>{connection.pending ? 'Refreshing…' : 'Refresh assessment'}</button></p>;
 }

@@ -420,3 +420,7 @@ Trace the dashboard's layout switch, then follow the Chat draft from resource re
 ## PA-STABILIZATION-03
 
 Follow the dashboard's ambient stage into Chat and compare shared glass with the denser reading surface. Then trace a Notes save to its verified readback. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+Trace a floating Chat action through the existing shared Chat state. Compare the native window and CSS root backgrounds. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

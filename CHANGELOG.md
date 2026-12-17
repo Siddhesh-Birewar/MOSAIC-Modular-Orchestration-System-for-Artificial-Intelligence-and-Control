@@ -1,5 +1,11 @@
 # Changelog
 
+## Obsidian Cobalt
+
+- Replace purple workspace accents with cobalt and neutral charcoal.
+- Remove the floating assistant's rectangular background and reveal its compact toolbar on hover or keyboard focus.
+- Move the floating composer and model controls behind Chat. Keep Stop and microphone master-off within reach during active use.
+
 ## PA-STABILIZATION-03
 
 - Apply the Obsidian Glass theme across full-width workspaces while retaining Home and native orb behavior.

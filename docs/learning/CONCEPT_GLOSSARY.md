@@ -593,3 +593,7 @@ A hotkey event identifies the requested native chord. A microphone lease identif
 ## PA-STABILIZATION-03
 
 **Translucent surface** means the background shows through a fill color while its text stays fully opaque. **Backing store** is the canvas's internal pixel buffer. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+**Inert** prevents interaction and keyboard focus for a collapsed region. **Native window transparency** and DOM element transparency both affect what shows over the wallpaper. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

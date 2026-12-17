@@ -472,3 +472,7 @@ React keeps particle presence mounted. CSS Grid and scoped custom properties con
 ## PA-STABILIZATION-03
 
 CSS custom properties carry the glass palette. A validated local storage record restores bounded appearance values. The existing native shell and local service contracts continue to serve the app. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+Use CSS alpha fills, focus-within, reduced-motion media queries and React inert state. Existing Tauri window options and native controls are reused. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).

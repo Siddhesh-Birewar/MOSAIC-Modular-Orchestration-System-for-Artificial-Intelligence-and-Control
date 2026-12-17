@@ -3,14 +3,14 @@ import test from 'node:test';
 import { DEFAULT_APPEARANCE, readWorkspaceAppearance } from '../lib/workspace-appearance.ts';
 
 test('workspace appearance round-trips all the owner-controlled visual settings', () => {
-  const settings = { ambient: false, blur: 'diffuse', glass: 'clear', accent: 'silver' };
+  const settings = { ambient: false, blur: 'diffuse', glass: 'clear' };
   assert.deepEqual(readWorkspaceAppearance(JSON.stringify(settings)), settings);
 });
 
-test('stored appearance uses defaults for corrupt values and retains valid choices', () => {
+test('stored appearance retains valid choices and ignores old interface accents', () => {
   assert.deepEqual(readWorkspaceAppearance('{'), DEFAULT_APPEARANCE);
   assert.deepEqual(readWorkspaceAppearance('null'), DEFAULT_APPEARANCE);
-  assert.deepEqual(readWorkspaceAppearance('{"ambient":"false","blur":20,"glass":"dense","accent":"blue"}'), {
+  assert.deepEqual(readWorkspaceAppearance('{"ambient":"false","blur":20,"glass":"dense","accent":"rose"}'), {
     ...DEFAULT_APPEARANCE,
     glass: 'dense',
   });

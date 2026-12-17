@@ -69,10 +69,6 @@ export function SettingsWorkspace({appearance,preferences,onPreferences,voice,li
              const glass=event.target.value;
              if(glass==='clear'||glass==='balanced'||glass==='dense')onPreferences({...preferences,glass});
            }}><option value="clear">Clear</option><option value="balanced">Balanced</option><option value="dense">Dense</option></select></label>
-           <label className="feature-field">Accent<select value={preferences.accent} onChange={event=>{
-             const accent=event.target.value;
-             if(accent==='lavender'||accent==='rose'||accent==='silver')onPreferences({...preferences,accent});
-           }}><option value="lavender">Lavender</option><option value="rose">Rose</option><option value="silver">Silver</option></select></label>
            <label className="feature-field">Text size<select value={textSize} onChange={e=>onTextSize(e.target.value==='large'?'large':'standard')}><option value="standard">Standard</option><option value="large">Large</option></select></label>
          </div>
          <div><button className="feature-button" type="button" onClick={()=>{onPreferences(DEFAULT_APPEARANCE);onTextSize('standard');}}>Restore workspace defaults</button></div>

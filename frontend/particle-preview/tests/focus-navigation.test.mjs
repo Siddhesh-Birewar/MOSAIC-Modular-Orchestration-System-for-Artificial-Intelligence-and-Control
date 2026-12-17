@@ -34,10 +34,12 @@ test('Focus shows shared responses, resource errors, approvals and cancellation 
 });
 
 test('orb drag grip is separate from Listen and waits for movement',()=>{
-  const grip=segment('function FloatingDragGrip(', 'function FocusScreen(');
+  const floating=readFileSync(new URL('../components/floating-assistant.tsx',import.meta.url),'utf8');
+  assert.match(floating,/<FloatingDragGrip\s*\/>/);
+  const grip=floating.slice(floating.indexOf('function FloatingDragGrip('));
   assert.match(grip,/Math\.hypot\(event\.screenX-active\.x,event\.screenY-active\.y\)<7/);
   assert.match(grip,/nativeDragControl\('start'/);
   assert.match(grip,/nativeDragControl\('move'/);
   assert.match(grip,/nativeDragControl\('end'/);
-  assert.doesNotMatch(grip,/voiceLive\.start\(|nativeControl\('listen'/);
+  assert.doesNotMatch(grip,/voice(?:Live)?\.start\(|nativeControl\('listen'/);
 });

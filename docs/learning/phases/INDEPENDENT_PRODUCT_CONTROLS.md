@@ -203,3 +203,28 @@ Explain why an action definition is not authorization and why a process receipt 
 | 18. Limitations | Native visual comparison, live audio behavior, screen recording and measured rendering cost remain open. |
 | 19. Rebuild exercise | Render a gradient and a blur on a background layer, then place two glass surfaces of different densities on top. Check that keyboard focus stays sharp. |
 | 20. Educational content | Demonstrate a synthetic Note saved and reopened, followed by a change and reset of the theme. |
+
+## Obsidian Cobalt
+
+| Topic | Implementation and evidence |
+| --- | --- |
+| 1. Problem | The native transparent orb contained a painted rectangle around its frontend controls. Purple interface surfaces conflicted with the requested neutral palette. |
+| 2. Need | Keep the desktop visible around the live orb and retain usable privacy, voice and conversation controls. |
+| 3. Prerequisites | Start at `ba1168b`, using the permanent native worktree and installed build dependencies. |
+| 4. Technologies | Tauri transparent window, WKWebView, CSS layer colors and React presentation state. |
+| 5. Rationale | Remove the frontend wrapper fill while retaining individual surface contrast. |
+| 6. Trade-offs | An always-visible composer is simpler but adds visual weight. A collapsed inert composer exposes text entry on demand. |
+| 7. Architecture | [Native assistant host](../../../src-tauri/src/assistant.rs) reuses the existing WebView. [FloatingAssistant](../../../frontend/particle-preview/components/floating-assistant.tsx) calls the shared Chat and voice state. |
+| 8. Algorithms | Hover and focus reveal the controls. Stop is exposed from active voice or generation state. Wake, ownership and cleanup state govern microphone-off visibility. |
+| 9. Chronology | Trace host and web backgrounds, remove shared paint, reorganize controls, centralize colors, then verify focused suites. |
+| 10. Source | See the [floating styles](../../../frontend/particle-preview/app/floating-assistant.css), [theme tokens](../../../frontend/particle-preview/app/globals.css) and [preferences parser](../../../frontend/particle-preview/lib/workspace-appearance.ts). |
+| 11. Communication | Accessible labels and tooltips name the icons. The floating status uses live state. |
+| 12. Commands | Run frontend TypeScript and integration tests in `frontend/particle-preview` and `cargo test --manifest-path src-tauri/Cargo.toml` from the worktree root. |
+| 13. Root cause | The Obsidian Glass controls wrapper owned an explicit dark background. Source review confirms the host already asked for a transparent unshadowed window. |
+| 14. Performance | No measured before/after. The floating controls no longer use backdrop filters. No canvas renderer was added. |
+| 15. Security | Existing native bridges, authentication, microphone leases and ToolExecutor rules continue to apply. |
+| 16. Tests | Appearance fixtures cover migration of old interface accents. Chat, voice, native drag and resource recovery remain covered by existing fixtures. |
+| 17. Git | Baseline `ba1168b` on `feature/personal-alpha-native-shell`. |
+| 18. Limitations | The screenshots were absent. Physical bright-wallpaper transparency and native interaction remain pending. |
+| 19. Rebuild exercise | Put an inert composer in a transparent host, then expose it by toggle and return focus on Escape. |
+| 20. Educational content | Contrast a transparent wrapper with a single legible glass control using synthetic data. |

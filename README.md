@@ -1,5 +1,7 @@
 # MOSAIC
 
+**Obsidian Cobalt** uses neutral glass and cobalt highlights. In the floating assistant, hover or Tab to the controls and choose **Chat** to show the composer. [Preview with disposable data](docs/integration/OBSIDIAN_COBALT.md).
+
 **Obsidian Glass** keeps the interactive assistant on Home and the ambient face and halo behind full-width workspaces. Use **Settings → Appearance** for visibility, blur, glass opacity, accent and text size. [Disposable visual review](docs/integration/PA_STABILIZATION_03.md).
 
 Home contains the interactive assistant. Chat and productivity workspaces fill the area beside the navigation rail. Use **Settings → Appearance** to change text size. Chat can refresh a resource assessment or release the idle MOSAIC speech worker while retaining the draft. [PA-STABILIZATION-02 owner checks](docs/integration/PA_STABILIZATION_02.md).

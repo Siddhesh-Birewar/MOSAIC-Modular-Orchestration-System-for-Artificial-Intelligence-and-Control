@@ -1,5 +1,9 @@
 # Project state
 
+## Obsidian Cobalt · native visual acceptance open
+
+The workspace theme now uses neutral charcoal and shared cobalt accents. The floating orb uses individually styled controls, a Chat-triggered composer and a transparent shared layout. The existing transparent native host, microphone ownership and renderer are reused. [Visual review](integration/OBSIDIAN_COBALT.md).
+
 ## PA-STABILIZATION-03 · native visual acceptance open
 
 Obsidian Glass replaces the blue workspace surfaces with translucent charcoal and a recognizable ambient particle stage. Home reads the authorized local agenda. Chat groups stored history, Notes opens verified saves in its reading pane, Settings persists scoped appearance controls, and Music reuses deterministic approvals. [Implementation and visual review](integration/PA_STABILIZATION_03.md).

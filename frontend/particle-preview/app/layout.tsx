@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './workspaces.css'
+import './floating-assistant.css'
 
 export const metadata: Metadata = {
   title: 'MOSAIC — Personal AI OS',
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#080808',
+  themeColor: '#08090d',
 }
 
 export default function RootLayout({

@@ -594,3 +594,7 @@ One mounted presence stage changes visual treatment across workspace navigation.
 ## PA-STABILIZATION-03
 
 Use one live ambient stage for workspaces, with transparency on surfaces and blur only on the background face. Keep appearance choices separate from existing particle and voice state. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-03).
+
+## Obsidian Cobalt
+
+Keep the transparent native host and one mounted renderer. Collapse only the floating composer and its settings, with draft state owned by the dashboard. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#obsidian-cobalt).
