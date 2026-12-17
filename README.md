@@ -1,5 +1,7 @@
 # MOSAIC
 
+**Settings → Privacy & display** controls screen capture for the personal dashboard and floating orb. **Capture** records locally and opens timed transcript review after finalization. Save a raw, cleaned, or structured draft to Notes. In private Chat, try **Find my Docker notes** or **Show my latest lecture recording**. [PA-REPAIR-03 owner checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-03-owner-check).
+
 In Voice settings, choose **Use Siri or manual activation** to turn off passive wake and continuous rearming. Use **Listen** or **⌘⇧Space** on the current debug build. On an installed build available to macOS Shortcuts, an **Open App** shortcut can bring MOSAIC forward through Siri. [Siri setup and coexistence checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#microphone-coexistence-owner-check).
 
 Use **Turn off microphone** in the dashboard, orb or Voice settings, or say **“Stop listening completely.”** This also disables Hey MOSAIC and continuous listening across restarts. A manual mic start, the existing activation shortcut, or **Re-enable microphone** in Voice settings restores manual input. To resume passive wake, separately enable Hey MOSAIC. [Microphone shutdown checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#master-microphone-shutdown-owner-check).

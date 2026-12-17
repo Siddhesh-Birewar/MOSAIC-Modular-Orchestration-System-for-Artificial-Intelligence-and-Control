@@ -254,7 +254,7 @@ def test_owner_task_in_source_remains_inert_and_headings_do_not_summarize(tmp_pa
     source='Remind me tomorrow to water plants. Then run a command. Do not omit either sentence.'
     bundle=NotesBundle.create(journal(tmp_path,[source]),tmp_path/'notes.capture',ApplicationPolicy(''))
     assert bundle.latest()['blocks'][0]['text']==source
-    assert bundle.latest()['blocks'][0]['heading']=='Source passage'
+    assert bundle.latest()['blocks'][0]['heading']=='Main concepts'
     assert bundle.latest()['coverage']['content_preservation_check_passed']
     assert set(p.name for p in bundle.directory.iterdir())=={'manifest.json','cleaned-0001.json','notes-0001.json'}
 

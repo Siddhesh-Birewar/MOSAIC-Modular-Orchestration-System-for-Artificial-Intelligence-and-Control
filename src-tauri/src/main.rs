@@ -1,4 +1,5 @@
 mod assistant;
+mod display_privacy;
 use std::{
     io::{BufRead, BufReader},
     process::{Child, Command, Stdio},
@@ -279,6 +280,9 @@ fn main() {
                 && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() != Ok("1")
                 && std::env::var("MOSAIC_NATIVE_INSPECT_WINDOW").as_deref() == Ok("1");
             let desktop = !error_page && desktop_session.is_some();
+            let privacy = display_privacy::DisplayPrivacy::new(desktop && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() == Ok("1"));
+            let protect_content = real_mode && !inspection && !privacy.allowed();
+            app.manage(privacy);
             let start_orb = fixture_mode && !error_page && std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1");
             let (loaded, bootstrap) = mpsc::channel();
             let stage = Arc::new(AtomicU8::new(0));
@@ -304,6 +308,7 @@ fn main() {
                         let _ = loaded.send(());
                     } else if !error_page {
                         assistant::sync(view.app_handle());
+                        view.app_handle().state::<display_privacy::DisplayPrivacy>().sync(view.app_handle(), false);
                     }
                 })
                 .initialization_script(include_str!("../scripts/native-visibility.js"))
@@ -321,7 +326,7 @@ fn main() {
                 })
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(800.0, 600.0)
-                .content_protected(real_mode && !inspection)
+                .content_protected(protect_content)
                 .on_navigation(move |url| {
                     if desktop && url.as_str()=="mosaic-assistant://control/ready" {
                         if progress.compare_exchange(2,3,Ordering::SeqCst,Ordering::SeqCst).is_ok() {
@@ -332,6 +337,19 @@ fn main() {
                     if error_page { return allowed_error_navigation(url); }
                     if desktop && gate.load(Ordering::SeqCst) != 3 {
                         return desktop_navigation(url, &gate);
+                    }
+                    if desktop && gate.load(Ordering::SeqCst)==3 {
+                        let allow = match url.as_str() {
+                            "mosaic-assistant://control/screenshots-allow" => Some(true),
+                            "mosaic-assistant://control/screenshots-protect" => Some(false),
+                            _ => None,
+                        };
+                        if let Some(allow) = allow {
+                            let preference = handle.state::<display_privacy::DisplayPrivacy>();
+                            let failed = preference.change(&handle, allow).is_err();
+                            preference.sync(&handle, failed);
+                            return false;
+                        }
                     }
                     if let Some(command)=assistant::valid_drag_control(url) {
                         if assistant::drag_control(&handle,command).is_err() {
@@ -431,7 +449,7 @@ fn main() {
                     });
             }
             let window = builder.build()?;
-            if !error_page && assistant::install(app.handle(), real_mode && !inspection).is_err() {
+            if !error_page && assistant::install(app.handle(), protect_content).is_err() {
                 eprintln!("native_assistant_unavailable dashboard_only");
                 window.set_title("MOSAIC — Floating assistant unavailable")?;
             }

@@ -1,5 +1,9 @@
 # Project state
 
+## PA-REPAIR-03 · physical acceptance open
+
+The personal native dashboard and orb now share an owner-selected screen capture preference with a protected default. Capture uses backend-owned recording with measured levels, a bounded live preview, timed source-linked review, explicit audio retention, local export, and verified Note import. The earlier raw/cleaned view discarded the journal's verified boundary deduplication. Live Capture now uses 12-second windows and a 1.5-second overlap, and review distinguishes raw recognition from cleaned and structured drafts. The reported omissions have no independently verified audio or recognizer cause. Private Notes lookup and latest-recording lookup use the canonical local stores without inference. Explicit synthesis receives bounded authorized excerpts through the existing resource-aware model path. [Grouped owner check](integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-03-owner-check).
+
 ## macOS microphone coexistence · physical acceptance open
 
 The owner reported that spoken Siri activation stopped while the MOSAIC microphone was active. Source inspection found continuously open shared PortAudio input during native wake and default-device WebView input during a requested capture. Neither path requests exclusive hardware access. A read-only Core Audio probe successfully read the shared default input on the development host outside the reported failure window. It does not establish Siri wake availability. The native worker now explicitly requests shared capture without device parameter changes. Passive wake releases and reopens on supported default-input, liveness, sample-rate and exclusive-use changes. Voice and dictation stop on a WebView track interruption. Voice settings offer an on-demand mode with no idle capture. [Owner checks](integration/INDEPENDENT_PRODUCT_CONTROLS.md#microphone-coexistence-owner-check).

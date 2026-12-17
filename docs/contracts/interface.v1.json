@@ -567,7 +567,7 @@
       "path": "/capture/live",
       "response_model": false,
       "source": "backend/app/api/live_capture.py",
-      "source_line": 33
+      "source_line": 34
     },
     {
       "access": "owner_bearer",
@@ -577,7 +577,7 @@
       "path": "/capture/live",
       "response_model": false,
       "source": "backend/app/api/live_capture.py",
-      "source_line": 36
+      "source_line": 37
     },
     {
       "access": "owner_bearer",
@@ -587,7 +587,7 @@
       "path": "/capture/live/control",
       "response_model": false,
       "source": "backend/app/api/live_capture.py",
-      "source_line": 45
+      "source_line": 46
     },
     {
       "access": "owner_bearer",
@@ -597,7 +597,7 @@
       "path": "/capture/recovery",
       "response_model": false,
       "source": "backend/app/api/capture_recovery.py",
-      "source_line": 34
+      "source_line": 43
     },
     {
       "access": "owner_bearer",
@@ -607,7 +607,17 @@
       "path": "/capture/recovery/{identity}",
       "response_model": false,
       "source": "backend/app/api/capture_recovery.py",
-      "source_line": 39
+      "source_line": 48
+    },
+    {
+      "access": "owner_bearer",
+      "function": "audio",
+      "literal_return_shapes": [],
+      "method": "GET",
+      "path": "/capture/recovery/{identity}/audio/{chunk}",
+      "response_model": false,
+      "source": "backend/app/api/capture_recovery.py",
+      "source_line": 65
     },
     {
       "access": "owner_bearer",
@@ -617,7 +627,24 @@
       "path": "/capture/recovery/{identity}/import",
       "response_model": false,
       "source": "backend/app/api/capture_recovery.py",
-      "source_line": 44
+      "source_line": 53
+    },
+    {
+      "access": "owner_bearer",
+      "function": "remove",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "removed"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/capture/recovery/{identity}/remove",
+      "response_model": false,
+      "source": "backend/app/api/capture_recovery.py",
+      "source_line": 57
     },
     {
       "access": "owner_bearer",
@@ -794,7 +821,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 425
+      "source_line": 432
     },
     {
       "access": "owner_bearer",
@@ -804,7 +831,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 430
+      "source_line": 437
     },
     {
       "access": "owner_bearer",
@@ -814,7 +841,7 @@
       "path": "/desktop/actions/decision",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 325
+      "source_line": 332
     },
     {
       "access": "owner_bearer",
@@ -1475,7 +1502,7 @@
       "path": "/models/running",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 831
+      "source_line": 853
     },
     {
       "access": "public_local",
@@ -1495,7 +1522,7 @@
       "path": "/models/{model_name}/availability",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 839
+      "source_line": 861
     },
     {
       "access": "owner_bearer",
@@ -1513,7 +1540,7 @@
       "path": "/models/{model_name}/unload",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 851
+      "source_line": 873
     },
     {
       "access": "owner_bearer",
@@ -2258,13 +2285,13 @@
     "backend/app/api/__init__.py": "d93b5f927d5548a8ac36fcb08ff9ea4d61844066f86244c9564b8b01c01428b4",
     "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
-    "backend/app/api/capture_recovery.py": "d211cd34469c9c5a3cf48538808de8031050e8a3313272cf98b8c891e50656d3",
-    "backend/app/api/desktop_actions.py": "e51386ff0d5527eb3d431dcceac583d4c464e1894fbbf386f14720ba4fe1e655",
+    "backend/app/api/capture_recovery.py": "958fc801a13b946777bed976df593112bf633d23eaac859e06ce6a8d859a016f",
+    "backend/app/api/desktop_actions.py": "b1dd8b472037b8afee081a492613dc0825311312e63cd4ace7324ee312028c93",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
-    "backend/app/api/intelligence.py": "7c5051c813b6f16ed7f9afd6f40f3b4cfa7e36507233b01ed181193bfe225cba",
+    "backend/app/api/intelligence.py": "898368a5736fdd92374a581e2e84bd09d34891a2d02a0828a49bf31e2cc979ae",
     "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
-    "backend/app/api/live_capture.py": "560fdefb7cb1b97b146d6335e841315004c11359b783e2d9e2fbd7e712902a62",
+    "backend/app/api/live_capture.py": "3f8fbfe9f0ece5dcb445105618f820e2ab262010efca296121361e81b23c14d9",
     "backend/app/api/microphone.py": "2bde15d5d33ae422cfcd7ecfb917174fcf0e0b06c5d53d424a8ccbe6c2e9dd8c",
     "backend/app/api/native_wake.py": "9bc81eee7b8ec17b343616dfc2e81e9971b4f93f382c66068965fab08943c7ec",
     "backend/app/api/personal_data.py": "9e1d9888c45d46804c494547e0481d4512e0575fc56301e98e6b8e411c190217",
@@ -2277,14 +2304,15 @@
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
     "backend/app/api/voice.py": "3124628bcd89d08c97de6eecfb53a55246f6d7e2c7b9eb8421f730257208217c",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
-    "backend/app/capture_session.py": "53d396ba5644087f1a02506f68cb48f89f6bbf75794bde599056011adca74635",
+    "backend/app/capture_session.py": "b9b8232ac91577b37145f497351c77903e5c6913aaf0be03ce977891cfaebff1",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
-    "backend/app/personal/capture_recovery.py": "b2a831a5406dae8365b8ccedc80856713ba8d9bc496c026c10f569b2794d9745",
+    "backend/app/personal/capture_recovery.py": "8a378aba23cf182f6bd6cfe37034f9c5d89d49812d577283e45c8a8dcd0595b3",
     "backend/app/personal/command_aliases.py": "635e15fee3c628c8c253e86926c233622a90ff41b4f1992c7cdeeb332c8c066d",
     "backend/app/personal/commands.py": "9335918c072cbd37805f9193d9fde4844b7b8b494f2e7b938523bd1b31548c2d",
     "backend/app/personal/contracts.py": "cbb7843268aa245a24ae6800560e21f4e01c3fdd365e31e39fba7b24ced8c21f",
-    "backend/app/personal/library.py": "3ce8be1ef5a2ad5d1eda539813248682b4939648eb06d936b3d55241dfb552d1",
-    "backend/app/personal/live_capture.py": "1eb59a7a638d8ad8e055e1d5eb631112657453ca896b12d0949ecb4812cabf9d",
+    "backend/app/personal/knowledge_commands.py": "fc8ed0fb2802539ee8d19762c8a601733185a920e68ec6c4deb4fbbeacabeeaf",
+    "backend/app/personal/library.py": "5999bd43cc4ae0963b1b83a63194741117c6b966a9f8df338e52402efceefc7b",
+    "backend/app/personal/live_capture.py": "e67c34fec871161b903709c47a4fc761a01ada25acb0222d39b528a314613182",
     "backend/app/personal/product_schema.py": "491f08e86a3c94d69ebcdeb88a8bf2f77d2e6af68907a7355db1484bb6e1d550",
     "backend/app/personal/schema.py": "38ef3e43ee0824aa88dfc5826712f117c1aa0142c1d4cf19fcd84da410402a2f",
     "backend/app/personal/shortcuts.py": "db730682ce5475316078036fb699d14261790fc5bb98c156d3095abadbf7af1e",

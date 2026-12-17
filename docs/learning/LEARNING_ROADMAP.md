@@ -402,3 +402,8 @@ Study [the independent controls phase](phases/INDEPENDENT_PRODUCT_CONTROLS.md#ma
 ## macOS microphone coexistence
 
 Use [the phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#macos-microphone-coexistence) to distinguish app device leases from the operating system’s shared input.
+
+
+## PA-REPAIR-03
+
+Trace the [Capture phase guide](phases/N01B_LIVE_CAPTURE.md#pa-repair-03) from native privacy and PCM capture through Note retrieval.

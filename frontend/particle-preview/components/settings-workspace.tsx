@@ -1,12 +1,35 @@
 'use client';
 import {PersonalActions} from './personal-actions';
 import { nativeControl, useNativeAssistant } from '@/lib/native-assistant';
-import type { ReactNode } from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import { useExperience } from './experience';
 import { useChat } from './chat/state';
 import { BackendWorkspace, ConnectionControls } from './integration/connection';
 import { LiveVoicePanel, VoiceDiagnostics } from './voice/live-panel';
 import type { LiveVoiceController } from './voice/use-voice-live';
+type DisplayPrivacy={available:boolean;allowed:boolean;failed:boolean};
+function DisplayPrivacyControl(){
+ const [value,setValue]=useState<DisplayPrivacy>();
+ const [confirming,setConfirming]=useState(false);
+ useEffect(()=>{
+   const read=()=>setValue((window as Window & {__mosaicDisplayPrivacy?:DisplayPrivacy}).__mosaicDisplayPrivacy);
+   read();window.addEventListener('mosaic-display-privacy',read);
+   return()=>window.removeEventListener('mosaic-display-privacy',read);
+ },[]);
+ if(!value?.available)return null;
+ return <><label className="motion-setting"><span>Allow screenshots and screen recording</span>
+   <input type="checkbox" checked={value.allowed} onChange={event=>{
+    if(event.target.checked){setConfirming(true);return;}
+    setConfirming(false);window.location.href='mosaic-assistant://control/screenshots-protect';
+   }}/></label>
+   {confirming&&<div className="shortcut-actions">
+     <p>Private information visible in MOSAIC may appear in a screenshot or recording.</p>
+     <button className="feature-button" onClick={()=>{setConfirming(false);window.location.href='mosaic-assistant://control/screenshots-allow';}}>Allow screen capture</button>
+     <button className="feature-button" onClick={()=>setConfirming(false)}>Keep protected</button>
+   </div>}
+   <p>Applies to the dashboard and orb immediately and stays set after restart. macOS still controls screen-recording permissions. Some capture tools may ignore window protection.</p>
+   {value.failed&&<p role="alert">Could not change screen capture protection. The previous setting was retained.</p>}</>;
+}
 export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegacy:(section:string)=>void;appearance:ReactNode;voice:LiveVoiceController;liveVoice:boolean}) {
  const native=useNativeAssistant();
  const {developer,setDeveloper}=useExperience();const chat=useChat();
@@ -16,7 +39,7 @@ export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegac
  {native.available && <details className="settings-group"><summary>Desktop assistant</summary><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button><label className="motion-setting"><span>Keep assistant above other windows for this session</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label><p>Activate with ⌘⇧Space. Listening begins only after activation.</p></details>}
  <details className="settings-group"><summary>Local runtime</summary><ConnectionControls/></details>
  <PersonalActions/><details className="settings-group"><summary>Appearance</summary>{appearance}</details>
- <details className="settings-group"><summary>Privacy & permissions</summary><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={async()=>{await voice.updateWake('disable_session');voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID application lock remains unavailable.</p></details>
+ <details className="settings-group"><summary>Privacy &amp; display</summary><DisplayPrivacyControl/><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={async()=>{await voice.updateWake('disable_session');voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID application lock remains unavailable.</p></details>
  <details className="settings-group"><summary>Advanced</summary><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>
  <details><summary>Diagnostics</summary><ConnectionControls/><VoiceDiagnostics voice={voice}/><BackendWorkspace section="resources" controls={false}/></details>
  {developer && <details><summary>Developer previews</summary><div className="feature-actions">{['voice','capture','calendar','documents','learning','activity','privacy'].map(section=><button className="feature-button" key={section} onClick={()=>onLegacy(section)}>{section}</button>)}</div></details>}

@@ -575,3 +575,8 @@ A shutdown revision identifies one microphone lockout. A request using an older 
 ## macOS microphone coexistence
 
 Exclusive audio use is a device hold visible through Core Audio on supporting hardware. A shared stream can still coexist poorly with another application’s wake detection.
+
+
+## PA-REPAIR-03
+
+Verified overlap deduplication removes text from a cleaned representation when the journal establishes shared audio and supporting segment evidence. The raw recognition remains available.

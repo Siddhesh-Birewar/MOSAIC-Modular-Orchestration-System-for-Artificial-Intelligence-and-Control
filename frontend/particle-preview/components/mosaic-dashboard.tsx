@@ -313,6 +313,17 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     if (microphoneSessionRef.current?.context.state !== 'closed') void microphoneSessionRef.current?.context.close()
   }, [])
 
+  const [localSource,setLocalSource]=useState<{kind:'notes'|'capture';id:string}|null>(null);
+  useEffect(()=>{
+    const open=(event:Event)=>{
+      const source=(event as CustomEvent<{kind:'notes'|'capture';id:string}>).detail;
+      if(source&&['notes','capture'].includes(source.kind)&&/^[a-f0-9-]{36}$/i.test(source.id)){
+        setLocalSource(source);selectSection(source.kind);
+      }
+    };
+    window.addEventListener('mosaic-open-local-source',open);
+    return()=>window.removeEventListener('mosaic-open-local-source',open);
+  });
   function selectSection(section: SectionId) {
     if (section !== 'voice' && voiceFixture.active) voiceFixture.reset()
     if (section !== 'chat' && section !== 'settings' && voiceLive.busy) voiceLive.cancel('navigation')
@@ -484,8 +495,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} />
         )}
         {mode === 'chat' && <RealChatScreen voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('settings')} onOpenNotes={()=>selectSection('notes')} />}
-        {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='capture'&&!developer?<CaptureWorkspace onNotes={()=>selectSection('notes')}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:activeSection === 'settings' ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
-          ? <ProductivityWorkspace section={activeSection} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
+        {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='capture'&&!developer?<CaptureWorkspace recordingId={localSource?.kind==='capture'?localSource.id:undefined} onChat={()=>selectSection('chat')} onNotes={id=>{setLocalSource(id?{kind:'notes',id}:null);selectSection('notes');}}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:activeSection === 'settings' ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
+          ? <ProductivityWorkspace section={activeSection} openNoteId={localSource?.kind==='notes'?localSource.id:undefined} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (!message.trim()) { setMessage(draft); chat.clearDraft() } }} />}

@@ -8,7 +8,7 @@ import time
 import shutil
 from uuid import uuid4
 from app.capture import CaptureError
-from app.capture_session import CaptureSession, inspect_session
+from app.capture_session import CaptureSession
 from app.capture_processing import read_source
 from app.knowledge.types import KnowledgeError
 from app.voice.ownership import MicrophoneOwnership, device_root
@@ -28,7 +28,7 @@ class LiveCapture:
         if sample.memory_pressure!='normal' or resources.memory_reason(sample) is not None:
             raise CaptureError('capture_resource_deferred')
 
-    def start(self, loop, minutes: int=30) -> dict:
+    def start(self, loop, minutes: int=30, retain_source_audio: bool=False) -> dict:
         with self.guard:
             if not self.state.settings.capture_enabled:raise KnowledgeError('capture_disabled',403)
             if self.session and not self.finalized:raise KnowledgeError('microphone_busy',409)
@@ -49,7 +49,13 @@ class LiveCapture:
                     try:
                         async with self.state.voice_lock:
                             async with self.state.resources.transcription():
-                                result=await self.state.stt.transcribe(audio,'en')
+                                vocabulary=getattr(self.state.stt,'supports_vocabulary',False)
+                                if vocabulary:
+                                    result=await self.state.stt.transcribe(audio,'en',vocabulary=(
+                                        'containerization','container image','Docker Compose','host operating system kernel',
+                                    ))
+                                else:
+                                    result=await self.state.stt.transcribe(audio,'en')
                                 if self.state.policy.secret_data([result.text,*[row.text for row in result.segments]]):raise CaptureError('capture_transcript_rejected')
                                 return {'text':result.text,'language':result.language,
                                     'segments':[asdict(row) for row in result.segments], 'validation':{'accepted':True}}
@@ -65,7 +71,8 @@ class LiveCapture:
                     except KnowledgeError as error:
                         raise CaptureError('capture_resource_deferred' if error.code.startswith('resource_') else 'capture_transcription_failed') from None
             try:
-                session=self.factory(active/str(uuid4()),transcribe,admission=self.admission,max_seconds=minutes*60)
+                session=self.factory(active/str(uuid4()),transcribe,admission=self.admission,max_seconds=minutes*60,
+                                     window_seconds=12,overlap_seconds=1.5,retain_source_audio=retain_source_audio)
                 session.supervisor.worker_python=self.state.settings.neural_python
                 session.supervisor.microphone_owner=self.owner
                 session.supervisor.microphone_lease=lease
@@ -112,13 +119,12 @@ class LiveCapture:
                 return {'session':None,'ownership':self.owner.status(),'ready':self.state.stt.ready}
             session=self.session
             with session.lock:
-                journal=inspect_session(self.root/session.id if self.finalized else session.directory)
-                raw=[r for r in journal['records'] if r.get('kind')=='raw_transcript']
+                raw=list(session.preview)
                 if self.state.policy.secret_data(raw):raise KnowledgeError('capture_source_policy_blocked',422)
                 return {'session':{'id':session.id,**session.snapshot(),**session.events_after(cursor),
                     'elapsed_seconds':(session.events[-1].elapsed_seconds if session.finished.is_set() and session.events else max(0,time.monotonic()-session.started)) if session.started else 0,
                     'category':session.error or ('capture_cleanup_unverified' if session.finished.is_set() and not self.finalized else None),
-                    'control_revision':session.transitions,'checkpoints':raw,'review_ready':self.finalized,'linguistic_completeness':'unverified'},
+                    'control_revision':session.transitions,'levels':list(session.levels),'checkpoints':raw,'review_ready':self.finalized,'linguistic_completeness':'unverified'},
                     'ownership':self.owner.status(),'ready':self.state.stt.ready}
 
     def control(self, identity: str, action: str, revision: int) -> dict:

@@ -104,15 +104,20 @@ class Library:
         terms=list(dict.fromkeys(re.findall(r'\w+',q,re.UNICODE)))
         if len(terms)>24:raise KnowledgeError('personal_keyword_term_limit',422)
         if q and not terms:return []
-        for literal in re.findall(r'\w+(?:[-+._/#%]\w*)+',q,re.UNICODE):
+        for literal in re.findall(r'\w+(?:(?:[-+._/#]\w+)+|\+\+|#|%)',q,re.UNICODE):
             clauses.append("instr(lower(n.title||char(10)||n.content),?)>0");args.append(literal.lower())
         if terms:
             clauses.append('n.id IN (SELECT note_id FROM personal_notes_fts WHERE personal_notes_fts MATCH ?)')
-            args.append(' AND '.join('"'+t+'"' for t in terms))
+            args.append(' AND '.join('"'+t+'"'+('*' if len(t)>=3 and t==terms[-1] else '') for t in terms))
         with self.db.transaction() as conn:
             rows=conn.execute('SELECT n.id FROM notes n JOIN personal_note_metadata m ON m.note_id=n.id WHERE '+
                 ' AND '.join(clauses)+' ORDER BY n.updated_at DESC,n.id LIMIT ? OFFSET ?',(*args,limit,offset)).fetchall()
         return [self.get(row[0]) for row in rows]
+
+    def capture_note(self, identity: str) -> dict | None:
+        with self.db.transaction() as conn:
+            row=conn.execute("SELECT note_id FROM personal_note_metadata WHERE json_extract(capture,'$.session_id')=? ORDER BY note_id LIMIT 1", (identity,)).fetchone()
+        return self.get(row[0]) if row else None
 
     async def index(self,identity: str,revision: int) -> dict:
         resources=getattr(self.knowledge,'resources',None)

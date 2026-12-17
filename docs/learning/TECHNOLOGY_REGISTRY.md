@@ -454,3 +454,8 @@ No dependency/model/provider installed. Existing SQLite/Pydantic/React and async
 ## macOS microphone coexistence
 
 The [Core Audio adapter](../../backend/app/voice/core_audio.py) reads system audio properties and configures PortAudio through sounddevice. The [WebView microphone helper](../../frontend/particle-preview/lib/voice/microphone.ts) observes ended tracks and interrupted audio contexts.
+
+
+## PA-REPAIR-03
+
+[Tauri window privacy](../../src-tauri/src/display_privacy.rs) applies the same preference to both windows. [Canonical FTS](../../backend/app/personal/library.py) searches Note titles and bodies. [Capture recovery](../../backend/app/personal/capture_recovery.py) projects durable journal evidence into review.

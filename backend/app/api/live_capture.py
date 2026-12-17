@@ -12,6 +12,7 @@ from app.personal.live_capture import LiveCapture
 router=APIRouter(prefix='/capture/live',dependencies=[Depends(require_local_token)])
 class StartRequest(BaseModel):
     minutes: int=Field(default=30,strict=True,ge=1,le=30)
+    retain_source_audio: bool=Field(default=False,strict=True)
     model_config=ConfigDict(extra='forbid')
 
 class Command(BaseModel):
@@ -36,7 +37,7 @@ async def status(request: Request,cursor: int=Query(default=0,ge=0)):
 @router.post('')
 async def start(request: Request,body: StartRequest | None=None):
     def begin():
-        return guarded(lambda:service(request).start(asyncio.get_running_loop(),body.minutes if body else 30))
+        return guarded(lambda:service(request).start(asyncio.get_running_loop(),body.minutes if body else 30,body.retain_source_audio if body else False))
     wake=getattr(request.app.state,'native_wake',None)
     if wake is not None:
         async with wake.borrow():

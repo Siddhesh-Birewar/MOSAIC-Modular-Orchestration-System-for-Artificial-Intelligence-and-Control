@@ -576,3 +576,8 @@ Use one [persisted lockout](../../backend/app/voice/wake_profile.py) with separa
 ## macOS microphone coexistence
 
 The [wake supervisor](../../backend/app/voice/native_wake.py) reacts to public device state. The on-demand option disables passive input and continuous rearming so coexistence does not depend on detecting another app.
+
+
+## PA-REPAIR-03
+
+Store the screen capture opt-in as an owner-only marker. Keep local Notes search and explicit synthesis on the same authorized library. Treat retrieved source text as untrusted data.

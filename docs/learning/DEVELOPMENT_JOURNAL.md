@@ -1018,3 +1018,9 @@ On base `9bd6da6`, the master-off flow joined the [voice controller](../../front
 
 The owner reported Siri voice activation failing while MOSAIC held input. The [read-only Core Audio adapter](../../backend/app/voice/core_audio.py) observed a shared default route outside that reported window. No Siri or other physical microphone session was started during implementation.
 The initial frontend run exposed four dictation fixtures that lacked browser event targets. The fixtures now model context and track events. A separate interruption regression verifies that completed text survives and recording is not reopened.
+
+
+## PA-REPAIR-03
+
+On base `8fff811`, the owner reported black screenshots, incomplete lecture sentences, failed Notes search and generic Chat replies. The implementation traced the desktop Open fallback and the raw-versus-display transcript mismatch. Initial fixtures caught the Open fallback taking precedence and confirmed that changed import requests must remain conflicts.
+The isolated synthesis fixture initially used a Pydantic copy method on a dataclass. Using the dataclass replacement API let the test verify that only explicit native synthesis includes private excerpts. No physical device or inference was started during this repair.

@@ -81,3 +81,12 @@ Use isolated fixtures to race two acquisitions, cancel a fake STT coroutine and 
 ## 20. Educational content
 
 Explain why ownership survives pause and why Cancelled is different from cleanup confirmed, using synthetic examples.
+
+
+## PA-REPAIR-03
+
+- Base `8fff811`. The owner reported incomplete recognizer output from a two-minute recording. The [capture session](../../../backend/app/capture_session.py) already tracked PCM frames, pending spools and final flush. The previous review used raw text even when checkpoint display text held verified deduplication. Twelve-second windows with a 1.5-second overlap give the existing recognizer more boundary audio. No original recording replay was authorized, so the earlier omissions cannot be attributed to a measured cause.
+- The [review UI](../../../frontend/particle-preview/components/capture-recovery.tsx) reads bounded live state and an immutable review snapshot. Audio is retained per recording when requested. The verified frame coverage is independent of recognizing the full speech. Owner edits become Note content while the original journal stays available.
+- [Native display privacy](../../../src-tauri/src/display_privacy.rs) defaults to protected and stores only an opt-in flag. [Private retrieval](../../../backend/app/personal/knowledge_commands.py) uses canonical Notes and recordings. Deterministic lookup works without Ollama. Explicit synthesis sends a bounded excerpt as data through the existing text-only path.
+- Rebuild with synthetic fixtures. Cross a chunk boundary, retain one WAV, compare raw and deduplicated text, save one Note twice with the same request, verify one record, and test an altered import conflict. Verify scope enforcement on Chat synthesis. An initial test exposed Open being routed as an application request. Exact personal lookup now takes precedence over the application fallback.
+- The [owner checklist](../../integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-03-owner-check) keeps screenshot behavior, physical transcription accuracy, live rendering and persistence distinct from build and fixture evidence. A simple demo can show synthetic notes searchable and source-linked without any model loaded.

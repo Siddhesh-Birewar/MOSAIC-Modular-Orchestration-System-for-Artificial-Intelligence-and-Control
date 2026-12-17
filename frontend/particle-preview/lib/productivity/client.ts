@@ -56,11 +56,18 @@ export class PrivateProductivityClient implements ProductivityPort {
   async saveShortcut(data:Omit<Shortcut,'id'|'revision'>,row?:Shortcut){return await this.call(row?'updateShortcut':'createShortcut',{id:row?.id,data:{...data,...(row?{revision:row.revision}:{})}}) as unknown as Shortcut;}
   async deleteShortcut(row:Shortcut){await this.call('deleteShortcut',{id:row.id,data:{revision:row.revision},confirmed:true});}
   async captureLiveStatus(){return await this.call('captureLiveStatus') as unknown as LiveCaptureStatus;}
-  async captureLiveStart(minutes=30){return await this.call('captureLiveStart',{confirmed:true,data:{minutes}}) as unknown as LiveCaptureStatus;}
+  async captureLiveStart(minutes=30,retainSource=false){return await this.call('captureLiveStart',{confirmed:true,data:{minutes,retain_source_audio:retainSource}}) as unknown as LiveCaptureStatus;}
   async captureLiveControl(id:string,action:'pause'|'resume'|'stop'|'cancel',revision:number){return await this.call('captureLiveControl',{id,data:{action,revision}}) as unknown as LiveCaptureStatus;}
   async captureSessions(){return list(await this.call('captureSessions'),'sessions') as CaptureSummary[];}
   async captureReview(id:string){return await this.call('captureReview',{id}) as unknown as CaptureReview;}
-  async captureImport(id:string,digest:string,title:string){const saved=note(await this.call('captureImport',{id,data:{digest,title},confirmed:true}));const verified=note(await this.call('note',{id:saved.id}));if(verified.revision!==saved.revision||verified.id!==saved.id||object(verified.capture).session_id!==id||object(verified.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return verified;}
+  async captureAudio(id:string,chunk:number){
+    const audio=string((await this.call('captureAudio',{id,data:{chunk}})).audio);
+    return new Blob([Uint8Array.from(atob(audio),c=>c.charCodeAt(0))],{type:'audio/wav'});
+  }
+  async captureRemove(id:string,digest:string,removeSource=false){
+    if((await this.call('captureRemove',{id,data:{digest,delete:removeSource},confirmed:true})).removed!==true)throw Error('capture_remove_unverified');
+  }
+  async captureImport(id:string,digest:string,title:string,representation:'raw'|'cleaned'|'structured'='structured',edited?:string){const saved=note(await this.call('captureImport',{id,data:{digest,title,representation,...(edited!==undefined?{edited}:{})},confirmed:true}));const verified=note(await this.call('note',{id:saved.id}));if(verified.revision!==saved.revision||verified.id!==saved.id||object(verified.capture).session_id!==id||object(verified.capture).raw_sha256!==digest)throw Error('note_readback_failed');window.dispatchEvent(new Event('mosaic-notes-changed'));return verified;}
   async details(section:'projects'|'plugins'|'automations',id:string){
     return this.call(section==='plugins'?'pluginAccess':section==='projects'?'projectSummary':'runHistory',{id});
   }
@@ -70,6 +77,7 @@ export class PrivateProductivityClient implements ProductivityPort {
     if(result.id!==id||result.enabled!==enabled)throw Error('change_unconfirmed');
   }
   async collection(kind:'projects'|'plugins'|'automations'){return list(await this.call(kind),kind).map(object);}
+  async readNote(id:string){return note(await this.call('note',{id}));}
   async notes(query='',archived=false){return list(await this.call('notes',{query,archived}),'notes').map(note);}
   async createNote(input:NoteInput,requestId?:string,signal?:AbortSignal){
     const saved=note(await this.call('createNote',{data:input},requestId,signal));
@@ -132,10 +140,12 @@ export class PrivateProductivityClient implements ProductivityPort {
   async keywordKnowledge(query:string){return list(await this.call('keywordKnowledge',{query}),'results');}
 }
 
-export type CaptureSummary={id:string;digest:string;status:string;partial_last_record:boolean;checkpoint_count:number};
+export type CaptureSummary={id:string;digest:string;status:string;partial_last_record:boolean;checkpoint_count:number;
+ created_at_unix:number;duration_seconds:number;title:string|null;saved_note:{id:string;title:string}|null;
+ audio_retained:boolean;audio_coverage_complete:boolean};
 export type CaptureReview=CaptureSummary & {raw:Record<string,unknown>[];cleaned:Record<string,unknown>;notes:Record<string,unknown>;linguistic_completeness:'unverified';processing:string;provider_metadata:Record<string,unknown>[]};
 
-export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocked:boolean};session:null|{id:string;state:string;category:string|null;last_event_sequence:number;control_revision:number;elapsed_seconds:number;review_ready:boolean;worker_reaped:boolean;checkpoints:Record<string,unknown>[]}};
+export type LiveCaptureStatus={ready:boolean;ownership:{owner:string|null;blocked:boolean};session:null|{id:string;state:string;category:string|null;last_event_sequence:number;control_revision:number;elapsed_seconds:number;review_ready:boolean;worker_reaped:boolean;captured_frames:number;transcribed_through_frame:number;levels?:number[];checkpoints:Record<string,unknown>[]}};
 
 export type TextReview={id:string;digest:string;source_kind:'desktop_text';raw:string;cleaned:Record<string,unknown>;notes:Record<string,unknown>;timing_evidence:null;provider_verified:false};
 export type Subject={id:string;name:string};

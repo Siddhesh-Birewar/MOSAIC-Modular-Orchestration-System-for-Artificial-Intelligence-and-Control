@@ -1,5 +1,11 @@
 # Changelog
 
+## PA-REPAIR-03
+
+- Add a persistent Settings → Privacy & display preference for native screen capture.
+- Add recording, review, retained clip playback, Markdown export, and recent-recording management to Capture.
+- Preserve raw checkpoints while using verified overlap deduplication in cleaned review. Add private Notes and Capture lookup in Chat plus explicit local source-based synthesis.
+
 ## macOS microphone coexistence
 
 - Use shared native input without requesting changes to hardware parameters. Pause passive wake during a microphone route change or exclusive hold and wait for the route and lease before reopening.

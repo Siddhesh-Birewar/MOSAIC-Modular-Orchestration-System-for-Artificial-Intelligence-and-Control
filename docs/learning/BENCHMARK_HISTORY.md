@@ -905,3 +905,8 @@ Master shutdown verification uses synthetic track and worker lifecycle evidence.
 ## macOS microphone coexistence
 
 The Core Audio read-only probe reported that the default shared input was available. No physical detection rate, latency, resource usage or coexistence result was measured.
+
+
+## PA-REPAIR-03
+
+Fixtures cover new review and source boundaries. Physical screen capture, speech completeness, recording resource usage and native restart timing were not measured.

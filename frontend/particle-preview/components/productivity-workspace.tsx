@@ -1,7 +1,6 @@
 'use client';
 import {LibraryImport} from './library-import';
 import {TextNotesPanel} from '@/components/text-notes';
-import {CaptureRecoveryPanel} from '@/components/capture-recovery';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PrivateProductivityClient, type Subject, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
@@ -34,7 +33,7 @@ function provenance(value:unknown):string|null {
   return ids.length?`Capture sources ${ids.join(', ')} · recognition unverified`:'Capture provenance attached · review required';
 }
 
-export function ProductivityWorkspace({section,voice}:{section:Section;voice?:LiveVoiceController}) {
+export function ProductivityWorkspace({section,voice,openNoteId}:{section:Section;voice?:LiveVoiceController;openNoteId?:string}) {
   const {developer}=useExperience();
   const connection=useConnection();
   const fixture=useMemo(()=>new ProductivityFixture(),[]);
@@ -57,6 +56,7 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   const [documents,setDocuments]=useState<KnowledgeDocument[]>([]);
   const [retrieval,setRetrieval]=useState('keyword');
   const [hits,setHits]=useState<unknown[]>([]);
+  const [openedNote,setOpenedNote]=useState<Note|null>(null);
   const [selected,setSelected]=useState<Note|null>(null);
   const [markdown,setMarkdown]=useState('');
   const [history,setHistory]=useState<Note[]|null>(null);
@@ -97,6 +97,12 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
   useEffect(()=>{if(connection.mode==='demo')return;let alive=true;void privateClient.status().then(v=>{if(alive){setEnabled(v.enabled);setUnlocked(v.unlocked);setDesktop(v.desktop);setStorage(v.storage);}}).catch(()=>{});return()=>{alive=false;};},[privateClient,connection.mode]);
   useEffect(()=>{switchMode(connection.mode==='demo'?'fixture':'private');},[connection.mode]);
   useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{
+    if(section!=='notes'||mode!=='private'||!unlocked||!openNoteId){setOpenedNote(null);return;}
+    let active=true;
+    void privateClient.readNote(openNoteId).then(row=>{if(active){setOpenedNote(row);setEditing(false);}}).catch(()=>{if(active)setError('Could not open this private note.');});
+    return()=>{active=false;};
+  },[openNoteId,section,mode,unlocked,privateClient]);
   useEffect(()=>{
     if(section==='tasks'&&mode==='private'&&unlocked){
       const changed=()=>void refresh();
@@ -207,16 +213,19 @@ export function ProductivityWorkspace({section,voice}:{section:Section;voice?:Li
     </form>}
     {(mode==='fixture'||unlocked)&&<>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>
-        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
+        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&section!=='knowledge'){const term=query.trim();if(term===searchTerm)void refresh();else setSearchTerm(term);}}} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
         {section==='knowledge'&&mode==='private'&&<label>Search method <select value={retrieval} onChange={e=>{setHits([]);setRetrieval(e.target.value)}}><option value="keyword">Keyword · no model</option><option value="semantic">Semantic · local embeddings</option><option value="hybrid">Hybrid · local embeddings</option></select></label>}
-        {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(mode==='private'?await privateClient.searchLibrary(query,retrieval):await port.keywordKnowledge(query)),'Search finished.');}} disabled={loading||!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>setSearchTerm(query)}>Search</button>}
+        {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(mode==='private'?await privateClient.searchLibrary(query,retrieval):await port.keywordKnowledge(query)),'Search finished.');}} disabled={loading||!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>{const value=query.trim();if(value===searchTerm)void refresh();else setSearchTerm(value);}}>Search</button>}
         <button style={action} type="button" onClick={()=>{void refresh();}}>Refresh</button>
         {section==='notes'&&<><button style={action} type="button" aria-pressed={!showArchived} onClick={()=>{setShowArchived(false);setHistory(null);}}>Active notes</button><button style={action} type="button" aria-pressed={showArchived} onClick={()=>{setShowArchived(true);setHistory(null);}}>Archived notes</button><button style={action} type="button" onClick={()=>editNote(null)}>New note</button></>}
       </div>
       {loading&&<p role="status">Loading {title.toLowerCase()}…</p>}
       {section==='notes'&&<>
-        {mode==='private'&&unlocked&&<><TextNotesPanel client={privateClient}/><CaptureRecoveryPanel client={privateClient}/></>}
+        {mode==='private'&&unlocked&&<><TextNotesPanel client={privateClient}/></>}
         {mode==='private'&&unlocked&&<div style={{...glass,marginBottom:16}}><h2>Temporary dictation draft</h2><p className="feature-muted">Unsaved text is temporary until you save a Note. Record up to 5 minutes. MOSAIC transcribes short chunks locally; review the text before saving. This is separate from the Chat microphone.</p><div className="feature-actions"><button style={action} type="button" disabled={!voice?.canDictate||['starting','recording','paused','finishing'].includes(dictation.phase)} onClick={()=>{void startDictation();}}>Start dictation</button>{dictation.phase==='recording'&&<button style={action} type="button" onClick={()=>dictationRef.current?.pause()}>Pause</button>}{dictation.phase==='paused'&&<button style={action} type="button" onClick={()=>dictationRef.current?.resume()}>Resume</button>}{['recording','paused'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>{void dictationRef.current?.finish();}}>Stop and review</button>}{['starting','recording','paused','finishing'].includes(dictation.phase)&&<button style={action} type="button" onClick={()=>dictationRef.current?.cancel()}>Cancel</button>}</div><p role="status">{dictation.phase==='recording'||dictation.phase==='paused'?`${dictation.phase==='paused'?'Paused':'Recording'} · ${Math.floor(dictation.seconds/60)}:${String(dictation.seconds%60).padStart(2,'0')}`:dictation.phase==='finishing'?'Finishing local transcription…':dictation.phase==='completed'?'Transcript ready for review.':dictation.phase==='error'?'Dictation stopped. Review the error below.':'Microphone is off.'}</p>{dictation.transcript&&<p className="feature-muted">Transcript so far: {dictation.transcript.slice(-350)}</p>}{dictation.phase==='error'&&<p role="alert">{dictation.reason==='resource_deferred'?'Local speech recognition was deferred by memory protection. Your completed text is still available below.':dictation.reason==='microphone_interrupted'?'The microphone was interrupted. You can review the completed text or start a new dictation.':dictation.reason==='dictation_audio_inactive'?'Microphone opened but delivered no audio samples. Try again while this window is visible.':dictation.reason==='dictation_backpressure'?'Transcription fell behind recording. The microphone stopped to protect memory.':dictation.reason==='dictation_no_speech'?'No speech was transcribed.':'Dictation could not complete. Your completed text is preserved below.'}</p>}{dictation.phase==='error'&&dictation.transcript&&<button style={action} type="button" onClick={()=>reviewDictation(dictation.transcript)}>Review partial transcript</button>}</div>}
+        {openedNote&&!editing&&<article style={glass} aria-label="Opened note"><h2>{openedNote.title}</h2><p style={{whiteSpace:'pre-wrap'}}>{openedNote.content}</p>
+          <div className="shortcut-actions"><button className="feature-button" onClick={()=>{editNote(openedNote);setOpenedNote(null);}}>Edit note</button><button className="feature-button" onClick={()=>setOpenedNote(null)}>Close note</button></div>
+        </article>}
         {editing&&<div style={glass}><h2>{selected?'Edit note':'Create note'}</h2><p className="feature-muted">{selected?'Your changes stay here if saving fails.':''}</p>
           <input style={field} aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={e=>setNoteDraft({...noteDraft,title:e.target.value})} placeholder="Title"/>
           <textarea style={{...field,marginTop:10,minHeight:130}} aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={e=>setNoteDraft({...noteDraft,content:e.target.value})} placeholder="Write your note"/>

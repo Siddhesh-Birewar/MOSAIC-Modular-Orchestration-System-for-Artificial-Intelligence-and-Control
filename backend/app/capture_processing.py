@@ -17,9 +17,10 @@ from app.capture_session import inspect_session
 from app.security.policy import ApplicationPolicy
 
 TOKENS=re.compile(r"[+−-]?\d+(?:[.,]\d+)*(?:%|[A-Za-z]+)?|[^\W\d_]+(?:[-_'’][^\W\d_]+)*(?:\+\+|#)?|[%=<>/+−-]",re.UNICODE)
-ANNOTATION=re.compile(r'\s*(?:\[(?:BLANK_AUDIO|silence|music|noise|applause)\]|\((?:silence|music|noise|applause)\))\s*[.!]?\s*',re.I)
+ANNOTATION=re.compile(r'\s*(?:\[(?:BLANK_AUDIO|silence|music|noise|applause|pause|birds chirping|breaking)\]|\((?:silence|music|noise|applause)\))\s*[.!]?\s*',re.I)
 TECH=('Python','Pandas','NumPy','Scikit-learn','CPP','C++','polymorphism','data abstraction','data hiding','classes','objects')
 TOPICS=(('Python and data tools',('python','pandas','numpy','scikit-learn')),
+        ('Containers and Docker',('docker','containerization','containers','docker compose','images','virtual machines')),
         ('Object-oriented concepts',('polymorphism','abstraction','data hiding','classes','objects','cpp','c++')))
 GRAMMAR=frozenset({('is','am'),('is','are'),('are','is'),('am','is'),('was','were'),('were','was'),('has','have'),('have','has'),('a','an'),('an','a')})
 
@@ -84,6 +85,7 @@ def read_source(directory: Path, policy: ApplicationPolicy) -> Source:
         source_id=f'C{chunk:04d}'
         if any(u['id']==source_id for u in units):raise CaptureError('capture_source_duplicate_chunk')
         units.append({'id':source_id,'record_sequence':row['record_sequence'],'text':text,
+            'display_text':row['display_text'] if row.get('deduplicated_prefix_segments',0) and isinstance(row.get('display_text'),str) else text,
             'epoch':row.get('epoch',0),'start_frame':row['start_frame'],'end_frame':row['end_frame'],
             'wall_start_seconds':row.get('wall_start_seconds'),'wall_end_seconds':row.get('wall_end_seconds'),
             'annotation':bool(ANNOTATION.fullmatch(text)) or not text.strip(),
@@ -101,6 +103,8 @@ def verify_source(source: Source) -> None:
 
 def review_flags(unit: dict, previous: dict | None, *, source_type: str='audio') -> list[dict]:
     flags=[{'category':'external_text_provider_unverified' if source_type=='text' else 'stt_accuracy_unverified'}]
+    if re.search(r'\b(?:and|or|that|the|a|an|with|used to)\s*[.!?]*$',unit['text'],re.I):
+        flags.append({'category':'possible_incomplete_phrase'})
     flags.extend({'category':warning} for warning in unit['warnings'] if warning in {'sparse_transcript','overlap_uncertain'})
     for match in TOKENS.finditer(unit['text']):
         value=match.group()
@@ -121,7 +125,7 @@ def topic(text: str) -> str:
     text=text.casefold()
     scores=[(sum(len(re.findall(r'(?<!\w)'+re.escape(word)+r'(?!\w)',text)) for word in terms),heading) for heading,terms in TOPICS]
     score,heading=max(scores)
-    return heading if score else 'Source passage'
+    return heading if score else 'Main concepts'
 
 
 def coverage(source: Source, blocks: list[dict], annotations: list[dict]) -> dict:
@@ -130,7 +134,7 @@ def coverage(source: Source, blocks: list[dict], annotations: list[dict]) -> dic
         refs=block.get('source_ids',[])
         if len(refs)!=1 or refs[0] not in all_units:unknown.append(block.get('id','unknown'));continue
         ref=refs[0];seen[ref]+=1
-        raw=all_units[ref]['text'];check=formatting_check(raw,block.get('text',''))
+        raw=all_units[ref].get('display_text',all_units[ref]['text']);check=formatting_check(raw,block.get('text',''))
         if not check['accepted']:changes.append(ref)
     for entry in annotations:
         ref=entry.get('source_id')
@@ -186,13 +190,34 @@ class NotesBundle:
             if unit['annotation']:
                 annotations.append({'source_id':unit['id'],'category':'non_speech_annotation','retained_in_raw':True})
             else:
-                blocks.append({'id':unit['id'],'source_ids':[unit['id']],'heading':topic(unit['text']),
-                    'text':surface(unit['text']),'origin':'deterministic_surface','review_flags':review_flags(unit,previous,source_type='text' if source.status=='provided_text' else 'audio')})
+                display=unit.get('display_text',unit['text'])
+                if source.status!='provided_text':
+                    display=ANNOTATION.sub(' ',display).strip()
+                blocks.append({'id':unit['id'],'source_ids':[unit['id']],'heading':topic(display),
+                    'text':surface(display),'origin':'deterministic_surface','review_flags':review_flags(unit,previous,source_type='text' if source.status=='provided_text' else 'audio')})
             previous=unit
         cleaned={'version':1,'revision':1,'blocks':blocks,'annotations':annotations,
             'coverage':coverage(source,blocks,annotations),'intelligent_processing':'not_requested'}
         bundle._save('cleaned-0001.json',cleaned)
-        bundle._save('notes-0001.json',{**cleaned,'title':'Capture notes','editor':'deterministic'})
+        organized=[]
+        for block in blocks:
+            text=block['text']
+            heading=block['heading']
+            if re.search(r'\b(?:is defined as|refers to|is a|is an)\b',text,re.I):
+                heading='Definitions'
+            elif re.search(r'\b(?:for example|such as)\b',text,re.I):
+                heading='Examples'
+            elif re.search(r'`[^ `]+(?: [^`]+)?`|\b(?:docker|git|kubectl) (?:run|build|pull|compose|commit|apply)\b',text,re.I):
+                heading='Commands'
+            elif text.endswith('?'):
+                heading='Questions and uncertainty'
+            elif re.search(r'\b(?:next lecture|next session|next class)\b',text,re.I):
+                heading='Next lecture topics'
+            elif re.search(r'\b(?:important|remember|note that)\b',text,re.I):
+                heading='Important observations'
+            organized.append({**block,'heading':heading})
+        bundle._save('notes-0001.json',{**cleaned,'blocks':organized,'title':'Lecture notes','editor':'deterministic',
+            'topics':list(dict.fromkeys(b['heading'] for b in blocks if b['heading']!='Main concepts'))})
         return bundle
 
     @classmethod

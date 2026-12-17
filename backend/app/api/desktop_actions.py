@@ -279,6 +279,13 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
     else:
         if named:
             raise HTTPException(404, 'shortcut_not_found')
+        if body.source in {'chat','voice','wake'} and not request.app.state.policy.secret_data(body.text):
+            from app.personal.knowledge_commands import lookup
+            reply=lookup(request.app.state,body.text)
+            if reply is not None:
+                conversation=_conversation(request,body.conversation_id,body.model)
+                return _wake_trace(_persist(request,conversation.id,body.text,reply),body.source,body.text,
+                                   None,'authorized','local_record_lookup',started)
         from app.personal.commands import task_command
         intent = route_intent(body.text) or task_command(request.app.state, command)
     if intent is None and body.source in {'voice','wake'}:

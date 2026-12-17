@@ -103,10 +103,12 @@ class WhisperCpp:
         return (Path(self.executable).is_absolute() and Path(self.executable).is_file() and os.access(self.executable, os.X_OK)
                 and Path(self.model).is_absolute() and Path(self.model).is_file())
 
+    supports_vocabulary = True
+
     async def transcribe(self, audio: bytes, language: str, *, vocabulary: tuple[str, ...] = ()) -> Transcript:
         prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama, Battery, RAM, MacBook."
         if vocabulary:
-            prompt += " Shortcut vocabulary: " + ", ".join(vocabulary) + "."
+            prompt += " Additional vocabulary: " + ", ".join(vocabulary) + "."
         decoded = decode_wav(audio, microphone=True)
         if language not in {"auto", "en", "hi"}:
             raise VoiceError("Language must be auto, en, or hi")

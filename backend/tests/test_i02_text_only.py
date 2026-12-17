@@ -149,3 +149,24 @@ def test_isolated_light_model_profile_rejects_accumulated_conversation_context()
             'model':'qwen3:1.7b','conversation_id':conversation})
         assert 'model_prompt_context_budget' in second.text
         assert len(runtime.calls)==1
+
+
+def test_private_note_synthesis_is_explicit_scoped_and_links_retrieved_sources():
+    runtime=TextRuntime()
+    from dataclasses import replace
+    configured=replace(settings(),desktop_actions_enabled=True)
+    with TestClient(create_app(configured,runtime),headers=AUTH_HEADERS) as client:
+        source=client.post('/library/notes',json={'title':'Docker lecture','content':'Synthetic lecture source marker.'}).json()
+        request={'message':'Summarize my saved Docker notes.','text_only':True}
+        plain=client.post('/chat/stream',json=request)
+        assert 'event: done' in plain.text
+        assert 'Synthetic lecture source marker.' not in str(runtime.calls[-1])
+        scoped=client.post('/chat/stream',headers={'X-Mosaic-Private-Knowledge':'1'},json=request)
+        assert 'event: done' in scoped.text
+        assert 'Synthetic lecture source marker.' in str(runtime.calls[-1])
+        assert runtime.definitions==[]
+        assert f'mosaic-source://notes/{source["id"]}' in scoped.text
+        empty=client.post('/chat/stream',headers={'X-Mosaic-Private-Knowledge':'1'},
+            json={'message':'Summarize my saved Rust notes.','text_only':True})
+        assert 'no matching source text' in empty.text and 'event: done' in empty.text
+        assert len(runtime.calls)==2

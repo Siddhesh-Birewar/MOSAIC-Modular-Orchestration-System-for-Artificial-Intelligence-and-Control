@@ -29,6 +29,9 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
     const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (match) {
+      const source=match[2].match(/^mosaic-source:\/\/(notes|capture)\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i);
+      if(source)return <button key={index} type="button" className="feature-button" onClick={()=>window.dispatchEvent(
+        new CustomEvent('mosaic-open-local-source',{detail:{kind:source[1],id:source[2]}}))}>{match[1]}</button>;
       const href = safeLink(match[2]);
       return href ? <a key={index} href={href} target="_blank" rel="noopener noreferrer">{match[1]}</a> : part;
     }

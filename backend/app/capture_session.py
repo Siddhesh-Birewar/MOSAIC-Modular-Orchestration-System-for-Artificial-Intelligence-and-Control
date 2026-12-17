@@ -48,20 +48,23 @@ class CaptureSession:
                  admission: Callable[[],None], supervisor: ContinuousSupervisor | None = None,
                  microphone: int | None = None, max_seconds: float = 1800,
                  window_seconds: float = 8, retain_pending_audio: bool = False, drain_seconds: float = 30,
+                 overlap_seconds: float = .5, retain_source_audio: bool = False,
                  event_sink: Callable[[CaptureEvent],None] | None = None) -> None:
         if (not all(math.isfinite(v) for v in (max_seconds,window_seconds,drain_seconds)) or not .1<=max_seconds<=1800
             or not .1<=drain_seconds<=90
-            or not 5<=window_seconds<=28 or (microphone is not None and (type(microphone) is not int or microphone<0))):
+            or not .5<=overlap_seconds<=2 or not 5<=window_seconds<=28 or (microphone is not None and (type(microphone) is not int or microphone<0))):
             raise CaptureError('invalid_capture_session_configuration')
         self.id=str(uuid4());self.directory=directory;self.transcribe=transcribe;self.admission=admission
         self.supervisor=supervisor or ContinuousSupervisor();self.microphone=microphone;self.limit=max_seconds
-        self.window=int(window_seconds*RATE);self.overlap=RATE//2;self.retain=retain_pending_audio;self.sink=event_sink
+        self.window=int(window_seconds*RATE);self.overlap=int(overlap_seconds*RATE);self.retain=retain_pending_audio;self.retain_source=retain_source_audio;self.sink=event_sink
         self.drain_seconds=drain_seconds
         self.lock=threading.RLock();self.commands=queue.Queue(maxsize=16);self.jobs=queue.Queue(maxsize=4)
         self.cancelled=threading.Event();self.halt=threading.Event();self.recording_done=threading.Event();self.finished=threading.Event()
         self.events=deque(maxlen=256);self.sequence=0;self.record_sequence=0;self.state='idle';self.error=None
         self.started=None;self.captured=0;self.covered=0;self.chunks=0;self.job_sequence=0;self.transitions=0
         self.buffer=bytearray();self.buffer_start=0;self.buffer_wall=0.0;self.epoch=0;self.last_job_end=0
+        self.levels=deque(maxlen=24)
+        self.preview=deque(maxlen=12)
         self.pending={};self.capture_thread=None;self.transcript_thread=None
         try:
             directory.mkdir(mode=0o700)
@@ -69,17 +72,18 @@ class CaptureSession:
             fd=os.open(directory/'transcript.jsonl',os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
             self.journal=os.fdopen(fd,'w',encoding='utf-8')
             self._append({'kind':'session','version':1,'session_id':self.id,'language':'en',
-                'started_at_unix':None,'maximum_seconds':max_seconds,'sample_rate':RATE,
-                'window_frames':self.window,'overlap_frames':self.overlap,'retain_pending_audio':self.retain})
+                'started_at_unix':time.time(),'maximum_seconds':max_seconds,'sample_rate':RATE,
+                'window_frames':self.window,'overlap_frames':self.overlap,'retain_pending_audio':self.retain,'retain_source_audio':self.retain_source})
         except OSError:raise CaptureError('capture_session_directory_unavailable') from None
 
-    def _append(self, record: dict) -> None:
+    def _append(self, record: dict) -> int:
         with self.lock:
             self.record_sequence+=1
             try:
                 self.journal.write(json.dumps({**record,'record_sequence':self.record_sequence},ensure_ascii=False)+'\n')
                 self.journal.flush();os.fsync(self.journal.fileno())
             except OSError:raise CaptureError('capture_checkpoint_failed') from None
+            return self.record_sequence
 
     def _event(self, kind: str, **data) -> None:
         with self.lock:
@@ -183,7 +187,11 @@ class CaptureSession:
             if self.state not in {'stopping','cancelling'}:self._state(packet['state'])
             return
         if packet['kind']!='pcm':return
-        with self.lock:self.captured=packet['start_frame']+packet['frames']
+        with self.lock:
+            self.captured=packet['start_frame']+packet['frames']
+            samples=memoryview(packet['pcm']).cast('h')[::64]
+            if samples:
+                self.levels.append(round(min(1, math.sqrt(sum(n*n for n in samples)/len(samples))/32768),4))
         if not self.buffer:
             self.buffer_start=packet['start_frame'];self.buffer_wall=packet['wall_start']
         self.buffer.extend(packet['pcm'])
@@ -222,16 +230,19 @@ class CaptureSession:
                               and previous.tail_hash==job.prefix_hash)
                 view,removed=overlap_view(raw,spans,old_spans,job.start,shared_end,verified_audio=verified)
                 sparse=not silent and (job.end-job.start)/RATE>=5 and len(raw.split())<(job.end-job.start)/RATE*.5
-                self._append({'kind':'raw_transcript','chunk':job.sequence,'epoch':job.epoch,
+                checkpoint={'kind':'raw_transcript','chunk':job.sequence,'epoch':job.epoch,
                     'start_frame':job.start,'end_frame':job.end,'wall_start_seconds':job.wall_start,
                     'wall_end_seconds':job.wall_start+(job.end-job.start)/RATE,
                     'text':raw,'segments':payload.get('segments',[]),'display_text':view,
                     'deduplicated_prefix_segments':removed,'review_required':True,
                     'digital_silence':silent,'non_speech_annotation':non_speech,
-                    'warnings':(['sparse_transcript'] if sparse else [])+(['overlap_uncertain'] if verified and not removed and raw else [])})
+                    'warnings':(['sparse_transcript'] if sparse else [])+(['overlap_uncertain'] if verified and not removed and raw else [])}
+                record_sequence=self._append(checkpoint)
                 with self.lock:
+                    self.preview.append({**checkpoint,'record_sequence':record_sequence})
                     self.chunks+=1;self.covered=job.end
-                    job.path.unlink();del self.pending[job.sequence]
+                    if not self.retain_source:job.path.unlink()
+                    del self.pending[job.sequence]
                 self._event('transcript_checkpoint',chunk=job.sequence,covered_frames=self.covered,
                     removed_prefix_segments=removed,review_required=True)
                 previous,old_spans=job,spans
@@ -265,7 +276,7 @@ class CaptureSession:
                     with self.lock:
                         retained=0
                         for job in list(self.pending.values()):
-                            if self.retain:retained+=1
+                            if self.retain or self.retain_source:retained+=1
                             else:job.path.unlink(missing_ok=True)
                         self._append({'kind':'audio_cleanup','retained_pending_files':retained,'policy':'explicit_opt_in' if self.retain else 'delete_on_shutdown'})
                     final='cancelled' if self.cancelled.is_set() else 'failed' if self.error else 'completed'

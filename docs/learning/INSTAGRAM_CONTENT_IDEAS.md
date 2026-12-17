@@ -453,3 +453,8 @@ Show how one microphone-off command cancels browser and native capture. Explain 
 ## macOS microphone coexistence
 
 Show the privacy indicator during a synthetic owner test across independent wake and on-demand modes. Label fixture evidence separately from physical Siri activation.
+
+
+## PA-REPAIR-03
+
+Show the same synthetic passage in the Raw, Cleaned and Structured tabs. Then find the saved Note by keyword and open the exact source from the Chat reply.

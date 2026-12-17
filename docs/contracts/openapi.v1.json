@@ -1067,6 +1067,29 @@
             "title": "Digest",
             "type": "string"
           },
+          "edited": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited"
+          },
+          "representation": {
+            "default": "structured",
+            "enum": [
+              "raw",
+              "cleaned",
+              "structured"
+            ],
+            "title": "Representation",
+            "type": "string"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -1820,6 +1843,32 @@
         "title": "ReleaseRequest",
         "type": "object"
       },
+      "RemoveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "delete": {
+            "default": false,
+            "title": "Delete",
+            "type": "boolean"
+          },
+          "digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "digest",
+          "confirmed"
+        ],
+        "title": "RemoveRequest",
+        "type": "object"
+      },
       "Revision": {
         "additionalProperties": false,
         "properties": {
@@ -2048,6 +2097,11 @@
             "minimum": 1.0,
             "title": "Minutes",
             "type": "integer"
+          },
+          "retain_source_audio": {
+            "default": false,
+            "title": "Retain Source Audio",
+            "type": "boolean"
           }
         },
         "title": "StartRequest",
@@ -4535,6 +4589,71 @@
         "x-mosaic-source": "backend/app/api/capture_recovery.py:review"
       }
     },
+    "/capture/recovery/{identity}/audio/{chunk}": {
+      "get": {
+        "operationId": "audio_capture_recovery__identity__audio__chunk__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chunk",
+            "required": true,
+            "schema": {
+              "title": "Chunk",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Audio",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/capture_recovery.py:audio"
+      }
+    },
     "/capture/recovery/{identity}/import": {
       "post": {
         "operationId": "import_note_capture_recovery__identity__import_post",
@@ -4599,6 +4718,72 @@
         "summary": "Import Note",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/capture_recovery.py:import_note"
+      }
+    },
+    "/capture/recovery/{identity}/remove": {
+      "post": {
+        "operationId": "remove_capture_recovery__identity__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identity",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/capture_recovery.py:remove"
       }
     },
     "/capture/text": {

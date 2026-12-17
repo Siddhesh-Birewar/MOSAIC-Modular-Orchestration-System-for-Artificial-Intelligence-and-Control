@@ -1,3 +1,4 @@
+import {desktopAuthorized} from '../integration/desktop-session.ts';
 import { configuration } from '../integration/server.ts';
 import { boundary, enabled, grant, headers, jsonBody, state } from './session.ts';
 import { conversation, events, frame, modelName, safeError, summary, uuid } from './wire.ts';
@@ -71,7 +72,7 @@ export async function handle(request: Request): Promise<Response> {
         state.active.set(session.id, { id: body.requestId, abort: controller });
     const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(Math.max(1, Math.min(180000, session.value.expires - Date.now())))]);
     async function upstream(path: string, method = 'GET', data?: object): Promise<Response> {
-        return fetch(config.backend + path, { method, signal, cache: 'no-store', redirect: 'error', headers: { Authorization: `Bearer ${config.token}`, ...(op==='send'?{'X-Mosaic-Request-ID':body.requestId as string}:{}), ...(data ? { 'Content-Type': 'application/json' } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}) });
+        return fetch(config.backend + path, { method, signal, cache: 'no-store', redirect: 'error', headers: { Authorization: `Bearer ${config.token}`, ...(op==='send'?{'X-Mosaic-Request-ID':body.requestId as string,...(desktopAuthorized(request)?{'X-Mosaic-Private-Knowledge':'1'}:{})}:{}), ...(data ? { 'Content-Type': 'application/json' } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}) });
     }
     let streaming = false,preflightMs=0;
     try {

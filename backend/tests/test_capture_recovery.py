@@ -93,3 +93,31 @@ def test_recovery_during_model_deferral_and_changed_snapshot(tmp_path):
         assert rejected.json()['detail']=='capture_source_changed'
         client.app.state.stt.transcribe.assert_not_awaited()
         assert client.get('/library/notes',headers=AUTH).json()['notes']==[]
+
+
+def test_review_records_allow_retained_clips_and_confirmed_deletion_of_unsaved_source(tmp_path):
+    from app.voice.audio import encode_wav
+    source,database,identity,digest,raw=staged(tmp_path)
+    saved=database.parent/'capture-sessions'/identity
+    disk=saved/'transcript.jsonl'
+    rows=[json.loads(line) for line in raw.splitlines()]
+    rows[0]['retain_source_audio']=True
+    rows[1].update(text='Repeat. Use Docker Compose. [Pause]',display_text='Use Docker Compose. [Pause]',deduplicated_prefix_segments=1)
+    new_raw=''.join(json.dumps(row)+'\n' for row in rows).encode()
+    disk.write_bytes(new_raw)
+    digest=hashlib.sha256(new_raw).hexdigest()
+    audio=saved/'pending-audio';audio.mkdir(mode=0o700)
+    clip=audio/'0001.wav';clip.write_bytes(encode_wav(bytes(32000)));clip.chmod(0o600)
+    path='/capture/recovery/'+identity
+    with TestClient(configured(database,scheduler=False)) as client:
+        review=client.get(path,headers=AUTH).json()
+        assert review['raw'][0]['text']=='Repeat. Use Docker Compose. [Pause]'
+        assert review['cleaned']['blocks'][0]['text']=='Use Docker Compose.'
+        assert review['audio_retained']
+        assert client.get(path+'/audio/1').status_code==401
+        assert client.get(path+'/audio/1',headers=AUTH).json()['audio'].startswith('UklGR')
+        assert client.post(path+'/remove',headers=AUTH,json={'digest':digest,'delete':True}).status_code==422
+        assert client.post(path+'/remove',headers=AUTH,json={'digest':digest,'confirmed':True,'delete':True}).json()=={'removed':True}
+        assert client.get('/capture/recovery',headers=AUTH).json()=={'sessions':[]}
+    assert not saved.exists()
+    assert (source/'transcript.jsonl').read_bytes()==raw

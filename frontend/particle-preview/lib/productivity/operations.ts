@@ -1,5 +1,5 @@
 /** Enumerated I05 backend operations. No caller-supplied path, method, or model. */
-export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'shortcutHistory'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
+export type Operation = 'subjects'|'topics'|'subjectNotes'|'createSubject'|'createTopic'|'topicProgress'|'notifications'|'readNotice'|'approveReminder'|'createReminder'|'editReminder'|'applications'|'allowApplication'|'powerStatus'|'powerStop'| 'textSources'|'textSource'|'createTextSource'|'importTextSource'|'shortcuts'|'shortcutHistory'|'createShortcut'|'updateShortcut'|'deleteShortcut'| 'captureLiveStatus'|'captureLiveStart'|'captureLiveControl'| 'captureSessions'|'captureReview'|'captureImport'|'captureRemove'|'captureAudio'| 'projects'|'plugins'|'automations'|'projectSummary'|'pluginAccess'|'pluginToggle'|'pluginAudit'|'runHistory'| 'notes'|'note'|'createNote'|'updateNote'|'noteRevisions'|'archiveNote'|'exportNote'|
   'tasks'|'createTask'|'updateTask'|'completeTask'|'cancelTask'|
   'memories'|'searchMemories'|'createMemory'|'updateMemory'|'deleteMemory'|
   'createCollection'|'searchLibrary'|'knowledgeCollections'|'knowledgeDocuments'|'keywordKnowledge';
@@ -64,14 +64,17 @@ export function plan(v:unknown):Plan {
     case 'captureLiveStatus':return get('/capture/live');
     case 'captureLiveStart':{
       if(d.confirmed!==true)throw Error('confirmation_required');
-      const data=record(d.data??{});keys(data,['minutes']);
+      const data=record(d.data??{});keys(data,['minutes','retain_source_audio']);
+      if(data.retain_source_audio!==undefined&&typeof data.retain_source_audio!=='boolean')throw Error('invalid_data');
       if(data.minutes!=null&&(!Number.isInteger(data.minutes)||Number(data.minutes)<1||Number(data.minutes)>30))throw Error('invalid_data');
       return write('/capture/live','POST',data);
     }
     case 'captureLiveControl':{const data=record(d.data);keys(data,['action','revision']);if(!Number.isSafeInteger(data.revision)||Number(data.revision)<0)throw Error('invalid_data');if(!['pause','resume','stop','cancel'].includes(String(data.action)))throw Error('invalid_data');return write('/capture/live/control','POST',{id:id(),action:data.action,revision:data.revision});}
     case 'captureSessions':return get('/capture/recovery');
     case 'captureReview':return get(`/capture/recovery/${id()}`);
-    case 'captureImport':{const data=record(d.data);keys(data,['digest','title']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/recovery/${id()}/import`,'POST',{digest:data.digest,title:str(data.title,200),approved:true});}
+    case 'captureAudio':{const chunk=record(d.data).chunk;if(typeof chunk!=='number'||!Number.isSafeInteger(chunk)||chunk<1||chunk>400)throw Error('invalid_data');return get(`/capture/recovery/${id()}/audio/${chunk}`);}
+    case 'captureRemove':{const data=record(d.data);keys(data,['digest','delete']);if(d.confirmed!==true||data.delete!==undefined&&typeof data.delete!=='boolean'||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest))throw Error('confirmation_required');return write(`/capture/recovery/${id()}/remove`,'POST',{digest:data.digest,confirmed:true,delete:data.delete===true});}
+    case 'captureImport':{const data=record(d.data);keys(data,['digest','title','representation','edited']);if(d.confirmed!==true||typeof data.digest!=='string'||!/^[a-f0-9]{64}$/.test(data.digest)||data.representation!==undefined&&!['raw','cleaned','structured'].includes(String(data.representation)))throw Error('confirmation_required');return write(`/capture/recovery/${id()}/import`,'POST',{digest:data.digest,title:str(data.title,200),approved:true,...(data.representation?{representation:data.representation}:{}),...(data.edited!==undefined?{edited:str(data.edited,50000)}:{})});}
     case 'projectSummary':return get('/projects/'+id()+'/summary');
     case 'runHistory':return get('/automations/'+id()+'/runs');
     case 'pluginAudit':return get('/plugins/audit');

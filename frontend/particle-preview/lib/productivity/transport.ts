@@ -40,8 +40,11 @@ function project(op:string,v:unknown):Record<string,unknown> {
   if(op==='createShortcut'||op==='updateShortcut')return pick(v,['id','name','description','tool_id','arguments','binding','revision','enabled','triggers']);
   if(op==='deleteShortcut')return {deleted:object(v).deleted===true};
   if(['captureLiveStatus','captureLiveStart','captureLiveControl'].includes(op))return pick(v,['session','ownership','ready']);
-  if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,['id','digest','status','partial_last_record','checkpoint_count']))};}
-  if(op==='captureReview')return pick(v,['id','digest','status','partial_last_record','checkpoint_count','raw','cleaned','notes','linguistic_completeness','processing','provider_metadata']);
+  const captureSummary=['id','digest','status','partial_last_record','checkpoint_count','created_at_unix','duration_seconds','title','saved_note','audio_retained','audio_coverage_complete'];
+  if(op==='captureAudio')return pick(v,['audio']);
+  if(op==='captureRemove')return {removed:object(v).removed===true};
+  if(op==='captureSessions'){const rows=object(v).sessions;if(!Array.isArray(rows)||rows.length>100)throw Error('protocol');return {sessions:rows.map(row=>pick(row,captureSummary))};}
+  if(op==='captureReview')return pick(v,[...captureSummary,'raw','cleaned','notes','linguistic_completeness','processing','provider_metadata']);
   if(op==='pluginToggle')return pick(v,['id','enabled']);
   if(op==='pluginAccess'){
     const rows=object(v).capabilities;

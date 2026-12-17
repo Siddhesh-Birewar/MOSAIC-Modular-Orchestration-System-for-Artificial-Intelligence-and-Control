@@ -261,3 +261,25 @@ def test_wake_instructions_use_canonical_authorized_actions_without_model_admiss
         assert not unknown['handled'] and unknown['wake_trace']['outcome']=='unmatched'
         assert state.resources.last_model_admission is None
         runtime.assert_not_called()
+
+
+def test_personal_notes_lookup_with_local_source_links_and_without_model_admission(tmp_path):
+    settings=Settings(api_token=TOKEN,desktop_actions_enabled=True,database_path=str(tmp_path/'personal.sqlite3'),
+                      resources=ResourceBudgets(enabled=True,reserve_mb=81920))
+    with TestClient(create_app(settings)) as client:
+        note=client.post('/library/notes',headers=AUTH,json={
+            'title':'Docker learning','content':'Container image fixture for a lecture.',
+        }).json()
+        for request in ('Find my Docker notes.','Open my Docker learning notes.'):
+            result=client.post('/desktop/actions',headers=AUTH,json={'text':request}).json()
+            assert result['status']=='completed'
+            assert f'[Docker learning](mosaic-source://notes/{note["id"]})' in result['reply']
+        partial=client.get('/library/notes?q=Dock',headers=AUTH).json()
+        assert partial['notes'][0]['id']==note['id']
+        assert client.app.state.resources.last_model_admission is None
+        assert client.post('/desktop/actions',headers=AUTH,json={'text':'Summarize my saved Docker notes.'}).json()['handled'] is False
+        from app.personal.knowledge_commands import bounded_context,synthesis_sources
+        selected=synthesis_sources(client.app.state,'Summarize my saved Docker notes.')
+        excerpts,used=bounded_context(client.app.state,selected,limit=24)
+        assert excerpts==[{'title':'Docker learning','text':'Container image fixture ','excerpt':True}]
+        assert used[0].identity==note['id']

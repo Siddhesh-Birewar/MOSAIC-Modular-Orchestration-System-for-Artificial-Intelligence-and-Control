@@ -641,3 +641,8 @@ Run the native wake fixture from the repository root with `PYTHONPATH=backend:. 
 ## macOS microphone coexistence
 
 Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_native_wake.py backend/tests/test_continuous_capture.py` from the repository root. The fixtures simulate input changes without a recording device.
+
+
+## PA-REPAIR-03
+
+Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_capture_recovery.py backend/tests/test_desktop_actions.py backend/tests/test_i02_text_only.py` from the worktree root. These fixtures use synthetic sources.
