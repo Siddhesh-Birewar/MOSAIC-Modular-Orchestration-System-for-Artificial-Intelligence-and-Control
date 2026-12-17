@@ -133,8 +133,9 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
     const link=document.createElement('a');link.href=url;link.download='mosaic-recording.md';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  return <div className="screen-content work-content shortcuts-workspace">
+  return <div className="screen-content work-content shortcuts-workspace capture-workspace">
     <WorkspaceHeader title="Capture"><button className="feature-button" onClick={()=>onNotes()}>Open Notes</button></WorkspaceHeader>
+    <div className="capture-layout"><div className="capture-main">
     <section className="shortcut-surface shortcut-editor" aria-label="Record audio">
       {active&&session?<><h2>{states[session.state]??'Waiting for recording'}</h2>
         <p role="timer" style={{fontSize:'2rem',fontVariantNumeric:'tabular-nums'}}>{clock(activeSeconds)}</p>
@@ -174,7 +175,10 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
         <p>{String(row.text)||'No speech transcribed'}</p>
         {Array.isArray(row.warnings)&&row.warnings.length>0&&<small>Uncertain recognition · compare with the original speech</small>}
       </article>)}
-      {audio&&tab==='raw'&&<audio controls src={audio.url} aria-label={`Recording audio at ${audio.label}`}/>}
+      {review.audio_retained&&<aside className="capture-source" aria-label="Retained audio">
+        <strong>Source audio</strong>
+        {audio?<audio controls src={audio.url} aria-label={`Recording audio at ${audio.label}`}/>:<p>Load a timestamped clip from Raw.</p>}
+      </aside>}
       {editing?<label className="feature-field">Reviewed note text<textarea rows={14} value={draft} maxLength={50000} onChange={e=>setEdits({...edits,[tab]:e.target.value})}/></label>:tab!=='raw'&&(edits[tab]!==undefined?<p style={{whiteSpace:'pre-wrap'}}>{draft}</p>:
         (tab==='cleaned'?review.cleaned:review.notes).blocks instanceof Array&&
         ((tab==='cleaned'?review.cleaned:review.notes).blocks as Block[]).map((block,index,rows)=>{
@@ -229,7 +233,8 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
       <details><summary>Advanced recording details</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({provider:review.provider_metadata,checkpoints:review.checkpoint_count,partial:review.partial_last_record},null,2)}</pre></details>
     </section>}
 
-    <section className="shortcut-surface" aria-label="Recent recordings">
+    </div>
+    <section className="shortcut-surface capture-recordings" aria-label="Recent recordings">
       <div className="shortcut-actions"><h2>Recent recordings</h2><button className="feature-button" disabled={busy} onClick={()=>void run(refresh)}>Refresh</button></div>
       {!sessions.length&&<p className="feature-muted">Completed recordings and recovered transcripts appear here.</p>}
       {sessions.map(row=><article className="shortcut-history" key={row.id}><strong>{row.title||'Lecture recording'}</strong>
@@ -247,6 +252,7 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
           });}}>{row.saved_note?'Remove from recent':'Delete recording'}</button></div>
       </article>)}
     </section>
+    </div>
     {notice&&<WorkspaceFeedback>{notice}</WorkspaceFeedback>}
     {error&&<p role="alert">{errors[error]??'Capture could not complete that request. Check the microphone and local backend, then try again.'}</p>}
   </div>;

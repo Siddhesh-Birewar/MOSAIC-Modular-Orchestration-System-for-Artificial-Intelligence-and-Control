@@ -11,7 +11,7 @@ export type Conversation = {
     created_at: string;
     messages: Message[];
 };
-export type Summary = Omit<Conversation, 'messages'>;
+export type Summary = Omit<Conversation, 'messages'> & { title?:string };
 export type ChatEvent = {type:'timing';stage:TimingStage;duration_ms:number;context?:TimingContext} | {type:'queue';state:'waiting'|'running';wait_ms?:number} | ({type:'speech_segment';language:'en';safety:'tool_free'|'completed_orchestration'} & SpeechSentence) | {
     type: 'start';
     conversation_id: string;
@@ -35,7 +35,7 @@ export function summary(v: unknown): Summary {
     const r = v as Summary;
     if (!r || !uuid(r.id) || !modelName(r.model) || typeof r.created_at !== 'string' || r.created_at.length > 64)
         throw Error('protocol');
-    return { id: r.id, model: r.model, created_at: r.created_at };
+    return { id: r.id, model: r.model, created_at: r.created_at, ...(typeof r.title==='string'&&r.title.length<=80?{title:r.title}:{}) };
 }
 export function conversation(v: unknown): Conversation {
     const r = v as Conversation, base = summary(v);

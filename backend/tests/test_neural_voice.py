@@ -554,3 +554,24 @@ def test_shutdown_reaps_child_that_exits_before_kill_signal(fake_worker):
         await worker.close()
         assert worker.status()['last_stop']=={'reason':'shutdown','exit_code':0}
     asyncio.run(check())
+
+
+def test_owner_idle_release_never_stops_a_queued_voice_worker(fake_worker):
+    model,spawned=fake_worker
+
+    async def check():
+        worker=KokoroWorker(sys.executable,str(model))
+        assert await worker.release_idle()=='already_stopped'
+        await worker.warm()
+        worker.pending=1
+        assert await worker.release_idle()=='busy'
+        assert worker.status()['ready']
+        worker.pending=0
+        assert await worker.release_idle()=='released'
+        assert not worker.status()['ready']
+        assert spawned[0].returncode==-9
+        assert await worker.release_idle()=='already_stopped'
+        assert len(spawned)==1
+        await worker.close()
+
+    asyncio.run(check())

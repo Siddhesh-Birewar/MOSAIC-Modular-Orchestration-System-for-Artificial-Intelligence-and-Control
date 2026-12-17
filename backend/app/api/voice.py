@@ -108,6 +108,12 @@ async def status(request: Request):
             "timing_support": {"phonemes": False, "visemes": False}}
 
 
+@router.post("/release-idle")
+async def release_idle(request: Request):
+    result = await request.app.state.neural.release_idle()
+    return {"worker": "kokoro", "result": result}
+
+
 @router.get("/voices")
 async def voices(request: Request, provider: Literal["kokoro", "macos"] | None = None):
     try:

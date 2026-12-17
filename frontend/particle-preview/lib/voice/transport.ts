@@ -1,6 +1,7 @@
 /** Debug-only I03 voice proxy. Exact routes, same-origin private grant, bounded bodies. */
 import { configuration, type Config } from '../integration/server.ts';
 import { grant, headers as privateHeaders } from '../chat/session.ts';
+import { desktopAuthorized } from '../integration/desktop-session.ts';
 import { uuid } from '../chat/wire.ts';
 
 const MAX_WAV = 2 * 1024 * 1024;
@@ -80,7 +81,19 @@ export async function operate(request: Request): Promise<Response> {
   const c = context(request); if (c instanceof Response) return c;
   const op = request.headers.get('x-mosaic-voice-operation');
   const id = request.headers.get('x-mosaic-voice-session');
-  if (!uuid(id) || !['transcribe','synthesize','cancel','microphoneAcquire','microphoneRelease'].includes(op || '')) return fail('invalid_request');
+  if (!uuid(id) || !['transcribe','synthesize','cancel','microphoneAcquire','microphoneRelease','releaseIdle'].includes(op || '')) return fail('invalid_request');
+  if(op==='releaseIdle'){
+    if(!desktopAuthorized(request)||request.body)return fail('forbidden',403);
+    if(active.has(c.id))return Response.json({result:'busy'},{headers});
+    try{
+      const result=await fetch(c.config.backend+'/voice/release-idle',{method:'POST',cache:'no-store',redirect:'error',
+        signal:AbortSignal.timeout(5000),headers:{Authorization:`Bearer ${c.config.token}`}});
+      if(!result.ok)return fail(await backendError(result),result.status);
+      const value=JSON.parse(new TextDecoder().decode(await boundedBytes(result.body,512)));
+      if(value.worker!=='kokoro'||!['busy','already_stopped','released'].includes(value.result))return fail('voice_backend_error',502);
+      return Response.json({result:value.result},{headers});
+    }catch{return fail('voice_backend_unavailable',503);}
+  }
   if(op==='microphoneAcquire'||op==='microphoneRelease'){
     try{
       const raw=await boundedBytes(request.body,1024);const body=JSON.parse(new TextDecoder().decode(raw));

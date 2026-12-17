@@ -586,3 +586,7 @@ Store the screen capture opt-in as an owner-only marker. Keep local Notes search
 ## PA-STABILIZATION-01
 
 Use the native event identity to scope the global shortcut and the existing microphone lease for cleanup. Keep Notes editor drafts in the current trusted window. No new model, database or background process was added.
+
+## PA-STABILIZATION-02
+
+One mounted presence stage changes visual treatment across workspace navigation. The native orb remains a separate presentation host. Idle TTS release is an authenticated operation on the owned worker. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

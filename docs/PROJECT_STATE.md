@@ -1,5 +1,9 @@
 # Project state
 
+## PA-STABILIZATION-02 · native acceptance open
+
+Home retains its interactive particle stage. Chat and functional workspaces use a full-width Midnight Aurora shell. Chat includes searchable private history and exact resource recovery, including authenticated release of an idle MOSAIC-owned Bella worker. The resource budgets remain unchanged. Wake cancellation invalidates pending claims, microphone-off can retry a verified release, and the capture preference is reapplied after native reparenting. [Defect register, resource evidence and owner checks](integration/PA_STABILIZATION_02.md).
+
 ## PA-STABILIZATION-01 · physical acceptance open
 
 The native voice shortcut now handles the registered Carbon press event. Master-off drains authorized Capture and can complete a verified lease release outside the Capture workspace. The owner can test mic signal in Voice without invoking Whisper or Ollama. Shared workspace controls, live Notes draft retention, explicit model preference, and exact multilingual and Notes routing were updated. [All 56 dispositions and grouped owner checks](integration/PA_STABILIZATION_01.md).

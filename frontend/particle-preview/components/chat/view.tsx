@@ -1,15 +1,14 @@
 'use client';
 
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, Copy, MoreHorizontal, Plus, Sparkles } from 'lucide-react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, Copy, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
 import { useChat } from './state';
 import { useConnection } from '@/components/integration/connection';
 import {ModelChoice} from './model-choice';
-import { ResourceAssessmentNotice, ResourceDeferredNotice } from './resource-deferred-notice';
+import { ResourceDeferredNotice } from './resource-deferred-notice';
 import type { Model } from '@/lib/integration/types';
 import { chatStatusCopy, visibleMessages } from '@/lib/chat/view-model';
 import type { LiveVoiceController } from '@/components/voice/use-voice-live';
-import { capabilityFor } from '@/lib/integration/capabilities';
 import { PrivateProductivityClient } from '@/lib/productivity/client';
 import { saveAssistantAnswer } from '@/lib/chat/save-note';
 
@@ -76,6 +75,20 @@ function textBlocks(source: string, keyPrefix: string): ReactNode[] {
       continue;
     }
     if (!line.trim()) { index += 1; continue; }
+    if(line.includes('|')&&/^\s*\|?[ :|\-]*-{3,}[ :|\-]*$/.test(lines[index+1]||'')){
+      const cells=(row:string)=>row.trim().replace(/^\||\|$/g,'').split('|').map(cell=>cell.trim());
+      const columns=cells(line);
+      const rows:string[][]=[];
+      index+=2;
+      while(index<lines.length&&lines[index].includes('|')&&cells(lines[index]).length===columns.length){
+        rows.push(cells(lines[index++]));
+      }
+      result.push(<div className="chat-table" key={`${keyPrefix}-table-${index}`}>
+        <table><thead><tr>{columns.map((cell,i)=><th scope="col" key={i}>{inline(cell)}</th>)}</tr></thead>
+          <tbody>{rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j}>{inline(cell)}</td>)}</tr>)}</tbody></table>
+      </div>);
+      continue;
+    }
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       const Tag = heading[1].length === 1 ? 'h2' : heading[1].length === 2 ? 'h3' : 'h4';
@@ -106,15 +119,7 @@ export const SafeMarkdown = memo(function SafeMarkdown({ text }: { text: string 
     : textBlocks(block, String(index)))}</>;
 });
 
-function modelSize(size: number | null | undefined) {
-  if (size == null || !Number.isFinite(size)) return 'Size unavailable';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  let value = size, unit = 0;
-  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
-  return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
-}
-
-export function RealChatScreen({ onRestoreDraft, onViewResources, onOpenNotes, voice }: { voice?:LiveVoiceController; onRestoreDraft: (draft: string) => void; onViewResources: () => void; onOpenNotes:()=>void }) {
+export function RealChatScreen({ composer, onRestoreDraft, onViewResources, onOpenNotes, voice }: { composer:ReactNode; voice?:LiveVoiceController; onRestoreDraft: (draft: string) => void; onViewResources: () => void; onOpenNotes:()=>void }) {
   const chat = useChat(), connection = useConnection(), [code, setCode] = useState(''), [confirm, setConfirm] = useState<'reset' | 'delete' | null>(null);
   const notesClient=useMemo(()=>new PrivateProductivityClient(),[]);
   const [noteDraft,setNoteDraft]=useState<{content:string;title:string;requestId:string}|null>(null);
@@ -154,6 +159,21 @@ export function RealChatScreen({ onRestoreDraft, onViewResources, onOpenNotes, v
   }, [confirm]);
   const models: Model[] = chat.demo ? [{ name: 'demo-local', loaded: false, size: null }] : connection.snapshot?.models.ok ? connection.snapshot.models.data : [];
   const ready = chat.demo || chat.unlocked;
+  const [historyOpen,setHistoryOpen]=useState(false),[historyQuery,setHistoryQuery]=useState('');
+  const [away,setAway]=useState(false);
+  const thread=useRef<HTMLDivElement>(null);
+  const following=useRef(true);
+  const jump=()=>{
+    following.current=true;setAway(false);
+    if(thread.current)thread.current.scrollTop=thread.current.scrollHeight;
+  };
+  useLayoutEffect(()=>{jump();},[chat.current?.id]);
+  useLayoutEffect(()=>{
+    if(following.current&&thread.current)thread.current.scrollTop=thread.current.scrollHeight;
+  },[chat.messages,chat.phase]);
+  const historyRows=chat.history.filter(row=>
+    ((row.title||'')+' '+row.model+' '+new Date(row.created_at).toLocaleString()).toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase()));
+  const title=chat.messages.find(message=>message.role==='user')?.content.trim().replace(/\s+/g,' ').slice(0,72)||'New conversation';
   const selectedModel = models.find(model => model.name === chat.model);
 
   const status = chatStatusCopy(chat.error, chat.phase);
@@ -161,47 +181,77 @@ export function RealChatScreen({ onRestoreDraft, onViewResources, onOpenNotes, v
   const lastUserMessage=[...renderedMessages].reverse().find(message=>message.role==='user');
   const voiceNoteStatus=voice&&lastUserMessage?.content===voice.transcript?voice.noteSave:null;
   const pendingUserIndex = chat.busy ? renderedMessages.reduce((found, message, index) => message.role === 'user' ? index : found, -1) : -1;
-  const runtime = connection.snapshot?.runtime;
-  const runtimeStatus = !runtime ? 'Unknown' : runtime.ok ? 'Available' : runtime.reason;
-  const capability = capabilityFor('chat',{demo:chat.demo,deferred:chat.phase==='deferred'});
+  const runtime=connection.snapshot?.runtime;
+  const runtimeState=chat.demo?'Demo':connection.snapshot?.health.ok===false?'Backend disconnected':
+    runtime?.ok===false?'Ollama unavailable':chat.phase==='deferred'?'Request deferred':
+    chat.phase==='cancelled'?'Stopped':chat.phase==='error'?'Turn incomplete':
+    chat.phase==='responding'?'Generating':chat.phase==='thinking'?'Preparing response':
+    chat.phase==='queued'?'Waiting for the model':selectedModel?.loaded?'Model resident':
+    selectedModel?'Installed · unloaded':connection.snapshot?.models.ok&&chat.model?'Model not installed':'Local session';
 
-  return <div className="screen-content chat-content">
-    <div className="chat-heading"><div><div className="eyebrow"><span className="eyebrow-line" />CONVERSATION / {chat.demo ? 'DEMO' : 'LOCAL'}</div><h1>Let’s think together<span>.</span></h1><p>{chat.demo ? 'Synthetic history · separate from real conversations.' : 'A place to think out loud.'}</p><span className="capability-line developer-only" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div><button className="icon-button" aria-label="Start a new conversation" onClick={chat.fresh} disabled={chat.busy || !!chat.pendingAction}><Plus /></button></div>
-
+  return <div className="screen-content chat-content aurora-chat">
+    <header className="chat-compact-header">
+      <div className="chat-title"><span>Conversation</span><h1 title={title}>{title}</h1><p role="status">{runtimeState}</p></div>
+      <div className="chat-header-actions">
+        {ready&&<><button className="feature-button" type="button" aria-pressed={historyOpen} onClick={()=>setHistoryOpen(!historyOpen)}><PanelLeft/>History</button>
+          <ModelChoice compact disabled={voice?.busy}/>
+          <button className="feature-button primary" type="button" onClick={chat.fresh} disabled={chat.busy||!!chat.pendingAction}><Plus/>New chat</button></>}
+        <details className="chat-actions-menu"><summary aria-label="Conversation options"><MoreHorizontal/></summary><div className="chat-actions-popover">
+          <button type="button" onClick={()=>setConfirm('reset')} disabled={!chat.current||chat.busy}>Clear messages</button>
+          <button type="button" onClick={()=>setConfirm('delete')} disabled={!chat.current||chat.busy}>Delete conversation</button>
+          {voice&&<label className="chat-voice-toggle"><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/> Speak responses</label>}
+          {voice?.responseReady&&!voice.busy&&<button type="button" onClick={voice.replayResponse}>Replay response</button>}
+          <button type="button" onClick={onViewResources}>Models and resources</button>
+          {!chat.demo&&ready&&<button type="button" onClick={chat.relock}>Lock private chat</button>}
+        </div></details>
+      </div>
+    </header>
     {!chat.demo && !chat.unlocked && chat.desktop && <p role="status">Your local session is locked or expired. Restart MOSAIC to reconnect.</p>}
     {!chat.demo && !chat.unlocked && !chat.desktop && chat.assessed && <form className="feature-toolbar chat-unlock" onSubmit={event => { event.preventDefault(); const value = code; setCode(''); void chat.unlock(value); }}><label className="feature-field">{chat.enabled ? 'Owner chat unlock' : 'Private chat disabled · provision a server-side owner unlock first'}<input aria-label="Owner chat unlock" type="password" value={code} autoComplete="off" onChange={event => setCode(event.target.value)} disabled={!chat.enabled} /></label><button className="feature-button" type="submit" disabled={!chat.enabled || !code}>Unlock private chat</button></form>}
 
     {!chat.demo && connection.snapshot?.health.ok && !connection.snapshot.runtime.ok && <p role="status">Ollama is unavailable. Model discovery refreshes automatically after it starts. <button className="feature-button" disabled={chat.busy||!chat.unlocked||!!chat.pendingAction} onClick={()=>void chat.send('Start Ollama')}>Request Start Ollama</button> <button className="feature-button" onClick={connection.refresh}>Refresh connection</button><br/>Allow Ollama under Settings → Local action permissions before requesting a launch.</p>}
-    {ready && <div className="chat-toolbar">
-      <ModelChoice disabled={voice?.busy}/>
-      <label className="feature-field">Conversation history<select aria-label="Conversation history" value={chat.current?.id || ''} disabled={chat.busy || !!chat.pendingAction} onChange={event => event.target.value ? void chat.select(event.target.value) : chat.fresh()}><option value="">New conversation</option>{chat.history.map(conversation => <option key={conversation.id} value={conversation.id}>{conversation.model} · {new Date(conversation.created_at).toLocaleString()}</option>)}</select></label>
-      {selectedModel && <details className="chat-model-details developer-only"><summary>Model details <ChevronDown aria-hidden="true" /></summary><dl><div><dt>Installed</dt><dd>Yes</dd></div><div><dt>Loaded</dt><dd>{selectedModel.loaded == null ? 'Unknown' : selectedModel.loaded ? 'Yes' : 'No'}</dd></div><div><dt>Model size</dt><dd>{modelSize(selectedModel.size)}</dd></div><div><dt>Runtime</dt><dd>{runtimeStatus}</dd></div>{connection.snapshot?.resources.ok && <><div><dt>Resource policy</dt><dd>{connection.snapshot.resources.data.policy_enabled == null ? 'Unknown' : connection.snapshot.resources.data.policy_enabled ? 'Enabled' : 'Disabled'}</dd></div>{connection.snapshot.resources.data.last_reason && <div><dt>Latest resource decision</dt><dd>{connection.snapshot.resources.data.last_reason}</dd></div>}</>}</dl></details>}
-      <button className="feature-button" onClick={() => void chat.refresh()} disabled={chat.busy}>Refresh history</button>
-      {chat.current && <details className="chat-actions-menu"><summary aria-label="Conversation actions" title="Conversation actions"><MoreHorizontal aria-hidden="true" /></summary><div className="chat-actions-popover"><button type="button" aria-label="Clear conversation messages" onClick={() => setConfirm('reset')} disabled={chat.busy}>Clear messages</button><button type="button" aria-label="Delete conversation" onClick={() => setConfirm('delete')} disabled={chat.busy}>Delete conversation</button>{!chat.demo && <button type="button" aria-label="Lock private chat" onClick={chat.relock}>Lock private chat</button>}</div></details>}
-    </div>}
-    {voice && <label className="motion-setting"><span>Speak responses</span><input type="checkbox" checked={voice.speakResponses} onChange={e=>voice.setSpeakResponses(e.target.checked)}/></label>}
-    {voice?.busy && <p role="status">{voice.state.phase==='listening'?'Listening — press the microphone again to send.':voice.state.phase==='speaking'?'Speaking':'Thinking'} <button className="feature-button" onClick={()=>voice.cancel()}>Stop</button></p>}
-    {voice?.state.reason && <p role="alert">Voice paused: {voice.state.reason.replaceAll('_',' ')}. Open Settings → Advanced → Diagnostics for details.</p>}
-    {voice?.state.phase==='playback_ready' && <button className="feature-button" onClick={voice.speakResponse}>Play audio</button>}
-    {voice?.responseReady && !voice.busy && <button className="feature-button" onClick={voice.replayResponse}>Replay last response</button>}
-    {ready && !chat.demo && chat.model && <ResourceAssessmentNotice model={chat.model} />}
+    {voice?.busy&&<div className="chat-voice-status" role="status">{voice.state.phase==='listening'?'Listening':voice.state.phase==='speaking'?'Speaking':'Processing voice'} <button type="button" className="feature-button" onClick={()=>voice.cancel()}>{voice.state.phase==='speaking'?'Stop speaking':'Stop voice'}</button></div>}
+    {voice?.state.reason==='transcription_language_mismatch'&&<p className="chat-voice-status" role="alert">The transcript did not match the selected language. Review the words in Voice, then choose Hindi or Auto for mixed speech.</p>}
+    {voice?.state.phase==='playback_ready'&&<button className="feature-button" onClick={voice.speakResponse}>Play audio</button>}
     {chat.pendingAction && <section className="chat-status-card" role="status" aria-label="Approve desktop action"><div><strong>Approval needed</strong><p>{chat.pendingAction.prompt}</p></div><div className="chat-status-actions"><button className="feature-button primary" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button><button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></div></section>}
 
     <dialog ref={dialogRef} className="chat-confirm-dialog" aria-labelledby="chat-confirm-title" onCancel={event => { event.preventDefault(); setConfirm(null); }}><h2 id="chat-confirm-title">{confirm === 'delete' ? 'Delete this conversation?' : 'Clear this conversation?'}</h2><p>{confirm === 'delete' ? 'This permanently deletes its stored history.' : 'This removes the messages from the stored conversation.'}</p><div><button className="feature-button" type="button" onClick={() => setConfirm(null)}>Keep conversation</button><button className="feature-button danger" type="button" onClick={() => { if (confirm) void chat.mutate(confirm); setConfirm(null); }}>Confirm {confirm}</button></div></dialog>
 
-    <section className="conversation-panel" aria-label="Conversation with MOSAIC">
-      <div className="conversation-header"><div className="conversation-avatar"><Sparkles aria-hidden="true" /></div><div><strong>MOSAIC</strong><small>{chat.demo ? 'Explicit demo' : chat.current?.model || 'Select a model'}</small></div><span className={`chat-generation-state ${chat.generating ? 'is-active' : ''}`} role="status">{chat.phase === 'queued' ? 'Waiting for local AI…' : chat.phase === 'thinking' ? 'Preparing response…' : chat.phase === 'responding' ? 'Responding…' : chat.phase === 'approval' ? 'Approval needed' : chat.phase === 'deferred' ? 'Paused' : chat.phase === 'cancelled' ? 'Stopped' : chat.phase === 'error' ? 'Turn incomplete' : chat.phase === 'disconnected' ? 'Disconnected' : 'Ready'}</span>{chat.generating && <button className="feature-button chat-stop" onClick={chat.stop} aria-label="Stop generation">Stop</button>}</div>
-      <div className="message-list" aria-live="off">
-        {renderedMessages.length === 0 ? <p className="empty-chat">Start with a question or open an existing conversation.</p> : renderedMessages.map((message, index) => <article className={`message-row ${message.role === 'user' ? 'message-from-user' : 'message-from-assistant'}`} key={`${chat.current?.id || 'new'}-${index}`}><div className="message-body"><span className="message-author">{message.role === 'user' ? 'You' : 'MOSAIC'}</span><SafeMarkdown text={message.content} />{message.role==='assistant' && voice && <button className="feature-button" type="button" disabled={voice.busy || chat.busy} onClick={()=>voice.readAloud(message.content)}>Read aloud</button>}{message.role==='assistant'&&!chat.demo&&<button className="feature-button" type="button" disabled={chat.busy||noteSaving} onClick={()=>{setNoteDraft({title:'Conversation summary',content:message.content,requestId:crypto.randomUUID()});setNoteResult('');}}>Save to Notes</button>}{message.role === 'user' && index === pendingUserIndex && <span className="message-delivery">Sending</span>}</div></article>)}
-      </div>
+    <div className={`chat-layout ${historyOpen?'show-history':''}`}>
+      {historyOpen&&ready&&<aside className="chat-history" aria-label="Conversation history">
+        <label className="feature-field">Search history<input type="search" placeholder="Search title, model or date" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/></label>
+        <button className="feature-button" type="button" onClick={()=>void chat.refresh()} disabled={chat.busy}>Refresh history</button>
+        {historyRows.length===0&&<p>No matching conversations.</p>}
+        <ul>{historyRows.map(row=><li key={row.id}><button type="button" aria-current={chat.current?.id===row.id?'true':undefined}
+          disabled={chat.busy||!!chat.pendingAction} onClick={()=>void chat.select(row.id)}>
+          <strong>{row.title||'Untitled conversation'}</strong><span>{row.model} · {new Date(row.created_at).toLocaleString()}</span></button></li>)}</ul>
+      </aside>}
+      <section className="conversation-panel" aria-label="Conversation with MOSAIC">
+        <div ref={thread} className="message-list" aria-live="off" onScroll={e=>{
+          const node=e.currentTarget;
+          const near=node.scrollHeight-node.clientHeight-node.scrollTop<72;
+          following.current=near;setAway(!near);
+        }}>
+          <div className="conversation-column">
+        {renderedMessages.length === 0 ? <div className="empty-chat"><h2>What’s on your mind?</h2><p>Ask a question, find a saved note, or run a local action.</p></div> : renderedMessages.map((message, index) => <article className={`message-row ${message.role === 'user' ? 'message-from-user' : 'message-from-assistant'}`} key={`${chat.current?.id || 'new'}-${index}`}><div className="message-body"><span className="message-author">{message.role === 'user' ? 'You' : 'MOSAIC'}</span><SafeMarkdown text={message.content} />{message.role==='assistant'&&<div className="chat-message-actions">
+          <button className="feature-button" type="button" onClick={async()=>{try{await navigator.clipboard.writeText(message.content);setNoteResult('Message copied.');}catch{setNoteResult('Select the text to copy it.');}}}>Copy</button>
+          {message.role==='assistant' && voice && <button className="feature-button" type="button" disabled={voice.busy || chat.busy} onClick={()=>voice.readAloud(message.content)}>Read aloud</button>}{message.role==='assistant'&&!chat.demo&&<button className="feature-button" type="button" disabled={chat.busy||noteSaving} onClick={()=>{setNoteDraft({title:'Conversation summary',content:message.content,requestId:crypto.randomUUID()});setNoteResult('');}}>Save to Notes</button>}</div>}{message.role === 'user' && index === pendingUserIndex && <span className="message-delivery">Sending</span>}</div></article>)}
       {noteDraft&&<section className="chat-status-card chat-note-review" aria-label="Review note before saving"><div><strong>Save answer to Notes</strong><p>Review this title and text before saving to your private collection.</p><label className="feature-field">Title<input aria-label="Note title" maxLength={200} value={noteDraft.title} onChange={event=>setNoteDraft({...noteDraft,title:event.target.value})}/></label><label className="feature-field">Content<textarea aria-label="Note content" maxLength={50000} value={noteDraft.content} onChange={event=>setNoteDraft({...noteDraft,content:event.target.value})}/></label></div><div className="chat-status-actions"><button type="button" className="feature-button primary" disabled={noteSaving||!noteDraft.title.trim()||!noteDraft.content.trim()} onClick={()=>void saveAnswerNote()}>{noteSaving?'Saving…':'Save note'}</button><button type="button" className="feature-button" onClick={()=>setNoteDraft(null)} disabled={noteSaving}>Cancel</button></div></section>}
       {noteResult&&<div role="status"><p>{noteResult} {noteResult.startsWith('Saved')&&<button type="button" className="feature-button" onClick={onOpenNotes}>Open Notes</button>}</p>{noteDraft&&noteResult.startsWith('Open Notes and unlock')&&<label className="feature-field">Private Notes unlock<input type="password" autoComplete="off" value={noteUnlock} onChange={event=>setNoteUnlock(event.target.value)} /><button type="button" className="feature-button" disabled={!noteUnlock||noteSaving} onClick={()=>void unlockNotesAndSave()}>Unlock Notes and save</button></label>}</div>}
       {voiceNoteStatus&&<p role={voiceNoteStatus.status==='saved'?'status':'alert'}>{voiceNoteStatus.status==='saved'?'This spoken note was saved to Notes.':voiceNoteStatus.status==='uncertain'?'The note save was interrupted. Check Notes before retrying.':'This answer was not saved to Notes. Review it and use Save to Notes.'}{voiceNoteStatus.status==='saved'&&<button type="button" className="feature-button" onClick={onOpenNotes}>Open Notes</button>}</p>}
-      {chat.phase === 'deferred' && chat.error.startsWith('resource_') ? <><ResourceDeferredNotice error={chat.error} model={chat.model} />
-        {chat.draft&&<button className="feature-button" disabled={chat.busy} onClick={()=>void chat.send(chat.draft!)}>Retry saved draft</button>}
-        {chat.desktop&&chat.model!=='qwen3:1.7b'&&<button className="feature-button" disabled={chat.busy} onClick={()=>void chat.chooseModel('qwen3:1.7b')}>Select Qwen3 1.7B</button>}{chat.draft && <button type="button" className="feature-button" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button>}</> : status.title && <section className="chat-status-card" aria-live="polite"><div><strong>{status.title}</strong><p>{status.message}</p></div><div className="chat-status-actions">{chat.draft && <button type="button" className="feature-button primary" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button>}{status.code.includes('resource_') && <button type="button" className="feature-button" onClick={onViewResources}>View resources</button>}<button type="button" className="feature-button" onClick={() => void chat.refresh()} disabled={chat.busy}>Refresh conversation history</button></div>{status.code && <details className="chat-error-details developer-only"><summary>Technical details</summary><code>{status.code}</code></details>}</section>}
+      {chat.phase==='deferred'&&chat.error.startsWith('resource_')?
+        <ResourceDeferredNotice error={chat.error} model={chat.model} grant={chat.desktop&&voice?chat.voiceGrant():undefined} actions={<>
+          {chat.draft&&<><button className="feature-button primary" disabled={chat.busy} onClick={()=>void chat.send(chat.draft!)}>Retry saved draft</button>
+            <button className="feature-button" onClick={()=>onRestoreDraft(chat.draft!)}>Restore draft</button></>}
+          {chat.desktop&&chat.model!=='qwen3:1.7b'&&models.some(row=>row.name==='qwen3:1.7b')&&
+            <button className="feature-button" disabled={chat.busy} onClick={()=>void chat.chooseModel('qwen3:1.7b')}>Select Qwen3 1.7B</button>}
+        </>}/> : status.title && <section className="chat-status-card" aria-live="polite"><div><strong>{status.title}</strong><p>{status.message}</p></div><div className="chat-status-actions">{chat.draft && <button type="button" className="feature-button primary" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button>}{status.code.includes('resource_') && <button type="button" className="feature-button" onClick={onViewResources}>View resources</button>}<button type="button" className="feature-button" onClick={() => void chat.refresh()} disabled={chat.busy}>Refresh conversation history</button></div>{status.code && <details className="chat-error-details developer-only"><summary>Technical details</summary><code>{status.code}</code></details>}</section>}
       {chat.draft && !chat.busy && !status.title && <div className="chat-draft-recovery" role="status"><span>Unsent message saved for recovery.</span><button type="button" className="feature-button" onClick={() => onRestoreDraft(chat.draft!)}>Restore draft</button></div>}
-      {!status.title && <div className="conversation-footnote">{chat.demo ? 'Demo only · synthetic responses' : 'Recent conversations'} · {chat.history.length} recent conversations</div>}
-    </section>
+              </div>
+      </div>
+      {away&&<button className="feature-button chat-jump" type="button" onClick={jump}><ArrowDown/>Latest message</button>}
+      <div className="chat-dock">{composer}</div>
+      </section>
+    </div>
   </div>;
 }

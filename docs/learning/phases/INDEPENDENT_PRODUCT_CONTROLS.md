@@ -153,3 +153,28 @@ Explain why an action definition is not authorization and why a process receipt 
 - The [shared frontend elements](../../../frontend/particle-preview/components/workspace-ui.tsx) and live private Notes draft retention preserve the existing interaction design. Model selection stays separate from Ollama discovery and memory admission.
 - Rebuild the shutdown race with the [live Capture test](../../../backend/tests/test_live_capture.py). Fail the first lease release after a finished capture. Verify the journal can be read after a successful exact cleanup retry. Use [wake fixtures](../../../backend/tests/test_native_wake.py) to verify hidden shutdown, normalized commands and persisted state.
 - [The 56-entry record](../../integration/PA_STABILIZATION_01.md) distinguishes accepted history, changes, synthetic evidence and open physical results. Available host memory and pressure were sampled with the existing app running. There is no matched performance comparison, new speech-accuracy claim or native screenshot in this phase.
+
+## PA-STABILIZATION-02
+
+| Topic | Implementation and learning evidence |
+| --- | --- |
+| 1. Problem | Functional screens shared space with the interactive particle face. Long Chat turns competed with composer, history and resource controls. |
+| 2. Need | Preserve the native assistant identity while giving readers and editors full width. Keep drafts usable during model resource deferral. |
+| 3. Prerequisites | Start from `b072a7d`, the permanent native worktree, its existing frontend lockfile, and the authenticated native launcher. |
+| 4. Technologies | React, CSS Grid, FastAPI, SQLite, the Kokoro subprocess supervisor and the existing Tauri shell. |
+| 5. Selection rationale | Retaining the mounted particle view keeps the established renderer and state across workspace navigation. |
+| 6. Alternatives and trade-offs | A cloned renderer would need separate state, GPU allocations and lifecycle coordination. A dimmed local blur keeps ambient depth, with compositor cost still to measure. |
+| 7. Architecture and data flow | [Dashboard](../../../frontend/particle-preview/components/mosaic-dashboard.tsx) separates the ambient stage, navigation and page content. [Chat](../../../frontend/particle-preview/components/chat/view.tsx) reads the existing private history and owns the composer. |
+| 8. Algorithms | History title projects the first user message in sequence with a SQL length bound. The Chat thread follows streaming only when the reader is near the end. |
+| 9. Chronology | Build the shared shell and Chat first, then adapt review workspaces and settings. Follow with idle release, voice cancellation, language feedback and reparent protection. |
+| 10. Source symbols | See [`KokoroWorker.release_idle`](../../../backend/app/voice/neural.py), [`ConversationStore.list`](../../../backend/app/conversations.py) and [`DisplayPrivacy::apply_to_host`](../../../src-tauri/src/display_privacy.rs). |
+| 11. Communication | The Chat UI keeps exact rejection and refreshed advisory separate. Voice differentiates language mismatch and a command routing failure. |
+| 12. Commands | Run `npm run typecheck` and `npm run test:integration` inside `frontend/particle-preview`. Run `cargo test --manifest-path src-tauri/Cargo.toml` at the worktree root. |
+| 13. Errors and causes | A wake claim could resolve after Stop. The cancellation generation now changes before waiting for cleanup. The cause of the reported grey recording remains open. |
+| 14. Measurements | A four-second separate development sample showed 9.55 GiB available, normal pressure and zero added swapouts or pageouts. No regression in the sample or resource savings can be inferred. See [provenance and unmeasured areas](../../integration/PA_STABILIZATION_02.md#resource-evidence). |
+| 15. Security | Existing grants constrain private titles and speech-worker release. A lease is released only when receipt evidence confirms the matching tracks ended. Screen capture stays protected by default. |
+| 16. Tests | 159 frontend tests, 189 focused backend tests, 9 Rust tests, TypeScript and both builds passed. The real cached neural-worker test was excluded. |
+| 17. Git evidence | Baseline `b072a7d`. The implementation is on `feature/personal-alpha-native-shell`. |
+| 18. Limitations | Native visual inspection, screen recording, physical mic release, Siri, language and cold/warm comparison remain pending. |
+| 19. Rebuild exercise | Implement a two-column shell with an inert absolute background, then add a scroll-thread anchor that follows only near the end. |
+| 20. Educational content | Use a synthetic thread to illustrate the difference between respecting scroll position and always jumping to the latest token. |

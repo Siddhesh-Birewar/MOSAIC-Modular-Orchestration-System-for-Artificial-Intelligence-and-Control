@@ -69,8 +69,8 @@ export function ConnectedCollection({section}:{section:Section}){
   const refresh=()=>setRevision(v=>v+1);
   return <div className="screen-content work-content"><div className="work-heading"><h1>{title}<span>.</span></h1>
     <button className="feature-button" onClick={refresh}>Refresh</button></div>
-    {loading?<p role="status">Loading…</p>:error?<p role="alert">{error}</p>:rows.length?rows.map(row=>
-      <Entry key={section+String(row.id)} row={row} client={client} section={section} refresh={refresh}/>):<p>No {title.toLowerCase()} yet.</p>}
+    {loading?<p role="status">Loading…</p>:error?<p role="alert">{error}</p>:rows.length?<div className="workspace-card-grid">{rows.map(row=>
+      <Entry key={section+String(row.id)} row={row} client={client} section={section} refresh={refresh}/>)}</div>:<p>No {title.toLowerCase()} yet.</p>}
     {section==='plugins'&&!loading&&!error&&<>
       <button className="feature-button" onClick={()=>audit?setAudit(null):void client.pluginAudit().then(setAudit).catch(()=>setError('Activity unavailable. Refresh to retry.'))}>{audit?'Hide activity':'Review recent tool activity'}</button>
       {audit&&(audit.length?audit.map((e,i)=><p key={i}>{String(e.timestamp)} · {String(e.tool_id)} · {String(e.decision)} · {String(e.outcome)}</p>):<p>No recorded activity.</p>)}</>}

@@ -1,52 +1,54 @@
 'use client';
 import { useExperience } from '@/components/experience';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useConnection } from '@/components/integration/connection';
 import { admissionBreakdown, formatGiB, resourceDeferralCopy } from '@/lib/chat/resource-deferred';
 
-export function ResourceDeferredNotice({ error, model }: { error: string; model: string }) {
-    const {developer}=useExperience();
-    const connection = useConnection();
-    useEffect(() => { connection.refresh(); }, [error, model, connection.refresh]);
-    const copy = resourceDeferralCopy(error);
-    if (!copy) return null;
-    const resources = connection.snapshot?.resources.ok ? connection.snapshot.resources.data : null;
-    const decision = resources?.admission.last_decision;
-    const matched = decision?.model === model && decision.reason === error.split(' · ',1)[0] ? decision : null;
-    const host = resources?.host;
-    const available = matched?.available_bytes ?? host?.available_bytes ?? null;
-    const sampledAt = matched?.sampled_at ?? host?.sampled_at;
-    const sampleTime = sampledAt == null ? null : new Date(sampledAt * 1000);
-    const sampleLabel = sampleTime && Number.isFinite(sampleTime.getTime())
-      ? `${matched ? 'Admission' : 'Host sample'} ${sampleTime.toISOString().slice(11, 16)} UTC`
-      : 'Latest host sample';
-    const reserve = matched?.protected_reserve_bytes ?? resources?.reserve_bytes ?? null;
-
-    return <section className="resource-deferred" role="alert" aria-live="assertive">
-      <div className="resource-deferred-copy">
-        <span className="resource-deferred-eyebrow">REQUEST PAUSED · LOCAL SAFETY CHECK</span>
-        <h2>{copy.title}{model ? ` · ${model}` : ''}</h2>
-        <p>{copy.explanation} Your message remains visible in this view; no answer was produced and no automatic retry was started.</p>
+export function ResourceDeferredNotice({error,model,grant,actions}:{error:string;model:string;grant?:string;actions?:ReactNode}){
+    const connection=useConnection();
+    const [releasing,setReleasing]=useState(false),[result,setResult]=useState('');
+    useEffect(()=>{connection.refresh();setResult('');},[error,model,connection.refresh]);
+    const copy=resourceDeferralCopy(error);
+    if(!copy)return null;
+    const resources=connection.snapshot?.resources.ok?connection.snapshot.resources.data:null;
+    const decision=resources?.admission.last_decision;
+    const matched=decision?.model===model&&decision.reason===error.split(' · ',1)[0]?decision:null;
+    const latest=resources?.admission.assessments.find(row=>row.model===model);
+    const available=matched?.available_bytes??null;
+    const shortfall=matched?.shortfall_bytes;
+    async function release(){
+      if(!grant||releasing)return;
+      setReleasing(true);
+      setResult('');
+      try{
+        const reply=await fetch('/api/voice/operation',{method:'POST',credentials:'same-origin',signal:AbortSignal.timeout(6500),
+          headers:{'X-Mosaic-Client':'i03','X-Mosaic-Session':grant,'X-Mosaic-Voice-Operation':'releaseIdle','X-Mosaic-Voice-Session':crypto.randomUUID()}});
+        const data=await reply.json();
+        if(!reply.ok)throw Error('release_failed');
+        setResult(data.result==='released'?'Idle speech worker released. Review memory before retrying.':
+          data.result==='busy'?'Speech is still in use. It was left running.':'No idle speech worker was held.');
+        connection.refresh();
+      }catch{setResult('Could not verify release. Check the local connection.');}
+      finally{setReleasing(false);}
+    }
+    return <section className="resource-deferred resource-recovery" role="status">
+      <h2>{error.startsWith('resource_memory_budget')&&shortfall!=null&&shortfall>0?
+        `Model paused · ${formatGiB(shortfall)} more memory needed`:copy.title}</h2>
+      <p>{model||'Selected model'}{matched?(matched.resident?' · resident':' · cold load'):''}. Draft kept.</p>
+      {matched&&<p>{formatGiB(matched.total_required_bytes)} required · {formatGiB(available)} available at admission</p>}
+      {latest&&<p className="resource-summary">Latest assessment · {formatGiB(latest.available_bytes)} available{latest.admitted?' · looks ready for a retry':''}</p>}
+      <div className="resource-recovery-actions">
+        {actions}
+        <button type="button" className="feature-button" onClick={connection.refresh} disabled={connection.pending||releasing}>Refresh reading</button>
+        {grant&&<button type="button" className="feature-button" onClick={()=>void release()} disabled={releasing}>{releasing?'Checking worker…':'Release idle speech worker'}</button>}
       </div>
-      <dl className="resource-deferred-metrics">
-        <div><dt>Memory required · total with reserve</dt><dd>{formatGiB(matched?.total_required_bytes ?? null)}</dd></div>
-        <div><dt>Total unified memory</dt><dd>{formatGiB(host?.total_bytes ?? null)}</dd></div>
-        <div><dt>Available memory · {sampleLabel}</dt><dd>{formatGiB(available)}</dd></div>
-        {matched?.shortfall_bytes != null && <div><dt>Shortfall</dt><dd>{formatGiB(matched.shortfall_bytes)}</dd></div>}
-        {matched && <div><dt>Model state</dt><dd>{matched.resident ? 'Resident · allocation already in available memory' : 'Cold load required'}</dd></div>}
-        {developer && matched && <div><dt>Cold-load model budget</dt><dd>{formatGiB(matched.model_estimate_bytes)}</dd></div>}
-        {matched && <div><dt>Additional model load / request</dt><dd>{formatGiB(matched.additional_model_bytes)} / {formatGiB(matched.request_allowance_bytes)}</dd></div>}
-        {developer && matched && matched.other_reservations_bytes !== null && matched.other_reservations_bytes > 0 && <div><dt>Other reservations</dt><dd>{formatGiB(matched.other_reservations_bytes)}</dd></div>}
-        {reserve !== null && <div><dt>Protected headroom</dt><dd>{formatGiB(reserve)}</dd></div>}
-      </dl>
-      {resources?.resident_models?.length ? <p>Loaded locally · {resources.resident_models.map(row=>row.name+' '+formatGiB(row.size_bytes)).join(', ')}</p> : null}
-      <p>Shared Ollama models stay under the runtime’s control. Selecting a smaller model preserves the draft.</p>
-      <div className="resource-deferred-footer">
-        <span>{matched ? 'Recorded at admission. Refresh updates the advisory only.' : 'Admission reading unavailable; latest host sample shown.'}</span>
-        <button type="button" className="resource-deferred-refresh" onClick={connection.refresh} disabled={connection.pending}>
-          {connection.pending ? 'Refreshing…' : 'Refresh reading'}
-        </button>
-      </div>
+      {result&&<p>{result}</p>}
+      <details><summary>Model and memory details</summary>
+        <p>{copy.explanation}</p>
+        <p>Required memory includes protected headroom. Shared Ollama models stay under the runtime’s control.</p>
+        {matched&&<p>Protected headroom {formatGiB(matched.protected_reserve_bytes)} · additional model load {formatGiB(matched.additional_model_bytes)} · request allocation {formatGiB(matched.request_allowance_bytes)}</p>}
+        {!!resources?.resident_models?.length&&<p>Resident models · {resources.resident_models.map(row=>row.name).join(', ')}</p>}
+      </details>
     </section>;
 }
 

@@ -69,10 +69,13 @@ class ConversationStore:
             if cursor.rowcount != 1:
                 raise ConversationNotFoundError("Conversation not found")
 
-    def list(self, limit: int, offset: int) -> list[dict[str, str]]:
+    def list(self, limit: int, offset: int) -> list[dict[str, str | None]]:
         with self.database.transaction() as conn:
             rows = conn.execute(
-                "SELECT id, model, created_at FROM conversations ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                """SELECT c.id, c.model, c.created_at,
+                    (SELECT substr(m.content, 1, 160) FROM conversation_messages m
+                     WHERE m.conversation_id=c.id AND role='user' ORDER BY seq LIMIT 1) as title
+                   FROM conversations c ORDER BY c.created_at DESC LIMIT ? OFFSET ?""",
                 (limit, offset),
             ).fetchall()
         return [dict(row) for row in rows]

@@ -193,6 +193,13 @@ fn present(app: &AppHandle, action: &str) -> tauri::Result<()> {
             let orb = action != "dashboard";
             let label = if orb { "orb" } else { "main" };
             let host = app.get_window(label).ok_or(tauri::Error::WindowNotFound)?;
+            if let Some(privacy) = app.try_state::<crate::display_privacy::DisplayPrivacy>() {
+                if let Err(error) = privacy.apply_to_host(&host) {
+                    privacy.sync(app, true);
+                    eprintln!("native_display_privacy_reapply_failed");
+                    return Err(error);
+                }
+            }
             let old = view.window();
             // WKWebView reparenting expands the target window to its former size.
             // Keep the host's pre-move size so the compact view cannot be cropped.

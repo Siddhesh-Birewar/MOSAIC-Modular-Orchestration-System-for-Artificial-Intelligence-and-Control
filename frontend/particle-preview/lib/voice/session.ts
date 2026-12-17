@@ -10,7 +10,7 @@ export type VoicePhase = 'idle' | 'permission' | 'listening' | 'transcribing' |
   'thinking' | 'synthesizing' | 'playback_ready' | 'speaking' |
   'deferred' | 'disconnected' | 'cancelled' | 'error';
 export type VoiceFailure = 'microphone_busy'|'microphone_interrupted'|'microphone_cleanup_unverified'|'microphone_authorization_unavailable'| 'no_speech' | 'permission_denied' | 'resource_deferred' |
-  'invalid_audio' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
+  'invalid_audio' | 'transcription_language_mismatch' | 'empty_transcript' | 'empty_response' | 'speech_text_too_long' |
   'playback_not_started' | 'playback_not_allowed' | 'playback_not_supported' |
   'playback_decode_error' | 'playback_cancelled' | 'playback_output_error' | 'disconnected' | 'adapter_error';
 export type VoiceState = { phase: VoicePhase; reason: VoiceFailure | null };
@@ -283,7 +283,7 @@ export class VoiceSession {
   }
 
   private failure(error: unknown): VoiceFailure {
-    if(error instanceof Error&&['empty_response','speech_text_too_long','invalid_audio','microphone_busy','microphone_interrupted','microphone_cleanup_unverified','microphone_authorization_unavailable'].includes(error.message))return error.message as VoiceFailure;
+    if(error instanceof Error&&['empty_response','speech_text_too_long','transcription_language_mismatch','invalid_audio','microphone_busy','microphone_interrupted','microphone_cleanup_unverified','microphone_authorization_unavailable'].includes(error.message))return error.message as VoiceFailure;
     if (error instanceof NoSpeechError)return 'no_speech';
     if (error instanceof VoiceDeferredError) return 'resource_deferred';
     if (error instanceof VoiceDisconnectedError) return 'disconnected';
@@ -300,7 +300,7 @@ export class VoiceSession {
 }
 
 export function isVoiceStopCommand(text: string): boolean {
-  return /^(?:stop(?: listening| speaking)?|cancel|सुनना बंद करो|sunna band karo)[.!?।]*$/i.test(text.trim());
+  return /^(?:stop(?: listening| speaking| talking)?|cancel|सुनना बंद करो|बोलना बंद करो|sunna band karo|bolna band karo)[.!?।]*$/i.test(text.trim());
 }
 
 /** Exact privacy commands, separate from ending one conversation. */
@@ -308,6 +308,6 @@ export function isMicrophoneOffCommand(text:string):boolean {
   const normalized=text.normalize('NFKC').trim().toLowerCase().replace(/[.!?।]+$/,'').replace(/\s+/g,' ');
   return [
     'stop listening completely','turn off your microphone','disable hey mosaic',
-    'stop wake detection','turn off voice detection',
+    'stop wake detection','turn off voice detection','turn off the microphone','माइक्रोफ़ोन बंद करो','mic band karo',
   ].includes(normalized);
 }

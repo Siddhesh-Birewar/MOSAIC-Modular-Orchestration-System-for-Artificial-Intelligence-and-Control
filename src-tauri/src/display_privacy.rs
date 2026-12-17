@@ -66,6 +66,13 @@ impl DisplayPrivacy {
         *self.allowed.lock().expect("display preference lock")
     }
 
+    pub fn apply_to_host(&self, window: &tauri::Window) -> tauri::Result<()> {
+        if self.home.is_some() {
+            window.set_content_protected(!self.allowed())?;
+        }
+        Ok(())
+    }
+
     pub fn sync(&self, app: &AppHandle, failed: bool) {
         if let Some(view) = app.get_webview("main") {
             let available = self.home.is_some();

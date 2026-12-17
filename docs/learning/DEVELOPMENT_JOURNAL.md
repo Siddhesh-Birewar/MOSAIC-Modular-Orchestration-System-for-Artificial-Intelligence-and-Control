@@ -1029,3 +1029,7 @@ The isolated synthesis fixture initially used a Pydantic copy method on a datacl
 ## PA-STABILIZATION-01
 
 On base `f083b40`, prior owner evidence showed failures in global voice activation and release. The public SDK declares the press event as kind 5. The previous registration used kind 6. Source inspection also found that late Capture cleanup depended on opening its workspace.
+
+## PA-STABILIZATION-02
+
+At baseline `b072a7d`, functional workspaces shared the particle grid. Work progressed through shell, Chat, workspace styling, safe idle speech-worker release, wake cancellation and native host privacy. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

@@ -174,3 +174,12 @@ test('master microphone commands release capture and bypass generation and playb
     assert.equal(f.calls.played,0);
   }
 });
+
+test('spoken English and Hindi privacy variants are matched only as whole commands', async () => {
+  const {isVoiceStopCommand,isMicrophoneOffCommand}=await import('../lib/voice/session.ts');
+  assert.equal(isVoiceStopCommand('Stop talking!'),true);
+  assert.equal(isVoiceStopCommand('बोलना बंद करो।'),true);
+  assert.equal(isMicrophoneOffCommand('Turn off the microphone.'),true);
+  assert.equal(isMicrophoneOffCommand('माइक्रोफ़ोन बंद करो।'),true);
+  assert.equal(isMicrophoneOffCommand('Explain when to turn off the microphone.'),false);
+});

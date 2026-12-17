@@ -712,3 +712,7 @@ A transcript can omit words even with continuous captured-frame coverage. Compar
 ## PA-STABILIZATION-01
 
 If master-off is still awaiting release, keep the microphone disabled and check the verified cleanup state. A lease is released only after device and worker cleanup evidence. If the global key is unavailable, use the focused chord or tray Listen.
+
+## PA-STABILIZATION-02
+
+An in-flight wake claim could return after Stop. Invalidate its generation before cleanup and suppress any obsolete result. The owner-reported grey recording remains unverified. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

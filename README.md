@@ -1,5 +1,7 @@
 # MOSAIC
 
+Home contains the interactive assistant. Chat and productivity workspaces fill the area beside the navigation rail. Use **Settings → Appearance** to change text size. Chat can refresh a resource assessment or release the idle MOSAIC speech worker while retaining the draft. [PA-STABILIZATION-02 owner checks](docs/integration/PA_STABILIZATION_02.md).
+
 Use **Voice → Test microphone** for a local signal check. Use **⌘⇧Space** for voice activation where global registration is available. The [stabilization owner check](docs/integration/PA_STABILIZATION_01.md) covers microphone release, screenshots, Capture, Notes and restart persistence.
 
 **Settings → Privacy & display** controls screen capture for the personal dashboard and floating orb. **Capture** records locally and opens timed transcript review after finalization. Save a raw, cleaned, or structured draft to Notes. In private Chat, try **Find my Docker notes** or **Show my latest lecture recording**. [PA-REPAIR-03 owner checks](docs/integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-03-owner-check).

@@ -135,6 +135,18 @@ class KokoroWorker:
             self.last_stop = {'reason':reason, 'exit_code':process.returncode}
         self.info.update(state='stopped', warmed=False)
 
+    async def release_idle(self) -> str:
+        """Reap this process's worker only when no request is active or queued."""
+        if self.pending or self.lock.locked():
+            return 'busy'
+        async with self.lock:
+            if self.pending:
+                return 'busy'
+            if self.process is None:
+                return 'already_stopped'
+            await self._stop('owner_memory_recovery')
+            return 'released'
+
     async def _start(self) -> None:
         if self.closed:
             raise VoiceDiagnosticError('cancelled', 'startup')

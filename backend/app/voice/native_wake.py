@@ -23,7 +23,7 @@ from app.voice.wake_profile import (
 
 MICROPHONE_OFF_COMMANDS = frozenset({
     'stop listening completely', 'turn off your microphone', 'disable hey mosaic',
-    'stop wake detection', 'turn off voice detection',
+    'stop wake detection', 'turn off voice detection', 'turn off the microphone', 'माइक्रोफ़ोन बंद करो', 'mic band karo',
 })
 PHRASE = re.compile(
     r'^(?:hey|हे)[\s,.:!?।–—-]+(?:mosaic|mozaic|मोज़ेक|मोजेक|मोज़ाइक|मोजाइक)'

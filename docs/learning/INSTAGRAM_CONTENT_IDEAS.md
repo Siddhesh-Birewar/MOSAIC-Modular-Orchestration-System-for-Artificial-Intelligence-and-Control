@@ -463,3 +463,7 @@ Show the same synthetic passage in the Raw, Cleaned and Structured tabs. Then fi
 ## PA-STABILIZATION-01
 
 Demonstrate a synthetic lecture ending through the master-off path. Show the difference between signal detection, local text, verified save and actual audible output.
+
+## PA-STABILIZATION-02
+
+Show the transition from the particle Home to Chat, then explain how a single retained renderer stays outside the reading surface. Use synthetic Chat and obtain native capture approval before recording. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

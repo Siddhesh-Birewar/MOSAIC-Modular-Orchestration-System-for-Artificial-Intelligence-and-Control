@@ -256,7 +256,12 @@ async def _resolve_chat(body: ChatRequest, request: Request) -> Conversation:
 async def list_conversations(request: Request, limit: int = 50, offset: int = 0) -> dict[str, Any]:
     if not 1 <= limit <= 100 or offset < 0:
         raise HTTPException(status_code=422, detail="Invalid pagination")
-    return {"conversations": request.app.state.conversations.list(limit, offset)}
+    policy=request.app.state.policy
+    rows=request.app.state.conversations.list(limit,offset)
+    for row in rows:
+        title=row.get('title')
+        row['title']=' '.join(policy.context(title).split())[:80] if title else None
+    return {'conversations':rows}
 
 
 @router.delete("/conversations/{conversation_id}", status_code=204, dependencies=[Depends(require_local_token)])

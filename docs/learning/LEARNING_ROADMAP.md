@@ -412,3 +412,7 @@ Trace the [Capture phase guide](phases/N01B_LIVE_CAPTURE.md#pa-repair-03) from n
 ## PA-STABILIZATION-01
 
 Trace [the stabilization phase](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-01) from the event bridge through durable microphone handoff.
+
+## PA-STABILIZATION-02
+
+Trace the dashboard's layout switch, then follow the Chat draft from resource rejection to explicit recovery. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

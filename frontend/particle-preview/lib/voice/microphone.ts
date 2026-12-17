@@ -7,8 +7,9 @@ export function microphoneCleanupIssue():string|null{return cleanupIssue;}
 function issue(value:string|null):void{cleanupIssue=value;if(typeof window!=='undefined')window.dispatchEvent(new Event('mosaic-microphone-cleanup'));}
 let releasing:Promise<unknown>|undefined;
 const pendingReleases=new Map<string,{lease:Lease;send:Transport}>();
-export async function retryVerifiedMicrophoneCleanup():Promise<boolean>{
- if(!pendingReleases.size){issue('No verified ended-track receipt is available. Active or uncertain recording cannot be released.');return false;}
+export async function retryVerifiedMicrophoneCleanup(reportMissing=true):Promise<boolean>{
+ if(releasing)await releasing;
+ if(!pendingReleases.size){if(reportMissing)issue('No verified ended-track receipt is available. Active or uncertain recording cannot be released.');return false;}
  let ok=true;for(const [id,owned] of pendingReleases){try{await (transport||owned.send)('microphoneRelease',{...owned.lease,cleanup_verified:true},owned.lease.session);pendingReleases.delete(id);}catch{ok=false;}}
  issue(ok&&pendingReleases.size===0?null:'Microphone release is still unconfirmed. No active lease was overridden.');return ok;
 }

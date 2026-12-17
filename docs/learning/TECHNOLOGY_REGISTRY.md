@@ -464,3 +464,7 @@ The [Core Audio adapter](../../backend/app/voice/core_audio.py) reads system aud
 ## PA-STABILIZATION-01
 
 [Carbon event handling](../../src-tauri/src/assistant.rs), the [workspace primitives](../../frontend/particle-preview/components/workspace-ui.tsx), and [verified Capture handoff](../../backend/app/personal/live_capture.py) are the main implementation boundaries.
+
+## PA-STABILIZATION-02
+
+React keeps particle presence mounted. CSS Grid and scoped custom properties control workspaces. FastAPI exposes the idle release action and Tauri reapplies window capture policy. System fonts keep the UI offline. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

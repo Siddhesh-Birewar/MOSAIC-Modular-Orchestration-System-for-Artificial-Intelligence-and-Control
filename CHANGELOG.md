@@ -1,5 +1,13 @@
 # Changelog
 
+## PA-STABILIZATION-02
+
+- Give functional workspaces a full-width Midnight Aurora shell and keep the interactive particle stage on Home and the floating orb.
+- Redesign Chat, searchable history, Notes and Capture review, Learning, Calendar agenda and Settings.
+- Report exact model deferral and add authenticated release of an idle Bella worker.
+- Guard against late wake claims after Stop, improve verified microphone cleanup and distinguish language validation failures.
+- Reapply the personal screen capture setting after native window reparenting.
+
 ## PA-STABILIZATION-01
 
 - Handle the registered global voice shortcut on key press and show registration feedback.

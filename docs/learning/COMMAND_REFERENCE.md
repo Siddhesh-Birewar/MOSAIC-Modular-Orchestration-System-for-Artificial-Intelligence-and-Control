@@ -651,3 +651,7 @@ Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pypro
 ## PA-STABILIZATION-01
 
 Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_live_capture.py backend/tests/test_native_wake.py` from the worktree. Use the grouped owner procedure for native startup.
+
+## PA-STABILIZATION-02
+
+From the native worktree, run `cd frontend/particle-preview && npm run typecheck && npm run test:integration` for frontend verification. From the worktree root, run `cargo test --manifest-path src-tauri/Cargo.toml` for native tests. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

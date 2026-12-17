@@ -701,7 +701,7 @@
       "path": "/chat",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 271
+      "source_line": 276
     },
     {
       "access": "owner_bearer",
@@ -711,7 +711,7 @@
       "path": "/chat/stream",
       "response_model": false,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 367
+      "source_line": 372
     },
     {
       "access": "owner_bearer",
@@ -748,7 +748,7 @@
       "path": "/conversations/{conversation_id}",
       "response_model": false,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 262
+      "source_line": 267
     },
     {
       "access": "owner_bearer",
@@ -1502,7 +1502,7 @@
       "path": "/models/running",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 853
+      "source_line": 858
     },
     {
       "access": "public_local",
@@ -1522,7 +1522,7 @@
       "path": "/models/{model_name}/availability",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 861
+      "source_line": 866
     },
     {
       "access": "owner_bearer",
@@ -1540,7 +1540,7 @@
       "path": "/models/{model_name}/unload",
       "response_model": true,
       "source": "backend/app/api/intelligence.py",
-      "source_line": 873
+      "source_line": 878
     },
     {
       "access": "owner_bearer",
@@ -2174,6 +2174,24 @@
     },
     {
       "access": "owner_bearer",
+      "function": "release_idle",
+      "literal_return_shapes": [
+        {
+          "dynamic_keys_or_unpacks": false,
+          "literal_keys": [
+            "result",
+            "worker"
+          ]
+        }
+      ],
+      "method": "POST",
+      "path": "/voice/release-idle",
+      "response_model": false,
+      "source": "backend/app/api/voice.py",
+      "source_line": 111
+    },
+    {
+      "access": "owner_bearer",
       "function": "status",
       "literal_return_shapes": [
         {
@@ -2208,7 +2226,7 @@
       "path": "/voice/synthesize",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 184
+      "source_line": 190
     },
     {
       "access": "owner_bearer",
@@ -2231,7 +2249,7 @@
       "path": "/voice/transcribe",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 129
+      "source_line": 135
     },
     {
       "access": "owner_bearer",
@@ -2248,7 +2266,7 @@
       "path": "/voice/voices",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 111
+      "source_line": 117
     },
     {
       "access": "owner_bearer",
@@ -2278,7 +2296,7 @@
       "path": "/voice/warmup",
       "response_model": false,
       "source": "backend/app/api/voice.py",
-      "source_line": 169
+      "source_line": 175
     }
   ],
   "source_sha256": {
@@ -2289,7 +2307,7 @@
     "backend/app/api/desktop_actions.py": "b1dd8b472037b8afee081a492613dc0825311312e63cd4ace7324ee312028c93",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "73d8b2d283cb65af854149e027c4235687615d97fb6741b2b8a6a14341758d6d",
-    "backend/app/api/intelligence.py": "898368a5736fdd92374a581e2e84bd09d34891a2d02a0828a49bf31e2cc979ae",
+    "backend/app/api/intelligence.py": "873e50a69d4a5ca56e3f6a12c58d9acfb4941118cab7a8587c875725e66b1dee",
     "backend/app/api/knowledge.py": "ef397d196d2a2c242c8502c3aba10715d4380c82a824b88ec6bc2ee4e1ce45fa",
     "backend/app/api/live_capture.py": "3f8fbfe9f0ece5dcb445105618f820e2ab262010efca296121361e81b23c14d9",
     "backend/app/api/microphone.py": "2bde15d5d33ae422cfcd7ecfb917174fcf0e0b06c5d53d424a8ccbe6c2e9dd8c",
@@ -2302,7 +2320,7 @@
     "backend/app/api/shortcuts.py": "c32bc7911d1c234734d4b6f25c187c3f002b412bb3b11f72463e9277b9ef4c37",
     "backend/app/api/text_notes.py": "b24a1e543415e152c3c9977be03567b9d3bc4e6143ce189c7e8b1737fc93c5dc",
     "backend/app/api/tools.py": "1d1282713bbe50f0d24677c3b70aaafa573d11908beb68ffaa9cd24be03f8d5b",
-    "backend/app/api/voice.py": "3124628bcd89d08c97de6eecfb53a55246f6d7e2c7b9eb8421f730257208217c",
+    "backend/app/api/voice.py": "f19fee639974425e4c496798629a02687ad2d17a7369b88ad1f10b7f05c79480",
     "backend/app/automation/contracts.py": "5035d8999e2cf11851c5def0a2d07715659bad8fffb87f5f38b737d4997235bd",
     "backend/app/capture_session.py": "b9b8232ac91577b37145f497351c77903e5c6913aaf0be03ce977891cfaebff1",
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",

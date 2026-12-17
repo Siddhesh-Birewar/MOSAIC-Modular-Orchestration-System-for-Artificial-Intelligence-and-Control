@@ -585,3 +585,7 @@ Verified overlap deduplication removes text from a cleaned representation when t
 ## PA-STABILIZATION-01
 
 A hotkey event identifies the requested native chord. A microphone lease identifies authorized device ownership. A dark or idle UI alone does not establish that hardware is released.
+
+## PA-STABILIZATION-02
+
+**Incremental admission** is the additional memory needed at request time. **Ended-track receipt** is evidence that WebView capture tracks ended before the matching microphone lease is released. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

@@ -31,19 +31,38 @@ function DisplayPrivacyControl(){
    <p>Applies to the dashboard and orb immediately and stays set after restart. macOS still controls screen-recording permissions. Some capture tools may ignore window protection.</p>
    {value.failed&&<WorkspaceFeedback error>Could not apply the screen capture preference to every window.</WorkspaceFeedback>}</>;
 }
-export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegacy:(section:string)=>void;appearance:ReactNode;voice:LiveVoiceController;liveVoice:boolean}) {
+const categories=[
+ ['general','General'],['appearance','Appearance'],['voice','Voice'],['models','Models & resources'],
+ ['permissions','Applications & permissions'],['privacy','Privacy & display'],['integrations','Integrations'],['advanced','Advanced'],
+] as const;
+type Category=(typeof categories)[number][0];
+export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy,textSize,onTextSize,initialCategory='general'}:{
+ onLegacy:(section:string)=>void; appearance:ReactNode; voice:LiveVoiceController; liveVoice:boolean;
+ textSize:'standard'|'large';onTextSize:(size:'standard'|'large')=>void;initialCategory?:Category;
+}) {
  const native=useNativeAssistant();
  const {developer,setDeveloper}=useExperience();const chat=useChat();
+ const [category,setCategory]=useState<Category>(initialCategory);
+ useEffect(()=>setCategory(initialCategory),[initialCategory]);
  return <div className="screen-content work-content workspace-controls"><WorkspaceHeader title="Settings"/>
- <p className="feature-muted">Personal launch profiles retain records; explicitly disposable developer profiles are temporary.</p>
- <details className="settings-group" open><summary>Voice · microphone, playback and Hey MOSAIC</summary>{liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>}</details>
- {native.available && <details className="settings-group"><summary>Desktop assistant</summary><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button><label className="motion-setting"><span>Keep assistant above other windows for this session</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label><p>{native.globalVoiceKey===false?'⌘⇧Space works while MOSAIC is focused. The macOS global shortcut is unavailable.':'Activate voice with ⌘⇧Space.'}</p></details>}
- <details className="settings-group"><summary>Local runtime</summary><ConnectionControls/></details>
- <PersonalActions/><details className="settings-group"><summary>Appearance</summary>{appearance}</details>
- <details className="settings-group"><summary>Privacy &amp; display</summary><DisplayPrivacyControl/><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={async()=>{await voice.updateWake('disable_session');voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID application lock remains unavailable.</p></details>
- <details className="settings-group"><summary>Advanced</summary><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>
- <details><summary>Diagnostics</summary><ConnectionControls/><VoiceDiagnostics voice={voice}/><BackendWorkspace section="resources" controls={false}/></details>
- {developer && <details><summary>Developer previews</summary><div className="feature-actions">{['voice','capture','calendar','documents','learning','activity','privacy'].map(section=><button className="feature-button" key={section} onClick={()=>onLegacy(section)}>{section}</button>)}</div></details>}
- <details><summary>Local models</summary><BackendWorkspace section="models" controls={false}/></details>
- </details></div>;
+ <div className="settings-layout">
+   <nav aria-label="Settings categories" className="settings-navigation">
+     {categories.map(([id,label])=><button className="feature-button" type="button" key={id} aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}</button>)}
+   </nav>
+   <section className="workspace-surface settings-detail" aria-label={categories.find(row=>row[0]===category)?.[1]}>
+     <h2>{categories.find(row=>row[0]===category)?.[1]}</h2>
+     {category==='general'&&<>{native.available&&<><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button>
+       <label className="motion-setting"><span>Keep assistant above other windows</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label>
+       <p>{native.globalVoiceKey===false?'⌘⇧Space works while MOSAIC is focused.':'Activate voice with ⌘⇧Space.'}</p></>}</>}
+     {category==='appearance'&&<><label className="feature-field">Workspace text size<select value={textSize} onChange={e=>onTextSize(e.target.value==='large'?'large':'standard')}><option value="standard">Standard</option><option value="large">Large</option></select></label>{appearance}</>}
+     {category==='voice'&&(liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>)}
+     {category==='models'&&<><ConnectionControls/><details><summary>Installed models</summary><BackendWorkspace section="models" controls={false}/></details><details><summary>Host resource details</summary><BackendWorkspace section="resources" controls={false}/></details></>}
+     {category==='permissions'&&<PersonalActions/>}
+     {category==='privacy'&&<><DisplayPrivacyControl/><button className="feature-button" onClick={async()=>{await voice.updateWake('disable_session');voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button></>}
+     {category==='integrations'&&<ConnectionControls/>}
+     {category==='advanced'&&<><label className="motion-setting"><span>Developer presentation</span><input type="checkbox" checked={developer} onChange={e=>setDeveloper(e.target.checked)}/></label>
+       <details><summary>Diagnostics</summary><VoiceDiagnostics voice={voice}/></details>
+       {developer&&<div className="feature-actions">{['voice','capture','calendar','documents','learning','activity','privacy'].map(section=><button className="feature-button" key={section} onClick={()=>onLegacy(section)}>{section}</button>)}</div>}</>}
+   </section>
+ </div></div>;
 }

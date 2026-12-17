@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -53,9 +52,9 @@
   --radius: .9rem;
   --sidebar-width: 224px;
   --sidebar-collapsed-width: 56px;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Space Grotesk', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Avenir Next', system-ui, sans-serif;
+  --font-body: 'Avenir Next', system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
   --text-display: clamp(32px, 3.1vw, 44px);
   --text-section: 20px;
   --text-body: 15px;
@@ -175,16 +174,16 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
 .sidebar-is-collapsed .nav-item { width: 40px; min-height: 33px; justify-content: center; padding: 0; }
 .sidebar-is-collapsed .sidebar-bottom { display: flex; justify-content: center; }
 .sidebar-is-collapsed .profile-button { width: 40px; justify-content: center; padding: 5px 0; }
-.sidebar-is-collapsed .sidebar:hover, .sidebar-is-collapsed .sidebar:focus-within { left: 16px; width: 232px; padding: 13px 10px 10px; }
-.sidebar-is-collapsed .sidebar:hover .brand-row, .sidebar-is-collapsed .sidebar:focus-within .brand-row { justify-content: space-between; margin: 0 4px 13px; }
-.sidebar-is-collapsed .sidebar:hover .brand-lockup, .sidebar-is-collapsed .sidebar:focus-within .brand-lockup { display: flex; }
-.sidebar-is-collapsed .sidebar:hover .brand-copy, .sidebar-is-collapsed .sidebar:focus-within .brand-copy, .sidebar-is-collapsed .sidebar:hover .workspace-copy, .sidebar-is-collapsed .sidebar:focus-within .workspace-copy, .sidebar-is-collapsed .sidebar:hover .workspace-chevron, .sidebar-is-collapsed .sidebar:focus-within .workspace-chevron, .sidebar-is-collapsed .sidebar:hover .search-trigger span, .sidebar-is-collapsed .sidebar:focus-within .search-trigger span, .sidebar-is-collapsed .sidebar:hover .search-trigger kbd, .sidebar-is-collapsed .sidebar:focus-within .search-trigger kbd, .sidebar-is-collapsed .sidebar:hover .nav-group-label, .sidebar-is-collapsed .sidebar:focus-within .nav-group-label, .sidebar-is-collapsed .sidebar:hover .nav-item span, .sidebar-is-collapsed .sidebar:focus-within .nav-item span, .sidebar-is-collapsed .sidebar:hover .profile-copy, .sidebar-is-collapsed .sidebar:focus-within .profile-copy, .sidebar-is-collapsed .sidebar:hover .profile-button > svg, .sidebar-is-collapsed .sidebar:focus-within .profile-button > svg { display: initial; }
-.sidebar-is-collapsed .sidebar:hover .workspace-switcher, .sidebar-is-collapsed .sidebar:focus-within .workspace-switcher { width: 100%; justify-content: flex-start; margin: 0; padding: 8px; background: #131313; }
-.sidebar-is-collapsed .sidebar:hover .search-trigger, .sidebar-is-collapsed .sidebar:focus-within .search-trigger { width: auto; justify-content: flex-start; margin: 10px 2px 13px; padding: 0 9px; background: #111; }
-.sidebar-is-collapsed .sidebar:hover .navigation-list, .sidebar-is-collapsed .sidebar:focus-within .navigation-list { align-items: stretch; gap: 14px; overflow-y: auto; }
-.sidebar-is-collapsed .sidebar:hover .nav-group, .sidebar-is-collapsed .sidebar:focus-within .nav-group { width: auto; align-items: stretch; }
-.sidebar-is-collapsed .sidebar:hover .nav-item, .sidebar-is-collapsed .sidebar:focus-within .nav-item { width: 100%; justify-content: flex-start; padding: 0 10px; }
-.sidebar-is-collapsed .sidebar:hover .profile-button, .sidebar-is-collapsed .sidebar:focus-within .profile-button { width: 100%; justify-content: flex-start; padding: 7px 6px; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within { left: 16px; width: 232px; padding: 13px 10px 10px; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .brand-row, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .brand-row { justify-content: space-between; margin: 0 4px 13px; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .brand-lockup, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .brand-lockup { display: flex; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .brand-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .brand-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .workspace-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .workspace-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .workspace-chevron, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .workspace-chevron, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .search-trigger span, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .search-trigger span, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .search-trigger kbd, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .search-trigger kbd, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .nav-group-label, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .nav-group-label, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .nav-item span, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .nav-item span, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .profile-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .profile-copy, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .profile-button > svg, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .profile-button > svg { display: initial; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .workspace-switcher, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .workspace-switcher { width: 100%; justify-content: flex-start; margin: 0; padding: 8px; background: #131313; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .search-trigger, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .search-trigger { width: auto; justify-content: flex-start; margin: 10px 2px 13px; padding: 0 9px; background: #111; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .navigation-list, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .navigation-list { align-items: stretch; gap: 14px; overflow-y: auto; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .nav-group, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .nav-group { width: auto; align-items: stretch; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .nav-item, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .nav-item { width: 100%; justify-content: flex-start; padding: 0 10px; }
+.mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover .profile-button, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within .profile-button { width: 100%; justify-content: flex-start; padding: 7px 6px; }
 
 .app-main { position: relative; z-index: 2; grid-column: 2; display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; background: linear-gradient(110deg, #080808e8 0%, #080808f4 29%, #080808 100%); }
 .topbar { position: relative; z-index: 3; display: flex; height: 66px; min-height: 66px; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 3.4vw, 52px); background: #08080875; }
@@ -746,7 +745,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, canvas:focus-visi
   .sidebar .nav-item svg { width: 14px; height: 14px; }
   .sidebar .sidebar-bottom { display: flex; justify-content: center; padding-top: 4px; }
   .sidebar .profile-button { width: 36px; justify-content: center; padding: 3px 0; }
-  .sidebar-is-collapsed .sidebar:hover, .sidebar-is-collapsed .sidebar:focus-within { left: 7px; width: 48px; padding: 7px 4px; }
+  .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:hover, .mosaic-app:not(.workspace-mode).sidebar-is-collapsed .sidebar:focus-within { left: 7px; width: 48px; padding: 7px 4px; }
   .screen-content { padding: 23px 18px 18px 68px; }
   .overview-content { justify-content: center; padding: 28px 20px 22px 72px; }
   .welcome-copy .eyebrow { font-size: 7px; }

@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceHeader} from './workspace-ui';
 import {useEffect,useMemo,useState} from 'react';
 import {PrivateProductivityClient,type Subject,type Topic,type Note,type Task,type InboxEntry} from '@/lib/productivity/client';
 import {useConnection} from './integration/connection';
@@ -32,7 +33,7 @@ export function StudyAgenda({section,open}:{section:'calendar'|'learning';open:(
         const rows=await client.subjects();
         if(!alive)return;
         setSubjects(rows);
-        if(!subject&&rows.length){setSubject(rows[0].id);return;}
+        if(subject&&!rows.some(row=>row.id===subject)){setSubject('');return;}
         if(subject){
           const [list,linked]=await Promise.all([client.topics(subject),client.subjectNotes(subject)]);
           if(alive){setTopics(list);setNotes(linked);}
@@ -55,23 +56,28 @@ export function StudyAgenda({section,open}:{section:'calendar'|'learning';open:(
  }
  if(mode==='demo')return <p>Connect your private collection to use this workspace.</p>;
  return <div className="screen-content work-content">
- <div className="work-heading"><h1>{agenda?'Agenda':'Learning'}<span>.</span></h1><button className="feature-button" disabled={busy} onClick={()=>refresh(v=>v+1)}>Refresh</button></div>
+ <WorkspaceHeader title={agenda?'Calendar':'Learning'}><button className="feature-button" disabled={busy} onClick={()=>refresh(v=>v+1)}>Refresh</button></WorkspaceHeader>
  {pending&&<p role="status">Loading…</p>}{error&&<p role="alert">{error}</p>}
- {agenda?<><p>Local reminders run while MOSAIC is open. Check Tasks for the schedule.</p>
+ {agenda?<div className="workspace-card-grid"><section className="workspace-surface agenda-panel">
  <button className="feature-button" onClick={()=>open('tasks')}>Manage tasks and reminders</button>
  <h2>Inbox</h2>{!pending&&!error&&!inbox.length&&<p>No notifications yet.</p>}
  {inbox.map(n=><article className="feature-list-row" key={n.id}><div><strong>{n.title}</strong><p>{n.message}</p><small>{new Date(n.created).toLocaleString()}</small></div>
  {!n.read&&<button className="feature-button" disabled={busy} onClick={()=>void update(()=>client.readNotice(n.id))}>Mark read</button>}</article>)}
- <h2>Upcoming and overdue</h2>{!pending&&!error&&!tasks.length&&<p>No open tasks with due dates.</p>}
- {tasks.map(t=><article key={t.id} className="feature-list-row"><strong>{t.title}</strong><span>{new Date(t.due_at!).toLocaleString()} · {t.reminder_state.replaceAll('_',' ')}</span></article>)}</>:<>
- <div className="feature-actions"><input aria-label="New subject" placeholder="Subject name" maxLength={160} value={name} onChange={e=>setName(e.target.value)}/>
+ </section><section className="workspace-surface agenda-panel"><h2>Upcoming and overdue</h2>{!pending&&!error&&!tasks.length&&<p>No open tasks with due dates.</p>}
+ {tasks.map(t=><article key={t.id} className="feature-list-row"><strong>{t.title}</strong><span>{new Date(t.due_at!).toLocaleString()} · {t.reminder_state.replaceAll('_',' ')}</span></article>)}</section></div>:<>
+ {!subject&&<><div className="feature-actions"><input aria-label="New subject" placeholder="Subject name" maxLength={160} value={name} onChange={e=>setName(e.target.value)}/>
  <button className="feature-button" disabled={busy||!name.trim()} onClick={()=>void update(async()=>{const id=await client.createSubject(name);setNotes([]);setTopics([]);setSubject(id);setName('');})}>Create subject</button></div>
- {subjects.length>0&&<label>Subject <select disabled={busy} value={subject} onChange={e=>{setSubject(e.target.value);setNotes([]);setTopics([]);setTopic('');}}>{subjects.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>}
- {subject&&<><div className="feature-actions"><input aria-label="New topic" placeholder="Topic" maxLength={200} value={topic} onChange={e=>setTopic(e.target.value)}/>
+ <div className="workspace-card-grid">{subjects.map(row=><article className="workspace-surface agenda-panel" key={row.id}>
+   <h2>{row.name}</h2><button className="feature-button" onClick={()=>{setTopics([]);setNotes([]);setSubject(row.id);}}>Open subject</button>
+ </article>)}</div></>}
+ {subject&&<section className="workspace-surface agenda-panel">
+ <button className="feature-button" onClick={()=>{setSubject('');setTopic('');setNotes([]);setTopics([]);}}>All subjects</button>
+ <h2>{subjects.find(row=>row.id===subject)?.name||'Subject'}</h2>
+ <div className="feature-actions"><input aria-label="New topic" placeholder="Topic" maxLength={200} value={topic} onChange={e=>setTopic(e.target.value)}/>
  <button className="feature-button" disabled={busy||!topic.trim()} onClick={()=>void update(async()=>{await client.createTopic(subject,topic);setTopic('');})}>Add topic</button></div>
  {topics.map(row=><TopicEditor key={row.id} row={row} busy={busy} save={(progress,date)=>void update(()=>client.topicProgress(row.id,progress,date))}/>)}
  <h2>Subject notebook</h2><button className="feature-button" onClick={()=>open('notes')}>Link a note in Notes</button>
  {!notes.length&&!pending&&!error&&<p>Choose this subject when creating or editing a note.</p>}
- {notes.map(n=><details key={n.id}><summary>{n.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{n.content}</p></details>)}</>}</>}
+ {notes.map(n=><details key={n.id}><summary>{n.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{n.content}</p></details>)}</section>}</>}
  </div>
 }

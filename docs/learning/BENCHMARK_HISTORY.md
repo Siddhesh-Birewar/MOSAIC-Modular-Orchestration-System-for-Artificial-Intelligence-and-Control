@@ -915,3 +915,7 @@ Fixtures cover new review and source boundaries. Physical screen capture, speech
 ## PA-STABILIZATION-01
 
 A four-second read-only sample of the running checkpoint showed 7.02 GiB available, normal pressure and zero additional swapouts. No WebView/GPU attribution or after sample was measured.
+
+## PA-STABILIZATION-02
+
+A four-second read-only point sample showed 9.55 GiB available, 5.19 GiB compressed, normal pressure and zero added swapouts or pageouts. Local Ollama reported no resident models. GPU allocation and worker-release savings were unmeasured. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-02).

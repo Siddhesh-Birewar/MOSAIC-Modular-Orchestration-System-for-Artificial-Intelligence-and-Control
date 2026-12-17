@@ -153,6 +153,8 @@ export function useVoiceLive(enabled: boolean) {
   const cancel = useCallback((origin: 'owner_stop'|'navigation'|'auth_lost'|'mode_disabled' = 'owner_stop') => {
     if(origin==='auth_lost'||origin==='mode_disabled')disarmWake();
     if (session.current && ongoing.has(session.current.state.phase)) record({stage:'voice_cancelled',source:currentSource.current,category:origin});
+    wakeGeneration.current++;
+    setApprovedWakeReply('');
     stopContinuation();
     preparation.current?.abort();
     playback.current?.playback.stop();
@@ -187,6 +189,7 @@ export function useVoiceLive(enabled: boolean) {
       if(!result.master_off_saved)throw Error('wake_profile_unavailable');
       const until=Date.now()+5000;
       let cleared=result.microphone_released;
+      if(!ownedMicrophonesReleased())await retryVerifiedMicrophoneCleanup(false);
       while(epoch===shutdownEpoch.current&&(!cleared||!ownedMicrophonesReleased())&&Date.now()<until){
         await new Promise(resolve=>setTimeout(resolve,300));
         if(epoch!==shutdownEpoch.current)return;
@@ -407,6 +410,10 @@ export function useVoiceLive(enabled: boolean) {
         const response = await request('transcribe', wav, signal);
         const value = await response.json();
         if (typeof value.text !== 'string') throw Error('transcription_invalid');
+        if(value.validation?.accepted===false&&!isVoiceStopCommand(value.text)&&!isMicrophoneOffCommand(value.text)){
+          if(generation.current===epoch)setTranscript(value.text);
+          throw Error(value.validation.category==='non_speech_audio'?'no_speech':'transcription_language_mismatch');
+        }
         return value.text;
       } },
       response: { generate: generateVoiceAnswer },
