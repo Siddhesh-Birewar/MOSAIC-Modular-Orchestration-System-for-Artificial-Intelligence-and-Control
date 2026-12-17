@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--model-idle-seconds', type=int, choices=range(5,301), default=60, metavar='5..300',
                         help='retention requested for personal conversational turns')
     parser.add_argument('--inspect-window', action='store_true', help='allow screen capture only in a disposable debug desktop session')
+    parser.add_argument('--alternate-ports', action='store_true', help='use the fixed alternate loopback pair for disposable inspection')
     args = parser.parse_args(argv if argv is not None else [])
     if (args.allow_app or args.session_allow_app) and not args.desktop:
         print('--allow-app requires --desktop.')
@@ -52,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error('--clear-app-permissions requires a personal desktop session without --allow-app')
     if args.inspect_window and not (args.desktop and args.disposable_data):
         parser.error('--inspect-window requires --desktop --disposable-data')
+    if args.alternate_ports and not args.inspect_window:
+        parser.error('--alternate-ports requires --desktop --disposable-data --inspect-window')
     personal = args.desktop and not args.disposable_data
     if not APP.is_file():
         print('Build the debug native shell before launching acceptance.')
@@ -93,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
         env['MOSAIC_NATIVE_MODEL_IDLE_SECONDS'] = str(args.model_idle_seconds)
     if args.inspect_window:
         env['MOSAIC_NATIVE_INSPECT_WINDOW'] = '1'
+    if args.alternate_ports:
+        env['MOSAIC_NATIVE_INSPECTION_ALTERNATE_PORTS'] = '1'
     if args.voice:
         env['MOSAIC_NATIVE_VOICE_ACCEPTANCE'] = '1'
     child = subprocess.Popen([str(APP)], cwd=ROOT, env=env)

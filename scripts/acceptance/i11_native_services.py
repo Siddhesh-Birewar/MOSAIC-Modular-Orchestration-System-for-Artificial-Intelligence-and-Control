@@ -158,7 +158,12 @@ def main(mode: str = 'fixture') -> int:
     except ValueError:
         print('STARTUP_FAILED invalid_native_application_allowlist', flush=True)
         return 1
-    backend_port,frontend_port=(18083,3163) if mode=='fixture' and os.environ.get('MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS')=='1' else (BACKEND_PORT,FRONTEND_PORT)
+    alternate_inspection = os.environ.get('MOSAIC_NATIVE_INSPECTION_ALTERNATE_PORTS') == '1'
+    if alternate_inspection and not (desktop and not personal):
+        print('STARTUP_FAILED invalid_inspection_profile', flush=True)
+        return 1
+    alternate_fixture = mode == 'fixture' and os.environ.get('MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS') == '1'
+    backend_port, frontend_port = (18083, 3163) if alternate_inspection or alternate_fixture else (BACKEND_PORT, FRONTEND_PORT)
     listeners: list[socket.socket] = []
     try:
         listeners.append(reserve(backend_port))

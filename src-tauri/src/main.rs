@@ -37,10 +37,10 @@ fn permission_response(voice_mode: bool, kind: PermissionKind) -> PermissionResp
     }
 }
 
-fn allowed_navigation(url: &tauri::Url) -> bool {
+fn allowed_navigation(url: &tauri::Url, port: u16) -> bool {
     url.scheme() == "http"
         && url.host_str() == Some("127.0.0.1")
-        && url.port_or_known_default() == Some(3162)
+        && url.port_or_known_default() == Some(port)
         && url.username().is_empty()
         && url.password().is_none()
         && matches!(url.path(), "/native" | "/native/")
@@ -50,11 +50,11 @@ fn bootstrap_page(url: &tauri::Url) -> bool {
     url.as_str() == "tauri://localhost/starting.html"
 }
 
-fn desktop_navigation(url: &tauri::Url, stage: &AtomicU8) -> bool {
+fn desktop_navigation(url: &tauri::Url, stage: &AtomicU8, port: u16) -> bool {
     if bootstrap_page(url) {
         return stage.compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst).is_ok();
     }
-    matches!(stage.load(Ordering::SeqCst), 2 | 3) && allowed_navigation(url)
+    matches!(stage.load(Ordering::SeqCst), 2 | 3) && allowed_navigation(url, port)
 }
 
 fn allowed_error_navigation(url: &tauri::Url) -> bool {
@@ -63,6 +63,14 @@ fn allowed_error_navigation(url: &tauri::Url) -> bool {
         && matches!(url.path(), "/" | "/index.html")
         && url.query().is_none()
         && url.fragment().is_none()
+}
+
+fn alternate_inspection(real: bool) -> bool {
+    real && cfg!(debug_assertions)
+        && std::env::var("MOSAIC_NATIVE_INSPECTION_ALTERNATE_PORTS").as_deref() == Ok("1")
+        && std::env::var("MOSAIC_NATIVE_INSPECT_WINDOW").as_deref() == Ok("1")
+        && std::env::var("MOSAIC_NATIVE_PERSONAL_DATA").as_deref() != Ok("1")
+        && std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION").is_ok_and(|session| valid_desktop_session(&session))
 }
 
 #[cfg(debug_assertions)]
@@ -94,6 +102,9 @@ fn start_managed_services(real: bool) -> Result<(Child, mpsc::Receiver<String>),
         .env("PATH", "/usr/bin:/bin:/opt/homebrew/bin");
     if !real && std::env::var("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS").as_deref() == Ok("1") {
         command.env("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS", "1");
+    }
+    if alternate_inspection(real) {
+        command.env("MOSAIC_NATIVE_INSPECTION_ALTERNATE_PORTS", "1");
     }
     if real {
         if let Ok(session) = std::env::var("MOSAIC_NATIVE_DESKTOP_SESSION") {
@@ -265,13 +276,14 @@ fn main() {
     };
     let alternate_fixture = std::env::var("MOSAIC_NATIVE_MANAGED_FIXTURE").as_deref() == Ok("1")
         && std::env::var("MOSAIC_NATIVE_FIXTURE_ALTERNATE_PORTS").as_deref() == Ok("1");
-    let frontend_url = (if alternate_fixture {
+    let alternate_port = alternate_fixture || alternate_inspection(real_mode);
+    let frontend_port = if alternate_port { 3163 } else { 3162 };
+    let origin = if alternate_port {
         "http://127.0.0.1:3163/native"
     } else {
         FRONTEND_ORIGIN
-    })
-    .parse()
-    .expect("fixed native URL must parse");
+    };
+    let frontend_url = origin.parse().expect("fixed native URL must parse");
 
     let outcome = tauri::Builder::default()
         .setup(move |app| {
@@ -336,7 +348,7 @@ fn main() {
                     }
                     if error_page { return allowed_error_navigation(url); }
                     if desktop && gate.load(Ordering::SeqCst) != 3 {
-                        return desktop_navigation(url, &gate);
+                        return desktop_navigation(url, &gate, frontend_port);
                     }
                     if desktop && gate.load(Ordering::SeqCst)==3 {
                         let allow = match url.as_str() {
@@ -364,9 +376,7 @@ fn main() {
                         }
                         return false;
                     }
-                    let allowed = {
-                        if alternate_fixture {let mut reviewed=url.clone();reviewed.set_port(Some(3162)).ok();url.port()==Some(3163)&&allowed_navigation(&reviewed)}else{allowed_navigation(url)}
-                    };
+                    let allowed = allowed_navigation(url, frontend_port);
                     if !allowed {
                         eprintln!("native_security_deny navigation");
                     }
@@ -466,7 +476,7 @@ fn main() {
                         )).map_err(|_|"cookie")?.into_owned();
                         view.set_cookie(cookie).map_err(|_|"cookie")?;
                         stage.store(2, Ordering::SeqCst);
-                        view.navigate(FRONTEND_ORIGIN.parse().expect("fixed origin")).map_err(|_|"navigation")?;
+                        view.navigate(origin.parse().expect("fixed origin")).map_err(|_|"navigation")?;
                         for _ in 0..200 {
                             if stage.load(Ordering::SeqCst)==3 { return Ok(()); }
                             std::thread::sleep(Duration::from_millis(100));
@@ -652,7 +662,7 @@ mod tests {
             "http://127.0.0.1:3162/native",
             "http://127.0.0.1:3162/native#notes",
         ] {
-            assert!(allowed_navigation(&allowed.parse().unwrap()), "{allowed}");
+            assert!(allowed_navigation(&allowed.parse().unwrap(), 3162), "{allowed}");
         }
         for denied in [
             "https://127.0.0.1:3162/",
@@ -665,14 +675,14 @@ mod tests {
             "http://127.0.0.1:3162/notes",
             "https://example.com/",
         ] {
-            assert!(!allowed_navigation(&denied.parse().unwrap()), "{denied}");
+            assert!(!allowed_navigation(&denied.parse().unwrap(), 3162), "{denied}");
         }
     }
 
     #[test]
     fn personal_bootstrap_is_single_use_and_precedes_authorized_navigation() {
         let stage = super::AtomicU8::new(0);
-        let allows = |s: &str| super::desktop_navigation(&s.parse().unwrap(), &stage);
+        let allows = |s: &str| super::desktop_navigation(&s.parse().unwrap(), &stage, 3162);
         assert!(!allows(super::FRONTEND_ORIGIN));
         assert!(!allows("tauri://localhost/starting.html?x"));
         assert!(allows("tauri://localhost/starting.html"));
@@ -682,6 +692,16 @@ mod tests {
         assert!(allows(super::FRONTEND_ORIGIN));
         assert!(!allows("tauri://localhost/starting.html"));
         assert!(!allows("http://127.0.0.1:3162/"));
+    }
+
+    #[test]
+    fn alternate_inspection_has_one_exact_navigation_origin() {
+        let stage = super::AtomicU8::new(2);
+        let allows = |s: &str| super::desktop_navigation(&s.parse().unwrap(), &stage, 3163);
+        assert!(allows("http://127.0.0.1:3163/native"));
+        assert!(!allows(super::FRONTEND_ORIGIN));
+        assert!(!allows("http://127.0.0.1:3163/"));
+        assert!(!allows("http://localhost:3163/native"));
     }
 
     #[test]

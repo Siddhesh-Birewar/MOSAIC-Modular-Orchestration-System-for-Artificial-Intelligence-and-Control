@@ -6,6 +6,7 @@ never launches the real backend and is not a normal/native owner launcher.
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
@@ -19,7 +20,12 @@ from scripts.acceptance.i02_local_check import _free_local_port
 ROOT=Path(__file__).resolve().parents[2]
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--serve',action='store_true');args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--serve', action='store_true')
+    parser.add_argument('--browser-session', default='mosaic-cleanup-20261207')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', args.browser_session):
+        parser.error('browser session must be a short lowercase name')
     backend,front=_free_local_port(),_free_local_port();origin=f'http://127.0.0.1:{front}'
     token,session=secrets.token_hex(40),secrets.token_hex(32)
     env={**os.environ,'PYTHONPATH':str(ROOT/'backend')+os.pathsep+str(ROOT),
@@ -70,7 +76,7 @@ def main():
                 print('PASS: desktop lock revokes both scopes across refresh',flush=True)
             if args.serve:
                 # Only this disposable fixture cookie is installed; not an owner credential.
-                browser=['agent-browser','--session','mosaic-cleanup-20261207','--no-auto-connect','--no-webmcp','--allowed-domains','127.0.0.1','--executable-path','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+                browser=['agent-browser','--session',args.browser_session,'--no-auto-connect','--no-webmcp','--allowed-domains','127.0.0.1','--executable-path','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
                 subprocess.run(browser+['open',origin+'/native'],check=True,stdout=subprocess.DEVNULL)
                 subprocess.run(browser+['cookies','set','mosaic_desktop',session,'--url',origin,'--httpOnly','--path','/api'],check=True,stdout=subprocess.DEVNULL)
                 subprocess.run(browser+['open',origin+'/native'],check=True,stdout=subprocess.DEVNULL)
