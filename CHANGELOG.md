@@ -1,5 +1,11 @@
 # Changelog
 
+## PA-STABILIZATION-01
+
+- Handle the registered global voice shortcut on key press and show registration feedback.
+- Drain and verify microphone shutdown, including durable Capture handoff. Add a local microphone signal test.
+- Share workspace controls, retain trusted Notes drafts during navigation, and improve model and deterministic command choices.
+
 ## PA-REPAIR-03
 
 - Add a persistent Settings → Privacy & display preference for native screen capture.

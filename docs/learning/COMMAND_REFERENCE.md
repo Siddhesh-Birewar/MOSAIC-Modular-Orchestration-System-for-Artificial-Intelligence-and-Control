@@ -646,3 +646,8 @@ Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pypro
 ## PA-REPAIR-03
 
 Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_capture_recovery.py backend/tests/test_desktop_actions.py backend/tests/test_i02_text_only.py` from the worktree root. These fixtures use synthetic sources.
+
+
+## PA-STABILIZATION-01
+
+Run `PYTHONPATH=backend:. backend/.venv/bin/python -m pytest -q -c backend/pyproject.toml backend/tests/test_live_capture.py backend/tests/test_native_wake.py` from the worktree. Use the grouped owner procedure for native startup.

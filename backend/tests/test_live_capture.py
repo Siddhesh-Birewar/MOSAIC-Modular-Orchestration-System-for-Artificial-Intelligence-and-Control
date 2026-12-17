@@ -51,6 +51,8 @@ def test_live_pause_retains_owner_stop_finalizes_review_and_readback(tmp_path):
         assert client.post('/capture/live',headers=AUTH,json={'minutes':31}).status_code==422
         response=client.post('/capture/live',headers=AUTH,json={'minutes':15});assert response.status_code==200,response.text
         assert client.app.state.live_capture.session.limit==900
+        assert client.app.state.live_capture.session.window==12*16000
+        assert client.app.state.live_capture.session.overlap==24000
         identity=response.json()['session']['id'];wait(client,'recording')
         assert client.post('/voice/microphone',headers=AUTH,json={'session':str(uuid4()),'owner':'conversation'}).status_code==409
         def control(action):return client.post('/capture/live/control',headers=AUTH,json={'id':identity,'action':action,'revision':client.get('/capture/live',headers=AUTH).json()['session']['control_revision']})
@@ -73,7 +75,7 @@ def test_live_pause_retains_owner_stop_finalizes_review_and_readback(tmp_path):
         assert client.get('/library/notes/'+note['id'],headers=AUTH).json()['capture']['session_id']==identity
 
 
-def test_conversation_blocks_live_and_backend_shutdown_cancels_owned_worker(tmp_path):
+def test_conversation_blocks_live_and_backend_shutdown_finishes_owned_worker(tmp_path):
     with TestClient(configured(tmp_path/'db.sqlite3',scheduler=False)) as client:
         setup(client)
         lease=client.post('/voice/microphone',headers=AUTH,json={'session':str(uuid4()),'owner':'conversation'}).json()
@@ -168,3 +170,36 @@ def test_cancel_queued_transcription_never_invokes_stt(tmp_path):
             state.stt.transcribe.assert_not_awaited()
             assert not state.resources.reservations and not value['ownership']['blocked']
         finally:client.portal.call(state.voice_lock.release)
+
+
+def test_master_off_drains_final_capture_and_cleanup_can_retry_without_capture_view(tmp_path,monkeypatch):
+    from app.voice.native_wake import NativeWake
+    from app.knowledge.types import KnowledgeError
+
+    monkeypatch.setenv('MOSAIC_MICROPHONE_ROOT',str(tmp_path/'device'))
+    with TestClient(configured(tmp_path/'db.sqlite3',scheduler=False)) as client:
+        setup(client)
+        state=client.app.state
+        wake=NativeWake(state,tmp_path/'wake-profile.json',10**20)
+        state.native_wake=wake
+        value=client.post('/capture/live',headers=AUTH).json();identity=value['session']['id']
+        wait(client,'recording')
+        manager=state.live_capture
+        release=manager.owner.release
+        attempts=[]
+        def one_lost_release(*args,**kwargs):
+            attempts.append(True)
+            if len(attempts)==1:raise KnowledgeError('microphone_cleanup_unverified',409)
+            return release(*args,**kwargs)
+        monkeypatch.setattr(manager.owner,'release',one_lost_release)
+        async def shutdown():
+            with pytest.raises(KnowledgeError,match='microphone_cleanup_unverified'):
+                await wake.control('master_off')
+            assert manager.owner.status()['blocked']
+            result=await wake.control('cleanup_status')
+            assert result['master_off_saved'] and result['microphone_released']
+            await wake.close()
+        client.portal.call(shutdown)
+        assert manager.session.state=='completed'
+        result=client.get('/capture/recovery/'+identity,headers=AUTH).json()
+        assert result['raw'][0]['text'].startswith('NumPy uses 23 watts.')

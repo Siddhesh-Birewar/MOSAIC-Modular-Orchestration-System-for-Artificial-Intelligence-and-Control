@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-type NativeWindow=Window & {__mosaicPresentation?:'orb'|'dashboard';__mosaicPinned?:boolean};
+type NativeWindow=Window & {__mosaicPresentation?:'orb'|'dashboard';__mosaicPinned?:boolean;__mosaicGlobalVoiceKey?:boolean};
 export type NativeControl='orb'|'dashboard'|'listen'|'hide'|'pin'|'unpin';
 export function nativeControl(action:NativeControl):void {
   if(!(window as NativeWindow).__mosaicPresentation)return;
@@ -17,6 +17,7 @@ export function nativeDragControl(action:'start'|'move'|'end', x:number, y:numbe
 export function useNativeAssistant(){
  const [mode,setMode]=useState<'orb'|'dashboard'|null>(null);
  const [pinned,setPinned]=useState(false);
- useEffect(()=>{const changed=()=>{setMode((window as NativeWindow).__mosaicPresentation||null);setPinned((window as NativeWindow).__mosaicPinned===true);};changed();window.addEventListener('mosaic-native-presentation',changed);return()=>window.removeEventListener('mosaic-native-presentation',changed);},[]);
- return {available:mode!==null,floating:mode==='orb',pinned};
+ const [globalVoiceKey,setGlobalVoiceKey]=useState<boolean|null>(null);
+ useEffect(()=>{const changed=()=>{setMode((window as NativeWindow).__mosaicPresentation||null);setPinned((window as NativeWindow).__mosaicPinned===true);setGlobalVoiceKey((window as NativeWindow).__mosaicGlobalVoiceKey??null);};changed();window.addEventListener('mosaic-native-presentation',changed);return()=>window.removeEventListener('mosaic-native-presentation',changed);},[]);
+ return {available:mode!==null,floating:mode==='orb',pinned,globalVoiceKey};
 }

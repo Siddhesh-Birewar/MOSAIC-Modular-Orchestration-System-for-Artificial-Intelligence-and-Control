@@ -256,3 +256,36 @@ def test_passive_wake_yields_to_exclusive_input_and_recovers_after_settled_route
         await restarted.close()
 
     asyncio.run(check())
+
+
+def test_hidden_native_monitor_applies_recognized_shutdown_without_webview(tmp_path,monkeypatch):
+    import time
+
+    monkeypatch.setenv('MOSAIC_MICROPHONE_ROOT',str(tmp_path/'device'))
+    monkeypatch.setattr('app.voice.native_wake.input_route',lambda:None)
+    profile=WakeProfile(enabled=True,continuous=True,background=True,examples=[features(tone()).tolist()]*2)
+    path=tmp_path/'wake-profile.json'
+    write_profile(path,profile)
+
+    async def check():
+        wake=NativeWake(None,path,10**20)
+        wake.pending=('Stop listening completely.',time.monotonic()+3)
+        await wake.control('restore',visible=False)
+        for _ in range(20):
+            if wake.status()['master_off_saved']:
+                break
+            await asyncio.sleep(.025)
+        assert read_profile(path).microphone_off
+        assert not wake.status()['microphone_owner']
+        assert not wake.status()['preferences']['continuous']
+        assert not wake.armed_requested()
+        await wake.close()
+
+    asyncio.run(check())
+
+
+def test_normalizes_reviewed_hindi_wake_phrase():
+    from app.voice.native_wake import wake_instruction
+
+    assert wake_instruction('हे मोज़ेक, मेरी बैटरी कितनी है।')=='मेरी बैटरी कितनी है।'
+    assert wake_instruction('मैंने हे मोज़ेक कहा।') is None

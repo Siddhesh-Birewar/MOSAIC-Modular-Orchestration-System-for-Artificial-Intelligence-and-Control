@@ -581,3 +581,8 @@ The [wake supervisor](../../backend/app/voice/native_wake.py) reacts to public d
 ## PA-REPAIR-03
 
 Store the screen capture opt-in as an owner-only marker. Keep local Notes search and explicit synthesis on the same authorized library. Treat retrieved source text as untrusted data.
+
+
+## PA-STABILIZATION-01
+
+Use the native event identity to scope the global shortcut and the existing microphone lease for cleanup. Keep Notes editor drafts in the current trusted window. No new model, database or background process was added.

@@ -10,6 +10,7 @@ pub struct Presentation {
     pub orb: AtomicBool,
     pub pinned: AtomicBool,
     ready: AtomicBool,
+    hotkey_ready: AtomicBool,
     drag: Mutex<Option<DragSession>>,
 }
 
@@ -160,9 +161,10 @@ pub fn sync(app: &AppHandle) {
     };
     let orb = state.orb.load(Ordering::SeqCst);
     let pinned = state.pinned.load(Ordering::SeqCst);
+    let hotkey = state.hotkey_ready.load(Ordering::SeqCst);
     if let Some(view) = app.get_webview("main") {
         let mode = if orb { "orb" } else { "dashboard" };
-        let _=view.eval(format!("window.__mosaicPresentation='{mode}';window.__mosaicPinned={pinned};document.documentElement.dataset.mosaicPresentation='{mode}';window.dispatchEvent(new Event('mosaic-native-presentation'))"));
+        let _=view.eval(format!("window.__mosaicPresentation='{mode}';window.__mosaicPinned={pinned};window.__mosaicGlobalVoiceKey={hotkey};document.documentElement.dataset.mosaicPresentation='{mode}';window.dispatchEvent(new Event('mosaic-native-presentation'))"));
     }
 }
 pub fn control(app: &AppHandle, action: &str) -> tauri::Result<()> {
@@ -325,6 +327,7 @@ pub fn install(app: &AppHandle, protect_content: bool) -> tauri::Result<()> {
     {
         if let Some(hotkey) = hotkey::install(app.clone()) {
             app.manage(hotkey);
+            app.state::<Presentation>().hotkey_ready.store(true, Ordering::SeqCst);
         } else {
             eprintln!("native_shortcut_unavailable");
         }
@@ -340,6 +343,8 @@ mod hotkey {
         class: u32,
         kind: u32,
     }
+    const KEY_PRESSED:u32=5; // kEventHotKeyPressed in the public Carbon SDK.
+    const SIGNATURE:u32=u32::from_be_bytes(*b"MSAI");
     #[repr(C)]
     struct KeyId {
         signature: u32,
@@ -364,6 +369,7 @@ mod hotkey {
             options: u32,
             out: *mut *mut c_void,
         ) -> i32;
+        fn GetEventParameter(event:*mut c_void, name:u32, expected:u32, actual:*mut u32, size:u32, written:*mut u32, out:*mut c_void)->i32;
         fn UnregisterEventHotKey(key: *mut c_void) -> i32;
         fn RemoveEventHandler(handler: *mut c_void) -> i32;
     }
@@ -381,8 +387,15 @@ mod hotkey {
             }
         }
     }
-    extern "C" fn activated(_: *mut c_void, _: *mut c_void, data: *mut c_void) -> i32 {
-        if data.is_null() {
+    extern "C" fn activated(_: *mut c_void, event: *mut c_void, data: *mut c_void) -> i32 {
+        if data.is_null() || event.is_null() {
+            return -9874;
+        }
+        let mut received=KeyId{signature:0,id:0};
+        let result=unsafe {GetEventParameter(event,u32::from_be_bytes(*b"----"),
+            u32::from_be_bytes(*b"hkid"),std::ptr::null_mut(),std::mem::size_of::<KeyId>() as u32,
+            std::ptr::null_mut(),(&mut received as *mut KeyId).cast())};
+        if result!=0 || received.signature!=SIGNATURE || received.id!=1 {
             return -9874;
         }
         let handle = unsafe { &*(data as *const AppHandle) }.clone();
@@ -399,7 +412,7 @@ mod hotkey {
             let mut key = std::ptr::null_mut();
             let event = EventType {
                 class: u32::from_be_bytes(*b"keyb"),
-                kind: 6,
+                kind: KEY_PRESSED,
             };
             if InstallEventHandler(
                 GetApplicationEventTarget(),
@@ -417,7 +430,7 @@ mod hotkey {
                 49,
                 (1 << 8) | (1 << 9),
                 KeyId {
-                    signature: u32::from_be_bytes(*b"MSAI"),
+                    signature: SIGNATURE,
                     id: 1,
                 },
                 GetApplicationEventTarget(),

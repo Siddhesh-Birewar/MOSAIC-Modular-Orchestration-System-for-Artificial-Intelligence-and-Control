@@ -33,19 +33,25 @@ function useController() {
     const [desktop,setDesktop]=useState(false);
     const [assessed,setAssessed]=useState(false);
     const [unlocked, setUnlocked] = useState(false), [enabled, setEnabled] = useState(false), [history, setHistory] = useState<Summary[]>([]), [current, setCurrent] = useState<Conversation | null>(null), [messages, setMessages] = useState<Message[]>([]), [phase, setPhase] = useState<Phase>('idle'), [error, setError] = useState(''), [model, setModel] = useState(''), [busy, setBusy] = useState(false), [draft, setDraft] = useState<string | null>(null);
-    useEffect(() => { if (model || demo) return; if (connection.snapshot?.models.ok && connection.snapshot.models.data.some(row=>row.name==='qwen3:1.7b')) setModel('qwen3:1.7b'); }, [connection.snapshot, model, demo]);
+    const savePreferredModel=useCallback((value:string)=>{
+        if(desktop&&!demo)try{localStorage.setItem('mosaic-default-conversation-model',value);}catch{}
+    },[desktop,demo]);
     useEffect(()=>{
-        if(!desktop||demo||current)return;
-        try{
-            const saved=localStorage.getItem('mosaic-default-conversation-model');
-            if(saved&&['qwen3:1.7b','qwen3:8b','gpt-oss:20b'].includes(saved))setModel(saved);
-        }catch{}
-    },[desktop,demo,current]);
+        if(demo||current||model||!assessed)return;
+        if(desktop){
+            try{
+                const saved=localStorage.getItem('mosaic-default-conversation-model');
+                if(saved&&['qwen3:1.7b','qwen3:8b','gpt-oss:20b'].includes(saved)){setModel(saved);return;}
+            }catch{}
+        }
+        if(connection.snapshot?.models.ok&&connection.snapshot.models.data.some(row=>row.name==='qwen3:1.7b'))
+            setModel('qwen3:1.7b');
+    },[assessed,desktop,demo,current,model,connection.snapshot]);
     async function chooseModel(next:string){
         if(!next||lock.current||pendingAction)return;
         if(current){await mutate('model',next);return;}
         setModel(next);
-        if(desktop&&!demo)try{localStorage.setItem('mosaic-default-conversation-model',next);}catch{}
+        savePreferredModel(next);
     }
     function revokeCapability() {
         const session = capability.current;
@@ -174,7 +180,7 @@ function useController() {
         setPhase('idle');
     }
     catch (e) {
-        recordOperationFailure(e);
+        if(epoch===generation.current)recordOperationFailure(e);
     }
     finally {
         if (epoch === generation.current)
@@ -256,6 +262,7 @@ function useController() {
                 setCurrent(row);
                 setMessages(row.messages);
                 setModel(row.model);
+                if(op==='model')savePreferredModel(row.model);
             }
             if (epoch === generation.current) {
                 refreshHistoryInBackground(epoch,provider);

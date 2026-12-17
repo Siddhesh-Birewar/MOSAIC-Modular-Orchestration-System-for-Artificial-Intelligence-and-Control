@@ -1,8 +1,9 @@
 'use client';
+import {WorkspaceHeader,WorkspaceFeedback} from './workspace-ui';
 import {LibraryImport} from './library-import';
 import {TextNotesPanel} from '@/components/text-notes';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { PrivateProductivityClient, type Subject, type Memory, type Note, type Task, type KnowledgeDocument, type NoteInput, type TaskInput } from '@/lib/productivity/client';
 import { ProductivityFixture } from '@/lib/productivity/fixture';
 import { useConnection } from '@/components/integration/connection';
@@ -14,6 +15,7 @@ import type { LiveVoiceController } from '@/components/voice/use-voice-live';
 
 type Section='notes'|'tasks'|'memory'|'knowledge';
 type Mode='fixture'|'private';
+export type NoteEditorDraft={value:NoteInput;selected:Note|null;tags:string;requestId:string};
 const glass:CSSProperties={border:'1px solid rgba(255,255,255,.11)',borderRadius:26,
   background:'linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015))',
   boxShadow:'0 20px 60px rgba(0,0,0,.22)',backdropFilter:'blur(18px)',padding:24};
@@ -33,7 +35,7 @@ function provenance(value:unknown):string|null {
   return ids.length?`Capture sources ${ids.join(', ')} · recognition unverified`:'Capture provenance attached · review required';
 }
 
-export function ProductivityWorkspace({section,voice,openNoteId}:{section:Section;voice?:LiveVoiceController;openNoteId?:string}) {
+export function ProductivityWorkspace({section,voice,openNoteId,rememberDraft}:{section:Section;voice?:LiveVoiceController;openNoteId?:string;rememberDraft?:RefObject<NoteEditorDraft|null>}) {
   const {developer}=useExperience();
   const connection=useConnection();
   const fixture=useMemo(()=>new ProductivityFixture(),[]);
@@ -57,11 +59,11 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
   const [retrieval,setRetrieval]=useState('keyword');
   const [hits,setHits]=useState<unknown[]>([]);
   const [openedNote,setOpenedNote]=useState<Note|null>(null);
-  const [selected,setSelected]=useState<Note|null>(null);
+  const [selected,setSelected]=useState<Note|null>(()=>rememberDraft?.current?.selected??null);
   const [markdown,setMarkdown]=useState('');
   const [history,setHistory]=useState<Note[]|null>(null);
-  const [noteDraft,setNoteDraft]=useState<NoteInput>(EMPTY_NOTE);
-  const [tagsText,setTagsText]=useState('');
+  const [noteDraft,setNoteDraft]=useState<NoteInput>(()=>rememberDraft?.current?.value??EMPTY_NOTE);
+  const [tagsText,setTagsText]=useState(()=>rememberDraft?.current?.tags??'');
   const [taskDraft,setTaskDraft]=useState<TaskInput>(EMPTY_TASK);
   const [subjects,setSubjects]=useState<Subject[]>([]);
   const [remind,setRemind]=useState(false),[taskSearch,setTaskSearch]=useState(''),[taskView,setTaskView]=useState('all');
@@ -71,12 +73,16 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
   const [memoryDraft,setMemoryDraft]=useState('');
   const [editingMemory,setEditingMemory]=useState<Memory|null>(null);
   const [pendingDelete,setPendingDelete]=useState<string|null>(null);
-  const [editing,setEditing]=useState(false);
+  const [editing,setEditing]=useState(()=>!!rememberDraft?.current);
   const [dictation,setDictation]=useState<DictationSnapshot>({phase:'idle',seconds:0,transcript:'',reason:null});
   const dictationRef=useRef<LongDictation|null>(null);
   const generation=useRef(0);
   const readSequence=useRef(0);
-  const draftNoteRequest=useRef(crypto.randomUUID());
+  const draftNoteRequest=useRef(rememberDraft?.current?.requestId??crypto.randomUUID());
+  useEffect(()=>{
+    if(rememberDraft&&mode==='private'&&unlocked)
+      rememberDraft.current=editing?{value:noteDraft,selected,tags:tagsText,requestId:draftNoteRequest.current}:null;
+  },[rememberDraft,mode,unlocked,editing,noteDraft,selected,tagsText]);
   const port=mode==='fixture'?fixture:privateClient;
   const filterKey=JSON.stringify([mode,section,searchTerm,showArchived]);
   const visibleFilter=useRef(filterKey);visibleFilter.current=filterKey;
@@ -100,7 +106,7 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
   useEffect(()=>{
     if(section!=='notes'||mode!=='private'||!unlocked||!openNoteId){setOpenedNote(null);return;}
     let active=true;
-    void privateClient.readNote(openNoteId).then(row=>{if(active){setOpenedNote(row);setEditing(false);}}).catch(()=>{if(active)setError('Could not open this private note.');});
+    void privateClient.readNote(openNoteId).then(row=>{if(active)setOpenedNote(row);}).catch(()=>{if(active)setError('Could not open this private note.');});
     return()=>{active=false;};
   },[openNoteId,section,mode,unlocked,privateClient]);
   useEffect(()=>{
@@ -138,6 +144,7 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
   }
   function switchMode(next:Mode){
     if(next===mode)return;
+    if(rememberDraft)rememberDraft.current=null;
     generation.current++;readSequence.current++;
     if(mode==='private'){void privateClient.lock();setUnlocked(false);}
     setMode(next);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);
@@ -194,11 +201,12 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
   const title={notes:'Notes',tasks:'Tasks',memory:'Memory',knowledge:'Library'}[section];
   const capability=capabilityFor(section,{demo:mode==='fixture',privateUnlocked:unlocked});
   return <div className="screen-content work-content" aria-label={`${title} productivity workspace`}>
-    <div className="work-heading"><div><div className="eyebrow developer-only"><span className="eyebrow-line"/> I05 / {mode==='fixture'?'DISPOSABLE FIXTURE':'PRIVATE LOCAL DATA'}</div><h1>{title}<span>.</span></h1><p>{mode==='fixture'?'Demo records':section==='notes'?'A place for your thoughts.':section==='tasks'?'One step at a time.':section==='memory'?'What you choose to keep.':'Your reference library.'}</p><span className="capability-line developer-only" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</span></div></div>
+    <WorkspaceHeader title={title}/>
+    <div className="capability-line developer-only" role="status" data-capability={capability.kind}>{capability.label} · {capability.detail}</div>
     <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'20px 0'}}>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='fixture'} onClick={()=>switchMode('fixture')}>Fixture preview</button>
       <button hidden={!developer} style={action} type="button" aria-pressed={mode==='private'} onClick={()=>switchMode('private')}>Private local collection</button>
-      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
+      {developer&&mode==='private'&&unlocked&&<button style={action} type="button" onClick={()=>{generation.current++;readSequence.current++;void privateClient.lock();if(rememberDraft)rememberDraft.current=null;setUnlocked(false);setNotes([]);setTasks([]);setMemories([]);setDocuments([]);setHits([]);setSelected(null);setMarkdown('');setHistory(null);setEditing(false);setEditingTask(null);setEditingMemory(null);setNoteDraft(EMPTY_NOTE);setTaskDraft(EMPTY_TASK);setDueDraft('');setRemind(false);setMemoryDraft('');setTagsText('');setQuery('');setSearchTerm('');setCode('');}}>Lock private data</button>}
     </div>
     {mode==='private'&&enabled===null&&<p role="status">Connecting your collection…</p>}
     {mode==='fixture'&&<p role="status">Demo records are temporary and disappear when you leave this screen.</p>}
@@ -213,7 +221,7 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
     </form>}
     {(mode==='fixture'||unlocked)&&<>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>
-        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&section!=='knowledge'){const term=query.trim();if(term===searchTerm)void refresh();else setSearchTerm(term);}}} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
+        {(section==='notes'||section==='memory'||section==='knowledge')&&<input style={{...field,maxWidth:370}} aria-label={`Search ${title}`} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&e.keyCode!==229&&section!=='knowledge'){const term=query.trim();if(term===searchTerm)void refresh();else setSearchTerm(term);}}} placeholder={section==='knowledge'?'Search your documents':'Search by keyword'}/>}
         {section==='knowledge'&&mode==='private'&&<label>Search method <select value={retrieval} onChange={e=>{setHits([]);setRetrieval(e.target.value)}}><option value="keyword">Keyword · no model</option><option value="semantic">Semantic · local embeddings</option><option value="hybrid">Hybrid · local embeddings</option></select></label>}
         {section==='knowledge'?<button style={action} type="button" onClick={()=>{void run(async()=>setHits(mode==='private'?await privateClient.searchLibrary(query,retrieval):await port.keywordKnowledge(query)),'Search finished.');}} disabled={loading||!query.trim()}>Search</button>:(section==='notes'||section==='memory')&&<button style={action} type="button" onClick={()=>{const value=query.trim();if(value===searchTerm)void refresh();else setSearchTerm(value);}}>Search</button>}
         <button style={action} type="button" onClick={()=>{void refresh();}}>Refresh</button>
@@ -234,7 +242,7 @@ export function ProductivityWorkspace({section,voice,openNoteId}:{section:Sectio
           <input style={{...field,marginTop:10}} aria-label="Note tags" value={tagsText} onChange={e=>setTagsText(e.target.value)} placeholder="Tags, separated by commas"/>
           <div style={{display:'flex',gap:8,marginTop:12}}><button style={action} type="button" onClick={()=>{void saveNote();}}>Save note</button><button style={action} type="button" onClick={()=>{setEditing(false);setSelected(null);setNoteDraft(EMPTY_NOTE);setTagsText('');}}>Discard edit</button></div>
         </div>}
-        {!loading&&notes.length===0&&<p role="status">{showArchived?'No archived notes found.':'No active notes found. Create a manual note or change your search.'}</p>}
+        {!loading&&notes.length===0&&<WorkspaceFeedback>{showArchived?'No archived notes found.':'No active notes found. Create a manual note or change your search.'}</WorkspaceFeedback>}
         <div className="notes-grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:14}}>{notes.map(row=><article className="note-card" key={row.id} style={{...glass,minHeight:200,textAlign:'left',display:'block',cursor:'default'}}><span className="note-category">{row.category||'PERSONAL'}</span><h2>{row.title}</h2><p style={{maxWidth:'none'}}>{row.content.slice(0,180)}</p>{row.content.length>180&&<details><summary>Read full note</summary><p style={{whiteSpace:'pre-wrap'}}>{row.content}</p></details>}<small>Revision {row.revision} · {row.tags.join(', ')||'No tags'}</small>
           {provenance(row.capture)&&<p>{provenance(row.capture)}</p>}
           <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:12}}>{!row.archived&&<button style={action} type="button" onClick={()=>editNote(row)}>Edit</button>}<button style={action} type="button" onClick={()=>{void run(async()=>setHistory(await port.revisions(row.id)),'Revision history loaded.');}}>History</button><button style={action} type="button" onClick={()=>{void exportNote(row);}}>Export</button><button style={action} type="button" onClick={()=>{void run(()=>port.archiveNote(row.id,row.revision,!row.archived),row.archived?'Note restored.':'Note archived.');}}>{row.archived?'Restore':'Archive'}</button></div>

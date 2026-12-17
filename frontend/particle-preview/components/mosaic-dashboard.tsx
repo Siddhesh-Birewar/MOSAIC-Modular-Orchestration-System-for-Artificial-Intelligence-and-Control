@@ -11,7 +11,7 @@ import { FocusConversation } from '@/components/chat/focus-conversation'
 
 import { useConnection, ConnectionControls, BackendWorkspace, resultLabel } from '@/components/integration/connection'
 
-import { memo, useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react'
+import { memo, useCallback, useEffect, useEffectEvent, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react'
 import {
   Activity,
   ArrowUp,
@@ -55,6 +55,7 @@ import { PinkParticlePresence } from '@/components/pink-particle-presence'
 import { SilverParticleHalo, useSilverParticleSettings, type SilverParticleSettings } from '@/components/silver-particle-halo'
 import { useExperience } from '@/components/experience'
 import { SettingsWorkspace } from '@/components/settings-workspace'
+import { microphoneLabel } from './voice/live-panel'
 import { CaptureWorkspace } from './capture-recovery'
 import { StudyAgenda } from './study-agenda'
 import { ConnectedCollection } from '@/components/connected-collection'
@@ -62,7 +63,7 @@ import { FeatureWorkspace, type FeatureSection } from '@/components/feature-work
 import { useVoiceFixture } from '@/components/voice/use-voice-fixture'
 import { useVoiceLive } from '@/components/voice/use-voice-live'
 import { voicePresence } from '@/lib/voice/session'
-import { ProductivityWorkspace } from '@/components/productivity-workspace'
+import { ProductivityWorkspace, type NoteEditorDraft } from '@/components/productivity-workspace'
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type SectionId =
@@ -217,12 +218,33 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   const [baseAssistantState, setBaseAssistantState] = useState<AssistantState>('idle')
   const voiceFixture = useVoiceFixture()
   const voiceLive = useVoiceLive(liveVoice)
+  const activate=useEffectEvent(()=>{
+      if(!liveVoice||!chat.unlocked||chat.demo){showNotice('Voice requires an unlocked native session.');return;}
+      if(chat.pendingAction){showNotice('Resolve the pending approval before starting voice.');return;}
+      if(voiceLive.busy||voiceLive.rearming){voiceLive.cancel();showNotice('Voice stopped.');return;}
+      if(chat.busy){showNotice('Finish the current Chat request before starting voice.');return;}
+      if(!voiceLive.sttReady){void voiceLive.assess();showNotice('Voice shortcut detected. Check microphone readiness in Voice.');return;}
+      showNotice('Voice shortcut detected.');
+      voiceLive.start(true);
+  });
+  const fallback=useEffectEvent((event:KeyboardEvent)=>{
+      if(native.globalVoiceKey!==false||!native.available||event.repeat||event.isComposing||
+         event.defaultPrevented||event.code!=='Space'||!event.metaKey||!event.shiftKey||event.ctrlKey||event.altKey)return;
+      const target=event.target;
+      if(target instanceof Element&&target.closest('[data-shortcut-capture]'))return;
+      event.preventDefault();nativeControl('listen');
+  });
+  const stop=useEffectEvent(()=>voiceLive.cancel('navigation'));
   useEffect(()=>{
-    const activate=()=>{if(liveVoice && chat.unlocked && !chat.demo && !chat.pendingAction){voiceLive.setAutomatic(true);if(voiceLive.busy)voiceLive.cancel();else voiceLive.start(true);}};
-    const stop=()=>voiceLive.cancel('navigation');
-    window.addEventListener('mosaic-native-listen',activate);window.addEventListener('mosaic-native-stop',stop);
-    return()=>{window.removeEventListener('mosaic-native-listen',activate);window.removeEventListener('mosaic-native-stop',stop);};
-  },[liveVoice,chat.unlocked,chat.demo,chat.pendingAction,voiceLive]);
+    window.addEventListener('mosaic-native-listen',activate);
+    window.addEventListener('mosaic-native-stop',stop);
+    window.addEventListener('keydown',fallback);
+    return()=>{
+      window.removeEventListener('mosaic-native-listen',activate);
+      window.removeEventListener('mosaic-native-stop',stop);
+      window.removeEventListener('keydown',fallback);
+    };
+  },[]);
   const assistantState: AssistantState = liveVoice && voiceLive.busy ? voicePresence(voiceLive.state).assistant : liveVoice && voiceLive.wakeEnabled && ['armed','listening','checking','command_ready'].includes(voiceLive.wakeStatus) ? 'listening' : liveVoice && voiceLive.active ? voicePresence(voiceLive.state).assistant : voiceFixture.active ? voicePresence(voiceFixture.state).assistant : baseAssistantState
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [presenceExpanded, setPresenceExpanded] = useState(true)
@@ -242,6 +264,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
   }, [connection.mode])
 
   const [notice, setNotice] = useState('')
+  const noticeTimer=useRef<number|null>(null)
+  useEffect(()=>()=>{if(noticeTimer.current!==null)window.clearTimeout(noticeTimer.current)},[])
   const [shortcutNotice, setShortcutNotice] = useState('')
   useEffect(()=>{
     let timeout: ReturnType<typeof setTimeout>;
@@ -313,6 +337,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     if (microphoneSessionRef.current?.context.state !== 'closed') void microphoneSessionRef.current?.context.close()
   }, [])
 
+  const notesDraft=useRef<NoteEditorDraft|null>(null);
+  useEffect(()=>{if(!chat.unlocked||chat.demo)notesDraft.current=null;},[chat.unlocked,chat.demo]);
   const [localSource,setLocalSource]=useState<{kind:'notes'|'capture';id:string}|null>(null);
   useEffect(()=>{
     const open=(event:Event)=>{
@@ -376,7 +402,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
   function showNotice(text: string) {
     setNotice(text)
-    window.setTimeout(() => setNotice(''), 2400)
+    if(noticeTimer.current!==null)window.clearTimeout(noticeTimer.current)
+    noticeTimer.current=window.setTimeout(() => setNotice(''), 2400)
   }
 
   const activeLabel = navGroups.flatMap((group) => group.items).find((item) => item.id === activeSection)?.label ?? 'Overview'
@@ -468,7 +495,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           </div>
           <div className="topbar-actions">
             {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
-            {voiceLive.microphoneStatus&&!native.floating&&<span role="status">{voiceLive.microphoneStatus}</span>}
+            {liveVoice&&!native.floating&&<span className="feature-muted" role="status">{microphoneLabel(voiceLive)}</span>}
             {chat.desktop&&chat.unlocked&&mode==='overview'&&<ModelChoice compact disabled={voiceLive.busy||voiceLive.rearming}/>}
             <button className="system-strip" type="button" onClick={() => selectSection('settings')} aria-label={`System details: ${connectionLabel}`} aria-expanded={systemPanelOpen} aria-controls="system-details">
               <span className="system-strip-light" /><span className="system-strip-label">{connectionLabel}</span><span className="system-strip-divider developer-only" /><span className="system-strip-detail developer-only">{connection.mode === 'demo' ? 'SYNTHETIC DATA' : `AUTH ${backend?.authentication.toUpperCase() || 'UNKNOWN'}`}</span><ChevronDown />
@@ -496,7 +523,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
         )}
         {mode === 'chat' && <RealChatScreen voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (message.trim()) { showNotice('Clear the current input before restoring the saved draft.'); return } setMessage(draft); chat.clearDraft() }} onViewResources={() => selectSection('settings')} onOpenNotes={()=>selectSection('notes')} />}
         {mode === 'work' && (activeSection==='shortcuts'?<ShortcutsWorkspace/>:activeSection==='capture'&&!developer?<CaptureWorkspace recordingId={localSource?.kind==='capture'?localSource.id:undefined} onChat={()=>selectSection('chat')} onNotes={id=>{setLocalSource(id?{kind:'notes',id}:null);selectSection('notes');}}/>:activeSection === 'calendar'||activeSection==='learning'?<StudyAgenda key={activeSection} section={activeSection} open={selectSection}/>:activeSection === 'settings' ? <SettingsWorkspace onLegacy={(section)=>selectSection(section as SectionId)} liveVoice={liveVoice} voice={voiceLive} appearance={<SettingsPanel graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />} /> : ['projects','plugins','automations'].includes(activeSection) ? <ConnectedCollection section={activeSection as 'projects'|'plugins'|'automations'} /> : activeSection === 'models' || activeSection === 'resources' ? <BackendWorkspace section={activeSection} /> : (activeSection === 'notes' || activeSection === 'tasks' || activeSection === 'memory' || activeSection === 'knowledge')
-          ? <ProductivityWorkspace section={activeSection} openNoteId={localSource?.kind==='notes'?localSource.id:undefined} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
+          ? <ProductivityWorkspace section={activeSection} rememberDraft={chat.desktop&&chat.unlocked&&!chat.demo?notesDraft:undefined} openNoteId={localSource?.kind==='notes'?localSource.id:undefined} voice={liveVoice?voiceLive:undefined} /> : isFeatureSection(activeSection)
           ? <FeatureWorkspace section={activeSection} onNotice={showNotice} voiceFixture={liveVoice ? undefined : voiceFixture} liveVoice={liveVoice ? voiceLive : undefined} />
           : <WorkScreen section={activeSection} label={activeLabel} onNotice={showNotice} graphicsMode={graphicsMode} setGraphicsMode={setGraphicsMode} adaptiveQualityEnabled={adaptiveQualityEnabled} adaptiveTier={adaptiveQuality.tier} setAdaptiveQualityEnabled={setAdaptiveQualityEnabled} reducedMotion={reducedMotion} setReducedMotion={setReducedMotion} particleSettings={particleSettings} setParticleSettings={setParticleSettings} restoreParticleDefaults={restoreParticleDefaults} />)}
         {mode === 'focus' && <FocusScreen assistantState={assistantState} onChangeState={nextAssistantState} onExit={returnFromFocus} message={message} setMessage={setMessage} onSubmit={submitMessage} onKeyDown={handleComposerKeyDown} onMic={toggleMicrophone} onAttachment={() => showNotice('File attachments are not connected in this preview.')} voice={liveVoice ? voiceLive : undefined} onRestoreDraft={(draft) => { if (!message.trim()) { setMessage(draft); chat.clearDraft() } }} />}
@@ -516,8 +543,9 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
 
       {native.floating && <div className="floating-assistant-controls" aria-label="Floating assistant">
         <FloatingDragGrip />
+        {notice&&<p role="status" className="floating-result">{notice}</p>}
         {liveVoice&&<button type="button" className="feature-button" onClick={()=>void voiceLive.microphoneOff()}>Turn off microphone</button>}
-        {voiceLive.microphoneStatus&&<p className="floating-result" role="status">{voiceLive.microphoneStatus}</p>}
+        {liveVoice&&<p className="floating-result" role="status">{microphoneLabel(voiceLive)}</p>}
         {chat.desktop&&chat.unlocked&&!voiceLive.busy&&!voiceLive.rearming&&<ModelChoice compact/>}
         <p role="status">{chat.pendingAction?'Approval needed':voiceLive.state.phase==='listening'?'Listening':voiceLive.state.phase==='speaking'?'Speaking':voiceLive.rearming?'Preparing to listen again':voiceLive.state.phase==='permission'||voiceLive.state.phase==='transcribing'||voiceLive.state.phase==='thinking'||voiceLive.state.phase==='synthesizing'?'Thinking':voiceLive.wakeEnabled?wakeStage:voiceLive.state.phase==='deferred'?'Paused':'Ready'}</p>
         {chat.pendingAction && <p className="floating-result">{chat.pendingAction.prompt} <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(true)}>Allow once</button> <button className="feature-button" type="button" disabled={chat.busy} onClick={()=>void chat.decideAction(false)}>Decline</button></p>}

@@ -458,3 +458,8 @@ Show the privacy indicator during a synthetic owner test across independent wake
 ## PA-REPAIR-03
 
 Show the same synthetic passage in the Raw, Cleaned and Structured tabs. Then find the saved Note by keyword and open the exact source from the Chat reply.
+
+
+## PA-STABILIZATION-01
+
+Demonstrate a synthetic lecture ending through the master-off path. Show the difference between signal detection, local text, verified save and actual audible output.

@@ -106,7 +106,7 @@ class WhisperCpp:
     supports_vocabulary = True
 
     async def transcribe(self, audio: bytes, language: str, *, vocabulary: tuple[str, ...] = ()) -> Transcript:
-        prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama, Battery, RAM, MacBook."
+        prompt = "Technical terms: Caffeinate, Docker, Kubernetes, GitHub, Python, Ollama, Battery, RAM, MacBook, Calculator, Hey MOSAIC."
         if vocabulary:
             prompt += " Additional vocabulary: " + ", ".join(vocabulary) + "."
         decoded = decode_wav(audio, microphone=True)

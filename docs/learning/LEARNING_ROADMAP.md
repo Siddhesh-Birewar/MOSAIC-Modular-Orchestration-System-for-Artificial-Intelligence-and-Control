@@ -407,3 +407,8 @@ Use [the phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#macos-microphone-co
 ## PA-REPAIR-03
 
 Trace the [Capture phase guide](phases/N01B_LIVE_CAPTURE.md#pa-repair-03) from native privacy and PCM capture through Note retrieval.
+
+
+## PA-STABILIZATION-01
+
+Trace [the stabilization phase](phases/INDEPENDENT_PRODUCT_CONTROLS.md#pa-stabilization-01) from the event bridge through durable microphone handoff.

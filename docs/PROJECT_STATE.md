@@ -1,5 +1,9 @@
 # Project state
 
+## PA-STABILIZATION-01 · physical acceptance open
+
+The native voice shortcut now handles the registered Carbon press event. Master-off drains authorized Capture and can complete a verified lease release outside the Capture workspace. The owner can test mic signal in Voice without invoking Whisper or Ollama. Shared workspace controls, live Notes draft retention, explicit model preference, and exact multilingual and Notes routing were updated. [All 56 dispositions and grouped owner checks](integration/PA_STABILIZATION_01.md).
+
 ## PA-REPAIR-03 · physical acceptance open
 
 The personal native dashboard and orb now share an owner-selected screen capture preference with a protected default. Capture uses backend-owned recording with measured levels, a bounded live preview, timed source-linked review, explicit audio retention, local export, and verified Note import. The earlier raw/cleaned view discarded the journal's verified boundary deduplication. Live Capture now uses 12-second windows and a 1.5-second overlap, and review distinguishes raw recognition from cleaned and structured drafts. The reported omissions have no independently verified audio or recognizer cause. Private Notes lookup and latest-recording lookup use the canonical local stores without inference. Explicit synthesis receives bounded authorized excerpts through the existing resource-aware model path. [Grouped owner check](integration/INDEPENDENT_PRODUCT_CONTROLS.md#pa-repair-03-owner-check).

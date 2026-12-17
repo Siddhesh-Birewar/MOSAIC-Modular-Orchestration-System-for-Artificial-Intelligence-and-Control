@@ -69,7 +69,7 @@ def route_intent(message: str) -> DesktopIntent | None:
         'what is my battery percentage':'system_battery','battery percentage':'system_battery',
         'how much ram is available':'system_memory','how much ram do i have available':'system_memory',
         'how much memory is available':'system_memory','available ram':'system_memory','free ram':'system_memory',
-        'how much storage is free':'system_disk','how much disk space is free':'system_disk','free storage':'system_disk',
+        'how much storage is free':'system_disk','how much disk space is free':'system_disk','free storage':'system_disk','available storage':'system_disk',
         'what time is it':'system_clock','what is the time':'system_clock',"what's the time":'system_clock',
         "what is today's date":'system_clock',"what's today's date":'system_clock',"today's date":'system_clock',
         'what day is it':'system_clock','date and time':'system_clock','current time':'system_clock',

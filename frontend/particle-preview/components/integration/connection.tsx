@@ -54,7 +54,7 @@ export function ConnectionBoundary({ children }: {
             }
         }
         const visibility = () => { clearTimeout(timer); request.current?.abort(); if (!decorativeRenderingPaused())
-            void load(); };
+            void load(); else setPending(false); };
         const disposeVisibility = observeDecorativeVisibility(visibility);
         void load();
         return () => { disposed = true; clearTimeout(timer); request.current?.abort(); disposeVisibility(); };
@@ -67,7 +67,7 @@ export function useConnection() { const c = useContext(Context); if (!c)
 export const resultLabel = <T,>(value: Result<T> | undefined) => !value ? 'Unavailable' : value.ok ? 'Available' : value.reason.replaceAll('_', ' ');
 export function ConnectionControls() {
     const c = useConnection();
-    return <><label className="feature-field">Connection mode<select aria-label="Connection mode" value={c.mode} onChange={e => c.setMode(e.target.value as 'live' | 'demo')}><option value="live">Local backend</option><option value="demo">Demo — synthetic data</option></select></label><button className="feature-button" type="button" onClick={c.refresh} disabled={c.pending}>{c.pending ? 'Checking…' : 'Reconnect / refresh'}</button><p className="feature-muted" role="status">{c.mode === 'demo' ? 'Explicit demo mode · synthetic values' : c.error ? `Disconnected · ${c.error}` : c.snapshot?.health.ok ? 'Local backend reachable · other workspaces remain previews' : 'Backend unavailable · other workspaces remain previews'}</p></>;
+    return <><label className="feature-field">Connection mode<select aria-label="Connection mode" value={c.mode} onChange={e => c.setMode(e.target.value as 'live' | 'demo')}><option value="live">Local backend</option><option value="demo">Demo — synthetic data</option></select></label><button className="feature-button" type="button" onClick={c.refresh} disabled={c.pending}>{c.pending ? 'Checking…' : 'Reconnect / refresh'}</button><p className="feature-muted" role="status">{c.mode === 'demo' ? 'Explicit demo mode · synthetic values' : c.error ? `Disconnected · ${c.error}` : c.snapshot?.health.ok ? c.snapshot.runtime.ok?'Local backend and model runtime reachable':'Local backend reachable. Ollama is unavailable.' : 'Local backend unavailable'}</p></>;
 }
 export function BackendWorkspace({ section, controls = true }: {
     controls?: boolean;
@@ -89,6 +89,6 @@ export function BackendWorkspace({ section, controls = true }: {
           {voiceDecision && <details className="developer-only"><summary>Last voice admission · {voiceDecision.component} {voiceDecision.stage}</summary><p className="feature-muted">{voiceDecision.admitted?'Admitted':voiceDecision.reason || 'Deferred'} · {bytes(voiceDecision.available_bytes)} available · {bytes(voiceDecision.total_required_bytes)} required · {bytes(voiceDecision.shortfall_bytes)} shortfall · pressure {voiceDecision.memory_pressure} · worker {voiceDecision.worker_ready?'warm':'cold'} · other reservations {bytes(voiceDecision.other_reservations_bytes)} · Ollama resident {voiceDecision.ollama_resident_models?.join(', ') || 'none reported'} · sampled {voiceDecision.sampled_at == null?'unavailable':new Date(voiceDecision.sampled_at*1000).toLocaleTimeString()}</p></details>}
         </>}
       </div></section>
-      <div className="feature-disclosure">Last response: {s?.sampledAt || 'Unavailable'} · Other workspaces remain previews.</div>
+      <div className="feature-disclosure">Last response: {s?.sampledAt || 'Unavailable'}</div>
     </div>;
 }

@@ -10,6 +10,13 @@ ALIASES = {
     'meri battery kitni hai': 'battery',
     'battery percentage batao': 'battery',
     'बैटरी परसेंटेज बताओ': 'battery',
+    'battery percent batao': 'battery',
+    'battery kitni hai': 'battery',
+    'मेरी battery कितनी है': 'battery',
+    'रैम कितनी खाली है': 'available memory',
+    'kitni memory free hai': 'available memory',
+    'cpu usage batao': 'cpu usage',
+    'storage kitni free hai': 'available storage',
     'check memory': 'available memory',
     'check cpu usage': 'cpu usage',
     'check ram': 'available memory',
@@ -33,7 +40,7 @@ def canonical_alias(text: str) -> str:
     app = re.fullmatch(r"([a-z][a-z .]{0,40}) (?:kholo|खोलो)", lowered)
     if app:
         return 'open ' + app[1]
-    duration = re.fullmatch(r'(?:screen ko (\d{1,4}) minutes? tak on rakho|स्क्रीन को (\d{1,4}) मिनट तक चालू रखो)', lowered)
+    duration = re.fullmatch(r'(?:screen ko (\d{1,4}) minutes? tak on rakh(?:o|na)|स्क्रीन को (\d{1,4}) मिनट तक चालू रखो)', lowered)
     if duration:
         return f'keep display awake for {int(duration[1] or duration[2])} minutes'
     return text

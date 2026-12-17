@@ -459,3 +459,8 @@ The [Core Audio adapter](../../backend/app/voice/core_audio.py) reads system aud
 ## PA-REPAIR-03
 
 [Tauri window privacy](../../src-tauri/src/display_privacy.rs) applies the same preference to both windows. [Canonical FTS](../../backend/app/personal/library.py) searches Note titles and bodies. [Capture recovery](../../backend/app/personal/capture_recovery.py) projects durable journal evidence into review.
+
+
+## PA-STABILIZATION-01
+
+[Carbon event handling](../../src-tauri/src/assistant.rs), the [workspace primitives](../../frontend/particle-preview/components/workspace-ui.tsx), and [verified Capture handoff](../../backend/app/personal/live_capture.py) are the main implementation boundaries.

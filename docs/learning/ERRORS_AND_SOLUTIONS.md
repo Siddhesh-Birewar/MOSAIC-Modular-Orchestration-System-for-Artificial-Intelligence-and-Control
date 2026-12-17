@@ -707,3 +707,8 @@ If Siri works only with MOSAIC wake off, select the on-demand mode. If a route c
 ## PA-REPAIR-03
 
 A transcript can omit words even with continuous captured-frame coverage. Compare an explicitly retained clip with the Raw tab before diagnosing audio loss. An authorized screen recorder can behave differently from a screenshot tool on newer macOS.
+
+
+## PA-STABILIZATION-01
+
+If master-off is still awaiting release, keep the microphone disabled and check the verified cleanup state. A lease is released only after device and worker cleanup evidence. If the global key is unavailable, use the focused chord or tray Listen.

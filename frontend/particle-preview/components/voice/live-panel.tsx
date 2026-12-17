@@ -20,6 +20,19 @@ const voiceIssue: Record<string,string> = {
   voice_backend_unavailable:'Local voice service is disconnected. Restart MOSAIC.',
 };
 
+export function microphoneLabel(voice:LiveVoiceController):string {
+  if(voice.microphoneStatus)return voice.microphoneStatus;
+  if(voice.micTesting)return 'Microphone test in progress';
+  if(voice.wake?.microphone_active)return 'Hey MOSAIC · microphone active';
+  if(voice.state.phase==='listening')return 'Voice interaction · microphone active';
+  if(voice.wake?.microphone_owner==='capture')return 'Microphone reserved for lecture recording';
+  if(voice.wake?.microphone_owner==='dictation')return 'Microphone reserved for dictation';
+  if(voice.wake?.microphone_owner)return 'Microphone reserved';
+  if(voice.wake?.phase==='audio_paused'||voice.wake?.phase==='paused')return 'Wake temporarily suspended';
+  if(!voice.wake&&!voice.sttReady)return 'Microphone readiness unavailable';
+  return 'Microphone idle · Listen to activate';
+}
+
 export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
   const chat = useChat();
   const wakeHelp:Record<string,string> = {
@@ -45,7 +58,11 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
         <button className="feature-button" onClick={()=>void voice.microphoneOff()}>Turn off microphone</button>
         {voice.wake?.master_off&&<button className="feature-button" onClick={()=>void voice.reactivateMicrophone()}>Re-enable microphone</button>}
       </div>
-      {voice.microphoneStatus&&<p role="status">{voice.microphoneStatus}</p>}
+      <p role="status">{microphoneLabel(voice)}</p>
+      <div className="feature-actions"><button className="feature-button" disabled={voice.busy||voice.rearming||!voice.wakeAvailable||voice.wake?.master_off} onClick={()=>void voice.testMicrophone()}>Test microphone</button>
+        {voice.micTesting&&<button className="feature-button" onClick={()=>voice.cancel()}>Stop test</button>}
+      </div>
+      {voice.micTestResult&&<p role="status">{voice.micTestResult}</p>}
       {!voice.wake?<p role="status">Connecting to the local wake service…</p>:<>
         <label className="motion-setting"><span>Hey MOSAIC</span><input type="checkbox" checked={voice.wakeEnabled} disabled={voice.wake.master_off}
           onChange={event=>voice.setWakePreferences({enabled:event.target.checked})}/></label>
@@ -55,7 +72,7 @@ export function LiveVoicePanel({ voice }: { voice: LiveVoiceController }) {
         </div>
         {!voice.wakeEnabled&&!voice.wake.preferences.continuous&&!voice.wake.master_off&&<p>MOSAIC listens on demand. Use Listen or ⌘⇧Space. A macOS Shortcuts action can open an installed MOSAIC app through Siri.</p>}
         {voice.wake.phase==='audio_paused'&&<p role="status">Wake paused while the system microphone changes or is unavailable. It resumes when the shared input is ready.</p>}
-        <p role="status">{voice.wake.phase==='error'?'Wake check failed':`Detector ${voice.wake.phase.replaceAll('_',' ')}`} · {voice.wake.microphone_active?'Wake microphone in use':voice.wake.phase==='paused'?'Wake microphone paused':'Wake microphone inactive'}</p>
+        <p role="status">{voice.wake.phase==='error'?'Wake check failed':`Detector ${voice.wake.phase.replaceAll('_',' ')}`}</p>
         <label className="motion-setting"><span>Automatically listen on startup</span><input type="checkbox" checked={voice.wake.preferences.startup}
           onChange={event=>voice.setWakePreferences({startup:event.target.checked})}/></label>
         <label className="motion-setting"><span>Listen while minimized or unfocused</span><input type="checkbox" checked={voice.wake.preferences.background}

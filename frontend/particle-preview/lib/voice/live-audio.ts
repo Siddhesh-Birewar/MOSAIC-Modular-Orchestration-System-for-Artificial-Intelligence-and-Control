@@ -98,6 +98,7 @@ export function browserAudio(onDiagnostic: (event: AudioDiagnostic) => void = ()
             const interrupted=()=>reject(Error('microphone_interrupted'));
             stopObserving=watchMicrophoneInterruption(stream!,context!,interrupted);
             firstSample=setTimeout(interrupted,4000);
+            if(context!.state==='suspended')void context!.resume().catch(interrupted);
             signal.addEventListener('abort', () => reject(Error('cancelled')), { once:true });
           });
           await ended;

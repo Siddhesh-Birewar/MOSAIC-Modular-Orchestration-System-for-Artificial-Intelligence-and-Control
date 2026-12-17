@@ -270,7 +270,7 @@ def test_personal_notes_lookup_with_local_source_links_and_without_model_admissi
         note=client.post('/library/notes',headers=AUTH,json={
             'title':'Docker learning','content':'Container image fixture for a lecture.',
         }).json()
-        for request in ('Find my Docker notes.','Open my Docker learning notes.'):
+        for request in ('Find my Docker notes.','Open my Docker learning notes.','Find my notes about Docker.'):
             result=client.post('/desktop/actions',headers=AUTH,json={'text':request}).json()
             assert result['status']=='completed'
             assert f'[Docker learning](mosaic-source://notes/{note["id"]})' in result['reply']

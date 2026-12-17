@@ -10,6 +10,7 @@ from app.personal.capture_recovery import CaptureRecovery
 _FIND = re.compile(
     r'^(find|open|show|summarize|summarise)\s+(?:me\s+)?my\s+(?:saved\s+)?(.{1,160}?)\s+notes?[.!?]*$', re.I,
 )
+_ABOUT = re.compile(r'^(find|open|show|summarize|summarise)\s+(?:me\s+)?my\s+(?:saved\s+)?notes?\s+about\s+(.{1,160}?)[.!?]*$', re.I)
 _LATEST = re.compile(r'^(?:show|open|find)\s+(?:me\s+)?my\s+latest\s+(?:lecture\s+)?recording[.!?]*$', re.I)
 _ORGANIZE = re.compile(r'^organize recording ([0-9a-f-]{36})$', re.I)
 
@@ -48,7 +49,7 @@ def lookup(state, text: str) -> str | None:
         date=datetime.fromtimestamp(item['created_at_unix'],timezone.utc).date().isoformat()
         item_title=item.get('title') or f'Recording {date}'
         return f'Latest recording · {int(item["duration_seconds"])} seconds\n\n'+PersonalSource('capture',item['id'],item_title).link()
-    matched=_FIND.fullmatch(message)
+    matched=_FIND.fullmatch(message) or _ABOUT.fullmatch(message)
     if not matched or matched[1].lower().startswith('summar'):
         return None
     sources=_note_sources(state,matched[2])
@@ -59,7 +60,7 @@ def lookup(state, text: str) -> str | None:
 
 def synthesis_sources(state, text: str) -> list[PersonalSource] | None:
     message=' '.join(text.split())
-    matched=_FIND.fullmatch(message)
+    matched=_FIND.fullmatch(message) or _ABOUT.fullmatch(message)
     if matched and matched[1].lower().startswith('summar'):
         return _note_sources(state,matched[2],include_text=True)
     matched=_ORGANIZE.fullmatch(message)

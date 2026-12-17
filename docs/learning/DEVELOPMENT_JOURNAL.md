@@ -1024,3 +1024,8 @@ The initial frontend run exposed four dictation fixtures that lacked browser eve
 
 On base `8fff811`, the owner reported black screenshots, incomplete lecture sentences, failed Notes search and generic Chat replies. The implementation traced the desktop Open fallback and the raw-versus-display transcript mismatch. Initial fixtures caught the Open fallback taking precedence and confirmed that changed import requests must remain conflicts.
 The isolated synthesis fixture initially used a Pydantic copy method on a dataclass. Using the dataclass replacement API let the test verify that only explicit native synthesis includes private excerpts. No physical device or inference was started during this repair.
+
+
+## PA-STABILIZATION-01
+
+On base `f083b40`, prior owner evidence showed failures in global voice activation and release. The public SDK declares the press event as kind 5. The previous registration used kind 6. Source inspection also found that late Capture cleanup depended on opening its workspace.

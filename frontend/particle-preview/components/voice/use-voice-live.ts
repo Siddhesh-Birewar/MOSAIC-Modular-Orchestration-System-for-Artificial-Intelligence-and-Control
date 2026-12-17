@@ -82,6 +82,8 @@ export function useVoiceLive(enabled: boolean) {
   const shutdownEpoch=useRef(0);
   const shutdownPending=useRef(false);
   const [microphoneStatus,setMicrophoneStatus]=useState('');
+  const [micTesting,setMicTesting]=useState(false);
+  const [micTestResult,setMicTestResult]=useState('');
   const wakeResponse=useRef<(() => void)|null>(null);
   const [approvedWakeReply,setApprovedWakeReply]=useState('');
 
@@ -215,25 +217,71 @@ export function useVoiceLive(enabled: boolean) {
     }catch{if(epoch===shutdownEpoch.current)setMicrophoneStatus('Microphone could not be re-enabled. Check the local voice connection and microphone release.');return false;}
   },[grant,wakeAvailable]);
 
+  const testMicrophone=useCallback(async()=>{
+    if(!enabled||!grant||micBlocked.current||preparation.current||dictationActive.current
+       ||busy||chat.busy||chat.pendingAction||rearming)return;
+    const controller=new AbortController();
+    preparation.current=controller;
+    const audio=browserAudio();
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    setMicTesting(true);
+    setMicTestResult('Opening the microphone…');
+    try{
+      if(await audio.permission.request(controller.signal)!=='granted')throw Error('permission_denied');
+      if(controller.signal.aborted)return;
+      setMicTestResult('Speak normally for three seconds.');
+      timer=setTimeout(()=>audio.capture.stop(),3000);
+      const captured=await audio.capture.record(controller.signal);
+      try{
+        if(controller.signal.aborted)return;
+        const detected=captured.wav.length>44&&summarizeAudio(captured.wav).peak>.004;
+        setMicTestResult(detected?'Microphone signal detected. Audio discarded.':'No clear signal detected. Check the selected macOS input.');
+      }finally{captured.release();}
+    }catch(error){
+      const reason=error instanceof Error?error.message:'';
+      setMicTestResult(controller.signal.aborted?'Microphone test stopped.':reason==='microphone_busy'?
+        'Another recording owns the microphone. Finish it before testing.':reason==='permission_denied'?
+        'Allow microphone access in macOS before testing.':'Microphone input could not be verified.');
+    }finally{
+      clearTimeout(timer);
+      audio.capture.cancel();
+      if(preparation.current===controller)preparation.current=null;
+      setMicTesting(false);
+    }
+  },[enabled,grant,busy,chat.busy,chat.pendingAction,rearming]);
+
   const reset = useCallback(() => { cancel('navigation'); generation.current++; session.current = null; playback.current = null; voiceId.current = ''; speakerAudio.current = null; responseAudio.current = null; setSpeakerReady(false); setSpeakerPreparing(false); setResponseReady(false); setNoteSave(null); setState(initial); setTranscript(''); setAnswer(''); setActive(false); }, [cancel,disarmWake]);
   useEffect(() => () => { generation.current++; preparation.current?.abort(); session.current?.cancel(); }, []);
   useEffect(()=>{
     if(!wakeAvailable)return;
-    let active=true,initialized=false,polling=false;
+    let active=true,initialized=false,polling=false,frequent=true,lastPoll=0;
     const poll=async()=>{
       if(!active||polling)return;
-      polling=true;
+      polling=true;lastPoll=Date.now();
       const epoch=wakeGeneration.current;
       try{
         const data=await wakeControl(grant,initialized?'visibility':'restore',{visible:!decorativeRenderingPaused()&&document.hasFocus()});
         initialized=true;
         if(active&&epoch===wakeGeneration.current){
           wakeReady.current=true;
+          frequent=data.preferences.enabled||data.microphone_active||data.phase==='stopping';
           setWake(data);setWakeReason(data.error);
           if(data.master_off&&!shutdownPending.current)shutdownReceipt.current=data.shutdown_id??null;
           if(data.master_off&&!micBlocked.current){
-            micBlocked.current=true;blockOwnedMicrophones();stopContinuation();
-            setMicrophoneStatus('Hey MOSAIC disabled. Microphone access is blocked.');
+            micBlocked.current=true;
+            blockOwnedMicrophones();
+            window.dispatchEvent(new Event('mosaic-microphone-master-off'));
+            stopContinuation();
+            preparation.current?.abort();
+            playback.current?.playback.stop();
+            session.current?.cancel();
+            generation.current++;
+            shutdownEpoch.current++;
+            setMicrophoneStatus('Hey MOSAIC disabled. Waiting for microphone release.');
+          }
+          if(data.master_off&&data.master_off_saved&&data.microphone_released&&
+             !shutdownPending.current&&ownedMicrophonesReleased()){
+            setMicrophoneStatus('Microphone off. Hey MOSAIC disabled.');
           }
           setInputLanguage(data.preferences.language);setContinuous(data.preferences.continuous);
         }
@@ -242,7 +290,7 @@ export function useVoiceLive(enabled: boolean) {
       }finally{polling=false;}
     };
     void poll();
-    const timer=setInterval(()=>void poll(),1000);
+    const timer=setInterval(()=>{if(frequent||Date.now()-lastPoll>=5000)void poll();},1000);
     const unobserve=observeDecorativeVisibility(()=>void poll());
     window.addEventListener('mosaic-native-wake',poll);
     window.addEventListener('blur',poll);
@@ -309,7 +357,7 @@ export function useVoiceLive(enabled: boolean) {
   },[chat,notesClient,playbackMode,stopContinuation]);
 
   const assess = useCallback(async () => {
-    if (!enabled || !grant) { setReadiness('unavailable'); setUnavailableReason('chat_locked'); return; }
+    if (!enabled || !grant) { setSttReady(false); setReadiness('unavailable'); setUnavailableReason('chat_locked'); return; }
     let ready = false;
     try {
       const response = await fetch('/api/voice/operation', { credentials:'same-origin', cache:'no-store',
@@ -347,7 +395,7 @@ export function useVoiceLive(enabled: boolean) {
 
   const start = useCallback((automaticOverride?: boolean) => {
     // Exact registered desktop actions can run without an LLM selection; Chat owns fallback validation.
-    if (micBlocked.current || !enabled || !grant || !chat.unlocked || chat.demo || chat.busy || speakerPreparing || dictationActive.current || !sttReady || session.current && ongoing.has(session.current.state.phase)) return;
+    if (micBlocked.current || !enabled || !grant || !chat.unlocked || chat.demo || chat.busy || chat.pendingAction || preparation.current || speakerPreparing || dictationActive.current || !sttReady || session.current && ongoing.has(session.current.state.phase)) return;
     const epoch = ++generation.current;
     const id = crypto.randomUUID(); voiceId.current = id;
     setDiagnostics([]);setTimings([]); setNoteSave(null); responseAudio.current = null; setResponseReady(false);
@@ -384,7 +432,7 @@ export function useVoiceLive(enabled: boolean) {
   }, [enabled, grant, chat, sttReady, speakerPreparing, request, record, synthesize, generateVoiceAnswer, cacheResponse, recordTiming, speakResponses,automatic,silenceMs,withWakePlayback,continuous,stopContinuation,microphoneOff]);
   restartListening.current = () => start(true);
   useEffect(()=>{
-    if(!rearming || chat.busy || chat.pendingAction || busy || speakerPreparing || dictating) return;
+    if(!rearming || chat.busy || chat.pendingAction || busy || speakerPreparing || dictating||micTesting) return;
     const timer=setTimeout(()=>{
       nextListen.current=null;
       if(!continuing.current||decorativeRenderingPaused()){stopContinuation();return;}
@@ -393,7 +441,7 @@ export function useVoiceLive(enabled: boolean) {
     },250);
     nextListen.current=timer;
     return()=>{clearTimeout(timer);if(nextListen.current===timer)nextListen.current=null;};
-  },[rearming,chat.busy,chat.pendingAction,busy,speakerPreparing,dictating,stopContinuation]);
+  },[rearming,chat.busy,chat.pendingAction,busy,speakerPreparing,dictating,micTesting,stopContinuation]);
 
   const playPrepared = useCallback((bytes: Uint8Array | null, source: AudioDiagnostic['source']) => {
     if (!enabled || !grant || !bytes || busy || dictationActive.current) return;
@@ -436,7 +484,7 @@ export function useVoiceLive(enabled: boolean) {
   },[approvedWakeReply,chat.busy,busy,speakResponses,wakeAvailable,readAloud]);
 
   const sendText=useCallback((text:string,source:'voice'|'chat'|'wake'='chat')=>{
-    if(!enabled||!grant||chat.busy||dictationActive.current)return;
+    if(!enabled||!grant||chat.busy||dictationActive.current||preparation.current)return;
     setNoteSave(null);
     setTimings([]);session.current?.cancel();const epoch=++generation.current;voiceId.current=crypto.randomUUID();
     currentSource.current='response';
@@ -450,7 +498,7 @@ export function useVoiceLive(enabled: boolean) {
   },[enabled,grant,chat,record,synthesize,generateVoiceAnswer,speakResponses,cacheResponse,recordTiming,withWakePlayback]);
 
   const prepareDictation=useCallback(()=>{
-    if(micBlocked.current||!enabled||!grant||!chat.unlocked||chat.demo||chat.busy||busy||dictationActive.current||!sttReady)return false;
+    if(micBlocked.current||preparation.current||!enabled||!grant||!chat.unlocked||chat.demo||chat.busy||busy||dictationActive.current||!sttReady)return false;
     dictationActive.current=true;setDictating(true);
     return true;
   },[enabled,grant,chat.unlocked,chat.demo,chat.busy,busy,sttReady]);
@@ -513,14 +561,14 @@ export function useVoiceLive(enabled: boolean) {
     })();
   },[wake,wakeAvailable,grant,chat.busy,chat.pendingAction,busy,dictating,sendText,cancel,microphoneOff]);
 
-  return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||speakerPreparing||dictating||wake?.phase==='training'||wake?.phase==='testing', transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
-    microphoneOff,microphoneStatus,reactivateMicrophone,
+  return {retryMicrophoneCleanup:retryVerifiedMicrophoneCleanup,microphoneIssue, state, active, busy:busy||micTesting||speakerPreparing||dictating||wake?.phase==='training'||wake?.phase==='testing', transcript, answer, noteSave, readiness, sttReady, unavailableReason, configured, activeProvider,
+    microphoneOff,microphoneStatus,reactivateMicrophone,testMicrophone,micTesting,micTestResult,
     useOnDemandActivation:()=>{
       cancel();
       setContinuous(false);
       setWakePreferences({enabled:false,continuous:false});
     },
-    canDictate:!wake?.master_off&&enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
+    canDictate:!wake?.master_off&&!micTesting&&enabled&&!!grant&&chat.unlocked&&!chat.demo&&!chat.busy&&!busy&&!dictating&&sttReady,prepareDictation,releaseDictation,transcribeForNotes,
     wake,wakeAvailable,wakeEnabled:wake?.preferences.enabled??false,wakeStatus:wake?.phase??'disabled',
     wakeReason,updateWake,setWakePreferences: (change:Partial<WakePreferences>)=>{if(change.enabled===false&&wakeCommandInFlight.current)cancel();setWakePreferences(change);},rearming,
     diagnostics, speakerReady, speakerPreparing, responseReady,

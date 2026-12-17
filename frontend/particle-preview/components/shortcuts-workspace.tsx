@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceHeader,WorkspaceFeedback} from './workspace-ui';
 
 import {useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent} from 'react';
 import {useChat} from '@/components/chat/state';
@@ -151,9 +152,9 @@ export function ShortcutsWorkspace(){
   const timedValid=duration==='until'||(Number.isInteger(minutes)&&minutes>=1&&minutes<=1440);
   const durationDraft=draft?.arguments.minutes;
   return <section className="screen-content work-content shortcuts-workspace" aria-label="Shortcuts">
-    <div className="work-heading"><div><h1>Shortcuts<span>.</span></h1><p>Your words. Your actions.</p></div>
-      <button className="feature-button" disabled={access!=='ready'||busy||!!draft} onClick={()=>{setEditing(null);setDraft(newDraft());setMessage('');}}>New shortcut</button></div>
-    {access==='loading'&&<p role="status">Loading saved shortcuts…</p>}
+    <WorkspaceHeader title="Shortcuts">
+      <button className="feature-button" disabled={access!=='ready'||busy||!!draft} onClick={()=>{setEditing(null);setDraft(newDraft());setMessage('');}}>New shortcut</button></WorkspaceHeader>
+    {access==='loading'&&<WorkspaceFeedback>Loading saved shortcuts…</WorkspaceFeedback>}
     {access==='locked'&&<p role="status">Open an unlocked native session to manage shortcuts.</p>}
     {access==='error'&&<p role="alert">Saved shortcuts could not be loaded. <button className="feature-button" onClick={()=>void refresh()}>Retry</button></p>}
     {access==='ready'&&<>

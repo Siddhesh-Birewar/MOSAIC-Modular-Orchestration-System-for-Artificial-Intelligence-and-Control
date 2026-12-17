@@ -25,7 +25,10 @@ MICROPHONE_OFF_COMMANDS = frozenset({
     'stop listening completely', 'turn off your microphone', 'disable hey mosaic',
     'stop wake detection', 'turn off voice detection',
 })
-PHRASE = re.compile(r'^hey[\s,.:!?–—-]+(?:mosaic|mozaic)(?:[\s,.:!?–—-]+(.*))?$', re.I)
+PHRASE = re.compile(
+    r'^(?:hey|हे)[\s,.:!?।–—-]+(?:mosaic|mozaic|मोज़ेक|मोजेक|मोज़ाइक|मोजाइक)'
+    r'(?:[\s,.:!?।–—-]+(.*))?$', re.I,
+)
 
 
 def wake_instruction(transcript: str) -> str | None:
@@ -80,6 +83,7 @@ class NativeWake:
         self.state,self.path,self.expiry = state,path,expiry
         self.profile=WakeProfile()
         self.shutdown_id=str(uuid4())
+        self.shutdown_saved=False
         self.phase='disabled'
         self.error: str | None = None
         self.activation=0
@@ -104,15 +108,19 @@ class NativeWake:
         self.attempt_purpose: str | None=None
 
     def status(self) -> dict:
+        lease=self.owner.status()
         return {
             'preferences': {key:getattr(self.profile,key) for key in WakePreferences.model_fields},
             'master_off':self.profile.microphone_off,
+            'master_off_saved':self.shutdown_saved,
             'shutdown_id':self.shutdown_id if self.profile.microphone_off else None,
             'examples': len(self.profile.examples), 'phase':self.phase, 'error':self.error,
             'activation':self.activation, 'last_detected':self.last_detected,
             'command_ready':bool(self.pending and self.pending[1]>time.monotonic()),
             'shutdown_ready':bool(self.pending and self.pending[1]>time.monotonic()
                                   and is_microphone_off_command(self.pending[0])),
+            'microphone_owner':lease['owner'],
+            'microphone_released':not lease['blocked'],
             'microphone_active':self.phase in {'armed','checking','listening','training','testing'},
         }
 
@@ -131,12 +139,18 @@ class NativeWake:
             self.attempt=None
             self.attempt_purpose=None
 
+    def _finalize_recording(self) -> None:
+        capture=getattr(self.state,'live_capture',None)
+        if capture is not None:
+            capture.finalize_if_ready()
+
     @asynccontextmanager
     async def borrow(self):
         async with self.mutex:
             if (self.profile.microphone_off or
                 (not self.restored and read_profile(self.path).microphone_off)):
                 raise KnowledgeError('microphone_master_off',409)
+            self._finalize_recording()
             self.borrowers+=1
             try:
                 await self._interrupt()
@@ -155,6 +169,7 @@ class NativeWake:
             if action=='restore':
                 if not self.restored:
                     self.profile=read_profile(self.path)
+                    self.shutdown_saved=self.profile.microphone_off
                     self.requested=self.profile.enabled and self.profile.startup
                     self.restored=True
                 self.visible=visible
@@ -182,10 +197,10 @@ class NativeWake:
                 self.phase='stopping'
                 self.shutdown_id=str(uuid4())
                 self.profile=self.profile.model_copy(update={'enabled':False,'continuous':False,'microphone_off':True})
-                persisted=False
+                self.shutdown_saved=False
                 try:
                     write_profile(self.path,self.profile)
-                    persisted=True
+                    self.shutdown_saved=True
                 finally:
                     await self._interrupt()
                     voice_tasks={task for tasks in getattr(self.state,'voice_requests',{}).values() for task in tasks}
@@ -197,17 +212,22 @@ class NativeWake:
                     if voice_tasks:
                         await asyncio.gather(*voice_tasks,return_exceptions=True)
                     self.phase='disabled'
-                return {**self.status(),'master_off_saved':persisted,'microphone_released':not self.owner.status()['blocked']}
+                return self.status()
             elif action=='reactivate':
+                self._finalize_recording()
                 if not self.profile.microphone_off or response!=self.shutdown_id or self.owner.status()['blocked']:
                     raise KnowledgeError('microphone_reactivation_unavailable',409)
                 updated=self.profile.model_copy(update={'microphone_off':False})
                 write_profile(self.path,updated)
                 self.profile=updated
+                self.shutdown_saved=False
                 self.error=None
             elif action=='cleanup_status':
-                return {**self.status(),'microphone_released':not self.owner.status()['blocked']}
+                self._finalize_recording()
+                return self.status()
             elif action=='visibility':
+                if self.profile.microphone_off:
+                    self._finalize_recording()
                 self.visible=visible
                 if not visible and not self.profile.background:
                     await self._interrupt()
@@ -296,6 +316,13 @@ class NativeWake:
                 if self.attempt is completed:
                     self.attempt=None
                     self.attempt_purpose=None
+            if (self.pending and is_microphone_off_command(self.pending[0])
+                    and self.attempt is None and self.armed_requested()):
+                # The detector has closed. Finish the privacy command even if the WebView is hidden.
+                try:
+                    await self.control('master_off')
+                except (KnowledgeError, OSError, ValueError):
+                    self.error='microphone_shutdown_unverified'
             if self.expiry<=time.time() and self.attempt:
                 async with self.mutex:
                     await self._interrupt()
@@ -308,6 +335,7 @@ class NativeWake:
                     self.phase='paused'
                 elif route_ready:
                     try:
+                        self._finalize_recording()
                         self.owner.reconcile()
                         if self.owner.status()['blocked']:
                             self.phase='paused'
@@ -379,7 +407,8 @@ class NativeWake:
                         raise VoiceError('wake_sample_mismatch')
                     continue
                 self.phase='checking'
-                heard=await self._text(pcm,'en')
+                language='auto' if purpose=='passive' and self.profile.language!='en' else 'en'
+                heard=await self._text(pcm,language)
                 instruction=wake_instruction(heard)
                 if dropping or instruction is None:
                     if purpose!='passive':

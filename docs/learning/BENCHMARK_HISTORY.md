@@ -910,3 +910,8 @@ The Core Audio read-only probe reported that the default shared input was availa
 ## PA-REPAIR-03
 
 Fixtures cover new review and source boundaries. Physical screen capture, speech completeness, recording resource usage and native restart timing were not measured.
+
+
+## PA-STABILIZATION-01
+
+A four-second read-only sample of the running checkpoint showed 7.02 GiB available, normal pressure and zero additional swapouts. No WebView/GPU attribution or after sample was measured.

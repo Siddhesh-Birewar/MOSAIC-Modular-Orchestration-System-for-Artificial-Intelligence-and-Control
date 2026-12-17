@@ -1062,3 +1062,13 @@ html[data-mosaic-presentation="orb"],html[data-mosaic-presentation="orb"] body {
   color: #eee6ed;
   font-size: 11px;
 }
+
+
+.workspace-header > .feature-actions { flex: 0 1 auto; justify-content: flex-end; }
+.workspace-header h1 { overflow-wrap: anywhere; }
+.workspace-primary { min-height: 48px; padding-inline: 18px; font-size: var(--text-body); }
+.workspace-feedback { color: #e2d2dc; line-height: 1.5; overflow-wrap: anywhere; }
+.workspace-feedback[data-error] { color: #ffc4ca; }
+.workspace-controls .settings-group > summary { min-height: 36px; cursor: pointer; }
+.work-content :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid #e59cbd; outline-offset: 3px; }
+.work-content .feature-button:disabled { opacity: .55; cursor: default; transform: none; }

@@ -15,7 +15,7 @@ export function ModelChoice({compact=false,disabled=false}:{compact?:boolean;dis
       onChange={event=>void chat.chooseModel(event.target.value)}>
       <option value="">Select a model</option>
       {chat.model&&!options.includes(chat.model)&&<option value={chat.model}>{chat.model} (unavailable)</option>}
-      {options.map(name=><option key={name} value={name}>{name}{models.some(model=>model.name===name&&model.loaded)?' · loaded':''}</option>)}
+      {options.map(name=><option key={name} value={name}>{name}{!chat.demo&&(models.some(model=>model.name===name&&model.loaded)?' · loaded':connection.snapshot?.models.ok&&!models.some(model=>model.name===name)?' · not installed':!connection.snapshot?.models.ok?' · discovery unavailable':'')}</option>)}
     </select>
   </label>;
 }

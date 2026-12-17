@@ -18,6 +18,7 @@ class LiveCapture:
         self.state,self.root,self.factory=state,root,factory
         self.owner=MicrophoneOwnership(device_root())
         self.session=None;self.lease=None;self.guard=threading.RLock();self.finalized=False
+        self.staged_id: str | None=None
 
     def admission(self) -> None:
         resources=self.state.resources
@@ -42,7 +43,7 @@ class LiveCapture:
             private_directory(self.root)
             active=self.root/'.active';active.mkdir(mode=0o700,exist_ok=True);private_directory(active)
             lease=self.owner.acquire(str(uuid4()),'capture')
-            self.session=None;self.finalized=False
+            self.session=None;self.finalized=False;self.staged_id=None
             def transcribe(audio, cancelled):
                 ended=threading.Event()
                 async def run():
@@ -94,10 +95,16 @@ class LiveCapture:
         snapshot=session.snapshot()
         if not snapshot['worker_reaped'] or snapshot['category']=='capture_transcription_cleanup_unverified':return
         destination=self.root/session.id
-        if destination.exists():raise KnowledgeError('capture_handoff_conflict',409)
-        session.directory.rename(destination)
+        if self.staged_id!=session.id:
+            if destination.exists():raise KnowledgeError('capture_handoff_conflict',409)
+            session.directory.rename(destination)
+            self.staged_id=session.id
         self.owner.release(self.lease['session'],self.lease['id'],self.lease['secret'],cleanup_verified=True)
         self.finalized=True
+
+    def finalize_if_ready(self) -> None:
+        with self.guard:
+            self._handoff()
 
     def status(self, cursor: int=0) -> dict:
         with self.guard:
@@ -139,7 +146,9 @@ class LiveCapture:
     async def close(self) -> None:
         session=self.session
         if session and not session.finished.is_set():
-            try:session.cancel()
+            # Stop input and drain checkpoints already received from the device.
+            # A session already stopping, draining or cancelling keeps its current transition.
+            try:session.stop()
             except CaptureError:pass
             await asyncio.to_thread(session.wait,15)
-        with self.guard:self._handoff()
+        self.finalize_if_ready()

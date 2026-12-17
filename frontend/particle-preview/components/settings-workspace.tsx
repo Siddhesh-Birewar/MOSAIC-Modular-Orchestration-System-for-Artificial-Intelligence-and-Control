@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceHeader,WorkspaceFeedback} from './workspace-ui';
 import {PersonalActions} from './personal-actions';
 import { nativeControl, useNativeAssistant } from '@/lib/native-assistant';
 import {useEffect,useState,type ReactNode} from 'react';
@@ -28,15 +29,15 @@ function DisplayPrivacyControl(){
      <button className="feature-button" onClick={()=>setConfirming(false)}>Keep protected</button>
    </div>}
    <p>Applies to the dashboard and orb immediately and stays set after restart. macOS still controls screen-recording permissions. Some capture tools may ignore window protection.</p>
-   {value.failed&&<p role="alert">Could not change screen capture protection. The previous setting was retained.</p>}</>;
+   {value.failed&&<WorkspaceFeedback error>Could not apply the screen capture preference to every window.</WorkspaceFeedback>}</>;
 }
 export function SettingsWorkspace({appearance,voice,liveVoice,onLegacy}:{onLegacy:(section:string)=>void;appearance:ReactNode;voice:LiveVoiceController;liveVoice:boolean}) {
  const native=useNativeAssistant();
  const {developer,setDeveloper}=useExperience();const chat=useChat();
- return <div className="screen-content work-content"><div className="work-heading"><h1>Settings<span>.</span></h1></div>
+ return <div className="screen-content work-content workspace-controls"><WorkspaceHeader title="Settings"/>
  <p className="feature-muted">Personal launch profiles retain records; explicitly disposable developer profiles are temporary.</p>
  <details className="settings-group" open><summary>Voice · microphone, playback and Hey MOSAIC</summary>{liveVoice?<LiveVoicePanel voice={voice}/>:<p>Live voice is unavailable in this session.</p>}</details>
- {native.available && <details className="settings-group"><summary>Desktop assistant</summary><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button><label className="motion-setting"><span>Keep assistant above other windows for this session</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label><p>Activate with ⌘⇧Space. Listening begins only after activation.</p></details>}
+ {native.available && <details className="settings-group"><summary>Desktop assistant</summary><button className="feature-button" onClick={()=>nativeControl('orb')}>Show floating assistant</button><label className="motion-setting"><span>Keep assistant above other windows for this session</span><input type="checkbox" checked={native.pinned} onChange={e=>nativeControl(e.target.checked?'pin':'unpin')}/></label><p>{native.globalVoiceKey===false?'⌘⇧Space works while MOSAIC is focused. The macOS global shortcut is unavailable.':'Activate voice with ⌘⇧Space.'}</p></details>}
  <details className="settings-group"><summary>Local runtime</summary><ConnectionControls/></details>
  <PersonalActions/><details className="settings-group"><summary>Appearance</summary>{appearance}</details>
  <details className="settings-group"><summary>Privacy &amp; display</summary><DisplayPrivacyControl/><p>Your tools require explicit approval. File and application access are off by default.</p><button className="feature-button" onClick={async()=>{await voice.updateWake('disable_session');voice.cancel('auth_lost');chat.stop();chat.relock();}}>Lock this session</button><p className="feature-muted">Restart the trusted desktop to reconnect. Optional Touch ID application lock remains unavailable.</p></details>

@@ -580,3 +580,8 @@ Exclusive audio use is a device hold visible through Core Audio on supporting ha
 ## PA-REPAIR-03
 
 Verified overlap deduplication removes text from a cleaned representation when the journal establishes shared audio and supporting segment evidence. The raw recognition remains available.
+
+
+## PA-STABILIZATION-01
+
+A hotkey event identifies the requested native chord. A microphone lease identifies authorized device ownership. A dark or idle UI alone does not establish that hardware is released.

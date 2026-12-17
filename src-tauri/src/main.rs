@@ -584,7 +584,7 @@ fn main() {
     #[cfg(debug_assertions)]
     if let Some(mut child) = managed_child.take() {
         drop(child.stdin.take());
-        let deadline = std::time::Instant::now() + Duration::from_secs(7);
+        let deadline = std::time::Instant::now() + Duration::from_secs(if voice_mode { 28 } else { 7 });
         while std::time::Instant::now() < deadline {
             if child.try_wait().ok().flatten().is_some() {
                 break;

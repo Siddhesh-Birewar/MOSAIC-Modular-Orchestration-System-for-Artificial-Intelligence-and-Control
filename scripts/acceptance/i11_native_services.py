@@ -90,12 +90,12 @@ def authenticated_ready(port: int, kind: str, secret: str, child: subprocess.Pop
     raise RuntimeError(f'{kind}_readiness_failed')
 
 
-def stop(child: subprocess.Popen) -> None:
+def stop(child: subprocess.Popen, *, grace: float = 5) -> None:
     if child.poll() is not None:
         return
     child.terminate()
     try:
-        child.wait(timeout=5)
+        child.wait(timeout=grace)
     except subprocess.TimeoutExpired:
         child.kill()
         child.wait(timeout=5)
@@ -287,8 +287,11 @@ def main(mode: str = 'fixture') -> int:
                 print(f'STARTUP_FAILED {reason}', flush=True)
                 return 1
             finally:
-                for _, child in reversed(children):
-                    stop(child)
+                for kind, child in reversed(children):
+                    if voice and kind=='backend':
+                        stop(child,grace=16)
+                    else:
+                        stop(child)
     finally:
         for listener in listeners:
             listener.close()

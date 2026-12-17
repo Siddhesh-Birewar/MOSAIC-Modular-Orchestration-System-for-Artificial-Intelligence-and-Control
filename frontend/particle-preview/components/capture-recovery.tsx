@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceHeader,WorkspaceFeedback} from './workspace-ui';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useChat} from '@/components/chat/state';
@@ -133,7 +134,7 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   return <div className="screen-content work-content shortcuts-workspace">
-    <div className="work-heading"><h1>Capture<span>.</span></h1><button className="feature-button" onClick={()=>onNotes()}>Open Notes</button></div>
+    <WorkspaceHeader title="Capture"><button className="feature-button" onClick={()=>onNotes()}>Open Notes</button></WorkspaceHeader>
     <section className="shortcut-surface shortcut-editor" aria-label="Record audio">
       {active&&session?<><h2>{states[session.state]??'Waiting for recording'}</h2>
         <p role="timer" style={{fontSize:'2rem',fontVariantNumeric:'tabular-nums'}}>{clock(activeSeconds)}</p>
@@ -148,7 +149,7 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
         <p role="status">{session.checkpoints.length ? `Transcript saved locally through ${clock((session.transcribed_through_frame??0)/16000)}.`:'Waiting for the first local transcript passage.'}</p>
         {!!session.checkpoints.length&&<p style={{whiteSpace:'pre-wrap'}}>{session.checkpoints.slice(-3).map(row=>String(row.display_text??row.text??'')).join('\n\n')}</p>}
       </>:<>
-        <button className="feature-button" style={{minHeight:52,fontSize:'1.05rem'}} onClick={start} disabled={busy||!live?.ready||(live.ownership.blocked&&live.ownership.owner!=='native_wake')}>Start recording</button>
+        <button className="feature-button primary workspace-primary" onClick={start} disabled={busy||!live?.ready||(live.ownership.blocked&&live.ownership.owner!=='native_wake')}>Start recording</button>
         <p role="status">{!live?'Checking local microphone readiness…':!live.ready?'Recording needs the native voice profile and local Whisper.':live.ownership.blocked&&live.ownership.owner!=='native_wake'?'Microphone in use. Finish the other recording first.':'Microphone ready for Capture.'}</p>
         <p>Recording language · English</p>
         <label className="feature-field">Maximum duration<select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>{[2,5,10,15,20,30].map(m=><option key={m} value={m}>{m} minutes</option>)}</select></label>
@@ -246,7 +247,7 @@ export function CaptureWorkspace({onNotes,onChat,recordingId}:{onNotes:(id?:stri
           });}}>{row.saved_note?'Remove from recent':'Delete recording'}</button></div>
       </article>)}
     </section>
-    {notice&&<p role="status">{notice}</p>}
+    {notice&&<WorkspaceFeedback>{notice}</WorkspaceFeedback>}
     {error&&<p role="alert">{errors[error]??'Capture could not complete that request. Check the microphone and local backend, then try again.'}</p>}
   </div>;
 }
